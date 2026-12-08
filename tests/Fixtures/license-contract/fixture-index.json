@@ -1,0 +1,45 @@
+{
+    "fixture": "license-contract.v1.json",
+    "payloads": {
+        "activate.active": {
+            "clause": "C-09",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP LicenseServerClient::activate cevap okuması)"
+        },
+        "check.active": {
+            "clause": "C-09",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP LicenseServerClient::check cevap okuması)"
+        },
+        "activate.invalid": {
+            "clause": "C-09",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP LicenseStatus: geçersiz anahtar)"
+        },
+        "activate.domain_mismatch": {
+            "clause": "C-09",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP LicenseStatus: alan adı uyuşmazlığı)"
+        },
+        "check.suspended": {
+            "clause": "C-09",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP LicenseStatus: askıda)"
+        },
+        "module/request.active": {
+            "clause": "C-12",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP ModulePurchase cevap okuması)"
+        },
+        "module/request.invalid": {
+            "clause": "C-12",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP ModulePurchase geçersiz lisans)"
+        },
+        "update/check.release": {
+            "clause": "C-13",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP UpdateClient::check sürüm alanları)"
+        },
+        "update/check.none": {
+            "clause": "C-13",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP UpdateClient::check sürüm yok)"
+        },
+        "update/download.release": {
+            "clause": "C-14",
+            "derived_from": "ERP istemci kaynağı: modules/Core/app/Services/Licensing/HttpLicenseClient.php + SignedAnswer.php (yalnız okunarak; ERP UpdateClient::download paket alanları)"
+        }
+    }
+}

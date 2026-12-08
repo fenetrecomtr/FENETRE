@@ -1,0 +1,199 @@
+[
+  {
+    "data": {
+      "badge": "ERP",
+      "image": 12,
+      "title": "The Backbone: Sales, Inventory and Finance",
+      "buttons": [
+        {
+          "url": "/en/pricing",
+          "label": "View Pricing",
+          "style": "primary"
+        },
+        {
+          "url": "/en/contact",
+          "label": "Contact Us",
+          "style": "secondary"
+        }
+      ],
+      "spacing": "md",
+      "subtitle": "Documents stay orderly, records stay unchanged and data stays on your own server. Run daily operations from a single screen.",
+      "image_alt": "Schematic illustration of the ERP sales list and dashboard screen",
+      "background": "default"
+    },
+    "type": "hero"
+  },
+  {
+    "data": {
+      "text": "Every document passes through defined steps from draft to posted. A posted document is never edited; corrections are made by cancellation and a reversing entry, so the history can always be audited.",
+      "title": "Orderly Documents, Unchangeable Records",
+      "eyebrow": "Why This ERP?",
+      "spacing": "md",
+      "background": "default"
+    },
+    "type": "section_intro"
+  },
+  {
+    "data": {
+      "intro": "These areas come with the core package; additional modules build on top of them.",
+      "items": [
+        {
+          "icon": "heroicon-o-banknotes",
+          "text": "Quotes, orders, delivery notes, invoices and returns, with approval flows and gap-free document numbers.",
+          "title": "Sales Documents"
+        },
+        {
+          "icon": "heroicon-o-cube",
+          "text": "Supplier orders, goods receipt and purchase returns move together with inventory.",
+          "title": "Purchasing"
+        },
+        {
+          "icon": "heroicon-o-receipt-percent",
+          "text": "Multiple warehouses, lot and unit handling, counts, transfers and reservations.",
+          "title": "Inventory and Warehouses"
+        },
+        {
+          "icon": "heroicon-o-building-storefront",
+          "text": "Products, variants and units of measure in one catalog; price rules can differ by partner.",
+          "title": "Product Catalog"
+        },
+        {
+          "icon": "heroicon-o-document-text",
+          "text": "Cash and bank movements, VAT and customer accounts; balances are always calculated from movements.",
+          "title": "Finance Basics"
+        },
+        {
+          "icon": "heroicon-o-chart-bar",
+          "text": "Ready-made reports, filters and exports; long reports are prepared in the background.",
+          "title": "Reports"
+        },
+        {
+          "icon": "heroicon-o-bell",
+          "text": "Items awaiting approval reach the right person; notifications arrive in the app and by e-mail.",
+          "title": "Approvals and Notifications"
+        },
+        {
+          "icon": "heroicon-o-magnifying-glass",
+          "text": "Find customers, documents and products from one box with Ctrl+K or Cmd+K.",
+          "title": "Instant Search"
+        }
+      ],
+      "title": "What the ERP Covers",
+      "columns": "4",
+      "spacing": "md",
+      "background": "default"
+    },
+    "type": "feature_grid"
+  },
+  {
+    "data": {
+      "text": "Sales documents derive from one another: a quote becomes an order, an order a delivery note, a delivery note an invoice. You never retype the same information.",
+      "image": 13,
+      "title": "One Chain from Quote to Payment",
+      "bullets": [
+        "A separate number series for each document type",
+        "Documents that need approval go to the authorized person",
+        "A posted document never changes; cancellation uses a reversing entry",
+        "Payment reminders and payment links"
+      ],
+      "cta_url": "/en/pricing",
+      "spacing": "md",
+      "cta_label": "View Pricing",
+      "image_alt": "Schematic illustration of the sales documents list",
+      "background": "default",
+      "image_position": "right"
+    },
+    "type": "feature_split"
+  },
+  {
+    "data": {
+      "text": "Stock is not a number in a column but the sum of movements. That is why every unit can show where it came from and where it went.",
+      "image": 14,
+      "title": "Stock Movements Are Always Traceable",
+      "bullets": [
+        "Tracking by warehouse, lot and serial number",
+        "Count differences are corrected with a separate movement",
+        "Transfers between warehouses and reservations",
+        "Minimum stock alerts"
+      ],
+      "cta_url": "/en/modules",
+      "spacing": "md",
+      "cta_label": "See the Modules",
+      "image_alt": "Schematic illustration of the stock movements board",
+      "background": "default",
+      "image_position": "left"
+    },
+    "type": "feature_split"
+  },
+  {
+    "data": {
+      "items": [
+        {
+          "text": "Prepare a quote for the customer with price, payment terms and validity.",
+          "title": "Quote"
+        },
+        {
+          "text": "An approved quote becomes an order in one click and stock is reserved.",
+          "title": "Order"
+        },
+        {
+          "text": "The shipment is recorded with a delivery note and leaves stock.",
+          "title": "Delivery Note"
+        },
+        {
+          "text": "The invoice is created from the delivery note; tax and currency are written to the document.",
+          "title": "Invoice"
+        },
+        {
+          "text": "The payment is matched to the invoice; the customer balance is calculated from movements.",
+          "title": "Payment"
+        }
+      ],
+      "title": "The Sales Chain",
+      "spacing": "md",
+      "as_how_to": false,
+      "background": "default"
+    },
+    "type": "steps"
+  },
+  {
+    "data": {
+      "area": "erp",
+      "title": "Examples from the ERP Screens",
+      "spacing": "md",
+      "background": "default"
+    },
+    "type": "screenshot_gallery"
+  },
+  {
+    "data": {
+      "body": "The ERP is installed on your hosting space and your data stays with you. The license key talks to the license server only for activation and updates; if the server cannot be reached, the software keeps working on its last verification for a limited time.",
+      "title": "Runs on Your Own Server",
+      "spacing": "md",
+      "variant": "info",
+      "background": "default"
+    },
+    "type": "callout"
+  },
+  {
+    "data": {
+      "text": "Describe how you work and we will look together at which plan and modules fit.",
+      "title": "Evaluate the ERP Against Your Own Processes",
+      "buttons": [
+        {
+          "url": "/en/contact",
+          "label": "Contact Us",
+          "style": "primary"
+        },
+        {
+          "url": "/en/pricing",
+          "label": "View Pricing",
+          "style": "secondary"
+        }
+      ],
+      "spacing": "md",
+      "background": "brand"
+    },
+    "type": "cta_banner"
+  }
+]

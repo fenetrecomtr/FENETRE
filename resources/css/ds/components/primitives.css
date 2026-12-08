@@ -1,0 +1,2046 @@
+/*
+| Temel bileşenler: düğme, rozet, çip, bağlantı, başlık, metin, prose, form alanları, ayraç, kbd, avatar, iskelet, döndürücü.
+|
+| Sözleşme: kök sınıf `ui-<bileşen>`; varyant `data-variant`, boyut `data-size`, durum `data-state`/aria nitelikleri.
+| Boyutlar yalnız tokens.css'teki değişkenlerden gelir; görsel boyut kompakttır, dokunma alanı `hit-area` yardımcısıyla (Blade'de) 44x44'e tamamlanır.
+| Hover yalnız imleç cihazlarında (`hover: hover`) uygulanır; dokunmatikte `:active` + `press` geri bildirimi vardır.
+| Dosya zaten `layer(components)` içinde import edilir; içeride ayrıca @layer yazılmaz.
+*/
+
+/* =========================================================================================================
+   DÜĞME
+   Varyantlar: default · secondary · outline · ghost · destructive · link
+   Boyutlar:   sm 28px · md 32px · lg 36px · icon / icon-sm / icon-lg (kare)
+   ========================================================================================================= */
+
+.ui-button {
+    --button-h: var(--control-md);
+    --button-px: calc(var(--spacing) * 3);
+    --button-bg: var(--color-primary);
+    --button-bg-hover: var(--color-primary-hover);
+    --button-fg: var(--color-primary-foreground);
+    --button-border: transparent;
+    --button-shadow: none;
+
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--spacing) * 1.5);
+    /* Tek satırda yükseklik tam `--button-h` olur; uzun etiket (DE/NL) kaptan taşmaz, düğme çok satıra uzar. */
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--button-h);
+    padding-block: calc((var(--button-h) - 1lh - 2 * var(--border-width)) / 2);
+    padding-inline: var(--button-px);
+    border: var(--border-width) solid var(--button-border);
+    border-radius: var(--radius-md);
+    background-color: var(--button-bg);
+    box-shadow: var(--button-shadow);
+    color: var(--button-fg);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+/* Boyutlar */
+.ui-button[data-size="sm"] {
+    --button-h: var(--control-sm);
+    --button-px: calc(var(--spacing) * 2.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    gap: calc(var(--spacing) * 1);
+}
+
+.ui-button[data-size="lg"] {
+    --button-h: var(--control-lg);
+    --button-px: calc(var(--spacing) * 4);
+    @apply type-body;
+}
+
+.ui-button[data-size="icon"],
+.ui-button[data-size="icon-sm"],
+.ui-button[data-size="icon-lg"] {
+    width: var(--button-h);
+    height: var(--button-h);
+    padding: 0;
+}
+
+.ui-button[data-size="icon-sm"] { --button-h: var(--control-sm); }
+.ui-button[data-size="icon-lg"] { --button-h: var(--control-lg); }
+
+/* Varyantlar */
+.ui-button[data-variant="secondary"] {
+    --button-bg: var(--color-secondary);
+    --button-bg-hover: var(--color-secondary-hover);
+    --button-fg: var(--color-secondary-foreground);
+    --button-border: var(--color-border-strong);
+}
+
+.ui-button[data-variant="outline"] {
+    --button-bg: var(--color-background);
+    --button-bg-hover: var(--color-accent);
+    --button-fg: var(--color-foreground);
+    --button-border: var(--color-input);
+    --button-shadow: var(--shadow-xs);
+}
+
+.ui-button[data-variant="ghost"] {
+    --button-bg: transparent;
+    --button-bg-hover: var(--color-accent);
+    --button-fg: var(--color-foreground);
+}
+
+.ui-button[data-variant="destructive"] {
+    --button-bg: var(--color-destructive);
+    --button-bg-hover: var(--color-destructive-hover);
+    --button-fg: var(--color-destructive-foreground);
+}
+
+/* Bağlantı görünümlü düğme: dolgu yok, satır içi yükseklik; dokunma alanı hit-area'dan gelir. */
+.ui-button[data-variant="link"] {
+    --button-bg: transparent;
+    --button-bg-hover: transparent;
+    --button-fg: var(--color-primary);
+    min-height: 0;
+    padding-inline: 0;
+    padding-block: calc(var(--spacing) * 0.5);
+    border-radius: var(--radius-xs);
+    text-decoration-line: underline;
+}
+
+/* Bağlantı görünümlü kare (yalnız ikon) düğme: çizgisiz, kare kutuda kalır; satır içi yüksekliğe çökmez. */
+.ui-button[data-variant="link"]:is([data-size="icon"], [data-size="icon-sm"], [data-size="icon-lg"]) {
+    min-height: var(--button-h);
+    padding: 0;
+}
+
+.ui-button[data-full] {
+    display: flex;
+    width: 100%;
+}
+
+/* Basılı (dokunma) ve hover (imleç) geri bildirimi; devre dışı/yükleniyor durumunda yok. */
+.ui-button:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+    background-color: var(--button-bg-hover);
+}
+
+@media (hover: hover) {
+    .ui-button:hover:not(:disabled, [aria-disabled="true"], [aria-busy="true"]) {
+        background-color: var(--button-bg-hover);
+    }
+
+    .ui-button[data-variant="link"]:hover:not(:disabled, [aria-disabled="true"]) {
+        color: var(--color-primary-hover);
+        text-decoration-color: currentColor;
+    }
+}
+
+.ui-button:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--disabled-opacity);
+}
+
+/* Yerel `disabled` düğme tıklanmaz ve imleç "yasak" gösterir; `aria-disabled` bağlantı/düğme tıklamayı CSS ile kaybeder. */
+.ui-button:disabled {
+    cursor: not-allowed;
+}
+
+/* Devre dışı bağlantı tıklanmaz; devre dışı `<button>` zaten yerel olarak kilitlidir. */
+a.ui-button[aria-disabled="true"] {
+    pointer-events: none;
+}
+
+/* Meşgul düğme `disabled` OLMAZ (odak düşmez, WCAG 2.4.3); tıklamayı `primitives.js` yutar, görünüm tam opak kalır (devre dışıdan ayrışır). */
+.ui-button[aria-busy="true"] {
+    cursor: progress;
+}
+
+/* Gönderim beklemesi (`loadingTarget` ya da Livewire'ın `data-loading` niteliği): içerik görünmez olur ama yerini korur, döndürücü ortaya
+   biner; düğmenin genişliği değişmez. Geçiş `--busy-delay` kadar gecikir: çok kısa eylemlerde metin yanıp sönmez.
+   `::after` dokunma alanınındır (`hit-area`), döndürücü `::before` üzerindedir. */
+.ui-button:is(.is-busy, [data-loading]) {
+    position: relative;
+    cursor: progress;
+    animation: ui-busy-label var(--duration-instant) linear var(--busy-delay) forwards;
+}
+
+.ui-button:is(.is-busy, [data-loading]) > * {
+    animation: ui-busy-content var(--duration-instant) linear var(--busy-delay) forwards;
+}
+
+.ui-button:is(.is-busy, [data-loading])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    margin: auto;
+    border: var(--ring-width) solid var(--button-fg);
+    border-inline-end-color: transparent;
+    border-radius: var(--radius-full);
+    opacity: 0;
+    animation:
+        var(--animate-spin),
+        ui-busy-spinner var(--duration-instant) linear var(--busy-delay) forwards;
+}
+
+@keyframes ui-busy-label { to { color: transparent; } }
+@keyframes ui-busy-content { to { visibility: hidden; } }
+@keyframes ui-busy-spinner { to { opacity: 1; } }
+
+/* =========================================================================================================
+   ROZET
+   Varyantlar: default · secondary · outline · soft · destructive · success · warning · info
+   Boyutlar:   sm 16px · md 20px · lg 24px (--badge-sm/md/lg)
+   ========================================================================================================= */
+
+.ui-badge {
+    --badge-h: var(--badge-md);
+    /* Tek satırda yükseklik tam `--badge-h` olur: satır, en küçük basamağın iç yüksekliğidir; fark dikey dolgudur. */
+    --badge-line: calc(var(--badge-sm) - 2 * var(--border-width));
+    --badge-bg: var(--color-primary);
+    --badge-fg: var(--color-primary-foreground);
+    --badge-border: transparent;
+
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--badge-h);
+    padding-block: calc((var(--badge-h) - var(--badge-sm)) / 2);
+    padding-inline: calc(var(--spacing) * 2);
+    border: var(--border-width) solid var(--badge-border);
+    border-radius: var(--radius-full);
+    background-color: var(--badge-bg);
+    color: var(--badge-fg);
+    font-size: var(--text-xs);
+    line-height: var(--badge-line);
+    font-weight: var(--font-weight-medium);
+    /* Uzun etiket (DE/NL bileşik sözcükler) kaba sığar ve satır kırar; ad hiçbir zaman kırpılmaz. */
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+}
+
+.ui-badge > * {
+    flex-shrink: 0;
+}
+
+.ui-badge[data-size="sm"] { --badge-h: var(--badge-sm); padding-inline: calc(var(--spacing) * 1.5); }
+.ui-badge[data-size="lg"] { --badge-h: var(--badge-lg); padding-inline: calc(var(--spacing) * 2.5); }
+
+.ui-badge[data-variant="secondary"] {
+    --badge-bg: var(--color-secondary);
+    --badge-fg: var(--color-secondary-foreground);
+}
+
+.ui-badge[data-variant="outline"] {
+    --badge-bg: transparent;
+    --badge-fg: var(--color-foreground);
+    --badge-border: var(--color-border-strong);
+}
+
+.ui-badge[data-variant="soft"] {
+    --badge-bg: var(--color-primary-soft);
+    --badge-fg: var(--color-primary-soft-foreground);
+}
+
+.ui-badge[data-variant="destructive"] {
+    --badge-bg: var(--color-destructive-soft);
+    --badge-fg: var(--color-destructive-soft-foreground);
+}
+
+.ui-badge[data-variant="success"] {
+    --badge-bg: var(--color-success-soft);
+    --badge-fg: var(--color-success-soft-foreground);
+}
+
+.ui-badge[data-variant="warning"] {
+    --badge-bg: var(--color-warning-soft);
+    --badge-fg: var(--color-warning-soft-foreground);
+}
+
+.ui-badge[data-variant="info"] {
+    --badge-bg: var(--color-info-soft);
+    --badge-fg: var(--color-info-soft-foreground);
+}
+
+.ui-badge .ui-icon {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+}
+
+/* Durum noktası: renk tek başına anlam taşımaz, rozet metniyle birlikte kullanılır. */
+.ui-badge-dot {
+    flex: none;
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+    border-radius: var(--radius-full);
+    background-color: currentColor;
+}
+
+/* =========================================================================================================
+   ÇİP: etiket, filtre seçeneği, kaldırılabilir seçim (span · a · button)
+   ========================================================================================================= */
+
+.ui-chip {
+    --chip-h: var(--control-sm);
+    --chip-line: var(--text-sm--line-height);
+    --chip-bg: var(--color-background);
+    --chip-bg-hover: var(--color-accent);
+    --chip-fg: var(--color-foreground);
+    --chip-border: var(--color-input);
+
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--chip-h);
+    padding-block: calc((var(--chip-h) - var(--chip-line) - 2 * var(--border-width)) / 2);
+    padding-inline: calc(var(--spacing) * 2.5);
+    border: var(--border-width) solid var(--chip-border);
+    border-radius: var(--radius-full);
+    background-color: var(--chip-bg);
+    color: var(--chip-fg);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.ui-chip > :not(span) {
+    flex-shrink: 0;
+}
+
+.ui-chip[data-size="sm"] {
+    --chip-h: var(--chip-sm);
+    --chip-line: var(--text-xs--line-height);
+    padding-inline: calc(var(--spacing) * 2);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-chip[data-variant="soft"] {
+    --chip-bg: var(--color-secondary);
+    --chip-bg-hover: var(--color-secondary-hover);
+    --chip-border: transparent;
+}
+
+/* Seçili/geçerli durum: yalnız renk değil, kenar (iç halkayla kalınlaşan çerçeve) ve dolgu birlikte değişir; hover ayrıca koyulaşır. */
+.ui-chip:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])) {
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-primary);
+    --chip-bg: var(--color-primary-soft);
+    --chip-bg-hover: color-mix(in srgb, var(--color-primary-soft), var(--color-foreground) var(--state-hover-mix));
+    --chip-fg: var(--color-primary-soft-foreground);
+    --chip-border: var(--color-primary);
+}
+
+.ui-chip:active:is(a, button):not(:disabled) {
+    background-color: var(--chip-bg-hover);
+}
+
+@media (hover: hover) {
+    .ui-chip:hover:is(a, button):not(:disabled) {
+        background-color: var(--chip-bg-hover);
+    }
+}
+
+.ui-chip:disabled,
+.ui-chip[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+}
+
+.ui-chip[aria-disabled="true"] {
+    pointer-events: none;
+}
+
+.ui-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    margin-inline-end: calc(var(--spacing) * -1.5);
+    border-radius: var(--radius-full);
+    color: var(--color-muted-foreground);
+    transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-chip-remove .ui-icon {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+}
+
+@media (hover: hover) {
+    .ui-chip-remove:hover {
+        background-color: var(--color-secondary);
+        color: var(--color-foreground);
+    }
+}
+
+/* =========================================================================================================
+   BAĞLANTI
+   Varyantlar: default (altı çizili) · muted (sessiz) · plain (süssüz, hover'da alt çizgi)
+   ========================================================================================================= */
+
+.ui-link {
+    display: inline;
+    border-radius: var(--radius-xs);
+    color: var(--color-primary);
+    text-decoration-line: underline;
+    transition: color var(--duration-fast) var(--ease-out), text-decoration-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-link[data-variant="muted"] {
+    color: var(--color-muted-foreground);
+}
+
+/* Süssüz bağlantı yalnız bağlam olduğu belli yerlerde (menü, liste, kart başlığı) kullanılır; paragraf içinde bağlantı çizgisini korur (WCAG 1.4.1). */
+.ui-link[data-variant="plain"] {
+    color: inherit;
+    text-decoration-line: none;
+}
+
+:is(p, li, dd, .ui-text, .ui-prose) .ui-link[data-variant="plain"] {
+    text-decoration-line: underline;
+}
+
+/* Geçerli sayfa: renk + kalınlık (renk tek ipucu olmaz). */
+.ui-link[aria-current="page"] {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Bağlantı ikonu (harici): metinle aynı hizada, küçük. */
+.ui-link .ui-icon {
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    margin-inline-start: calc(var(--spacing) * 0.5);
+    vertical-align: calc(var(--spacing) * -0.25);
+}
+
+@media (hover: hover) {
+    .ui-link:hover {
+        color: var(--color-primary-hover);
+        text-decoration-color: currentColor;
+    }
+
+    .ui-link[data-variant="muted"]:hover,
+    .ui-link[data-variant="plain"]:hover {
+        color: var(--color-foreground);
+        text-decoration-line: underline;
+    }
+}
+
+/* Dokunma alanı gereken bağımsız bağlantı (satır içi olmayan): hit-area ile 44x44, görünüm değişmez. */
+.ui-link[data-hit] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+}
+
+/* =========================================================================================================
+   BAŞLIK: anlamsal düzey (h1-h6) ile görsel boyut ayrıdır; en büyük görsel boyut 2xl (20px)
+   ========================================================================================================= */
+
+.ui-heading {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    text-wrap: balance;
+}
+
+.ui-heading[data-tone="muted"] { color: var(--color-muted-foreground); }
+
+.ui-heading[data-size="xs"] { font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+.ui-heading[data-size="sm"] { font-size: var(--text-sm); line-height: var(--text-sm--line-height); }
+.ui-heading[data-size="base"] { font-size: var(--text-base); line-height: var(--text-base--line-height); }
+
+.ui-heading[data-size="lg"] {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    letter-spacing: var(--text-lg--letter-spacing);
+}
+
+.ui-heading[data-size="xl"] {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+}
+
+.ui-heading[data-size="2xl"] {
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    letter-spacing: var(--text-2xl--letter-spacing);
+}
+
+/* =========================================================================================================
+   METİN
+   Varyantlar: body · lead (giriş) · small · caption · eyebrow (üst etiket); ton: default · muted
+   ========================================================================================================= */
+
+.ui-text {
+    color: var(--color-foreground);
+    @apply type-body;
+}
+
+.ui-text[data-variant="lead"] {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+}
+
+.ui-text[data-tone="muted"] {
+    color: var(--color-muted-foreground);
+}
+
+.ui-text[data-variant="small"] {
+    @apply type-meta;
+}
+
+.ui-text[data-variant="caption"] {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* `eyebrow` varyantı: görünüm ortak üst etiket tanımından gelir (sections-a.css). */
+
+/* =========================================================================================================
+   PROSE: CMS/Markdown'dan gelen serbest HTML için okunur, kompakt tipografi
+   ========================================================================================================= */
+
+.ui-prose {
+    color: var(--color-foreground);
+    font-size: var(--text-base);
+    line-height: var(--prose-leading);
+}
+
+.ui-prose[data-size="sm"] {
+    font-size: var(--text-sm);
+    line-height: var(--prose-leading-sm);
+}
+
+.ui-prose[data-measure] {
+    max-width: var(--container-reading);
+}
+
+.ui-prose > * + * {
+    margin-top: calc(var(--spacing) * 3.5);
+}
+
+.ui-prose :is(h2, h3, h4) {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    scroll-margin-top: calc(var(--header-height) + var(--safe-top) + var(--spacing) * 4);
+}
+
+.ui-prose h2 {
+    margin-top: calc(var(--spacing) * 7);
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+}
+
+.ui-prose h3 {
+    margin-top: calc(var(--spacing) * 6);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    letter-spacing: var(--text-lg--letter-spacing);
+}
+
+.ui-prose h4 {
+    margin-top: calc(var(--spacing) * 5);
+    @apply type-body;
+}
+
+.ui-prose :is(h2, h3, h4) + * {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+/* İlk çocuk üst boşluk taşımaz: başlıkla başlayan metin kutunun iç boşluğundan fazla aşağıdan başlamaz. */
+.ui-prose > :first-child {
+    margin-top: 0;
+}
+
+.ui-prose a {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+    .ui-prose a:hover {
+        color: var(--color-primary-hover);
+        text-decoration-color: currentColor;
+    }
+}
+
+.ui-prose :is(ul, ol) {
+    padding-inline-start: calc(var(--spacing) * 5);
+}
+
+.ui-prose ul { list-style: disc; }
+.ui-prose ol { list-style: decimal; }
+.ui-prose li + li { margin-top: calc(var(--spacing) * 1); }
+.ui-prose li::marker { color: var(--color-muted-foreground); }
+
+.ui-prose blockquote {
+    padding-inline-start: calc(var(--spacing) * 3.5);
+    border-inline-start: var(--emphasis-line) solid var(--color-border-strong);
+    color: var(--color-muted-foreground);
+}
+
+.ui-prose :not(pre) > code {
+    padding: calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.25);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-muted);
+}
+
+.ui-prose pre {
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 3.5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-muted);
+    @apply type-meta;
+    overflow-x: auto;
+}
+
+.ui-prose hr {
+    margin-block: calc(var(--spacing) * 6);
+    border-color: var(--color-border);
+}
+
+.ui-prose img {
+    border-radius: var(--radius-md);
+}
+
+/* Gömülü ortam kabı aşmaz (CMS çıktısı sabit genişlikli iframe taşıyabilir). */
+.ui-prose :is(iframe, video, embed, object) {
+    max-width: 100%;
+}
+
+.ui-prose :is(iframe, video) {
+    height: auto;
+    aspect-ratio: 16 / 9;
+}
+
+.ui-prose :is(h5, h6) {
+    margin-top: calc(var(--spacing) * 4);
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+    @apply type-meta;
+}
+
+.ui-prose kbd {
+    padding-inline: calc(var(--spacing) * 1.25);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-bottom-width: var(--emphasis-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-muted);
+    font-size: var(--text-xs);
+}
+
+.ui-prose dt {
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-prose dd {
+    padding-inline-start: calc(var(--spacing) * 4);
+    color: var(--color-muted-foreground);
+}
+
+.ui-prose sup,
+.ui-prose sub {
+    font-size: var(--text-xs);
+    line-height: 0;
+}
+
+.ui-prose figcaption {
+    margin-top: calc(var(--spacing) * 1.5);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-prose table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    @apply type-meta;
+}
+
+.ui-prose :is(th, td) {
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5);
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: start;
+}
+
+.ui-prose th {
+    font-weight: var(--font-weight-semibold);
+}
+
+/* =========================================================================================================
+   ETİKET ve ALAN (etiket + yardım + hata)
+   ========================================================================================================= */
+
+.ui-label {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 calc(var(--spacing) * 1);
+    color: var(--color-foreground);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-label-mark {
+    flex: none;
+    color: var(--color-destructive);
+}
+
+/* Not küçük bir birimdir: sözcük ortasından bölünmez, sığmazsa alt satıra bütün iner. */
+.ui-label-optional {
+    color: var(--color-muted-foreground);
+    font-weight: var(--font-weight-normal);
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+.ui-field {
+    display: grid;
+    /* Daralabilen tek sütun: uzun sözcük alanı kaptan taşırmaz. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 1.5);
+    min-width: 0;
+}
+
+.ui-label,
+.ui-label > span:not(.ui-label-mark, .ui-label-optional),
+.ui-field-help,
+.ui-field-error > span,
+.ui-form :is(h2, h3, legend) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Yatay alan: etiket solda, denetim sağda; dar kapta alt alta. Karar görünüme değil alanın kendi genişliğine bağlıdır
+   (dar yan sütunda, kart içinde ya da çekmecede de doğru dizilir). Kap kendini sorgulayamadığından dizilim sarmalı
+   flex ile kurulur. Grup alanı (<fieldset>) her zaman dikeydir: açıklama başlığı (legend) yan sütuna alınamaz. */
+.ui-field[data-orientation="horizontal"]:not(fieldset) {
+    container: ui-field / inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    column-gap: calc(var(--spacing) * 4);
+    width: 100%;
+}
+
+.ui-field[data-orientation="horizontal"]:not(fieldset) > * {
+    flex: 0 0 100%;
+    min-width: 0;
+}
+
+/* Etiketin ilk satırı denetimin yazı hizasına oturur: denetim basamağı (sm/md/lg) alana taşınır. */
+.ui-field:has(:is(.ui-input, .ui-select-control, .ui-input-group)[data-size="sm"]) { --field-control-h: var(--control-sm); }
+.ui-field:has(:is(.ui-input, .ui-select-control, .ui-input-group)[data-size="lg"]) { --field-control-h: var(--control-lg); }
+
+/* 28rem: etiket sütunu (10rem) ve boşluktan sonra denetime en az 17rem kalan en dar kap. */
+@container ui-field (width >= 28rem) {
+    .ui-field[data-orientation="horizontal"]:not(fieldset) > * {
+        flex-basis: calc(100% - var(--label-col) - var(--spacing) * 4);
+        margin-inline-start: calc(var(--label-col) + var(--spacing) * 4);
+    }
+
+    .ui-field[data-orientation="horizontal"]:not(fieldset) > .ui-label {
+        flex-basis: var(--label-col);
+        margin-inline-start: 0;
+        padding-top: calc((var(--field-control-h, var(--control-md)) - var(--text-sm--line-height)) / 2);
+    }
+
+    .ui-field[data-orientation="horizontal"]:not(fieldset) > .ui-label + * {
+        margin-inline-start: 0;
+    }
+}
+
+.ui-field-help,
+.ui-field-error {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-field-help {
+    color: var(--color-muted-foreground);
+}
+
+/* Hata: ikon + metin birlikte (renk tek ipucu değil). */
+.ui-field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 1);
+    color: var(--color-destructive-soft-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-field-error .ui-icon {
+    margin-top: calc(var(--spacing) * 0.25);
+    width: var(--icon-sm);
+    height: var(--icon-sm);
+}
+
+/* =========================================================================================================
+   FORM DENETİMLERİ: input · textarea · select
+   Yazı 16px (iOS odak yakınlaştırmasını önler) ve her ekranda aynıdır; yükseklik kompakt kalır.
+   Hit-area bilinçli UYGULANMAZ: alanlar tam genişlik olduğundan hedef yatayda çok geniştir, ::after kaplaması
+   komşu alanların dokunmasını çalardı; form satırları arası boşluk en az 0.5rem tutulur (bilinçli istisna).
+   ========================================================================================================= */
+
+.ui-input,
+.ui-textarea,
+.ui-select-control {
+    --control-h: var(--control-md);
+
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: var(--border-width) solid var(--color-input);
+    border-radius: var(--radius-md);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-xs);
+    color: var(--color-foreground);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-input[data-size="sm"], .ui-select-control[data-size="sm"] { --control-h: var(--control-sm); }
+.ui-input[data-size="lg"], .ui-select-control[data-size="lg"] { --control-h: var(--control-lg); }
+
+.ui-input,
+.ui-select-control {
+    height: var(--control-h);
+    padding-inline: calc(var(--spacing) * 2.5);
+}
+
+.ui-textarea {
+    min-height: calc(var(--spacing) * 18);
+    padding: calc(var(--spacing) * 1.25) calc(var(--spacing) * 2.5);
+}
+
+.ui-textarea[data-autosize] {
+    field-sizing: content;
+    /* `field-sizing` desteklenmediğinde `textareaAutosize` betiği ölçtüğü yüksekliği buraya yazar. */
+    height: var(--ui-fit-height, auto);
+    max-height: calc(var(--spacing) * 60);
+    overflow-y: auto;
+    resize: none;
+}
+
+/* Tarayıcı otomatik doldurması mavi/sarı zemin basmaz: alan kendi zeminini ve yazı rengini korur. */
+.ui-input:-webkit-autofill,
+.ui-textarea:-webkit-autofill,
+.ui-select-control:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-foreground);
+    box-shadow: inset 0 0 0 var(--autofill-cover) var(--color-background);
+    transition: background-color 9999s ease-out;
+}
+
+/* Yerel kaydırıcı, renk seçici ve ilerleme sistem mavisi yerine ürün vurgusunu kullanır. */
+:root {
+    accent-color: var(--color-primary);
+}
+
+.ui-input[type="range"] {
+    height: auto;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+@media (hover: hover) {
+    .ui-input:hover:not(:disabled, :focus-visible, [aria-invalid="true"]),
+    .ui-textarea:hover:not(:disabled, :focus-visible, [aria-invalid="true"]),
+    .ui-select-control:hover:not(:disabled, :focus-visible, [aria-invalid="true"]) {
+        border-color: var(--color-input-hover);
+    }
+}
+
+/* Odak: kenar vurgu rengine döner, halka kenara yapışır (taban halkası 2px boşluklu olurdu). */
+.ui-input:focus-visible,
+.ui-textarea:focus-visible,
+.ui-select-control:focus-visible {
+    border-color: var(--color-ring);
+    outline-offset: 0;
+}
+
+.ui-input[aria-invalid="true"],
+.ui-textarea[aria-invalid="true"],
+.ui-select-control[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+}
+
+.ui-input[aria-invalid="true"]:focus-visible,
+.ui-textarea[aria-invalid="true"]:focus-visible,
+.ui-select-control[aria-invalid="true"]:focus-visible {
+    outline-color: var(--color-destructive);
+}
+
+.ui-input:disabled,
+.ui-textarea:disabled,
+.ui-select-control:disabled {
+    border-color: var(--color-disabled-border);
+    background-color: var(--color-disabled);
+    color: var(--color-disabled-foreground);
+    -webkit-text-fill-color: var(--color-disabled-foreground);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+/* Yalnız `readonly` niteliği olan alan soluk çizilir: `:read-only` dosya seçici gibi `readonly` kabul etmeyen girdileri de eşler. */
+.ui-input[readonly]:not(:disabled),
+.ui-textarea[readonly]:not(:disabled) {
+    background-color: var(--color-muted);
+}
+
+.ui-input::-webkit-search-decoration,
+.ui-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.ui-input[type="file"] {
+    padding-block: 0;
+    line-height: calc(var(--control-h) - 2 * var(--border-width));
+}
+
+.ui-input::file-selector-button {
+    height: 100%;
+    margin-inline: calc(var(--spacing) * -2.5) calc(var(--spacing) * 2.5);
+    padding-inline: calc(var(--spacing) * 2.5);
+    border: 0;
+    border-inline-end: var(--border-width) solid var(--color-input);
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+    font: inherit;
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+}
+
+/* Seçim kutusu: yerel <select> (mobilde sistem seçicisi, klavye ve ekran okuyucu tam); ok simgesi üst öğede. */
+.ui-select {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.ui-select-control {
+    appearance: none;
+    padding-inline-end: calc(var(--spacing) * 8);
+    text-overflow: ellipsis;
+}
+
+.ui-select-control[multiple] {
+    height: auto;
+    padding: calc(var(--spacing) * 1);
+}
+
+/* Çoklu seçim listesi: satırlar ve seçili durum token'lıdır (yerel liste kutusu; sistem mavisi yerine ürün vurgusu). */
+.ui-select-control[multiple] > option,
+.ui-select-control[multiple] > optgroup > option {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1.5);
+    border-radius: var(--radius-sm);
+}
+
+.ui-select-control[multiple] option:checked {
+    background: linear-gradient(var(--color-primary-soft), var(--color-primary-soft));
+    color: var(--color-primary-soft-foreground);
+}
+
+.ui-select-control:has(option[value=""]:checked) {
+    color: var(--color-muted-foreground);
+}
+
+.ui-select-control option {
+    color: var(--color-foreground);
+}
+
+.ui-select:has(.ui-select-control:disabled) .ui-select-icon {
+    color: var(--color-disabled-foreground);
+}
+
+.ui-select-icon {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: calc(var(--spacing) * 2.5);
+    translate: 0 -50%;
+    color: var(--color-muted-foreground);
+    pointer-events: none;
+}
+
+/* =========================================================================================================
+   ONAY KUTUSU · RADYO · ANAHTAR (yerel <input>, görünüm CSS'ten; JS'siz)
+   ========================================================================================================= */
+
+.ui-checkbox,
+.ui-radio {
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    width: var(--check-size);
+    height: var(--check-size);
+    margin: 0;
+    border: var(--border-width) solid var(--color-input);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-xs);
+    appearance: none;
+    vertical-align: middle;
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-checkbox { border-radius: var(--radius-xs); }
+.ui-radio { border-radius: var(--radius-full); }
+
+.ui-checkbox::before {
+    content: "";
+    width: var(--icon-xs);
+    height: var(--icon-xs);
+    background-color: var(--color-primary-foreground);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E") center / contain no-repeat;
+    scale: 0;
+    transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.ui-checkbox:indeterminate::before {
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='2.25' stroke-linecap='round'%3E%3Cpath d='M4 8h8'/%3E%3C/svg%3E");
+}
+
+.ui-checkbox:is(:checked, :indeterminate) {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+}
+
+.ui-checkbox:is(:checked, :indeterminate)::before {
+    scale: 1;
+}
+
+.ui-radio::before {
+    content: "";
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-primary);
+    scale: 0;
+    transition: scale var(--duration-fast) var(--ease-out);
+}
+
+.ui-radio:checked {
+    border-color: var(--color-primary);
+}
+
+.ui-radio:checked::before {
+    scale: 1;
+}
+
+.ui-switch {
+    --switch-w: var(--switch-width);
+    --switch-thumb: var(--icon-sm);
+    --switch-gap: var(--border-width);
+
+    position: relative;
+    flex: none;
+    width: var(--switch-w);
+    height: var(--switch-height);
+    margin: 0;
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-full);
+    background-color: var(--color-input);
+    appearance: none;
+    vertical-align: middle;
+    transition: background-color var(--duration-base) var(--ease-out);
+}
+
+.ui-switch::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-start: var(--switch-gap);
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    border-radius: var(--radius-full);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-sm);
+    translate: 0 -50%;
+    transition: translate var(--duration-base) var(--ease-out);
+}
+
+.ui-switch:checked {
+    background-color: var(--color-primary);
+}
+
+/* Kaydırma mesafesi: iç genişlik (kenarlar çıkarılmış) - topuz - iki yan boşluk. */
+.ui-switch:checked::before {
+    translate: calc(var(--dir) * (var(--switch-w) - var(--switch-thumb) - 2 * (var(--border-width) + var(--switch-gap)))) -50%;
+}
+
+.ui-checkbox[aria-invalid="true"],
+.ui-radio[aria-invalid="true"],
+.ui-switch[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+}
+
+/* Hover (yalnız fare): alanlarla aynı davranış; seçilmemiş denetimin kenarı koyulaşır, seçili olan vurgu hover tonuna geçer. */
+@media (hover: hover) {
+    .ui-checkbox:not(:checked, :indeterminate, :disabled, [aria-invalid="true"]):hover,
+    .ui-radio:not(:checked, :disabled, [aria-invalid="true"]):hover,
+    .ui-choice:hover > :is(.ui-checkbox:not(:checked, :indeterminate), .ui-radio:not(:checked)):not(:disabled, [aria-invalid="true"]) {
+        border-color: var(--color-input-hover);
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):not(:disabled):hover,
+    .ui-radio:checked:not(:disabled):hover,
+    .ui-choice:hover > :is(.ui-checkbox:is(:checked, :indeterminate), .ui-radio:checked):not(:disabled) {
+        border-color: var(--color-primary-hover);
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate):not(:disabled):hover,
+    .ui-choice:hover > .ui-checkbox:is(:checked, :indeterminate):not(:disabled) {
+        background-color: var(--color-primary-hover);
+    }
+
+    .ui-radio:checked:not(:disabled):hover::before,
+    .ui-choice:hover > .ui-radio:checked:not(:disabled)::before {
+        background-color: var(--color-primary-hover);
+    }
+
+    .ui-switch:not(:checked, :disabled):hover,
+    .ui-choice:hover > .ui-switch:not(:checked, :disabled) {
+        background-color: var(--color-input-hover);
+    }
+
+    .ui-switch:checked:not(:disabled):hover,
+    .ui-choice:hover > .ui-switch:checked:not(:disabled) {
+        background-color: var(--color-primary-hover);
+    }
+
+    .ui-input-group:not(:has(:disabled, :focus-visible, [aria-invalid="true"])):hover {
+        border-color: var(--color-input-hover);
+    }
+}
+
+.ui-checkbox:focus-visible,
+.ui-radio:focus-visible,
+.ui-switch:focus-visible {
+    outline-offset: var(--ring-offset);
+}
+
+.ui-checkbox:disabled,
+.ui-radio:disabled,
+.ui-switch:disabled {
+    opacity: var(--disabled-opacity);
+}
+
+/* Seçenek satırı: denetim + etiket (+ açıklama); etiketin tamamı tıklanabilir. */
+.ui-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    cursor: pointer;
+}
+
+.ui-choice:has(:disabled) {
+    cursor: not-allowed;
+}
+
+/* Parmakla hedef satırın tamamıdır: satır en az 44px olur; denetim ve metin üstten hizalı kalır, içerik satırda ortalanır.
+   (Etiketli denetimde görünmez `hit-area` yoktur: alt alta satırlarda komşu kutunun üstüne binerdi.) */
+@media (pointer: coarse) {
+    .ui-choice {
+        min-height: var(--hit-min);
+        padding-block: calc((var(--hit-min) - var(--text-base--line-height)) / 2);
+    }
+}
+
+/* Devre dışı seçenekte denetimle birlikte etiket ve açıklama da solar (düğme, çip, alan ile aynı opaklık). */
+.ui-choice:has(:disabled) :is(.ui-choice-label, .ui-choice-desc) {
+    color: var(--color-disabled-foreground);
+}
+
+/* 1rem kutuyu ilk metin satırıyla hizalar: (satır yüksekliği - kutu) / 2. */
+.ui-choice > :is(.ui-checkbox, .ui-radio) {
+    margin-top: calc((var(--text-base--line-height) - var(--check-size)) / 2);
+}
+
+.ui-choice > .ui-switch {
+    margin-top: calc((var(--text-base--line-height) - var(--switch-height)) / 2);
+}
+
+.ui-choice-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-choice-label {
+    color: var(--color-foreground);
+    @apply type-body;
+}
+
+.ui-choice-desc {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* =========================================================================================================
+   GİRDİ GRUBU: ön/son ek (metin, ikon, düğme) + tek çerçeve; odak halkası gruba biner
+   ========================================================================================================= */
+
+.ui-input-group {
+    --control-h: var(--control-md);
+
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: var(--control-h);
+    border: var(--border-width) solid var(--color-input);
+    border-radius: var(--radius-md);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-xs);
+    transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-input-group[data-size="sm"] { --control-h: var(--control-sm); }
+.ui-input-group[data-size="lg"] { --control-h: var(--control-lg); }
+
+.ui-input-group:has(.ui-input:focus-visible) {
+    border-color: var(--color-ring);
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: 0;
+}
+
+.ui-input-group:has([aria-invalid="true"]) {
+    border-color: var(--color-destructive);
+}
+
+.ui-input-group:has(.ui-input[aria-invalid="true"]:focus-visible) {
+    outline-color: var(--color-destructive);
+}
+
+.ui-input-group:has(.ui-input:disabled) {
+    border-color: var(--color-disabled-border);
+    background-color: var(--color-disabled);
+    color: var(--color-disabled-foreground);
+    box-shadow: none;
+}
+
+/* İçteki girdi çerçevesizdir; çerçeveyi grup çizer. */
+.ui-input-group > .ui-input {
+    /* Girdi grubun basamağını alır ve grubun kenarlığının üstüne biner: görünen denetim, tıklanan alan ve basamak (28/32/36) aynıdır. */
+    --control-h: inherit;
+
+    flex: 1;
+    height: var(--control-h);
+    margin-block: calc(-1 * var(--border-width));
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.ui-input-group > .ui-input:focus-visible {
+    outline: none;
+}
+
+/* Devre dışı zeminini ve çerçevesini grup çizer; içteki girdi kendi zeminini basmaz. */
+.ui-input-group > .ui-input:disabled {
+    background-color: transparent;
+}
+
+/* Ek satır içi (çerçevesiz) iken girdi dolgusu ekin tarafında sıfırlanır; boşluk tek yerden (ek dolgusu) gelir. */
+.ui-input-group[data-variant="inline"] > .ui-input-group-addon[data-align="start"] + .ui-input {
+    padding-inline-start: 0;
+}
+
+.ui-input-group[data-variant="inline"] > .ui-input:has(+ .ui-input-group-addon[data-align="end"]) {
+    padding-inline-end: 0;
+}
+
+.ui-input-group-addon {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    padding-inline: calc(var(--spacing) * 2.5);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+    /* Uzun ek (DE/NL) girdiyi ezmez: ek en çok yarıyı alır, fazlası "…" ile kısalır (tam metin başlıkta). */
+    flex: 0 1 auto;
+    max-width: 50%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-input-group-addon:has(.ui-button) {
+    padding-inline: calc(var(--spacing) * 0.75);
+    overflow: visible;
+}
+
+/* Eklenen düğme grubun iç yüksekliğine uyar (çerçeveyi örtmez): basamak her grup boyutunda doğru kalır. */
+.ui-input-group-addon > .ui-button {
+    --button-h: calc(var(--control-h) - 2 * var(--border-width) - var(--spacing));
+}
+
+
+/* Dolgulu ek: muted zemin + ayırıcı çizgi. */
+.ui-input-group[data-variant="filled"] .ui-input-group-addon {
+    background-color: var(--color-muted);
+}
+
+.ui-input-group[data-variant="filled"] .ui-input-group-addon[data-align="start"] {
+    border-inline-end: var(--border-width) solid var(--color-border-strong);
+    border-start-start-radius: calc(var(--radius-md) - var(--border-width));
+    border-end-start-radius: calc(var(--radius-md) - var(--border-width));
+}
+
+.ui-input-group[data-variant="filled"] .ui-input-group-addon[data-align="end"] {
+    border-inline-start: var(--border-width) solid var(--color-border-strong);
+    border-start-end-radius: calc(var(--radius-md) - var(--border-width));
+    border-end-end-radius: calc(var(--radius-md) - var(--border-width));
+}
+
+/* =========================================================================================================
+   AYRAÇ · KBD
+   ========================================================================================================= */
+
+.ui-separator {
+    flex: none;
+    width: 100%;
+    height: var(--border-width);
+    margin: 0;
+    border: 0;
+    background-color: var(--color-border);
+}
+
+.ui-separator[data-orientation="vertical"] {
+    width: var(--border-width);
+    height: auto;
+    align-self: stretch;
+}
+
+/* Etiketli ayraç: iki çizgi + ortada kısa metin ("veya"). */
+.ui-separator[data-labelled] {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    height: auto;
+    background: none;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-separator[data-labelled]::before,
+.ui-separator[data-labelled]::after {
+    content: "";
+    flex: 1;
+    height: var(--border-width);
+    background-color: var(--color-border);
+}
+
+.ui-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+    padding-inline: calc(var(--spacing) * 1.25);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-bottom-width: var(--emphasis-line);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-muted);
+    color: var(--color-muted-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+    vertical-align: middle;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.ui-kbd-group {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 0.75);
+    vertical-align: middle;
+}
+
+/* =========================================================================================================
+   AVATAR · AVATAR GRUBU
+   Boyutlar: sm 24px · md 32px · lg 40px. Görsel yüklenemezse altındaki baş harfler görünür (JS'siz).
+   ========================================================================================================= */
+
+.ui-avatar {
+    --avatar-size: var(--avatar-md);
+    --avatar-bg: var(--color-secondary);
+    --avatar-fg: var(--color-secondary-foreground);
+
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-full);
+    background-color: var(--avatar-bg);
+    color: var(--avatar-fg);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+    overflow: hidden;
+    vertical-align: middle;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.ui-avatar[data-size="sm"] { --avatar-size: var(--avatar-sm); font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+.ui-avatar[data-size="lg"] { --avatar-size: var(--avatar-lg); font-size: var(--text-base); line-height: var(--text-base--line-height); }
+.ui-avatar[data-shape="square"] { border-radius: var(--radius-md); }
+
+/* Baş harf tonları: addan türetilen sabit sıra; nötr token çiftleridir (durum renkleri anlam taşır, avatar taşımaz). */
+.ui-avatar[data-tone="1"] { --avatar-bg: var(--avatar-tone-1-bg); --avatar-fg: var(--avatar-tone-1-fg); }
+.ui-avatar[data-tone="2"] { --avatar-bg: var(--avatar-tone-2-bg); --avatar-fg: var(--avatar-tone-2-fg); }
+.ui-avatar[data-tone="3"] { --avatar-bg: var(--avatar-tone-3-bg); --avatar-fg: var(--avatar-tone-3-fg); }
+.ui-avatar[data-tone="4"] { --avatar-bg: var(--avatar-tone-4-bg); --avatar-fg: var(--avatar-tone-4-fg); }
+
+.ui-avatar-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ui-avatar-group {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+}
+
+/* Üst üste binen avatarlar: arka plan renginde halka ile ayrılır; binme payı avatar boyutuyla ölçeklenir ve baş harfler okunur kalır. */
+.ui-avatar-group > .ui-avatar {
+    box-shadow: 0 0 0 var(--ring-width) var(--color-background);
+}
+
+.ui-avatar-group > .ui-avatar + .ui-avatar {
+    margin-inline-start: calc(var(--avatar-size) * -0.125);
+}
+
+/* =========================================================================================================
+   İSKELET · DÖNDÜRÜCÜ
+   ========================================================================================================= */
+
+.ui-skeleton {
+    display: block;
+    border-radius: var(--radius-md);
+    background-color: var(--color-muted);
+    animation: var(--animate-pulse);
+}
+
+.ui-skeleton[data-shape="text"] {
+    height: calc(var(--spacing) * 3.5);
+    border-radius: var(--radius-sm);
+}
+
+.ui-skeleton[data-shape="circle"] {
+    --skeleton-size: var(--avatar-md);
+
+    width: var(--skeleton-size);
+    height: var(--skeleton-size);
+    border-radius: var(--radius-full);
+}
+
+.ui-skeleton[data-shape="circle"][data-size="sm"] { --skeleton-size: var(--avatar-sm); }
+.ui-skeleton[data-shape="circle"][data-size="lg"] { --skeleton-size: var(--avatar-lg); }
+
+.ui-skeleton-lines {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+}
+
+.ui-skeleton-lines > .ui-skeleton:last-child {
+    width: 60%;
+}
+
+.ui-spinner {
+    flex: none;
+    width: var(--icon-md);
+    height: var(--icon-md);
+    animation: var(--animate-spin);
+    vertical-align: middle;
+}
+
+.ui-spinner[data-size="sm"] { width: var(--icon-sm); height: var(--icon-sm); }
+.ui-spinner[data-size="lg"] { width: var(--icon-lg); height: var(--icon-lg); }
+
+/*
+| Azaltılmış hareket: dönme kapanır ama bekleme durumu algılanır kalmalı; döndürücü yavaş opaklık nabzına geçer (hareket yok).
+| `!important`: taban katmanındaki genel azaltma kuralını (katmansız `!important`) yalnız bu gösterge için aşar.
+*/
+@media (prefers-reduced-motion: reduce) {
+    .ui-spinner {
+        animation: var(--animate-pulse);
+        animation-duration: var(--duration-pulse) !important;
+        animation-iteration-count: infinite !important;
+    }
+}
+
+/* =========================================================================================================
+   FORM DÜZENİ: iki sütunlu alan ızgarası · alan + düğme satırı · bot koruması yer tutucusu
+   Dikey form akışı (`ui-form`) ve eylem satırı `layout.css`'tedir.
+   ========================================================================================================= */
+
+/* Alan ızgarası: dar ekranda tek sütun, sm ve üstünde iki sütun. Satırdaki alanlar üstten hizalanır: yardım/hata metni
+   olan bir alan komşusunu aşağı itmez (alanlar kendi içeriği kadar yüksektir). */
+.ui-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 4);
+    align-items: start;
+}
+
+.ui-form-grid > .ui-field {
+    align-content: start;
+}
+
+.ui-form-grid > [data-span="full"] {
+    grid-column: 1 / -1;
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Alan + düğme aynı satırda (kupon, abonelik, plan değiştirme); alt çizgileri hizalı, dar yerde alt alta. */
+.ui-inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-inline-form > .ui-field {
+    flex: 1 1 var(--col-min-md);
+}
+
+/* =========================================================================================================
+   HATA ÖZETİ (`x-ui.error-summary`): uyarı yüzeyi içinde alan bağlantıları; satırlar parmakla en az 44px
+   ========================================================================================================= */
+
+.ui-error-summary {
+    scroll-margin-top: calc(var(--header-height) + var(--safe-top) + var(--spacing) * 4);
+}
+
+.ui-error-summary-list {
+    display: grid;
+    gap: var(--spacing);
+    list-style: disc;
+    padding-inline-start: calc(var(--spacing) * 4);
+    overflow-wrap: anywhere;
+}
+
+@media (pointer: coarse) {
+    .ui-error-summary-list li:has(a) {
+        min-height: var(--hit-min);
+        align-content: center;
+    }
+
+    .ui-error-summary-list a {
+        display: inline-block;
+        padding-block: calc(var(--spacing) * 2);
+    }
+}
+
+/* =========================================================================================================
+   DOSYA YÜKLEME ve EK
+   Temel: yerel dosya girdisi. `data-enhanced` (betik) ile girdi görsel olarak gizlenir, dile uygun tetikleyici ve bırakma alanı gelir.
+   ========================================================================================================= */
+
+.ui-file-upload {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 2);
+}
+
+.ui-file-upload-trigger,
+.ui-file-upload-hint {
+    display: none;
+}
+
+.ui-file-upload[data-enhanced] .ui-file-upload-zone {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) dashed var(--color-input);
+    border-radius: var(--radius-md);
+}
+
+.ui-file-upload[data-dragging] .ui-file-upload-zone {
+    border-color: var(--color-ring);
+    background-color: var(--color-primary-soft);
+}
+
+/* Girdi odaklanabilir kalır (klavye ve ekran okuyucu); yalnız görünmez. Odak halkası tetikleyiciye yansır. */
+.ui-file-upload[data-enhanced] .ui-file-upload-input {
+    position: absolute;
+    width: var(--border-width);
+    height: var(--border-width);
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    overflow: hidden;
+}
+
+.ui-file-upload[data-enhanced] .ui-file-upload-trigger {
+    display: inline-flex;
+}
+
+.ui-file-upload[data-enhanced] .ui-file-upload-input:focus-visible + .ui-file-upload-trigger {
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: var(--ring-offset);
+}
+
+.ui-file-upload[data-enhanced] .ui-file-upload-input:disabled + .ui-file-upload-trigger {
+    opacity: var(--disabled-opacity);
+    pointer-events: none;
+}
+
+.ui-file-upload[data-enhanced] .ui-file-upload-hint {
+    display: inline;
+    min-width: 0;
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+@media (pointer: coarse) {
+    .ui-file-upload[data-enhanced] .ui-file-upload-trigger {
+        min-height: var(--hit-min);
+    }
+
+    /* Sürükle-bırak yönergesi parmakla kullanılamaz. */
+    .ui-file-upload[data-enhanced] .ui-file-upload-hint {
+        display: none;
+    }
+}
+
+.ui-file-upload-progress {
+    width: 100%;
+    height: calc(var(--spacing) * 1.5);
+    accent-color: var(--color-primary);
+}
+
+.ui-file-upload-status {
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.ui-file-upload-status[data-failed] {
+    color: var(--color-destructive-soft-foreground);
+}
+
+.ui-file-upload-status:empty {
+    position: absolute;
+}
+
+.ui-attachments {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing);
+}
+
+.ui-attachment {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+    min-height: var(--control-sm);
+}
+
+/* Alt alta ek satırları parmakla 44px olur: kaldırma düğmesinin dokunma alanı komşu satıra taşmaz. */
+@media (pointer: coarse) {
+    .ui-attachment {
+        min-height: var(--hit-min);
+    }
+}
+
+.ui-attachment-icon {
+    flex: none;
+    color: var(--color-muted-foreground);
+}
+
+.ui-attachment-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-attachment-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 calc(var(--spacing) * 2);
+    @apply type-meta;
+}
+
+.ui-attachment-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-attachment-meta {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================================================================
+   YAZIŞMA (`x-ui.message-thread`)
+   ========================================================================================================= */
+
+.ui-thread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-thread-item {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+}
+
+.ui-thread-marker {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-sm);
+    height: var(--control-sm);
+    border-radius: var(--radius-full);
+    background-color: var(--color-secondary);
+    color: var(--color-secondary-foreground);
+}
+
+.ui-thread-item[data-side="team"] .ui-thread-marker {
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+}
+
+.ui-thread-message {
+    flex: 1;
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+/* Ekibin iletisi renge ek olarak zeminle ayrılır; yazar adı ve işaret ikonu renkten bağımsız ayrımdır. */
+.ui-thread-item[data-side="team"] .ui-thread-message {
+    background-color: var(--color-muted);
+}
+
+.ui-thread-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 calc(var(--spacing) * 2);
+    margin-bottom: var(--spacing);
+}
+
+.ui-thread-author {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-thread-time {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Düz metin gövde: satır sonları korunur, uzun sözcük ve adres taşmaz. */
+.ui-thread-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    @apply type-body;
+}
+
+.ui-thread-redacted {
+    color: var(--color-muted-foreground);
+    font-style: italic;
+    @apply type-body;
+}
+
+.ui-thread-message .ui-attachments {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+/* =========================================================================================================
+   KARAKTER SAYACI ve PUANLAMA
+   ========================================================================================================= */
+
+.ui-character-count {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing);
+}
+
+.ui-character-count-text {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+/* Sınıra yaklaşınca ve dolunca sayaç rengi değişir (metin de değişir: renk tek ipucu değildir). */
+.ui-character-count-text[data-state="near"] {
+    color: var(--color-warning-soft-foreground);
+}
+
+.ui-character-count-text[data-state="over"] {
+    color: var(--color-destructive-soft-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-rating-option {
+    min-width: var(--control-lg);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (pointer: coarse) {
+    .ui-rating-option {
+        min-width: var(--hit-min);
+    }
+}
+
+.ui-rating-scale {
+    display: flex;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 3);
+    max-width: var(--panel-md);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* =========================================================================================================
+   İSKELET TARİFLERİ (`x-ui.skeleton recipe`)
+   ========================================================================================================= */
+
+.ui-skeleton-recipe {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-skeleton-recipe[data-recipe="card"] > .ui-skeleton[data-shape="rect"] {
+    height: calc(var(--spacing) * 24);
+}
+
+.ui-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-skeleton-row > .ui-skeleton-lines {
+    flex: 1;
+}
+
+/* Turnstile bileşeni yüklenene dek yer ayrılır (yükseklik 65px): sayfa kaymaz. */
+.ui-captcha {
+    /* Sağlayıcı bileşeninin yüksekliği (65px): yüklenirken yer ayrılır. */
+    --captcha-height: calc(var(--spacing) * 16 + var(--border-width));
+
+    min-height: var(--captcha-height);
+}
+
+/* Esnek boyutta widget kabı doldurur; dar ekranda (320px) taşmaz. */
+.ui-captcha :is(.cf-turnstile, [data-turnstile]) {
+    max-width: 100%;
+}
+
+/* =========================================================================================================
+   YAZI BİLGİSİ: tarih / güncelleme / okuma süresi (blog akışıyla aynı biçim)
+   ========================================================================================================= */
+
+.ui-post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing) calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-post-meta[data-size="sm"] {
+    @apply type-meta;
+}
+
+.ui-post-meta > * + *::before {
+    content: "/";
+    margin-inline-end: calc(var(--spacing) * 2);
+    color: var(--color-border-strong);
+}
+
+/* =========================================================================================================
+   BÖLÜMLÜ SEÇİM (`x-ui.segmented`) · SAYI ADIMLAYICI (`x-ui.number-stepper`) · FORM NOTU
+   ========================================================================================================= */
+
+/* Bölümlü seçim: yerel radyolar görünmez üst katmandır (odak, ok tuşları ve tıklama tarayıcıdan); görünümü etiket çizer. */
+.ui-segmented {
+    --segmented-h: var(--control-md);
+
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: calc(var(--spacing) * 0.5);
+    border: 0;
+    border-radius: var(--radius-md);
+    background-color: var(--color-muted);
+    vertical-align: middle;
+}
+
+.ui-segmented[data-size="sm"] { --segmented-h: var(--control-sm); }
+.ui-segmented[data-size="lg"] { --segmented-h: var(--control-lg); }
+
+.ui-segmented-option {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: calc(var(--segmented-h) - var(--spacing));
+    padding-inline: calc(var(--spacing) * 3);
+    border: var(--border-width) solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    cursor: pointer;
+    transition:
+        background-color var(--duration-fast) var(--ease-out),
+        color var(--duration-fast) var(--ease-out);
+}
+
+.ui-segmented-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+    appearance: none;
+}
+
+.ui-segmented-label {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-segmented-option:has(:checked) {
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-xs);
+    color: var(--color-foreground);
+}
+
+.ui-segmented-option:has(:focus-visible) {
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: var(--ring-offset);
+}
+
+.ui-segmented-option:has(:disabled) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+}
+
+@media (hover: hover) {
+    .ui-segmented-option:hover:not(:has(:checked, :disabled)) {
+        color: var(--color-foreground);
+    }
+}
+
+/* Sayı adımlayıcı: ortalı, sabit genişlikli sayı; yerel döndürme okları gizlenir (düğmeler JS ile gelir, JS'siz yazılarak girilir). */
+.ui-number-stepper {
+    width: calc(var(--spacing) * 36);
+    max-width: 100%;
+}
+
+.ui-number-stepper .ui-input {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+}
+
+.ui-number-stepper .ui-input::-webkit-inner-spin-button,
+.ui-number-stepper .ui-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Görsel (`x-ui.image`): kapsayıcıdan taşmaz, oranını korur; boyut nitelikleri düzen kaymasını önler. */
+.ui-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+/* Düğmesiz (JS'siz) uçta boş ek dolgu bırakmaz. */
+.ui-number-stepper .ui-input-group-addon:has(> .ui-button[hidden]) {
+    display: none;
+}
+
+/* =========================================================================================================
+   YAZDIRMA: yalnız zemin rengiyle çizilen denetimler ("arka plan grafikleri" kapalıyken) kâğıtta kaybolmaz
+   ========================================================================================================= */
+
+@media print {
+    :is(.ui-checkbox, .ui-radio, .ui-switch, .ui-badge, .ui-avatar, .ui-chip, .ui-progress-bar) {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

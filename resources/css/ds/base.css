@@ -1,0 +1,305 @@
+/*
+| Taban katmanı: sıfırlama, kök ölçek, odak, dokunma/kaydırma davranışı ve uygulama hissi kuralları.
+| Tailwind'in preflight'ı yüklenmez; bu dosya onun yerine geçer ve token'lara bağlıdır.
+*/
+
+@layer base {
+    /*
+     | Yatay yön çarpanı: `translateX` gibi mantıksal karşılığı olmayan yatay hareketler `calc(var(--dir) * ...)` yazar;
+     | sağdan sola yazan içerikte (`dir="rtl"`) işaret döner. Mantıksal özellikler (`inset-inline-*`, `margin-inline-*`) çarpan istemez.
+     | Seçici bilinçli olarak `[dir]` niteliğidir: derleyici `:dir()` sözde sınıfını dil listesine (`:lang()`) çevirir ve niteliği görmez.
+     */
+    :root,
+    [dir="ltr"] {
+        --dir: 1;
+    }
+
+    [dir="rtl"] {
+        --dir: -1;
+    }
+
+    /* Her öğe çizilecek alt çizgi için aynı rengi, kalınlığı ve ofseti taşır; bileşenler yalnız `text-decoration-line: underline` verir (tokens.css `--underline-*`). */
+    *,
+    ::before,
+    ::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        border: 0 solid var(--color-border);
+        text-decoration-color: var(--underline-color);
+        text-decoration-thickness: var(--underline-thickness);
+        text-underline-offset: var(--underline-offset);
+    }
+
+    /* Kök ölçek: görüntü genişliğinden bağımsız; yalnız kullanıcının tarayıcı yazı tipi tercihini izler (1rem = tercih). */
+    html {
+        color-scheme: light;
+        font-family: var(--font-sans);
+        font-size: 100%;
+        line-height: var(--text-base--line-height);
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+        tab-size: 4;
+        -webkit-tap-highlight-color: transparent;
+        scroll-padding-top: calc(var(--header-height) + var(--safe-top) + var(--spacing) * 2);
+        /* Kaydırma çubuğu yeri her zaman ayrılır: diyalog sayfayı kilitlediğinde (`overflow: hidden`) içerik yana kaymaz. */
+        scrollbar-gutter: stable;
+    }
+
+    /* Yenilemek için çekme ve yaylanma jesti yalnız kurulu uygulamada (PWA) kapanır; tarayıcı sekmesinde kullanıcı beklentisi korunur. */
+    @media (display-mode: standalone) {
+        html {
+            overscroll-behavior-y: none;
+        }
+    }
+
+    body {
+        min-height: 100dvh;
+        background: var(--color-background);
+        color: var(--color-foreground);
+        font-size: var(--text-base);
+        line-height: var(--text-base--line-height);
+        font-weight: var(--font-weight-normal);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-wrap: break-word;
+    }
+
+    /* Başlıklar: boyutu bileşen/yardımcı belirler; tarayıcı varsayılanı yoktur. */
+    h1, h2, h3, h4, h5, h6 {
+        font-size: inherit;
+        font-weight: var(--font-weight-semibold);
+        text-wrap: balance;
+    }
+
+    p, li, dd, figcaption {
+        text-wrap: pretty;
+    }
+
+    ul, ol, menu {
+        list-style: none;
+    }
+
+    a {
+        color: inherit;
+        text-decoration-line: none;
+        touch-action: manipulation;
+    }
+
+    strong, b {
+        font-weight: var(--font-weight-semibold);
+    }
+
+    small {
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+
+    img, picture, video, canvas, svg {
+        display: block;
+        max-width: 100%;
+    }
+
+    img, video {
+        height: auto;
+    }
+
+    table {
+        border-collapse: collapse;
+        border-spacing: 0;
+    }
+
+    hr {
+        border-top-width: var(--border-width);
+    }
+
+    code, kbd, samp, pre {
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+    }
+
+    /* Form öğeleri: yazı tipini devralır; alan metni 16px (iOS odak yakınlaştırmasını önler) ve her ekranda aynıdır. */
+    button, input, select, textarea, optgroup {
+        font: inherit;
+        color: inherit;
+        letter-spacing: inherit;
+        background: transparent;
+        border-radius: 0;
+    }
+
+    input, select, textarea {
+        font-size: var(--text-lg);
+        line-height: var(--text-lg--line-height);
+        letter-spacing: var(--text-lg--letter-spacing);
+    }
+
+    button, [role="button"], summary, label[for], select, input[type="checkbox"], input[type="radio"], input[type="submit"] {
+        touch-action: manipulation;
+    }
+
+    button, input[type="submit"], input[type="button"], [role="button"] {
+        cursor: pointer;
+        -webkit-appearance: button;
+        appearance: button;
+        background-color: transparent;
+    }
+
+    :disabled {
+        cursor: not-allowed;
+    }
+
+    textarea {
+        resize: vertical;
+    }
+
+    ::placeholder {
+        color: var(--color-muted-foreground);
+        opacity: 1;
+    }
+
+    summary {
+        cursor: pointer;
+        list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    [hidden]:where(:not([hidden="until-found"])) {
+        display: none !important;
+    }
+
+    /*
+     | Odak stratejisi (tek kural + istisna listesi): yalnız klavye/uzaktan kumanda odağı (`:focus-visible`) halka çizer; halka
+     | `--ring-*` token'larıyla 2px, 2px boşluklu ve siyahtır (beyaz üstünde 21:1; yüksek kontrast tercihinde 3px).
+     | İstisnalar bileşende yazılıdır ve her biri aynı halkayı başka kaba taşır: girdi grubu (halkayı grup çizer), kart bağlantısı
+     | (`::after` kartın tamamını çevreler), komut paleti (formun alt çizgisi). Zorunlu renk kipinde halka `Highlight` olur (contrast.css).
+     */
+    :focus-visible {
+        outline: var(--ring-width) solid var(--color-ring);
+        outline-offset: var(--ring-offset);
+    }
+
+    :focus:not(:focus-visible) {
+        outline: none;
+    }
+
+    /* Yazı seçimi: içerik seçilebilir; seçim dolu vurgu zeminiyle belirgin kalır. */
+    ::selection {
+        background: var(--color-primary);
+        color: var(--color-primary-foreground);
+    }
+
+    /* Kaydırıcı: ince, nötr; ölçek değişmez. */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-border-strong) transparent;
+    }
+
+    /* Belge iskeleti: gövde dikey sütundur, ana içerik boş yüksekliği doldurur (alt bilgi kısa sayfada da altta durur). */
+    .ui-document {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ui-document-main {
+        flex: 1 1 0%;
+    }
+
+    /* Atlama bağlantısı: yalnız odaklanınca görünür (klavye ve ekran okuyucu için ilk durak). */
+    .ui-skip-link {
+        position: fixed;
+        top: calc(var(--safe-top) + var(--spacing) * 2);
+        inset-inline-start: calc(var(--safe-left) + var(--spacing) * 2);
+        z-index: var(--z-skip);
+        padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+        border-radius: var(--radius-md);
+        background: var(--color-foreground);
+        color: var(--color-background);
+        font-size: var(--text-sm);
+        line-height: var(--text-sm--line-height);
+        font-weight: var(--font-weight-medium);
+        transform: translateY(-200%);
+    }
+
+    /* Güvenli alan fizikseldir: sağdan sola yazımda bağlantı sağ kenarda durur ve sağ çentik payını okur. */
+    [dir="rtl"] .ui-skip-link {
+        inset-inline-start: calc(var(--safe-right) + var(--spacing) * 2);
+    }
+
+    .ui-skip-link:focus-visible {
+        transform: none;
+    }
+
+    /* Yalnız ekran okuyucuya görünen metin. */
+    .ui-sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    /* İkon: boyut token'ı data-size ile; çizgi kalınlığı tek yerden. Renk metinden (currentColor). */
+    .ui-icon {
+        display: inline-block;
+        flex: none;
+        width: var(--icon-md);
+        height: var(--icon-md);
+        stroke-width: var(--icon-stroke);
+        vertical-align: middle;
+    }
+
+    .ui-icon[data-size="xs"] {
+        width: var(--icon-xs);
+        height: var(--icon-xs);
+    }
+
+    .ui-icon[data-size="sm"] {
+        width: var(--icon-sm);
+        height: var(--icon-sm);
+    }
+
+    .ui-icon[data-size="lg"] {
+        width: var(--icon-lg);
+        height: var(--icon-lg);
+    }
+}
+
+/*
+| Hareket: tek geçişli, kısa; azaltma tercihi olan kullanıcıda animasyon tek kareye iner ve geçişler anlık olur.
+| Bekleme göstergesi gibi anlamı hareketle taşınan bileşenler bunu kendi kuralında geçersiz kılar (`.ui-spinner`: yavaş nabız, primitives.css).
+*/
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Sayfalar arası geçiş: yalnız opacity çapraz geçişi (aşamalı iyileştirme; desteklemeyen tarayıcı atlar). */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    ::view-transition-group(root) {
+        animation-duration: var(--duration-base);
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: var(--duration-base);
+        animation-timing-function: var(--ease-out);
+    }
+}

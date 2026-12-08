@@ -1,0 +1,31 @@
+/*
+| Genel site tasarım sistemi: tek CSS girişi. Panele (Filament/Sharp/Compact) karışmaz; panel kendi temasını yükler.
+| Katman sırası: theme < base < components < utilities. Tailwind'in preflight'ı yüklenmez (base.css yerini alır).
+|
+| Yardımcı sınıflar (utilities katmanı bileşenleri ezer) otomatik taranmaz: `source(none)` kaynak taramasını kapatır, çünkü Blade/JS
+| düzyazısı ve yorumlarındaki sıradan sözcükler (container, hidden, table, static ...) yardımcı sınıf sanılıp bileşenleri ezerdi.
+| Görünümlerin gerçekten kullandığı az sayıdaki yardımcı aşağıda AÇIKÇA listelenir. Yeni bir yardımcıya ihtiyaç varsa önce bileşen
+| sınıfı düşünülür; yoksa buraya eklenir (tokens.css'teki `@utility` tanımları bu listeyle yayına girer).
+*/
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source inline("chrome hit-area press");
+
+@import "../ds/tokens.css";
+@import "../ds/fonts.css";
+@import "../ds/base.css";
+
+@import "../ds/components/primitives.css" layer(components);
+@import "../ds/components/data.css" layer(components);
+@import "../ds/components/navigation.css" layer(components);
+@import "../ds/components/overlays.css" layer(components);
+@import "../ds/components/sections-a.css" layer(components);
+@import "../ds/components/sections-b.css" layer(components);
+@import "../ds/components/content-blocks.css" layer(components);
+@import "../ds/components/layout.css" layer(components);
+@import "../ds/components/patterns.css" layer(components);
+@import "../ds/components/contrast.css" layer(components);
+@import "../ds/components/print.css" layer(components);

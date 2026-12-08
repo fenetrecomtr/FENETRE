@@ -1,0 +1,28 @@
+{
+  "comment": "Beklenen cevap biçimi: ERP lisans istemcisinin (yalnız okunarak) update/check ve update/download için uyguladığı kurallar. Bu projedeki testler yükleri bu kurallarla doğrular.",
+  "actions": {
+    "update/check": {
+      "required": ["action", "status", "key_hash", "domain", "server_time"],
+      "when_available": ["version", "sha256", "size"],
+      "max_clock_skew_seconds": 86400
+    },
+    "update/download": {
+      "required": ["action", "status", "key_hash", "domain", "server_time"],
+      "when_available": ["version", "sha256", "size", "url", "url_expires_at"],
+      "max_clock_skew_seconds": 300
+    }
+  },
+  "rules": {
+    "version_pattern": "^\\d+\\.\\d+\\.\\d+$",
+    "sha256_pattern": "^[a-f0-9]{64}$",
+    "key_hash_pattern": "^[a-f0-9]{64}$",
+    "url_requires_https_in_production": true,
+    "url_must_not_contain": ["\\\\"],
+    "url_must_not_have_userinfo": true,
+    "url_same_origin_as_server_url": true,
+    "version_must_be_newer_than_installed": true,
+    "max_package_bytes": 2147483648,
+    "status_values": ["active", "invalid", "expired", "domain_mismatch", "suspended"],
+    "forbidden_status_values": ["pending"]
+  }
+}

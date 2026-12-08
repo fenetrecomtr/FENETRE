@@ -1,0 +1,8 @@
+- dialog "Sample Title":
+  - heading "Sample Title" [level=2]
+  - paragraph: A short sample text that shows the real size and line spacing of the component.
+  - button "Close Window"
+  - text: Full Name
+  - textbox "Full Name"
+  - button "Cancel"
+  - button "Confirm"

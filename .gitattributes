@@ -1,0 +1,49 @@
+* text=auto eol=lf
+
+*.blade.php diff=html
+*.css diff=css
+*.html diff=html
+*.md diff=markdown
+*.php diff=php
+
+# Dağıtım paketine (git archive) girmeyen geliştirme/yönetim dosyaları.
+# Liste `config/ops.php` içindeki `hygiene.export_ignore` ile birebir aynıdır (tests/Architecture denetler).
+/.github export-ignore
+/.claude export-ignore
+/.cursor export-ignore
+/.agents export-ignore
+/.windsurf export-ignore
+/.devin export-ignore
+/.cascade export-ignore
+/.idea export-ignore
+/.vscode export-ignore
+/.zed export-ignore
+/.nova export-ignore
+/.codex export-ignore
+/.mcp.json export-ignore
+/boost.json export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/README.md export-ignore
+/CHANGELOG.md export-ignore
+/auth.json export-ignore
+/.env.testing.example export-ignore
+/.editorconfig export-ignore
+/.npmrc export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.styleci.yml export-ignore
+/phpunit.xml export-ignore
+/phpstan.neon export-ignore
+/pint.json export-ignore
+/playwright.config.js export-ignore
+/tests export-ignore
+/e2e export-ignore
+/deploy export-ignore
+/dist export-ignore
+/vite.config.js export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/resources/js/dev export-ignore
+*.md export-ignore
+.DS_Store export-ignore

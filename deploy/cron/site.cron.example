@@ -1,0 +1,8 @@
+# =============================================================================
+# Cron şablonu — dağıtım kullanıcısının crontab'ı ({{DEPLOY_USER}}); `crontab -e` ile eklenir.
+# Yedekleme, izleme ve temizlik görevlerinin tamamı Laravel zamanlayıcısı içindedir (routes/console.php);
+# sistem cron'u yalnız zamanlayıcıyı her dakika tetikler. Ayrı zamanlayıcı süreci YOKTUR.
+# `current` sembolik bağı dağıtımla atomik değiştiği için yol sabittir.
+# =============================================================================
+
+* * * * * cd {{ROOT}}/current && php artisan schedule:run >> /dev/null 2>&1

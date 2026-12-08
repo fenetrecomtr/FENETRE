@@ -1,0 +1,259 @@
+/*
+ * Komut paleti (Ctrl/Cmd+K) ve kenar çubuğu arama düğmesi.
+ * Renkler Filament'in gri ve birincil renk değişkenlerinden gelir; koyu tema `.dark` sınıfıyla ayrışır.
+ * Düz CSS'tir (Tailwind taramasına bağlı değildir): palet görünümü panel temasının kaynak listesinde değildir.
+ */
+
+.cmdk-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgb(0 0 0 / 0.45);
+}
+
+.cmdk {
+    position: fixed;
+    z-index: 61;
+    top: 12vh;
+    left: 50%;
+    width: min(40rem, calc(100vw - 2rem));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    max-height: 70vh;
+    background: #fff;
+    color: var(--gray-950);
+    border: 1px solid var(--gray-200);
+    box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.35);
+}
+
+.dark .cmdk {
+    background: var(--gray-900);
+    color: #fff;
+    border-color: rgb(255 255 255 / 0.12);
+}
+
+.cmdk-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.dark .cmdk-search {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.cmdk-search input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    box-shadow: none;
+}
+
+.cmdk-search input:focus {
+    outline: 0;
+    box-shadow: none;
+}
+
+.cmdk-search-icon,
+.cmdk-item-icon,
+.cmdk-trigger-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    color: var(--gray-500);
+}
+
+.cmdk-list {
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+.cmdk-loading {
+    opacity: 0.7;
+}
+
+.cmdk-group + .cmdk-group {
+    margin-top: 0.5rem;
+}
+
+.cmdk-group-title {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--gray-500);
+}
+
+.cmdk-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.5rem;
+    text-align: start;
+    font-size: 0.875rem;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+}
+
+.cmdk-item[aria-selected='true'],
+.cmdk-item:hover {
+    background: var(--gray-100);
+}
+
+.dark .cmdk-item[aria-selected='true'],
+.dark .cmdk-item:hover {
+    background: rgb(255 255 255 / 0.08);
+}
+
+.cmdk-item[aria-selected='true'] {
+    outline: 2px solid var(--gray-950);
+    outline-offset: -2px;
+}
+
+.dark .cmdk-item[aria-selected='true'] {
+    outline-color: #fff;
+}
+
+.cmdk-item-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+.cmdk-item-hint {
+    flex: none;
+    max-width: 50%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.cmdk-empty,
+.cmdk-notice,
+.cmdk-error {
+    padding: 1rem;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+.cmdk-empty-title {
+    font-weight: 600;
+    color: var(--gray-950);
+}
+
+.dark .cmdk-empty-title {
+    color: #fff;
+}
+
+.cmdk-error {
+    color: var(--danger-600);
+}
+
+.cmdk-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    padding: 0.5rem 1rem;
+    border-top: 1px solid var(--gray-200);
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.dark .cmdk-footer {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.cmdk-kbd {
+    display: inline-block;
+    padding: 0 0.375rem;
+    font-family: inherit;
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    border: 1px solid var(--gray-300);
+    color: var(--gray-600);
+    background: var(--gray-50);
+}
+
+.dark .cmdk-kbd {
+    border-color: rgb(255 255 255 / 0.2);
+    color: var(--gray-300);
+    background: rgb(255 255 255 / 0.05);
+}
+
+.cmdk-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--gray-500);
+    border: 1px solid var(--gray-200);
+    background: transparent;
+    cursor: pointer;
+}
+
+.dark .cmdk-trigger {
+    border-color: rgb(255 255 255 / 0.12);
+}
+
+.cmdk-trigger:hover {
+    background: var(--gray-50);
+}
+
+.dark .cmdk-trigger:hover {
+    background: rgb(255 255 255 / 0.05);
+}
+
+.cmdk-trigger-label {
+    flex: 1;
+    text-align: start;
+}
+
+/* Eşleşen sözcük vurgusu (sunucu `<mark>` üretir; kullanıcı metni her zaman kaçışlıdır). */
+.cmdk-item-label mark,
+.cmdk-item-hint mark {
+    color: inherit;
+    font-weight: 600;
+    background: color-mix(in srgb, var(--primary-500) 22%, transparent);
+}
+
+/* Gerçek zamanlı bağlantı durum noktası (renk + metin; renk tek başına anlam taşımaz). */
+.realtime-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.realtime-status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--gray-400);
+}
+
+.realtime-status[data-state="connected"] .realtime-status-dot {
+    background: var(--success-500);
+}
+
+.realtime-status[data-state="connecting"] .realtime-status-dot {
+    background: var(--warning-500);
+}

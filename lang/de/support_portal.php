@@ -1,0 +1,110 @@
+<?php
+
+/*
+| Genel destek portalı (talep formu, takip sayfası, memnuniyet anketi), bildirim bağları ve destek raporları.
+*/
+
+return [
+    'form' => [
+        'errors' => [
+            'reattach' => 'Ihre Dateien konnten nicht beibehalten werden. Bitte wählen Sie sie erneut aus.',
+            'rate_limited' => 'Zu viele Versuche in kurzer Zeit. Bitte versuchen Sie es später erneut.',
+            'verification_failed' => 'Die Überprüfung konnte nicht abgeschlossen werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut.',
+            'unavailable' => 'Der Support ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.',
+            'too_fast' => 'Das Formular wurde zu schnell abgesendet. Bitte warten Sie einige Sekunden und versuchen Sie es erneut.',
+        ],
+        'fields' => [
+            'licenseKey' => 'Lizenzschlüssel',
+            'attachments' => 'Anhänge',
+            'body' => 'Ihre Nachricht',
+            'consent' => 'Einwilligung',
+            'domain' => 'Domain',
+            'email' => 'E-Mail-Adresse',
+            'name' => 'Vor- und Nachname',
+            'subject' => 'Betreff',
+            'type' => 'Art der Anfrage',
+            'website' => 'Dieses Feld bitte leer lassen',
+        ],
+    ],
+    'notifications' => [
+        'system_actor' => 'System',
+    ],
+    'reports' => [
+        'agents' => [
+            'agent' => 'Mitarbeiter',
+            'csat' => 'Zufriedenheit',
+            'empty' => 'Im gewählten Zeitraum wurden keine Tickets gelöst.',
+            'first_response' => 'Ø Erstantwort',
+            'heading' => 'Team-Leistung',
+            'open_load' => 'Offene Last',
+            'reopen_rate' => 'Wiedereröffnungsquote',
+            'resolved' => 'Gelöst',
+        ],
+        'charts' => [
+            'by_category' => 'Nach Kategorie',
+            'by_channel' => 'Nach Kanal',
+            'by_queue' => 'Nach Warteschlange',
+            'by_tag' => 'Nach Tag',
+            'created' => 'Eröffnet',
+            'csat' => 'Verteilung der Zufriedenheit',
+            'rating' => ':n Sterne',
+            'resolved' => 'Gelöst',
+            'tickets' => 'Tickets',
+            'uncategorized' => 'Ohne Kategorie',
+            'volume' => 'Ticketaufkommen',
+        ],
+        'commands' => [
+            'aggregated' => ':days Tage zusammengefasst.',
+            'pruned' => ':count abgelaufene Zugriffstoken gelöscht.',
+        ],
+        'export' => [
+            'done' => 'Bericht exportiert: :count Zeilen.',
+            'failed' => ':count Zeilen konnten nicht exportiert werden.',
+        ],
+        'filters' => [
+            'all_queues' => 'Alle Warteschlangen',
+            'from' => 'Von',
+            'queue' => 'Warteschlange',
+            'until' => 'Bis',
+        ],
+        'stats' => [
+            'created' => 'Eröffnete Tickets',
+            'csat' => 'Zufriedenheitswert',
+            'csat_detail' => ':count Bewertungen',
+            'first_response' => 'Zeit bis zur ersten Antwort',
+            'median_and_p90' => 'Median :median, 90. Perzentil: :p90',
+            'median_only' => 'Median :median',
+            'no_data' => 'Keine Daten',
+            'open_now' => 'Aktuell offen',
+            'reopened' => 'Wiedereröffnet',
+            'resolution' => 'Lösungszeit',
+            'resolved' => 'Gelöste Tickets',
+            'sla_detail' => ':met von :total Tickets',
+            'sla_first' => 'SLA-Einhaltung Erstantwort',
+            'sla_resolution' => 'SLA-Einhaltung Lösung',
+        ],
+        'subheading' => 'Aufkommen, Antwort- und Lösungszeiten, SLA-Einhaltung und Kundenzufriedenheit.',
+        'table' => [
+            'all_queues' => 'Alle Warteschlangen',
+            'created' => 'Eröffnet',
+            'csat_avg' => 'Zufriedenheit',
+            'date' => 'Datum',
+            'first_response_p50' => 'Erstantwort (Median)',
+            'first_response_p90' => 'Erstantwort (90. Perzentil)',
+            'heading' => 'Tageszusammenfassung',
+            'queue' => 'Warteschlange',
+            'reopened' => 'Wiedereröffnet',
+            'resolution_p50' => 'Lösung (Median)',
+            'resolved' => 'Gelöst',
+            'sla_first' => 'SLA Erstantwort',
+            'sla_resolution' => 'SLA Lösung',
+        ],
+        'title' => 'Support-Berichte',
+    ],
+    'ticket' => [
+        'team_name' => 'Support-Team',
+        'cannot_resolve' => 'Diese Anfrage kann derzeit nicht als gelöst markiert werden.',
+        'read_only' => 'Diese Anfrage ist geschlossen; es können keine weiteren Antworten hinzugefügt werden. Bei einer neuen Frage können Sie eine neue Anfrage erstellen.',
+        'team' => 'Support-Team',
+    ],
+];

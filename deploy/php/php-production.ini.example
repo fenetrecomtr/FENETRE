@@ -1,0 +1,34 @@
+; =============================================================================
+; PHP üretim ayarları — /etc/php/8.5/fpm/conf.d/90-{{SITE}}.ini (CLI için ayrı dosya, aşağıya bakın)
+; =============================================================================
+
+expose_php = Off
+display_errors = Off
+display_startup_errors = Off
+log_errors = On
+error_reporting = E_ALL & ~E_DEPRECATED
+zend.assertions = -1
+
+memory_limit = 256M
+max_execution_time = 60
+upload_max_filesize = 64M
+post_max_size = 70M
+
+; OPcache: dosya zaman damgası denetlenmez; dağıtımda FPM reload ile sıfırlanır.
+opcache.enable = 1
+opcache.validate_timestamps = 0
+opcache.memory_consumption = 256
+opcache.interned_strings_buffer = 32
+opcache.max_accelerated_files = 20000
+; JIT, PHP 8.5 üzerinde `ops:env:check --extensions` ve duman testiyle doğrulandıktan sonra açın.
+opcache.jit = tracing
+opcache.jit_buffer_size = 64M
+
+realpath_cache_size = 4096K
+realpath_cache_ttl = 600
+
+; Süreç çalıştıran işlevler FPM'de kapalıdır. Yedekleme (mysqldump) ve PDF (Chromium) işleri kuyruk
+; işçisinde (CLI) çalışır; CLI için php.ini ayrıdır ve bu kısıt orada UYGULANMAZ.
+disable_functions = exec,passthru,shell_exec,system,proc_open,popen
+
+; Gerekli uzantılar: bcmath ctype curl dom fileinfo intl mbstring openssl pdo_mysql pcntl sodium zip gd|imagick opcache

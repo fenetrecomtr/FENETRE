@@ -1,0 +1,36 @@
+; =============================================================================
+; PHP-FPM havuzu şablonu — /etc/php/8.5/fpm/pool.d/{{SITE}}.conf
+; Yer tutucular: {{SITE}} kısa site adı, {{DEPLOY_USER}} dağıtım/çalışma kullanıcısı.
+;
+; Notlar:
+;   - Çalışma kullanıcısı kodu değiştiremez: kod dizinleri 0755, yazılabilir alan yalnız shared/storage.
+;   - pm.max_children = (kullanılabilir RAM x 0.6) / (süreç başına ~80 MB RSS). 16 GB için başlangıç 32.
+;   - Dağıtımda `systemctl reload php8.5-fpm` ile OPcache sıfırlanır (validate_timestamps=0).
+; =============================================================================
+
+[{{SITE}}]
+user = {{DEPLOY_USER}}
+group = {{DEPLOY_USER}}
+
+listen = /run/php/{{SITE}}-fpm.sock
+listen.owner = {{DEPLOY_USER}}
+listen.group = www-data
+listen.mode = 0660
+
+pm = dynamic
+pm.max_children = 32
+pm.start_servers = 8
+pm.min_spare_servers = 4
+pm.max_spare_servers = 12
+pm.max_requests = 500
+
+request_terminate_timeout = 60s
+request_slowlog_timeout = 5s
+slowlog = /var/log/php/{{SITE}}-fpm-slow.log
+
+catch_workers_output = yes
+php_admin_value[error_log] = /var/log/php/{{SITE}}-fpm-error.log
+php_admin_flag[log_errors] = on
+
+; Ortam değişkenleri sürüm dizinindeki .env (-> shared/.env) dosyasından okunur; burada sır tanımlanmaz.
+clear_env = yes

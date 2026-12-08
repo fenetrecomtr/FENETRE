@@ -1,0 +1,24 @@
+/*
+| Destek portalı: yalnız sayfa yerleşimi (öneri satırı). Kap, form, ana + yan sütun ve bot koruması tasarım sisteminin yerleşim
+| ilkellerinden (`layout.css`); yazışma, ekler, dosya yükleme, karakter sayacı ve puanlama tasarım sistemi bileşenleridir
+| (`ds/components/primitives.css`); diğer bileşenler (kart, çağrı kutusu, alan, düğme, uyarı, metin) tasarım sisteminden gelir.
+| Renk, boyut ve boşluk yalnız token'dır. Duyarlı kırılımlar yalnız yerleşimi değiştirir, yazı boyutunu asla.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Bilgi bankası önerisi: başlık + özet solda, "işe yaramadı" düğmesi sağda; dar ekranda alt alta. */
+    .support-suggestion-row {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: calc(var(--spacing) * 3);
+    }
+
+    @media (width >= theme(--breakpoint-sm)) {
+        .support-suggestion-row {
+            flex-direction: row;
+            justify-content: space-between;
+        }
+    }
+}

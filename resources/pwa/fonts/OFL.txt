@@ -1,0 +1,5 @@
+Instrument Sans (SemiBold) - SIL Open Font License, Version 1.1
+
+The font is used only to draw monogram letters on generated application icons.
+It is converted from the WOFF file shipped by the project's font pipeline; the
+glyphs are unchanged. Full license text: https://openfontlicense.org

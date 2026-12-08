@@ -1,0 +1,15 @@
+Message-ID: <reply-1@customer.example.test>
+In-Reply-To: <{{IN_REPLY_TO}}>
+References: <{{IN_REPLY_TO}}>
+Date: Thu, 3 Dec 2026 10:30:00 +0000
+From: {{FROM}}
+To: help@desk.example.net
+Subject: Re: [#{{TICKET_NO}}] Fatura sorunu
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+
+Teşekkürler, sorun çözüldü.
+
+On Thu, 3 Dec 2026 at 10:00, Support <help@desk.example.net> wrote:
+> Merhaba, kontrol ediyoruz.
+> Eski geçmiş

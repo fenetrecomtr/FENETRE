@@ -1,0 +1,362 @@
+/*
+| Sistem yüzeylerinin (hata sayfaları, statik bakım sayfası, çevrimdışı sayfa) tek stil dosyası.
+| Uygulama varlıklarından (Vite) bağımsızdır: uygulama düştüğünde Nginx de bu dosyayı sunar, hizmet çalışanı da önbelleğe alır.
+| Değerler tasarım sisteminin token'larının (resources/css/ds/tokens.css) birebir karşılığıdır; ölçek her ekranda aynıdır
+| (en büyük başlık 20px), koyu tema yoktur, yazı tipi Geist'tir (statik woff2, kendi sunucumuzdan).
+*/
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-500.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-600.woff2") format("woff2");
+}
+
+/* Yedek yazı tipi (fonts.css ile aynı): Geist yüklenene kadar Arial, Geist ölçülerine uyarlanır (düzen kayması olmaz). */
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 400;
+    src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans");
+    size-adjust: 102.5%;
+    ascent-override: 98%;
+    descent-override: 28.8%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 500;
+    src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans");
+    size-adjust: 105.3%;
+    ascent-override: 95.4%;
+    descent-override: 28%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 600;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+    size-adjust: 99.7%;
+    ascent-override: 100.8%;
+    descent-override: 29.6%;
+    line-gap-override: 0%;
+}
+
+:root {
+    color-scheme: light;
+
+    --background: #ffffff;
+    --foreground: #0f1115;
+    --muted: #f5f6f8;
+    --muted-foreground: #565c69;
+    --border: #e3e5ea;
+    --border-strong: #cfd3da;
+    --primary: #000000;
+    --primary-hover: #1f2229;
+    --primary-foreground: #ffffff;
+    --ring: #000000;
+    --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*,
+::before,
+::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    place-items: center;
+    padding: env(safe-area-inset-top, 0px) max(1rem, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(1rem, env(safe-area-inset-left, 0px));
+    background: var(--background);
+    color: var(--foreground);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-wrap: break-word;
+}
+
+main {
+    width: 100%;
+    max-width: 28rem;
+    padding-block: 2rem;
+}
+
+/* Tek hata/çevrimdışı bloğu. Birden çok dil alt alta gelirse (statik bakım sayfası) çizgiyle ayrılır. */
+.sys-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.75rem;
+    padding-block: 1.5rem;
+}
+
+.sys-page + .sys-page {
+    border-top: 1px solid var(--border);
+}
+
+.error-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.25rem;
+    padding-inline: 0.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 9999px;
+    color: var(--foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+}
+
+.error-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--muted);
+    color: var(--muted-foreground);
+}
+
+.error-icon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.sys-page h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.625rem;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+}
+
+.sys-page p {
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+.error-reference {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+}
+
+.error-reference code {
+    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    background: var(--muted);
+    color: var(--foreground);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    user-select: all;
+}
+
+.sys-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+/* Düğme: tasarım sisteminin md düğmesiyle aynı ölçü (32px); dokunma alanı görünmez hit-area ile 44px'e tamamlanır. */
+.sys-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--primary);
+    border-radius: 0.375rem;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.125rem;
+    text-decoration: none;
+    touch-action: manipulation;
+}
+
+.sys-button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+}
+
+.sys-button:hover {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+}
+
+.sys-button:active {
+    opacity: 0.72;
+}
+
+.sys-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.sys-button[data-variant="outline"] {
+    border-color: var(--border-strong);
+    background: var(--background);
+    color: var(--foreground);
+}
+
+.sys-button[data-variant="outline"]:hover {
+    background: var(--muted);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+    .sys-button {
+        transition: background-color 120ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+}
+
+/* E-posta tercih sayfası (oturumsuz, imzalı bağlantı): sola hizalı başlık, seçenek satırları ve kaydet düğmesi. */
+.sys-preferences {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.sys-preferences h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.625rem;
+    letter-spacing: -0.018em;
+}
+
+.sys-preferences p,
+.sys-choice span span {
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+}
+
+.sys-notice {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 0.375rem;
+    background: var(--muted);
+}
+
+.sys-preferences .sys-notice {
+    color: var(--foreground);
+}
+
+.sys-choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding-block: 0.75rem;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.sys-choice input {
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.125rem;
+    accent-color: var(--primary);
+}
+
+.sys-choice input:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.sys-choice strong {
+    display: block;
+    font-weight: 500;
+}
+
+.sys-form-actions {
+    padding-block: 0.5rem;
+}
+
+button.sys-button {
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.sys-preferences .sys-note {
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+}
+
+/* Yalnız ekran okuyucuya görünen metin. */
+.sys-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Çevrimdışı sayfanın marka satırı: ikon ve ad panel ayarlarından gelir. */
+.sys-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+}
+
+.sys-brand img {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 0.25rem;
+}

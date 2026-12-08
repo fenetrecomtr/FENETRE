@@ -1,0 +1,161 @@
+{
+    "contract_version": 1,
+    "envelope": {
+        "payload": "string",
+        "signature": "string"
+    },
+    "status_values": [
+        "active",
+        "invalid",
+        "expired",
+        "domain_mismatch",
+        "suspended"
+    ],
+    "errors": {
+        "malformed_json": {
+            "status": 400,
+            "retry_after": null
+        },
+        "payload_too_large": {
+            "status": 413,
+            "retry_after": null
+        },
+        "unsupported_media_type": {
+            "status": 415,
+            "retry_after": null
+        },
+        "validation_failed": {
+            "status": 422,
+            "retry_after": null
+        },
+        "method_not_allowed": {
+            "status": 405,
+            "retry_after": null
+        },
+        "rate_limited": {
+            "status": 429,
+            "retry_after": "positive"
+        },
+        "signing_unavailable": {
+            "status": 503,
+            "retry_after": "60"
+        }
+    },
+    "payloads": {
+        "activate.active": {
+            "action": "string",
+            "domain": "string",
+            "entitlements": "array",
+            "expires_at": "string",
+            "grace_ends_at": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "check.active": {
+            "action": "string",
+            "domain": "string",
+            "entitlements": "array",
+            "expires_at": "string",
+            "grace_ends_at": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "activate.invalid": {
+            "action": "string",
+            "domain": "string",
+            "entitlements": "array",
+            "expires_at": "null",
+            "grace_ends_at": "null",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "activate.domain_mismatch": {
+            "action": "string",
+            "domain": "string",
+            "entitlements": "array",
+            "expires_at": "null",
+            "grace_ends_at": "null",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "check.suspended": {
+            "action": "string",
+            "domain": "string",
+            "entitlements": "array",
+            "expires_at": "null",
+            "grace_ends_at": "null",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "module/request.active": {
+            "action": "string",
+            "domain": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "module": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string",
+            "url": "string"
+        },
+        "module/request.invalid": {
+            "action": "string",
+            "domain": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "update/check.release": {
+            "action": "string",
+            "domain": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "sha256": "string",
+            "size": "int",
+            "status": "string",
+            "version": "string"
+        },
+        "update/check.none": {
+            "action": "string",
+            "domain": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "status": "string"
+        },
+        "update/download.release": {
+            "action": "string",
+            "domain": "string",
+            "key_hash": "string",
+            "kid": "string",
+            "request_id": "string",
+            "server_time": "string",
+            "sha256": "string",
+            "size": "int",
+            "status": "string",
+            "url": "string",
+            "url_expires_at": "string",
+            "version": "string"
+        }
+    }
+}

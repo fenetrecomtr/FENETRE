@@ -1,0 +1,1 @@
+<x-ui.consent-banner cookie="demo_consent" policy-href="/cookies" title="Cookies" description="We use analytics cookies only with your permission." accept="Accept" decline="Decline" policy="Cookie Policy" />

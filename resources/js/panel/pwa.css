@@ -1,0 +1,120 @@
+/*
+ * PWA: yönetim paneline özgü uygulama hissi kuralları ve ayar sayfası parçaları.
+ * Yalnızca seçilmiş Filament sınıflarına dokunur (fi-sidebar, fi-main-ctn, fi-btn ...).
+ */
+
+/* Yükseklik: mobil tarayıcı çubukları hesaba katılır (100vh yedeği önce yazılır) */
+.fi-layout {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+/* Güvenli alan: çentikli/yuvarlak köşeli ekranlarda yan menü ve içerik taşmaz */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+    .fi-sidebar {
+        padding-top: var(--pwa-safe-top);
+        padding-bottom: var(--pwa-safe-bottom);
+        padding-left: var(--pwa-safe-left);
+    }
+
+    .fi-main-ctn {
+        padding-right: var(--pwa-safe-right);
+        padding-bottom: var(--pwa-safe-bottom);
+    }
+}
+
+/* Pencere denetimleri katmanı (masaüstü başlık çubuğu): yalnızca ayar açıkken manifest bu kipi ister */
+@media (display-mode: window-controls-overlay) {
+    .fi-sidebar-header,
+    .fi-topbar {
+        -webkit-app-region: drag;
+        app-region: drag;
+        padding-top: env(titlebar-area-y, 0px);
+        min-height: env(titlebar-area-height, 2rem);
+    }
+
+    .fi-sidebar-header a,
+    .fi-sidebar-header button,
+    .fi-topbar a,
+    .fi-topbar button,
+    .fi-topbar input {
+        -webkit-app-region: no-drag;
+        app-region: no-drag;
+    }
+}
+
+/* Ayar sayfası: Durum Kontrolü */
+.pwa-health__details {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+}
+
+.pwa-health__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: 0.875rem;
+}
+
+.pwa-health__row dt {
+    min-width: 12rem;
+    font-weight: 500;
+}
+
+.pwa-health__row dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.pwa-health__checks {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.pwa-health__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+}
+
+/* Ayar sayfası: ikon önizleme */
+.pwa-preview {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
+
+.pwa-preview__item {
+    margin: 0;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+.pwa-preview__icon {
+    display: block;
+    margin: 0 auto 0.5rem;
+    border: 1px solid rgb(0 0 0 / 0.1);
+    background: repeating-conic-gradient(#e4e4e7 0% 25%, #fff 0% 50%) 50% / 12px 12px;
+}
+
+.pwa-preview__icon--round {
+    border-radius: 50%;
+}
+
+/* Yalnızca ekran okuyucuya görünen metin (panel derlemesinde Tailwind yardımcı sınıfı yoktur) */
+.pwa-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}

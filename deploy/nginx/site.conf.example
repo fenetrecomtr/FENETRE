@@ -1,0 +1,286 @@
+# =============================================================================
+# Nginx site şablonu (üretim 443; yerel/hazırlık 1113)
+#
+# Yer tutucular (kopyalayıp doldurun; bu dosya sunucuya otomatik gitmez):
+#   {{DOMAIN}}   herkese açık alan adı           {{ROOT}}   dağıtım kökü (releases/, shared/, current)
+#   {{SITE}}     kısa site adı (soket/günlük adı) {{TLS_CERT}} / {{TLS_KEY}}  sertifika dosyaları
+#
+# Kurallar:
+#   - Belge kökü HER ZAMAN `{{ROOT}}/current/public` (sembolik bağ; dağıtımda atomik değişir).
+#     `$realpath_root` kullanılır: PHP-FPM/OPcache eski sürümün yolunu önbelleğe almaz.
+#   - HSTS'nin TEK kaynağı burasıdır: uygulamanın gönderdiği HSTS gizlenir (`fastcgi_hide_header`), Nginx kendisi yazar.
+#     Nginx `add_header` miras kuralı: bir `location` kendi `add_header` satırını tanımlarsa üst düzeydekileri MİRAS
+#     ALMAZ; bu yüzden güvenlik başlıkları bu dosyada `include`'sız tekrar edilir (statik varlık bloklarında).
+#   - Güvenlik başlıklarının geri kalanı uygulamadan gelir; burada yalnız uygulamanın yanıtlamadığı
+#     (404/50x statik) durumlar için `always` ile yedek eklenir.
+#   - 1113 (uygulama), 8113 (Reverb), 7713 (Meilisearch) dışarıya AÇILMAZ; güvenlik duvarı yalnız 22/80/443.
+# =============================================================================
+
+# Günlükte gizlilik: imzalı bağlantılar ve jetonlar günlüğe yazılmaz.
+#   - Sorgu dizesi (imza, jeton) istek adresinden de yönlendiren adresten de atılır.
+#   - Kimlik/jeton taşıyan yol öneklerinden sonrası `***` olur (isteğe bağlı dil öneki dahil).
+map $request_uri $site_request_path {
+    "~^(?<site_path_only>[^?]*)" $site_path_only;
+    default                      $request_uri;
+}
+map $site_request_path $site_log_uri {
+    "~*^(?<site_secret_prefix>/+(?:(?:en|de|fr|nl)/+)?(?:checkout|pay|billing|support|preferences|_preview|account/+unlock|status/+subscriptions|hesabim|account|konto|compte|sifre-sifirla|reset-password|passwort-zuruecksetzen|reinitialiser-mot-de-passe|wachtwoord-herstellen|e-posta-dogrula|verify-email|e-mail-bestaetigen|verifier-email|e-mail-bevestigen)/+)." "${site_secret_prefix}***";
+    default                      $site_request_path;
+}
+map $http_referer $site_referer_path {
+    "~^(?<site_referer_only>[^?#]*)" $site_referer_only;
+    default                          $http_referer;
+}
+map $site_referer_path $site_log_referer {
+    "~*^(?<site_referer_prefix>[a-z][a-z0-9+.-]*://[^/]+/+(?:(?:en|de|fr|nl)/+)?(?:checkout|pay|billing|support|preferences|_preview|account/+unlock|status/+subscriptions|hesabim|account|konto|compte|sifre-sifirla|reset-password|passwort-zuruecksetzen|reinitialiser-mot-de-passe|wachtwoord-herstellen|e-posta-dogrula|verify-email|e-mail-bestaetigen|verifier-email|e-mail-bevestigen)/+)." "${site_referer_prefix}***";
+    default                          $site_referer_path;
+}
+
+# Günlük biçimi: istek süresi ve istek kimliği (günlük korelasyonu için).
+log_format site_main '$remote_addr - $remote_user [$time_local] "$request_method $site_log_uri $server_protocol" $status $body_bytes_sent '
+                     '"$site_log_referer" "$http_user_agent" rt=$request_time urt=$upstream_response_time rid=$request_id';
+
+# Yedek güvenlik başlıkları yalnız uygulama kendi başlığını GÖNDERMEDİĞİNDE yazılır (boş değerde Nginx başlığı eklemez).
+# Aksi halde jeton taşıyan sayfaların `Referrer-Policy: no-referrer` kararı daha gevşek ikinci bir başlıkla ezilirdi.
+map $upstream_http_referrer_policy $site_referrer_fallback {
+    ''      "strict-origin-when-cross-origin";
+    default "";
+}
+map $upstream_http_x_content_type_options $site_nosniff_fallback {
+    ''      "nosniff";
+    default "";
+}
+
+# Hız sınırları (http bağlamı). Anahtar: istemci adresi. Yalnız kaba kuvvet/yük yüzeyleri sınırlanır; uygulamanın
+# kendi hız sınırlayıcıları ayrıca çalışır.
+limit_req_zone $binary_remote_addr zone=site_login:10m rate=10r/m;
+limit_req_zone $binary_remote_addr zone=site_license:10m rate=120r/m;
+limit_req_status 429;
+
+# Reverb WebSocket yükseltmesi için bağlantı eşlemesi.
+map $http_upgrade $site_connection_upgrade {
+    default upgrade;
+    ''      close;
+}
+
+# --- Tanınmayan Host ----------------------------------------------------------
+# Adı eşleşmeyen istekler (IP ile erişim, sahte Host, tanımsız alt alan adı) uygulamaya hiç ulaşmaz: HTTP'de yanıtsız
+# kapatılır, HTTPS'te TLS el sıkışması reddedilir (Nginx 1.19.4+). Ek ana makine adları aşağıdaki `server_name`
+# satırlarına VE ortamdaki `TRUSTED_HOST_ALIASES` anahtarına birlikte yazılır.
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    return 444;
+}
+
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    server_name _;
+
+    ssl_reject_handshake on;
+
+    return 444;
+}
+
+# --- HTTP -> HTTPS yönlendirmesi ---------------------------------------------
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{DOMAIN}};
+
+    # Sertifika yenileme doğrulaması (ACME) için istisna.
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+
+    location / {
+        return 301 https://{{DOMAIN}}$request_uri;
+    }
+}
+
+# --- Üretim: HTTPS (443) ------------------------------------------------------
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name {{DOMAIN}};
+
+    root {{ROOT}}/current/public;
+    index index.php;
+    charset utf-8;
+
+    access_log /var/log/nginx/{{SITE}}.access.log site_main;
+    error_log  /var/log/nginx/{{SITE}}.error.log warn;
+
+    # TLS: yalnız modern sürümler.
+    ssl_certificate     {{TLS_CERT}};
+    ssl_certificate_key {{TLS_KEY}};
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_timeout 1d;
+    ssl_session_cache   shared:site_tls:10m;
+    ssl_session_tickets off;
+
+    # Sürüm bilgisi sızdırma.
+    server_tokens off;
+
+    # Zaman aşımları ve tamponlar: yavaş istemci (slowloris) ve büyük başlık saldırılarına karşı.
+    client_header_timeout 15s;
+    client_body_timeout 30s;
+    send_timeout 30s;
+    keepalive_timeout 30s;
+    large_client_header_buffers 4 16k;
+
+    # Sıkıştırma: HTML/JSON/CSS/JS yanıtları. `gzip_static`, Vite'ın önceden sıkıştırdığı `.gz` dosyalarını doğrudan sunar.
+    # Brotli modülü kuruluysa (ngx_brotli) aşağıdaki iki satırın yorumunu kaldırın; brotli gzip'ten önceliklidir.
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_proxied any;
+    gzip_static on;
+    gzip_types text/plain text/css text/xml text/javascript application/javascript application/json application/ld+json
+               application/manifest+json application/xml application/rss+xml application/atom+xml image/svg+xml font/ttf font/otf;
+    # brotli on;
+    # brotli_types text/plain text/css text/xml text/javascript application/javascript application/json application/manifest+json application/xml image/svg+xml;
+
+    # İstek gövdesi: php.ini upload_max_filesize/post_max_size ile uyumlu.
+    client_max_body_size 70m;
+
+    # İstek kimliği uygulamaya iletilir ve yanıtta döner (günlük korelasyonu).
+    add_header X-Request-Id $request_id always;
+
+    # HSTS tek kaynak burasıdır. `preload` yalnız alan adı listeye bilinçli gönderildiyse eklenir.
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Yedek başlıklar (uygulama yanıtı üretemediğinde ya da başlığı göndermediğinde).
+    add_header X-Content-Type-Options $site_nosniff_fallback always;
+    add_header Referrer-Policy $site_referrer_fallback always;
+
+    # Uygulamanın kendi başlıklarının çift yazılmaması ve sürüm sızdırılmaması için.
+    fastcgi_hide_header X-Powered-By;
+    fastcgi_hide_header Strict-Transport-Security;
+
+    # Uygulama çöktüğünde/bakımdayken gösterilen statik sayfalar (derleme sırasında üretilir).
+    # `ops:errors:build` (deploy.sh) public/errors/503.html dosyasını her sürümde üretir; stil dosyası herkese açıktır.
+    error_page 502 503 504 /errors/503.html;
+    location = /errors/503.html {
+        internal;
+    }
+
+    # Sürüm denetimi, ortam ve gizli dosyalar asla sunulmaz.
+    location ~ /\.(?!well-known) {
+        deny all;
+        return 404;
+    }
+    location ~* \.(env|sql|gz|zst|tar|log|bak|pem|key|lock)$ {
+        return 404;
+    }
+
+    # Sayfaların Markdown ikizlerini (`/iletisim.md`) uygulama üretir; diskteki hiçbir .md dosyası sunulmaz.
+    location ~* \.md$ {
+        rewrite ^ /index.php last;
+    }
+
+    # Giriş ekranı kaba kuvvete karşı: dakikada 10 istek (kısa ani artış payı 10).
+    # Panel adresi panelden değiştirilebilir (`php artisan panel:path`): değiştirildiyse `admin` bu satırda da
+    # güncellenip Nginx yeniden yüklenir (uygulamanın kendi giriş sınırı her adreste çalışmayı sürdürür).
+    location = /admin/login {
+        limit_req zone=site_login burst=10 nodelay;
+        try_files $uri /index.php?$query_string;
+    }
+
+    # Lisans API'si (ERP istemcilerinin günlük denetimi): istemci başına dakikada 120 istek.
+    # Yol öneki `LICENSE_API_PREFIX` ile aynı olmalıdır (varsayılan `license`).
+    location ^~ /license/ {
+        limit_req zone=site_license burst=60 nodelay;
+        try_files $uri /index.php?$query_string;
+    }
+
+    # Vite derleme çıktısı: içerik özetli dosya adı taşır; bir yıl değişmez önbellek.
+    location ^~ /build/ {
+        access_log off;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        try_files $uri =404;
+    }
+
+    # Self-host yazı tipleri sürümlü dizindedir (`/fonts/geist/v1/`): içerik değişince yol değişir; bir yıl değişmez önbellek.
+    location ^~ /fonts/geist/ {
+        access_log off;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        try_files $uri =404;
+    }
+
+    # Filament/Livewire yayımlanmış varlıkları ve diğer statik dosyalar: kısa önbellek.
+    location ~* \.(?:css|js|mjs|woff2?|ttf|otf|eot|svg|png|jpe?g|gif|webp|avif|ico|webmanifest)$ {
+        access_log off;
+        add_header Cache-Control "public, max-age=86400" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        try_files $uri @app;
+    }
+
+    # Gerçek zamanlı kanal (Reverb): yalnız yerel porta vekil; 8113 dışarıya açılmaz.
+    location ^~ /app/ {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $site_connection_upgrade;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 120s;
+        proxy_pass http://127.0.0.1:8113;
+    }
+    location ^~ /apps/ {
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_pass http://127.0.0.1:8113;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location @app {
+        rewrite ^ /index.php last;
+    }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_pass unix:/run/php/{{SITE}}-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        fastcgi_param DOCUMENT_ROOT $realpath_root;
+        fastcgi_param HTTP_X_REQUEST_ID $request_id;
+        # Panel eylemleri kuyruğa bırakıldığı için 60 sn yeter; uzun işler (yedek, PDF) istek içinde ÇALIŞMAZ.
+        fastcgi_read_timeout 60s;
+        fastcgi_buffers 16 16k;
+        fastcgi_buffer_size 32k;
+    }
+
+    # Başka hiçbir .php dosyası çalıştırılmaz.
+    location ~ \.php$ {
+        return 404;
+    }
+}
+
+# --- Yerel / hazırlık: HTTP, yalnız döngü arabirimi (1113) -------------------
+# Geliştirmede uygulama `php artisan serve --port=1113` ile çalışır ve bu blok KULLANILMAZ.
+# Hazırlık sunucusunda TLS sonlandırması başka bir katmandaysa bu blok açılır; dışarıya AÇILMAZ.
+# server {
+#     listen 127.0.0.1:1113;
+#     server_name {{DOMAIN}};
+#     root {{ROOT}}/current/public;
+#     index index.php;
+#     include /etc/nginx/snippets/{{SITE}}-app-locations.conf;   # yukarıdaki location bloklarının kopyası
+# }

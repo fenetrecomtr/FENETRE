@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Filament\Resources\Support\CannedResponses\Schemas;
+
+use App\Enums\Support\CannedResponseScope;
+use App\Filament\Resources\Support\CannedResponses\CannedResponseRenderer;
+use App\Filament\Resources\Support\CannedResponses\CannedResponseResource;
+use App\Filament\Support\TranslatableForm;
+use App\Models\Support\SupportQueue;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Text;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Validation\Rules\Unique;
+
+/** Hazır yanıt formu: 5 dilli başlık/gövde, kapsam, kuyruk sınırı ve örnek veriyle canlı önizleme. */
+class CannedResponseForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make(__('support_panel.canned.content'))->schema([
+                TranslatableForm::tabs(
+                    ['title' => 'text', 'body' => 'textarea'],
+                    ['title' => __('support_panel.canned.title'), 'body' => __('support_panel.canned.body')],
+                ),
+                Text::make(__('support_panel.canned.placeholders_help', ['list' => collect(CannedResponseRenderer::PLACEHOLDERS)->map(fn (string $name): string => '{{'.$name.'}}')->implode(', ')])),
+                Text::make(fn (Get $get): string => __('support_panel.canned.preview').': '.CannedResponseRenderer::preview((string) ($get('body.'.app()->getLocale()) ?: $get('body.'.config('locales.default'))))),
+            ]),
+            Section::make(__('support_panel.sections.general'))->columns(2)->schema([
+                Select::make('scope')
+                    ->label(__('support_panel.canned.scope'))
+                    ->options(fn (): array => collect(CannedResponseScope::cases())
+                        ->filter(fn (CannedResponseScope $scope): bool => $scope === CannedResponseScope::Personal || CannedResponseResource::canManageShared())
+                        ->mapWithKeys(fn (CannedResponseScope $scope): array => [$scope->value => $scope->getLabel()])
+                        ->all())
+                    ->default(fn (): string => CannedResponseResource::canManageShared() ? CannedResponseScope::Shared->value : CannedResponseScope::Personal->value)
+                    ->disabled(fn (string $operation): bool => $operation === 'edit')
+                    ->helperText(fn (string $operation): ?string => $operation === 'edit' ? __('support_panel.canned.scope_locked') : null)
+                    ->required(),
+                TextInput::make('shortcut')
+                    ->label(__('support_panel.canned.shortcut'))
+                    ->maxLength(40)
+                    ->regex('/^[a-z0-9_-]+$/')
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
+                    ->helperText(__('support_panel.canned.shortcut_help')),
+                Select::make('queue_id')
+                    ->label(__('support_panel.canned.queue'))
+                    ->options(fn (): array => SupportQueue::query()->orderBy('sort')->get()->mapWithKeys(fn ($model): array => [$model->getKey() => $model->name])->all())
+                    ->placeholder(__('support_panel.canned.all_queues')),
+                Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true),
+            ]),
+        ]);
+    }
+}

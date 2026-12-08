@@ -1,0 +1,111 @@
+/*
+| Yazdırma katmanı (tüm genel yüzeyler): uygulama kabuğu ve geçici parçalar basılmaz, yapışkan öğeler akışa döner, kart ve satırlar
+| sayfa arasında bölünmez, kod ve anahtarlar sarar, kapalı açılır bölümlerin içeriği basılır.
+| `!important` yalnız burada ve yasal sayfanın yazdırma kurallarında, bilinçlidir: ekran `display` kurallarının her koşulda ezilmesi gerekir.
+*/
+@page {
+    margin: 16mm;
+}
+
+@media print {
+    /* Uygulama kabuğu, bantlar ve geçici katmanlar: kâğıtta işlevi yoktur. */
+    :is(
+        .ui-header,
+        .ui-footer,
+        .ui-tabbar,
+        .ui-skip-link,
+        .ui-announcement,
+        .ui-lang-suggest,
+        .ui-consent,
+        .ui-install,
+        .ui-toaster,
+        .ui-status,
+        .ui-code-copy,
+        .ui-toc,
+        .ui-app-shell-side,
+        .ui-page-header-media,
+        .ui-page-header-backdrop
+    ) {
+        display: none !important;
+    }
+
+    /* Arka plan renkleri varsayılan olarak basılmaz; durum anlamı taşıyan öğeler (rozet, durum çubuğu, uyarı) rengini korur. */
+    :is(.ui-badge, .ui-tracker-day, .ui-alert, .ui-callout, .ui-progress-bar) {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    p,
+    li {
+        orphans: 3;
+        widows: 3;
+    }
+
+    /* Dış bağlantıların adresi kâğıtta okunur. */
+    .ui-prose a[href^="http"]::after {
+        content: " (" attr(href) ")";
+        overflow-wrap: anywhere;
+    }
+
+    /* Kenar çubuğu basılmadığı için kabuk tek sütun olur: belge sol yan boşluk bırakmadan sayfayı doldurur. */
+    .ui-app-shell {
+        display: block !important;
+    }
+
+    /* Yapışkan öğe her basılı sayfada yinelenmez, içeriğin üstüne binmez. */
+    :is(
+        .ui-toc[data-sticky],
+        .ui-split > .ui-split-aside,
+        .ui-faq-split-aside,
+        .ui-section-testimonial-stack-item,
+        .ui-pricing-compare-table :is(.ui-pricing-compare-corner, .ui-pricing-compare-feature)
+    ) {
+        position: static !important;
+    }
+
+    :is(.ui-card, .ui-table-row, .ui-list-item, .ui-callout, .ui-alert, .ui-quote) {
+        break-inside: avoid;
+    }
+
+    :is(h1, h2, h3, h4) {
+        break-after: avoid;
+    }
+
+    /* Kaydırılan kutular kâğıtta kaydırılamaz: kod ve anahtarlar sarar, tablolar tümüyle basılır. */
+    .ui-code,
+    .ui-code-pre,
+    .ui-table,
+    .ui-pricing-compare-scroll,
+    .ui-case-study-strip-viewport,
+    .ui-section-screenshot-gallery-viewport {
+        max-height: none;
+        overflow: visible;
+    }
+
+    /* Yatay şeritler kâğıtta sarar: kesilen vaka durağı ya da ekran görüntüsü kalmaz. */
+    .ui-case-study-strip-track,
+    .ui-section-screenshot-gallery-track {
+        flex-wrap: wrap;
+        width: auto;
+    }
+
+    .ui-section-screenshot-gallery-item {
+        flex-basis: calc(50% - var(--spacing) * 2);
+    }
+
+    .ui-code-pre,
+    .ui-code-pre code,
+    .ui-key {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Kapalı açılır bölümlerin (SSS, içindekiler, ayrıntı) içeriği basılı belgede eksik kalmaz. */
+    details::details-content,
+    :is(.ui-collapsible, .ui-accordion-item)::details-content {
+        display: block !important;
+        content-visibility: visible !important;
+        block-size: auto !important;
+        overflow: visible !important;
+    }
+}

@@ -1,0 +1,179 @@
+<?php
+
+/*
+| Filament paket çevirisinin eksik anahtarları (paket bu dilde tamamlanmamış); Laravel'in lang/vendor mekanizmasıyla paket dosyasına eklenir.
+| Denetim: php artisan lang:check --vendor
+*/
+
+return [
+    'builder' => [
+        'reordering' => [
+            'item' => 'Blok',
+            'position' => ':label, positie :position van :count',
+            'moved' => ':label verplaatst naar positie :position van :count',
+        ],
+    ],
+    'checkbox_list' => [
+        'required_description' => 'Selecteer ten minste één optie.',
+    ],
+    'color_picker' => [
+        'panel_label' => 'Kleurkiezer',
+    ],
+    'date_time_picker' => [
+        'month_select' => [
+            'label' => 'Maand',
+        ],
+        'year_input' => [
+            'label' => 'Jaar',
+        ],
+        'hour_input' => [
+            'label' => 'Uur',
+        ],
+        'minute_input' => [
+            'label' => 'Minuut',
+        ],
+        'second_input' => [
+            'label' => 'Seconde',
+        ],
+    ],
+    'file_upload' => [
+        'placeholder' => 'Geen bestanden geüpload',
+        'actions' => [
+            'download' => [
+                'label' => 'Downloaden',
+            ],
+            'open' => [
+                'label' => 'Openen in nieuw tabblad',
+            ],
+        ],
+        'editor' => [
+            'label' => 'Afbeeldingseditor',
+        ],
+    ],
+    'key_value' => [
+        'actions' => [
+            'move_down' => [
+                'label' => 'Omlaag verplaatsen',
+            ],
+            'move_up' => [
+                'label' => 'Omhoog verplaatsen',
+            ],
+        ],
+        'columns' => [
+            'actions' => [
+                'label' => 'Acties',
+            ],
+            'reorder' => [
+                'label' => 'Herordenen',
+            ],
+        ],
+        'reordering' => [
+            'row' => 'Rij',
+            'position' => ':label, positie :position van :count',
+            'moved' => ':label verplaatst naar positie :position van :count',
+        ],
+    ],
+    'repeater' => [
+        'reordering' => [
+            'item' => 'Item',
+            'position' => ':label, positie :position van :count',
+            'moved' => ':label verplaatst naar positie :position van :count',
+        ],
+        'columns' => [
+            'actions' => [
+                'label' => 'Acties',
+            ],
+            'reorder' => [
+                'label' => 'Herordenen',
+            ],
+        ],
+    ],
+    'rich_editor' => [
+        'actions' => [
+            'close_panel' => [
+                'label' => 'Paneel sluiten',
+            ],
+            'text_color' => [
+                'modal' => [
+                    'form' => [
+                        'color' => [
+                            'options' => [
+                                'slate' => 'Leisteen',
+                                'gray' => 'Grijs',
+                                'zinc' => 'Zink',
+                                'neutral' => 'Neutraal',
+                                'stone' => 'Steen',
+                                'mauve' => 'Mauve',
+                                'olive' => 'Olijfgroen',
+                                'mist' => 'Nevel',
+                                'taupe' => 'Taupe',
+                                'red' => 'Rood',
+                                'orange' => 'Oranje',
+                                'amber' => 'Amber',
+                                'yellow' => 'Geel',
+                                'lime' => 'Limoen',
+                                'green' => 'Groen',
+                                'emerald' => 'Smaragd',
+                                'teal' => 'Groenblauw',
+                                'cyan' => 'Cyaan',
+                                'sky' => 'Hemelsblauw',
+                                'blue' => 'Blauw',
+                                'indigo' => 'Indigo',
+                                'violet' => 'Violet',
+                                'purple' => 'Paars',
+                                'fuchsia' => 'Fuchsia',
+                                'pink' => 'Roze',
+                                'rose' => 'Rozerood',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+        'custom_blocks' => [
+            'actions' => [
+                'delete' => [
+                    'label' => 'Blok verwijderen',
+                ],
+                'edit' => [
+                    'label' => 'Blok bewerken',
+                ],
+            ],
+            'no_search_results_message' => 'Geen blokken gevonden.',
+            'search_label' => 'Blokken zoeken',
+            'search_prompt' => 'Blokken zoeken',
+        ],
+        'toolbar' => [
+            'label' => 'Werkbalk van de editor',
+        ],
+    ],
+    'select' => [
+        'actions' => [
+            'clear' => [
+                'label' => 'Selectie wissen',
+            ],
+            'remove_option' => [
+                'label' => ':label verwijderen',
+            ],
+            'create_option' => [
+                'modal' => [
+                    'actions' => [
+                        'create_another' => [
+                            'label' => 'Aanmaken en nieuwe aanmaken',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+        'error_message' => 'De opties konden niet worden geladen. Probeer het opnieuw.',
+        'required_description' => 'Selecteer een optie.',
+        'search_label' => 'Zoeken',
+    ],
+    'tags_input' => [
+        'tag_added' => 'Toegevoegd: :tag',
+        'tag_removed' => 'Verwijderd: :tag',
+    ],
+    'toggle_buttons' => [
+        'required_description' => 'Selecteer ten minste één optie.',
+    ],
+];

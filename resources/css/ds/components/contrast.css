@@ -1,0 +1,251 @@
+/*
+| Yüksek kontrast (Windows "Kontrast temaları" / `forced-colors`) uyarlaması.
+| Bu kipte tarayıcı yazar renklerini sistem renklerine çevirir ve yalnız arka plan rengiyle çizilen parçalar (onay işareti,
+| anahtar topuzu, ilerleme dolgusu, sekme çizgisi, zaman çizelgesi işaretleri) kaybolur. Burada o parçalar sistem renkleriyle
+| (`Highlight`, `HighlightText`, `ButtonText`, `Canvas`...) yeniden tanımlanır; boyut, yerleşim ve ölçek HİÇ değişmez.
+| Kural: seçili/dolu durum `Highlight`, çerçeve ve pasif durum `ButtonText`, zemin `Canvas`.
+| Zorunlu renk kuralları yalnız bu dosyadadır (bileşen dosyalarında `forced-colors` bloğu yazılmaz).
+*/
+@media (forced-colors: active) {
+    /* Meşgul düğme: bu kipte yazı rengi sistemce ezilir ve metin döndürücünün altında görünür kalırdı. Düğme kendi sistem
+       renklerini verir: metin zemine karışır, döndürücü `ButtonText` ile çizilir. */
+    .ui-button:is(.is-busy, [data-loading]) {
+        forced-color-adjust: none;
+        border-color: ButtonText;
+        background: ButtonFace;
+        color: transparent;
+    }
+
+    .ui-button:is(.is-busy, [data-loading])::before {
+        border-color: ButtonText;
+        border-inline-end-color: transparent;
+    }
+
+    /* Onay kutusu ve seçenek düğmesi */
+    .ui-checkbox,
+    .ui-radio {
+        border-color: ButtonText;
+        background-color: Canvas;
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate) {
+        border-color: Highlight;
+        background-color: Highlight;
+    }
+
+    .ui-checkbox:is(:checked, :indeterminate)::before {
+        background-color: HighlightText;
+    }
+
+    .ui-radio:checked {
+        border-color: Highlight;
+    }
+
+    .ui-radio::before {
+        background-color: Highlight;
+    }
+
+    /* Anahtar: iz ve topuz ayrı sistem renginde olmalı, aksi halde topuz izin içinde kaybolur. */
+    .ui-switch {
+        border-color: ButtonText;
+        background-color: Canvas;
+    }
+
+    .ui-switch::before {
+        background-color: ButtonText;
+    }
+
+    .ui-switch:checked {
+        border-color: Highlight;
+        background-color: Highlight;
+    }
+
+    .ui-switch:checked::before {
+        background-color: HighlightText;
+    }
+
+    /* İskelet yalnız zemin rengiyle çizilir; bu kipte sınırı sönük sistem rengiyle görünür kalır. */
+    .ui-skeleton {
+        border: var(--border-width) solid GrayText;
+    }
+
+    /* Kenarlıksız yüzen yüzey ve durum noktası: sınır ve dolgu sistem metin rengindedir. */
+    .ui-tooltip-content {
+        border: var(--border-width) solid CanvasText;
+    }
+
+    .ui-badge-dot {
+        background-color: CanvasText;
+    }
+
+    /* İlerleme çubuğu: iz çerçeveli, dolgu seçili renkte. */
+    .ui-progress-bar {
+        border: var(--border-width) solid ButtonText;
+        background: Canvas;
+        color: Highlight;
+    }
+
+    .ui-progress-bar::-webkit-progress-bar {
+        background: Canvas;
+    }
+
+    .ui-progress-bar::-webkit-progress-value,
+    .ui-progress-bar::-moz-progress-bar {
+        background: Highlight;
+    }
+
+    .ui-progress-bar:indeterminate {
+        background: linear-gradient(90deg, transparent 0 30%, Highlight 30% 70%, transparent 70%) 100% 0 / 200% 100% no-repeat Canvas;
+    }
+
+    /* Azaltılmış hareket: kayan şerit yerine tam dolu, nabız atan çubuk (data.css ile aynı davranış). */
+    @media (prefers-reduced-motion: reduce) {
+        .ui-progress-bar:indeterminate {
+            background: Highlight;
+        }
+    }
+
+    /* Sekmeler: çizgi göstergesi ve hap zemini seçili renkle çizilir. */
+    .ui-tabs[data-variant="line"] > .ui-tabs-list > .ui-tabs-radio:checked + .ui-tabs-trigger::before,
+    .ui-tabs[data-variant="line"]:not(:has(> .ui-tabs-list > .ui-tabs-radio:checked)) > .ui-tabs-list > .ui-tabs-radio:first-of-type + .ui-tabs-trigger::before {
+        background: Highlight;
+    }
+
+    .ui-tabs[data-variant="pill"] > .ui-tabs-list > .ui-tabs-radio:checked + .ui-tabs-trigger,
+    .ui-tabs[data-variant="pill"]:not(:has(> .ui-tabs-list > .ui-tabs-radio:checked)) > .ui-tabs-list > .ui-tabs-radio:first-of-type + .ui-tabs-trigger {
+        outline: var(--border-width) solid Highlight;
+        outline-offset: calc(var(--border-width) * -1);
+    }
+
+    /* Zaman çizelgesi: bağlantı çizgisi ve işaretler. */
+    .ui-timeline-item:not(:last-child)::before {
+        background: ButtonText;
+    }
+
+    .ui-timeline-marker {
+        border-color: ButtonText;
+        background: Canvas;
+        color: ButtonText;
+    }
+
+    .ui-timeline-item[data-status="default"] .ui-timeline-marker {
+        background: ButtonText;
+    }
+
+    .ui-timeline-item[data-status="complete"] .ui-timeline-marker {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .ui-timeline-item[data-status="current"] .ui-timeline-marker {
+        border-color: Highlight;
+        background: Canvas;
+        color: Highlight;
+        box-shadow: none;
+    }
+
+    /*
+    | Seçili / etkin öğeler: bu kipte yalnız zemin veya yazı rengiyle gösterilen durum görünmez olur (zemin renkleri sistem renklerine
+    | çevrilir, `box-shadow` kaldırılır). Durum, içe doğru çizilen `Highlight` çerçevesiyle ayrıca belirtilir; ölçü değişmez.
+    */
+    .ui-select-option[data-active],
+    .ui-command-item[data-active],
+    .ui-nav-link[aria-current="page"],
+    .ui-nav-disclosure[data-active] > .ui-nav-link,
+    .ui-nav-menu-link[aria-current="page"],
+    .ui-mega-link[aria-current="page"],
+    .ui-mobile-link[aria-current="page"],
+    .ui-mobile-sub-link[aria-current="page"],
+    .ui-tabbar-item[data-active],
+    .ui-tabbar-item[aria-current="page"],
+    .ui-tabbar-more[data-active] > .ui-tabbar-item,
+    .ui-tabbar-sheet-link[data-active],
+    .ui-tabbar-sheet-link[aria-current="page"],
+    .ui-sidebar-link[aria-current="page"],
+    .ui-sidebar-sub-link[aria-current="page"],
+    .ui-footer-link[aria-current="page"],
+    .ui-lang-link[aria-current="true"],
+    .ui-pagination-link[aria-current="page"],
+    .ui-toc-link[aria-current="location"],
+    .ui-chip:is([aria-pressed="true"], [aria-current]:not([aria-current="false"])),
+    .ui-table-row[data-state="selected"] {
+        outline: var(--border-width) solid Highlight;
+        outline-offset: calc(var(--border-width) * -1);
+    }
+
+    /* Menü öğesi: fare ya da programatik odak yalnız zemin rengiyle gösterilir (yerel kural halkayı bastırır); `Highlight` çerçevesi çizilir. */
+    .ui-menu-item:focus:not(:focus-visible),
+    .ui-menu-item:focus-visible {
+        outline: var(--border-width) solid Highlight;
+        outline-offset: calc(var(--border-width) * -1);
+    }
+
+    /* Gün izleyici: durum rengi anlam taşır, sistem rengiyle ezilmez; çubuk sınırı görünür kalır. */
+    .ui-tracker-day {
+        forced-color-adjust: none;
+        border: var(--border-width) solid CanvasText;
+    }
+
+    /* Rozet: soft/secondary varyantları yalnız zemin rengiyle ayrışır; sınır sistem rengiyle her zaman çizilir. */
+    .ui-badge {
+        border-color: ButtonText;
+    }
+
+    /* Avatar ve bölümlü seçim: yalnız zemin rengiyle ayrışır; seçili seçenek `Highlight` çerçeve alır. */
+    .ui-avatar {
+        border: var(--border-width) solid ButtonText;
+    }
+
+    .ui-segmented-option:has(:checked) {
+        border-color: Highlight;
+    }
+
+    /* Komut paleti girdisi: odak göstergesi `box-shadow` ile çizildiği için bu kipte kaybolur; yerine odak halkası çizilir. */
+    .ui-command-form:has(.ui-command-input:focus-visible) {
+        outline: var(--ring-width) solid Highlight;
+        outline-offset: calc(var(--ring-width) * -1);
+    }
+
+    /* Section işaretleri: yalnız zemin rengiyle çizilen durak noktası, birim işareti ve dolu son adım düğümü sistem renklerine döner. */
+    .ui-case-study-strip-stop::before,
+    .ui-team-roster-unit::before {
+        background: CanvasText;
+        forced-color-adjust: none;
+    }
+
+    .ui-section-process-rail-step:last-child .ui-section-process-rail-node {
+        border-color: Highlight;
+        background: Highlight;
+        color: HighlightText;
+        forced-color-adjust: none;
+    }
+
+    /* İç gölgeyle çizilen vurgu çizgileri (öne çıkan plan, vurgulu bento hücresi) kenarlık olarak yeniden çizilir. */
+    .ui-pricing-compare-plan[data-featured] {
+        border-top: var(--emphasis-line) solid Highlight;
+    }
+
+    .ui-section-feature-bento-cell[data-tone="brand"] {
+        border-top: var(--emphasis-line) solid CanvasText;
+    }
+}
+
+/*
+| "Daha fazla kontrast" tercihi (`prefers-contrast: more`): yalnız token ezmesi; yerleşim ve ölçek değişmez. Kenarlıklar 3:1'in
+| üstüne çıkar, ikincil metin koyulaşır, alt çizgi ve durum çizgileri opaklaşır, odak halkası kalınlaşır.
+*/
+@media (prefers-contrast: more) {
+    :root {
+        --color-border: var(--neutral-500);
+        --color-border-strong: var(--neutral-600);
+        --color-input: var(--neutral-600);
+        --color-muted-foreground: var(--neutral-700);
+        --color-destructive-line: var(--color-destructive);
+        --color-success-line: var(--color-success);
+        --color-warning-line: var(--color-warning);
+        --color-info-line: var(--color-info);
+        --underline-color: currentColor;
+        --ring-width: calc(var(--border-width) * 3);
+    }
+}

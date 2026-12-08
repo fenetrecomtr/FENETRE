@@ -1,0 +1,4 @@
+/* Hesap ekranları (giriş, kayıt, parola, doğrulama): ortak pakete (`ds.css`) ek olarak yalnız bu sayfalarda yüklenir. */
+@reference "./ds.css";
+
+@import "../ds/components/auth.css" layer(components);

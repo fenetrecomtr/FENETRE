@@ -1,0 +1,95 @@
+<?php
+
+/*
+| Opdrachtenpalet van het paneel (Ctrl/Cmd+K): onderdelen, zoekresultaten, acties en consolemeldingen. Titels staan in title case; zinnen volgen de gewone Nederlandse spelling.
+*/
+
+return [
+    'title' => 'Opdrachtenpalet',
+    'placeholder' => 'Zoek records, pagina’s of acties...',
+    'results' => 'Zoekresultaten',
+    'trigger' => 'Zoeken...',
+    'realtime' => [
+        'connected' => 'Live-updates verbonden',
+        'connecting' => 'Verbinding met live-updates wordt gemaakt',
+        'unavailable' => 'Live-updates niet beschikbaar, gegevens worden regelmatig vernieuwd',
+    ],
+    'sections' => [
+        'recent' => 'Recente Records',
+        'actions' => 'Acties',
+        'navigation' => 'Navigatie',
+        'settings' => 'Instellingen',
+        'records' => 'Records',
+    ],
+    'groups' => [
+        'customer' => 'Klanten',
+        'license' => 'Licenties',
+        'installation' => 'Installaties',
+        'ticket' => 'Supporttickets',
+        'order' => 'Bestellingen',
+        'invoice' => 'Facturen',
+        'user' => 'Gebruikers',
+        'page' => 'Pagina’s',
+        'post' => 'Berichten',
+    ],
+    'types' => [
+        'customer' => 'Klant',
+        'license' => 'Licentie',
+        'installation' => 'Installatie',
+        'ticket' => 'Supportticket',
+        'order' => 'Bestelling',
+        'invoice' => 'Factuur',
+        'user' => 'Gebruiker',
+        'page' => 'Pagina',
+        'post' => 'Bericht',
+    ],
+    'actions' => [
+        'new_customer' => 'Nieuwe Klant',
+        'new_license' => 'Nieuwe Licentie',
+        'new_plan' => 'Nieuw Abonnement',
+        'new_module' => 'Nieuwe Module',
+        'new_page' => 'Nieuwe Pagina',
+        'new_post' => 'Nieuw Bericht',
+        'new_user' => 'Gebruiker Uitnodigen',
+        'shortcuts' => 'Sneltoetsen Tonen',
+        'notifications_read' => 'Alle meldingen als gelezen markeren',
+    ],
+    'keywords' => [
+        'new_customer' => 'klant toevoegen aanmaken',
+        'new_license' => 'licentie toevoegen aanmaken sleutel',
+        'new_plan' => 'abonnement plan toevoegen aanmaken pakket',
+        'new_module' => 'module toevoegen aanmaken',
+        'new_page' => 'pagina toevoegen aanmaken cms',
+        'new_post' => 'bericht blog toevoegen aanmaken',
+        'new_user' => 'gebruiker toevoegen uitnodigen beheerder',
+        'shortcuts' => 'sneltoetsen toetsenbord help',
+        'notifications_read' => 'meldingen gelezen wissen',
+    ],
+    'notices' => [
+        'rate_limited' => 'U hebt te vaak gezocht. Probeer het zo meteen opnieuw.',
+        'degraded' => 'Geavanceerd zoeken is tijdelijk niet beschikbaar; de resultaten komen uit de basiszoekfunctie.',
+        'section_error' => 'Dit onderdeel kon nu niet worden geladen.',
+    ],
+    'empty' => [
+        'title' => 'Geen resultaten gevonden',
+        'hint' => 'Controleer de spelling of probeer de voorvoegsels > acties, / pagina’s, @ klanten, # tickets, ! licenties.',
+        'too_short' => 'Typ minimaal :min tekens om te zoeken.',
+    ],
+    'hints' => [
+        'navigate' => 'navigeren',
+        'open' => 'openen',
+        'new_tab' => 'openen in nieuw tabblad',
+        'actions' => 'acties',
+        'pages' => 'pagina’s',
+        'customers' => 'klanten',
+        'tickets' => 'tickets',
+        'licenses' => 'licenties',
+    ],
+    'notifications_marked' => 'Alle meldingen zijn als gelezen gemarkeerd.',
+    'command' => [
+        'unknown_entity' => ':entity is geen geldig entiteitstype.',
+        'reindexed' => ':entity opnieuw geïndexeerd: :count records.',
+        'done' => 'Zoekindex opnieuw opgebouwd (:count records).',
+        'failed' => 'Het record met ID :id kon niet worden geïndexeerd.',
+    ],
+];

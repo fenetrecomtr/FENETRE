@@ -1,0 +1,109 @@
+/*
+| Blog sayfaları (dizin, kategori/etiket/yazar listeleri ve yazı): tasarım sistemi (ds.css) üstüne yalnız blog yerleşimi.
+| Bileşenlerin kendi görünümü ds.css'tedir; kap, sayfa gövdesi, ana + yan sütun ve yazı bilgisi tasarım sisteminin yerleşim ilkellerinden
+| (`layout.css`); bölüm bandı, bölüm başlığı, çip grubu, yazar satırı ve çizgili ayraç ortak kalıplardan (`ds/components/patterns.css`) gelir. Burada yazı gövdesi, kapak,
+| paylaşım, yazar kutusu, önceki/sonraki ve ilgili yazı ızgarası bulunur. Yalnız token (var(--...)) kullanılır; ölçek her ekranda
+| aynıdır, duyarlılık yalnız yerleşimi (sütun sayısı) değiştirir. `latest_posts` bloğu (ana sayfa vb.) yalnız ds.css'teki blog-feed
+| bileşenini kullanır ve bu dosyayı yüklemez.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Dar yerleşimde kapalı içindekiler özeti yazıya yakın durur. */
+    @media (width < theme(--breakpoint-lg)) {
+        .blog-post-split {
+            row-gap: calc(var(--spacing) * 3);
+        }
+    }
+
+    /* Okuma sütunu: gövde, kapak ve kutular aynı genişlikte hizalanır (`--container-article`); dikey ritim `ui-stack` ile gelir. */
+    .blog-post-main {
+        max-width: var(--container-article);
+    }
+
+    /* Gövdedeki bloklar (çağrı kutusu, alıntı...) sütunun ortasına değil başına oturur: metin ve bloklar tek ölçüyü, tek sol kenarı paylaşır.
+       Kap kendi okuma genişliğini ve yan boşluğunu bırakır; genişliği sütun belirler. */
+    .blog-post-body :is(.ui-container, .ui-page-body) {
+        max-width: none;
+        margin-inline: 0;
+        padding-inline: 0;
+    }
+
+    /* Gövde blokları dikey boşluğu `--section-pad` ile okur (tasarım sistemi `ui-block`); yazıda daha sıkı akar. */
+    .blog-post-body .ui-block[data-spacing] {
+        --section-pad: calc(var(--spacing) * 3);
+    }
+
+    .blog-share {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: calc(var(--spacing) * 3);
+    }
+
+    /* Yazar kutusu: avatar solda, bilgiler sağda (kart `muted` varyantıdır); uzun ad ve unvan kutuyu genişletemez. */
+    .blog-author {
+        min-width: 0;
+    }
+
+    .blog-author-inner {
+        display: flex;
+        gap: calc(var(--spacing) * 3);
+    }
+
+    .blog-author-more {
+        align-self: flex-start;
+    }
+
+    /* Önceki/sonraki yazı: iki yarım sütun kart; tek yazı varsa bulunduğu tarafa oturur, "sonraki" sağa yaslanır. */
+    .blog-post-nav {
+        display: grid;
+        gap: calc(var(--spacing) * 3);
+    }
+
+    .blog-post-nav [data-direction="next"] .ui-card-heading {
+        align-items: flex-end;
+        text-align: end;
+    }
+
+    /* ---- İlgili yazılar: kartlar eşit yüksekliktedir, satırdaki en uzun kart yüksekliği belirler. ---- */
+
+    .blog-related-grid {
+        display: grid;
+        gap: calc(var(--spacing) * 4);
+    }
+
+    .blog-related-grid > li > .ui-card {
+        height: 100%;
+    }
+
+    @media (width >= theme(--breakpoint-sm)) {
+        .blog-post-nav {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .blog-post-nav > [data-direction="next"]:only-child {
+            grid-column: 2;
+        }
+
+        /* Sütun sayısı kart sayısına uyar: boş üçüncü sütun kalmaz; tek kart okuma genişliğinde durur. */
+        .blog-related-grid[data-count="1"] {
+            grid-template-columns: minmax(0, var(--container-article));
+        }
+
+        .blog-related-grid[data-count="2"] {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .blog-related-grid[data-count="3"] {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+    }
+
+    /* Yazdırma: paylaşım, önceki/sonraki ve ilgili yazılar kâğıtta bağlantı olarak işlev görmez. */
+    @media print {
+        :is(.blog-share, .blog-post-nav, section[aria-labelledby="blog-related-title"]) {
+            display: none;
+        }
+    }
+}
