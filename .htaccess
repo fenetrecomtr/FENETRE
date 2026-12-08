@@ -1,0 +1,35 @@
+# -----------------------------------------------------------------------------
+# Kök .htaccess — paylaşımlı hosting (cPanel): proje public_html içinde durur.
+#
+# Tüm istekler `public/` klasörüne yönlendirilir; proje kökündeki hiçbir dosya
+# (.env, .git, vendor, app, storage, config...) URL ile erişilebilir olmaz.
+# `public/` içindeki kuralları `public/.htaccess` işler (ön denetleyici).
+# Yerel geliştirmede (`artisan serve`) bu dosya kullanılmaz.
+# -----------------------------------------------------------------------------
+
+# Dizin listelemeyi kapat.
+Options -Indexes
+
+# Savunma katmanı: yönlendirme çalışmasa bile hassas dosyalar sunulmaz.
+<FilesMatch "^(\.env.*|\.git.*|auth\.json|composer\.(json|lock)|package(-lock)?\.json|artisan|VERSION|.*\.md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Let's Encrypt / alan adı doğrulaması proje kökünden sunulur.
+    RewriteRule ^\.well-known/ - [L]
+
+    # `public/` yolunu doğrudan açma: tek geçerli adres kök adrestir.
+    RewriteRule ^public(/.*)?$ /$1 [R=301,L]
+
+    # Geri kalan her şeyi `public/` klasörüne ilet.
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
