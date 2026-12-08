@@ -10,6 +10,7 @@ use App\Filament\Resources\Billing\Concerns\InBillingNavigationGroup;
 use App\Filament\Resources\Billing\Concerns\IsReadOnlyResource;
 use App\Filament\Resources\Billing\Ledger\Pages\ListLedgerEntries;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\LedgerEntry;
 use BackedEnum;
 use Filament\Forms\Components\DatePicker;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class LedgerEntryResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = LedgerEntry::class;
 

@@ -7,6 +7,7 @@ use App\Filament\Resources\Comms\Templates\Pages\ListCommsTemplates;
 use App\Filament\Resources\Comms\Templates\RelationManagers\VersionsRelationManager;
 use App\Filament\Resources\Comms\Templates\Schemas\CommsTemplateForm;
 use App\Filament\Resources\Comms\Templates\Tables\CommsTemplatesTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Comms\CommsTemplate;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -23,6 +24,8 @@ use UnitEnum;
  */
 class CommsTemplateResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = CommsTemplate::class;
 
     protected static ?string $slug = 'comms/templates';

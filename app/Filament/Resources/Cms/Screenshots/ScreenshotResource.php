@@ -9,6 +9,7 @@ use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Filament\Resources\Cms\Screenshots\Pages\CreateScreenshot;
 use App\Filament\Resources\Cms\Screenshots\Pages\EditScreenshot;
 use App\Filament\Resources\Cms\Screenshots\Pages\ListScreenshots;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Screenshot;
 use App\Models\Module;
 use BackedEnum;
@@ -37,6 +38,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Ürün ekran görüntüleri (ERP, CRM, modül): görsel özgün adıyla saklanır; yazı ve alternatif metin beş dilde girilir. */
 class ScreenshotResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Screenshot::class;
 
     protected static string $labelGroup = 'screenshots';

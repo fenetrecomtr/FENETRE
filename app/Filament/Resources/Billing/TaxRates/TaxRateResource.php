@@ -6,6 +6,7 @@ use App\Filament\Resources\Billing\Concerns\InSystemNavigationGroup;
 use App\Filament\Resources\Billing\TaxRates\Pages\CreateTaxRate;
 use App\Filament\Resources\Billing\TaxRates\Pages\EditTaxRate;
 use App\Filament\Resources\Billing\TaxRates\Pages\ListTaxRates;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Support\TranslatableForm;
 use App\Models\Billing\TaxRate;
 use App\Support\Countries;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class TaxRateResource extends Resource
 {
-    use InSystemNavigationGroup;
+    use InSystemNavigationGroup, UsesReadableRouteKey;
 
     protected static ?string $model = TaxRate::class;
 

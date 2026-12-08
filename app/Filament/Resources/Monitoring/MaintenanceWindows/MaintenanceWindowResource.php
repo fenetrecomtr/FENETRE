@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Monitoring\MaintenanceWindows;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Monitoring\MaintenanceWindows\Pages\CreateMaintenanceWindow;
 use App\Filament\Resources\Monitoring\MaintenanceWindows\Pages\EditMaintenanceWindow;
 use App\Filament\Resources\Monitoring\MaintenanceWindows\Pages\ListMaintenanceWindows;
@@ -18,6 +19,8 @@ use UnitEnum;
 /** Bakım pencereleri: planlı bakım sırasında kurulumların durumu "Bakımda" olur ve uyarılar susturulabilir. */
 class MaintenanceWindowResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = MaintenanceWindow::class;
 
     protected static ?string $slug = 'maintenance-windows';

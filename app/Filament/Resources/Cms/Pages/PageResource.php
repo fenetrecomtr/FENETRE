@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Cms\Pages;
 
 use App\Enums\Cms\PageKind;
 use App\Filament\Resources\Cms\CmsResource;
+use App\Filament\Resources\Cms\Concerns\UsesSlugRouteKey;
 use App\Filament\Resources\Cms\Pages\Pages\CreatePage;
 use App\Filament\Resources\Cms\Pages\Pages\EditPage;
 use App\Filament\Resources\Cms\Pages\Pages\ListPages;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Genel site sayfaları: sistem sayfaları (silinemez), ürün sayfaları ve serbest sayfalar; dil başına yayın akışı. */
 class PageResource extends CmsResource
 {
+    use UsesSlugRouteKey;
+
     protected static ?string $model = Page::class;
 
     protected static string $labelGroup = 'pages';
@@ -38,7 +41,7 @@ class PageResource extends CmsResource
     /** Hizmet sayfaları kendi ekranında (`ServiceResource`) yönetilir; genel listeye girmez. */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('kind', '!=', PageKind::Service->value);
+        return static::withSlugRelations(parent::getEloquentQuery()->where('kind', '!=', PageKind::Service->value));
     }
 
     public static function form(Schema $schema): Schema

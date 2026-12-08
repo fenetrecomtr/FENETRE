@@ -13,6 +13,7 @@ use App\Filament\Resources\Billing\Payments\PaymentResource;
 use App\Filament\Resources\Billing\Refunds\Pages\ListRefunds;
 use App\Filament\Resources\Billing\Refunds\Pages\ViewRefund;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Refund;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -31,7 +32,7 @@ use Illuminate\Database\Eloquent\Builder;
 /** Faturalama: İadeler (salt okunur). İade, ödeme ekranındaki "İade Et" eylemiyle başlatılır. */
 class RefundResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = Refund::class;
 

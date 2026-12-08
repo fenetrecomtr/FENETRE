@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Cms\Services;
 
 use App\Enums\Cms\PageKind;
 use App\Filament\Resources\Cms\CmsResource;
+use App\Filament\Resources\Cms\Concerns\UsesSlugRouteKey;
 use App\Filament\Resources\Cms\Pages\Schemas\PageForm;
 use App\Filament\Resources\Cms\Pages\Tables\PagesTable;
 use App\Filament\Resources\Cms\RelationManagers\RevisionsRelationManager;
@@ -27,6 +28,8 @@ use UnitEnum;
  */
 class ServiceResource extends CmsResource
 {
+    use UsesSlugRouteKey;
+
     protected static ?string $model = Page::class;
 
     protected static string $labelGroup = 'services';
@@ -47,7 +50,7 @@ class ServiceResource extends CmsResource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->where('kind', PageKind::Service->value);
+        return static::withSlugRelations(parent::getEloquentQuery()->where('kind', PageKind::Service->value));
     }
 
     public static function form(Schema $schema): Schema

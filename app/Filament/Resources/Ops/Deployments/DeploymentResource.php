@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Ops\Deployments;
 
 use App\Auth\Permission;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Ops\Deployments\Pages\ListDeployments;
 use App\Models\Ops\Deployment;
 use App\Services\Ops\Deploy\DeploymentStatus;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class DeploymentResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Deployment::class;
 
     protected static ?string $slug = 'system/deployments';

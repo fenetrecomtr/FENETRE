@@ -13,6 +13,7 @@ use App\Models\Installation;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 
 beforeEach(fn () => $this->actingAs(User::factory()->owner()->create()));
@@ -93,13 +94,14 @@ it('manages contacts and installations through relation managers', function () {
     expect($customer->contacts()->count())->toBe(1)->and($customer->installations()->count())->toBe(1);
 });
 
-it('uses the public id in record URLs, never the database id', function () {
+it('uses a readable name-based key in record URLs, never the ULID', function () {
     $customer = makeCustomer();
 
     $url = CustomerResource::getUrl('edit', ['record' => $customer]);
 
-    expect($url)->toContain($customer->public_id)->and($url)->not->toEndWith('/'.$customer->id.'/edit');
+    expect($url)->toContain(Str::slug($customer->name))->and($url)->not->toContain($customer->public_id);
     $this->get($url)->assertOk();
+    $this->get(CustomerResource::getUrl('edit', ['record' => $customer->public_id]))->assertOk();
 });
 
 it('finds customers through global search attributes', function () {

@@ -6,6 +6,7 @@ use App\Filament\Resources\Activities\Pages\ListActivities;
 use App\Filament\Resources\Activities\Pages\ViewActivity;
 use App\Filament\Resources\Activities\Schemas\ActivityInfolist;
 use App\Filament\Resources\Activities\Tables\ActivitiesTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -21,6 +22,8 @@ use UnitEnum;
  */
 class ActivityResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Activity::class;
 
     protected static bool $isGloballySearchable = false;

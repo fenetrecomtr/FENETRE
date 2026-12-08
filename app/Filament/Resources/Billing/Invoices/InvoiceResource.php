@@ -8,6 +8,7 @@ use App\Filament\Resources\Billing\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Billing\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Billing\Invoices\Schemas\InvoiceInfolist;
 use App\Filament\Resources\Billing\Invoices\Tables\InvoicesTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Invoice;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class InvoiceResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = Invoice::class;
 

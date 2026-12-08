@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Cache;
  * Hizmet ağacını "Hizmetlerimiz" menü grubuna taşır: ana çatı sayfa bir öğe, alt çatı sayfalar birer öğe, onların
  * alt sayfaları da o öğenin alt öğesi olur (Filament kenar çubuğu en çok iki seviye çizer; ana çatı ayrı öğedir).
  *
- * @phpstan-type Node array{public_id: string, title: string, children: list<array{public_id: string, title: string, children: list<mixed>}>}
+ * @phpstan-type Node array{key: string, title: string, children: list<array{key: string, title: string, children: list<mixed>}>}
  */
 final class ServiceNavigation
 {
@@ -45,10 +45,10 @@ final class ServiceNavigation
         return $items;
     }
 
-    /** @param  array{public_id: string, title: string}  $node */
+    /** @param  array{key: string, title: string}  $node */
     private static function item(array $node): NavigationItem
     {
-        $url = ServiceResource::getUrl('edit', ['record' => $node['public_id']]);
+        $url = ServiceResource::getUrl('edit', ['record' => $node['key']]);
 
         return NavigationItem::make($node['title'])
             ->group(__('navigation.services'))
@@ -69,7 +69,7 @@ final class ServiceNavigation
             fn (): array => Page::query()
                 ->where('kind', PageKind::Service->value)
                 ->whereNull('parent_id')
-                ->with('translations:id,page_id,locale,title')
+                ->with('translations:id,page_id,locale,title,slug')
                 ->orderBy('sort_order')->orderBy('id')
                 ->get()
                 ->map(fn (Page $root): array => self::node($root, 1))
@@ -82,11 +82,11 @@ final class ServiceNavigation
     {
         $children = $depth >= (int) config('site.max_page_depth')
             ? []
-            : $page->children()->where('kind', PageKind::Service->value)->with('translations:id,page_id,locale,title')->get()
+            : $page->children()->where('kind', PageKind::Service->value)->with('translations:id,page_id,locale,title,slug')->get()
                 ->map(fn (Page $child): array => self::node($child, $depth + 1))
                 ->all();
 
-        return ['public_id' => $page->public_id, 'title' => self::titleOf($page), 'children' => $children];
+        return ['key' => $page->admin_route_key, 'title' => self::titleOf($page), 'children' => $children];
     }
 
     /** Panel dilindeki başlık; yoksa varsayılan dil, yoksa ilk bulunan. */

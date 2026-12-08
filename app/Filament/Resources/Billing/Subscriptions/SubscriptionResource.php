@@ -9,6 +9,7 @@ use App\Filament\Resources\Billing\Subscriptions\Pages\ListSubscriptions;
 use App\Filament\Resources\Billing\Subscriptions\Pages\ViewSubscription;
 use App\Filament\Resources\Billing\Subscriptions\Schemas\SubscriptionInfolist;
 use App\Filament\Resources\Billing\Subscriptions\Tables\SubscriptionsTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Subscription;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class SubscriptionResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = Subscription::class;
 

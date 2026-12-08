@@ -8,6 +8,7 @@ use App\Filament\Resources\Billing\Orders\Pages\ListOrders;
 use App\Filament\Resources\Billing\Orders\Pages\ViewOrder;
 use App\Filament\Resources\Billing\Orders\Schemas\OrderInfolist;
 use App\Filament\Resources\Billing\Orders\Tables\OrdersTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Order;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class OrderResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = Order::class;
 

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Cms\NotFound;
 use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\NotFound\Pages\ListNotFoundHits;
 use App\Filament\Resources\Cms\Redirects\RedirectResource;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\NotFoundHit;
 use App\Models\Cms\Redirect;
 use BackedEnum;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Gate;
 /** Bulunamayan adresler (404): en çok istenenler üstte; tek tıkla yönlendirme oluşturulur ya da kayıt temizlenir. */
 class NotFoundHitResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = NotFoundHit::class;
 
     protected static string $labelGroup = 'not_found';

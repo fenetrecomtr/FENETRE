@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Modules;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Modules\Pages\CreateModule;
 use App\Filament\Resources\Modules\Pages\EditModule;
 use App\Filament\Resources\Modules\Pages\ListModules;
@@ -26,7 +27,7 @@ use UnitEnum;
 /** Katalog: Module kayıtları ve fiyat satırları. */
 class ModuleResource extends Resource
 {
-    use SearchesTranslatedAttributes;
+    use SearchesTranslatedAttributes, UsesReadableRouteKey;
 
     protected static ?string $model = Module::class;
 

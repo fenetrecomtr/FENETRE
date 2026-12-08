@@ -9,6 +9,7 @@ use App\Filament\Resources\Cms\Authors\Pages\CreateAuthor;
 use App\Filament\Resources\Cms\Authors\Pages\EditAuthor;
 use App\Filament\Resources\Cms\Authors\Pages\ListAuthors;
 use App\Filament\Resources\Cms\CmsResource;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Author;
 use App\Models\User;
 use BackedEnum;
@@ -37,6 +38,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Blog yazarları: kamuya açık kimlik (panel kullanıcısından ayrıdır; bağ isteğe bağlıdır). */
 class AuthorResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Author::class;
 
     protected static string $labelGroup = 'authors';

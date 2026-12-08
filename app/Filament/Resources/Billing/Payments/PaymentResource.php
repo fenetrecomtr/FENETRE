@@ -8,6 +8,7 @@ use App\Filament\Resources\Billing\Payments\Pages\ListPayments;
 use App\Filament\Resources\Billing\Payments\Pages\ViewPayment;
 use App\Filament\Resources\Billing\Payments\Schemas\PaymentInfolist;
 use App\Filament\Resources\Billing\Payments\Tables\PaymentsTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Payment;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class PaymentResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = Payment::class;
 

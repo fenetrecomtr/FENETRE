@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Support\Categories;
 
 use App\Enums\Support\TicketPriority;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Categories\Pages\ManageSupportCategories;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\Concerns\TranslatedRecordData;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Talep kategorileri: en çok iki seviyeli ağaç; her kategori varsayılan kuyruk ve öncelik önerir. */
 class SupportCategoryResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportCategory::class;
 

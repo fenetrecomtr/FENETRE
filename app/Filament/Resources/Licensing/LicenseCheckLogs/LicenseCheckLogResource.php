@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licensing\LicenseCheckLogs;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\LicenseCheckLogs\Pages\ListLicenseCheckLogs;
 use App\Filament\Resources\Licensing\LicenseCheckLogs\Schemas\LicenseCheckLogInfolist;
 use App\Filament\Resources\Licensing\LicenseCheckLogs\Tables\LicenseCheckLogsTable;
@@ -17,13 +18,13 @@ use UnitEnum;
 /** Kontrol Günlüğü: lisans API çağrılarının salt-ekleme kaydı (salt okunur). */
 class LicenseCheckLogResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = LicenseCheckLog::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
     protected static ?int $navigationSort = 5;
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {

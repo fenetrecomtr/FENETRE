@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Monitoring\Monitors;
 
 use App\Enums\Monitoring\HealthState;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Monitoring\Monitors\Pages\CreateMonitor;
 use App\Filament\Resources\Monitoring\Monitors\Pages\EditMonitor;
 use App\Filament\Resources\Monitoring\Monitors\Pages\ListMonitors;
@@ -31,6 +32,8 @@ use UnitEnum;
  */
 class MonitorResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = InstallationMonitor::class;
 
     protected static ?string $slug = 'monitors';

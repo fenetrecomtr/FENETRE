@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Plans;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Plans\Pages\CreatePlan;
 use App\Filament\Resources\Plans\Pages\EditPlan;
 use App\Filament\Resources\Plans\Pages\ListPlans;
@@ -26,7 +27,7 @@ use UnitEnum;
 /** Katalog: Plan kayıtları ve fiyat satırları. */
 class PlanResource extends Resource
 {
-    use SearchesTranslatedAttributes;
+    use SearchesTranslatedAttributes, UsesReadableRouteKey;
 
     protected static ?string $model = Plan::class;
 

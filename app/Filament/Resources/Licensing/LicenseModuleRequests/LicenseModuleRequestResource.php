@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Licensing\LicenseModuleRequests;
 
 use App\Enums\Licensing\ModuleRequestStatus;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\LicenseModuleRequests\Pages\ListLicenseModuleRequests;
 use App\Filament\Resources\Licensing\LicenseModuleRequests\Schemas\LicenseModuleRequestInfolist;
 use App\Filament\Resources\Licensing\LicenseModuleRequests\Tables\LicenseModuleRequestsTable;
@@ -18,13 +19,13 @@ use UnitEnum;
 /** Modül Talepleri: ERP kurulumlarının modül satın alma talepleri; yönetici işler, silmez. */
 class LicenseModuleRequestResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = LicenseModuleRequest::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShoppingBag;
 
     protected static ?int $navigationSort = 3;
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {

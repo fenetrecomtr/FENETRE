@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Api\ApiTokens;
 
 use App\Auth\Permission;
 use App\Filament\Resources\Api\ApiTokens\Pages\ManageApiTokens;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Api\ApiRequestLog;
 use App\Models\Api\PersonalAccessToken;
 use App\Models\User;
@@ -46,6 +47,8 @@ use UnitEnum;
  */
 class ApiTokenResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = PersonalAccessToken::class;
 
     protected static ?string $slug = 'developer/api-tokens';

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\Holidays;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\Concerns\TranslatedRecordData;
 use App\Filament\Resources\Support\Holidays\Pages\ManageSupportHolidays;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Destek tatilleri: SLA hesabında çalışma saati dışı sayılan günler (yıllık tekrar ve yarım gün desteği). */
 class SupportHolidayResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportHoliday::class;
 

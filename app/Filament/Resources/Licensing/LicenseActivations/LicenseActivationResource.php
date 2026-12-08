@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licensing\LicenseActivations;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\LicenseActivations\Pages\ListLicenseActivations;
 use App\Filament\Resources\Licensing\LicenseActivations\Schemas\LicenseActivationInfolist;
 use App\Filament\Resources\Licensing\LicenseActivations\Tables\LicenseActivationsTable;
@@ -17,6 +18,8 @@ use UnitEnum;
 /** Aktivasyonlar: lisansların alan adı bağları. Salt okunur; yalnızca bağ sıfırlanabilir. */
 class LicenseActivationResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = LicenseActivation::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAlt;
@@ -24,8 +27,6 @@ class LicenseActivationResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'domain';
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {

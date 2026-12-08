@@ -6,6 +6,7 @@ use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Menus\Pages\EditMenu;
 use App\Filament\Resources\Cms\Menus\Pages\ListMenus;
 use App\Filament\Resources\Cms\Menus\RelationManagers\ItemsRelationManager;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Menu;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class MenuResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Menu::class;
 
     protected static string $labelFile = 'cms_manage';

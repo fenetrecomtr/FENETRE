@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Licensing\Licenses;
 
 use App\Enums\Licensing\ActivationStatus;
 use App\Enums\Licensing\LicenseStatus;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\Licenses\Pages\CreateLicense;
 use App\Filament\Resources\Licensing\Licenses\Pages\EditLicense;
 use App\Filament\Resources\Licensing\Licenses\Pages\ListLicenses;
@@ -30,6 +31,8 @@ use UnitEnum;
 /** Lisanslar: anahtar üretimi, durum, süre, alan adı bağları ve modül istisnaları. */
 class LicenseResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     /** Menü rozetinde "yakında dolacak" sayılan süre (gün). */
     private const EXPIRING_DAYS = 30;
 
@@ -40,8 +43,6 @@ class LicenseResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'key_hint';
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     protected static int $globalSearchResultsLimit = 8;
 

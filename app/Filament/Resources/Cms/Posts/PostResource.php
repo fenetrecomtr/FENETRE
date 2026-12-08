@@ -9,6 +9,7 @@ use App\Filament\Resources\Cms\Posts\Pages\ListPosts;
 use App\Filament\Resources\Cms\Posts\Schemas\PostForm;
 use App\Filament\Resources\Cms\Posts\Tables\PostsTable;
 use App\Filament\Resources\Cms\RelationManagers\RevisionsRelationManager;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Post;
 use BackedEnum;
 use Filament\Schemas\Schema;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Blog yazıları: kategori, etiketler, yazar, dil başına yayın/zamanlama akışı ve sürüm geçmişi. */
 class PostResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Post::class;
 
     protected static string $labelGroup = 'posts';

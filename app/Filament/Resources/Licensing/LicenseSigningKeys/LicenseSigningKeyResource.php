@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licensing\LicenseSigningKeys;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\LicenseSigningKeys\Pages\ListLicenseSigningKeys;
 use App\Filament\Resources\Licensing\LicenseSigningKeys\Schemas\LicenseSigningKeyInfolist;
 use App\Filament\Resources\Licensing\LicenseSigningKeys\Tables\LicenseSigningKeysTable;
@@ -17,6 +18,8 @@ use UnitEnum;
 /** İmza Anahtarları: yalnız Sahip. Genel anahtar ve rotasyon durumu görünür; özel anahtar hiçbir yerde yoktur. */
 class LicenseSigningKeyResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = LicenseSigningKey::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
@@ -24,8 +27,6 @@ class LicenseSigningKeyResource extends Resource
     protected static ?int $navigationSort = 90;
 
     protected static ?string $recordTitleAttribute = 'kid';
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {

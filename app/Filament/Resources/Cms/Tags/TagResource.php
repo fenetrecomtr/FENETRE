@@ -9,6 +9,7 @@ use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Tags\Pages\CreateTag;
 use App\Filament\Resources\Cms\Tags\Pages\EditTag;
 use App\Filament\Resources\Cms\Tags\Pages\ListTags;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Tag;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -25,6 +26,8 @@ use Illuminate\Database\Eloquent\Model;
 /** Blog etiketleri: dil başına ad ve adres. Etiket kalıcı silinir; yazılarla bağı kendiliğinden kalkar. */
 class TagResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Tag::class;
 
     protected static string $labelGroup = 'tags';

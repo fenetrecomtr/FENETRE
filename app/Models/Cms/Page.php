@@ -95,6 +95,31 @@ class Page extends Model implements PublishableContent
         return $this->trashed();
     }
 
+    /** Yönetim adresindeki üst/alt sayfa ayracı (bkz. `UsesSlugRouteKey`). */
+    public const ROUTE_KEY_SEPARATOR = '--';
+
+    /**
+     * Yönetim adresi anahtarı: kökten kendisine varsayılan dildeki slug'lar (`hizmetlerimiz--web-hizmetleri`).
+     * Varsayılan dilde çevirisi olmayan sayfa `p{id}` ile anılır.
+     */
+    public function getAdminRouteKeyAttribute(): string
+    {
+        return implode(self::ROUTE_KEY_SEPARATOR, array_map(
+            function (Page $page): string {
+                $translation = $page->translations->firstWhere('locale', config('locales.default'));
+
+                return $translation instanceof PageTranslation && filled($translation->slug) ? $translation->slug : 'p'.$page->getKey();
+            },
+            $this->lineage(),
+        ));
+    }
+
+    /** Adres üretiminde (ör. `PageResource::getUrl('edit', ['record' => $page])`) ULID yerine okunur anahtar kullanılır. */
+    public function getRouteKey(): string
+    {
+        return $this->admin_route_key;
+    }
+
     /** Sayfanın hiyerarşideki derinliği (kök sayfa = 1). */
     public function depth(): int
     {

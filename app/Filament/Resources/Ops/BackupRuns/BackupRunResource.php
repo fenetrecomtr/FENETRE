@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Ops\BackupRuns;
 
 use App\Auth\Permission;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Ops\BackupRuns\Pages\ListBackupRuns;
 use App\Jobs\Ops\VerifyBackupJob;
 use App\Models\Ops\BackupRun;
@@ -40,6 +41,8 @@ use UnitEnum;
  */
 class BackupRunResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     /** "Doğrula" eylemi için hız sınırı anahtarı (dakikada bir). */
     private const VERIFY_RATE_KEY = 'ops-backup-verify-manual';
 

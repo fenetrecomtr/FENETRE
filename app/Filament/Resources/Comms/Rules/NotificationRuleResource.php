@@ -9,6 +9,7 @@ use App\Enums\Comms\NotificationSeverity;
 use App\Enums\UserRole;
 use App\Filament\Resources\Comms\Rules\Pages\ListNotificationRules;
 use App\Filament\Resources\Comms\Support\EventLookup;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Comms\NotificationRule;
 use App\Models\User;
 use BackedEnum;
@@ -33,6 +34,8 @@ use UnitEnum;
  */
 class NotificationRuleResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = NotificationRule::class;
 
     protected static ?string $slug = 'comms/rules';
