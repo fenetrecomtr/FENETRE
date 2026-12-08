@@ -1,0 +1,1 @@
+var e=e=>{let t=e.closest(`.ui-captcha`)?.querySelector(`[data-captcha-error]`);t&&(t.hidden=!1)},t=t=>{let n=()=>{window.turnstile||e(t)};document.readyState===`complete`?n():window.addEventListener(`load`,n,{once:!0})};export{t as n,e as t};

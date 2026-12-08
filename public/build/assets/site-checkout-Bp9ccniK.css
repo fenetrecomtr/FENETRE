@@ -1,0 +1,2 @@
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer components{.checkout-line-label{overflow-wrap:anywhere;min-width:0}.checkout-line-period{display:block}[data-checkout-stale-body]:not([hidden]){gap:calc(var(--spacing) * 2);display:grid}}
