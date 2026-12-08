@@ -7,6 +7,7 @@ use App\Enums\Cms\SubmissionStatus;
 use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Forms\Pages\ListFormSubmissions;
 use App\Filament\Resources\Cms\Forms\Pages\ViewFormSubmission;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\FormSubmission;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class FormSubmissionResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = FormSubmission::class;
 
     protected static string $labelGroup = 'forms';

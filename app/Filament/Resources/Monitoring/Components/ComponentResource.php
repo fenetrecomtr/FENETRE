@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Monitoring\Components;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Monitoring\Components\Pages\CreateComponent;
 use App\Filament\Resources\Monitoring\Components\Pages\EditComponent;
 use App\Filament\Resources\Monitoring\Components\Pages\ListComponents;
@@ -21,6 +22,8 @@ use UnitEnum;
  */
 class ComponentResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Component::class;
 
     protected static ?string $slug = 'status-components';

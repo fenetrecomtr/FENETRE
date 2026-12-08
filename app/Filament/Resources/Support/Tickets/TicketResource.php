@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\Tickets;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Support\Tickets\Pages\ViewTicket;
 use App\Filament\Resources\Support\Tickets\Schemas\TicketInfolist;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class TicketResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Ticket::class;
 
     protected static ?string $slug = 'support/tickets';

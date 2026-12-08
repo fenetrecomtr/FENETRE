@@ -8,6 +8,7 @@ use App\Filament\Resources\Cms\Features\Pages\CreateFeatureGroup;
 use App\Filament\Resources\Cms\Features\Pages\EditFeatureGroup;
 use App\Filament\Resources\Cms\Features\Pages\ListFeatureGroups;
 use App\Filament\Resources\Cms\Features\RelationManagers\RowsRelationManager;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\FeatureGroup;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class FeatureGroupResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = FeatureGroup::class;
 
     protected static string $labelFile = 'cms_manage';

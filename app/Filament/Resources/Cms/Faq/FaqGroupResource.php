@@ -8,6 +8,7 @@ use App\Filament\Resources\Cms\Faq\Pages\CreateFaqGroup;
 use App\Filament\Resources\Cms\Faq\Pages\EditFaqGroup;
 use App\Filament\Resources\Cms\Faq\Pages\ListFaqGroups;
 use App\Filament\Resources\Cms\Faq\RelationManagers\ItemsRelationManager;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\FaqGroup;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -29,6 +30,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Sık sorulan soru grupları: bloklar ve SSS sayfası grubu anahtarıyla seçer; sorular grubun alt kayıtlarıdır. */
 class FaqGroupResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = FaqGroup::class;
 
     protected static string $labelGroup = 'faq';

@@ -6,6 +6,7 @@ use App\Filament\Resources\Comms\Messages\Pages\ListOutboundMessages;
 use App\Filament\Resources\Comms\Messages\Pages\ViewOutboundMessage;
 use App\Filament\Resources\Comms\Messages\Schemas\OutboundMessageInfolist;
 use App\Filament\Resources\Comms\Messages\Tables\OutboundMessagesTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Comms\OutboundMessage;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -22,6 +23,8 @@ use UnitEnum;
  */
 class OutboundMessageResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = OutboundMessage::class;
 
     protected static ?string $slug = 'comms/messages';

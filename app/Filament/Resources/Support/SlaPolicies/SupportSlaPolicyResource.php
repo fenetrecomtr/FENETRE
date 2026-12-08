@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\SlaPolicies;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\SlaPolicies\Pages\CreateSupportSlaPolicy;
 use App\Filament\Resources\Support\SlaPolicies\Pages\EditSupportSlaPolicy;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** SLA politikaları: önceliğe göre ilk yanıt ve çözüm hedefleri; tatiller ayrı kaynaktır. */
 class SupportSlaPolicyResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportSlaPolicy::class;
 

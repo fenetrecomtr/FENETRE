@@ -8,6 +8,7 @@ use App\Filament\Resources\Billing\Concerns\InSystemNavigationGroup;
 use App\Filament\Resources\Billing\Concerns\IsReadOnlyResource;
 use App\Filament\Resources\Billing\WebhookEvents\Pages\ListPaymentEvents;
 use App\Filament\Resources\Billing\WebhookEvents\Pages\ViewPaymentEvent;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\PaymentEvent;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -27,7 +28,7 @@ use Filament\Tables\Table;
  */
 class PaymentEventResource extends Resource
 {
-    use InSystemNavigationGroup, IsReadOnlyResource;
+    use InSystemNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = PaymentEvent::class;
 

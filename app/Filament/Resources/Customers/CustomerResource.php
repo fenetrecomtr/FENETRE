@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Customers;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Customers\Pages\CreateCustomer;
 use App\Filament\Resources\Customers\Pages\EditCustomer;
 use App\Filament\Resources\Customers\Pages\ListCustomers;
@@ -35,6 +36,8 @@ use UnitEnum;
 /** Müşteriler: kişi ve kuruluşlar, iletişim kişileri ve kurulumları. */
 class CustomerResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Customer::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;

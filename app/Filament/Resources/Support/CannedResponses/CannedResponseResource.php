@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Support\CannedResponses;
 
 use App\Auth\Permission;
 use App\Enums\Support\CannedResponseScope;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\CannedResponses\Pages\CreateCannedResponse;
 use App\Filament\Resources\Support\CannedResponses\Pages\EditCannedResponse;
 use App\Filament\Resources\Support\CannedResponses\Pages\ListCannedResponses;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  */
 class CannedResponseResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = CannedResponse::class;
 

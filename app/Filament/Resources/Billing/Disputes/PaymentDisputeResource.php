@@ -10,6 +10,7 @@ use App\Filament\Resources\Billing\Disputes\Pages\ListPaymentDisputes;
 use App\Filament\Resources\Billing\Disputes\Pages\ViewPaymentDispute;
 use App\Filament\Resources\Billing\Payments\PaymentResource;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\PaymentDispute;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 class PaymentDisputeResource extends Resource
 {
-    use InBillingNavigationGroup, IsReadOnlyResource;
+    use InBillingNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = PaymentDispute::class;
 

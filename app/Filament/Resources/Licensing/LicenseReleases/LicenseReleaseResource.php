@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licensing\LicenseReleases;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Licensing\LicenseReleases\Pages\CreateLicenseRelease;
 use App\Filament\Resources\Licensing\LicenseReleases\Pages\EditLicenseRelease;
 use App\Filament\Resources\Licensing\LicenseReleases\Pages\ListLicenseReleases;
@@ -22,6 +23,8 @@ use UnitEnum;
 /** Sürümler: ERP güncelleme paketleri (yükleme, inceleme, imzalı yayımlama, geri çekme). */
 class LicenseReleaseResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = LicenseRelease::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedArchiveBox;
@@ -29,8 +32,6 @@ class LicenseReleaseResource extends Resource
     protected static ?int $navigationSort = 4;
 
     protected static ?string $recordTitleAttribute = 'version';
-
-    protected static ?string $recordRouteKeyName = 'public_id';
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {

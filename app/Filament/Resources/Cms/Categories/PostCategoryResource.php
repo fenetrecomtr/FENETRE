@@ -9,6 +9,7 @@ use App\Filament\Resources\Cms\Categories\Pages\CreatePostCategory;
 use App\Filament\Resources\Cms\Categories\Pages\EditPostCategory;
 use App\Filament\Resources\Cms\Categories\Pages\ListPostCategories;
 use App\Filament\Resources\Cms\CmsResource;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\PostCategory;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
@@ -34,6 +35,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Blog kategorileri: dil başına ad, adres ve açıklama; bir dilde adres yoksa kategori o dilde yayımlanmaz. */
 class PostCategoryResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = PostCategory::class;
 
     protected static string $labelGroup = 'categories';

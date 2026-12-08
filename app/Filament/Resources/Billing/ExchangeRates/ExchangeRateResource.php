@@ -8,6 +8,7 @@ use App\Enums\Currency;
 use App\Filament\Resources\Billing\Concerns\InSystemNavigationGroup;
 use App\Filament\Resources\Billing\Concerns\IsReadOnlyResource;
 use App\Filament\Resources\Billing\ExchangeRates\Pages\ListExchangeRates;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\ExchangeRate;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -25,7 +26,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class ExchangeRateResource extends Resource
 {
-    use InSystemNavigationGroup, IsReadOnlyResource;
+    use InSystemNavigationGroup, IsReadOnlyResource, UsesReadableRouteKey;
 
     protected static ?string $model = ExchangeRate::class;
 

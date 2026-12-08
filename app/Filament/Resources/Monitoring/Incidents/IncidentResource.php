@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Monitoring\Incidents;
 
 use App\Enums\Monitoring\IncidentStatus;
 use App\Enums\Monitoring\StateReason;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Monitoring\Incidents\Pages\EditIncident;
 use App\Filament\Resources\Monitoring\Incidents\Pages\ListIncidents;
 use App\Filament\Resources\Monitoring\Incidents\Pages\ViewIncident;
@@ -25,6 +26,8 @@ use UnitEnum;
  */
 class IncidentResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = MonitoringIncident::class;
 
     protected static ?string $slug = 'incidents';

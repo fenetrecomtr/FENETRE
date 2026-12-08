@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\Tags;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\Tags\Pages\ManageSupportTags;
 use App\Models\Support\SupportTag;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Talep etiketleri: serbest, küçük harfe normalize edilen anahtar sözcükler. */
 class SupportTagResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportTag::class;
 

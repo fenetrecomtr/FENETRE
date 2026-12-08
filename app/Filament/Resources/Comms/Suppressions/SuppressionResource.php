@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Comms\Suppressions;
 use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\SuppressionReason;
 use App\Filament\Resources\Comms\Suppressions\Pages\ManageSuppressions;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Comms\Suppression;
 use App\Models\User;
 use App\Services\Comms\Address;
@@ -40,6 +41,8 @@ use UnitEnum;
  */
 class SuppressionResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Suppression::class;
 
     protected static ?string $slug = 'comms/suppressions';

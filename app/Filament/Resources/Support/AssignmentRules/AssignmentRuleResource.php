@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\AssignmentRules;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\AssignmentRules\Pages\CreateAssignmentRule;
 use App\Filament\Resources\Support\AssignmentRules\Pages\EditAssignmentRule;
 use App\Filament\Resources\Support\AssignmentRules\Pages\ListAssignmentRules;
@@ -22,7 +23,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Atama kuralları: yeni veya yanıtlanan taleplere koşul/eylem listesiyle sıralı, kod çalıştırmayan kurallar uygular. */
 class AssignmentRuleResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = AssignmentRule::class;
 

@@ -9,6 +9,7 @@ use App\Filament\Resources\Billing\Coupons\Pages\ListCoupons;
 use App\Filament\Resources\Billing\Coupons\RelationManagers\RedemptionsRelationManager;
 use App\Filament\Resources\Billing\Coupons\Schemas\CouponForm;
 use App\Filament\Resources\Billing\Coupons\Tables\CouponsTable;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Billing\Coupon;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -19,7 +20,7 @@ use Filament\Tables\Table;
 /** Faturalama: Kuponlar. Kullanılmış kupon silinemez (kullanım kaydı korunur); pasife alınır. */
 class CouponResource extends Resource
 {
-    use InBillingNavigationGroup;
+    use InBillingNavigationGroup, UsesReadableRouteKey;
 
     protected static ?string $model = Coupon::class;
 

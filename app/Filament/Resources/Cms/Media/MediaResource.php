@@ -6,6 +6,7 @@ use App\Auth\Permission;
 use App\Filament\Forms\Cms\MediaPicker;
 use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Media\Pages\ListMedia;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -29,6 +30,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  */
 class MediaResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Media::class;
 
     protected static string $labelGroup = 'media';

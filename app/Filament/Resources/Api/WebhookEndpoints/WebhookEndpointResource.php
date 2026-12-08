@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Api\WebhookEndpoints;
 use App\Auth\Permission;
 use App\Filament\Resources\Api\ApiTokens\ApiTokenResource;
 use App\Filament\Resources\Api\WebhookEndpoints\Pages\ManageWebhookEndpoints;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Api\WebhookEndpoint;
 use App\Services\Webhooks\UnsafeWebhookUrl;
 use App\Services\Webhooks\WebhookDispatcher;
@@ -44,6 +45,8 @@ use UnitEnum;
  */
 class WebhookEndpointResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = WebhookEndpoint::class;
 
     protected static ?string $slug = 'developer/webhooks';

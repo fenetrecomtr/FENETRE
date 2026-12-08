@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Support\BlockedSenders;
 
 use App\Enums\Support\BlockedSenderType;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\BlockedSenders\Pages\ManageBlockedSenders;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Models\Support\BlockedSender;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Engelli göndericiler: e-posta, alan adı veya IP; engellenen kaynaktan talep açılmaz. */
 class BlockedSenderResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = BlockedSender::class;
 

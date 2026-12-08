@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Api\WebhookDeliveries;
 
 use App\Auth\Permission;
 use App\Filament\Resources\Api\WebhookDeliveries\Pages\ListWebhookDeliveries;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Api\WebhookDelivery;
 use App\Models\Api\WebhookEndpoint;
 use App\Services\Webhooks\WebhookDispatcher;
@@ -31,6 +32,8 @@ use UnitEnum;
  */
 class WebhookDeliveryResource extends Resource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = WebhookDelivery::class;
 
     protected static ?string $slug = 'developer/webhook-deliveries';

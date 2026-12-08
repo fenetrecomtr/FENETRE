@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Support\Mailboxes;
 
 use App\Auth\Permission;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\Mailboxes\Pages\CreateSupportMailbox;
 use App\Filament\Resources\Support\Mailboxes\Pages\EditSupportMailbox;
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
  */
 class SupportMailboxResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportMailbox::class;
 

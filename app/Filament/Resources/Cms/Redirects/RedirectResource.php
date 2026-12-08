@@ -7,6 +7,7 @@ use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Redirects\Pages\CreateRedirect;
 use App\Filament\Resources\Cms\Redirects\Pages\EditRedirect;
 use App\Filament\Resources\Cms\Redirects\Pages\ListRedirects;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Redirect;
 use BackedEnum;
 use Filament\Actions\BulkAction;
@@ -34,6 +35,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class RedirectResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = Redirect::class;
 
     protected static string $labelGroup = 'redirects';

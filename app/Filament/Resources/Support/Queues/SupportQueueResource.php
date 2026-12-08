@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\Queues;
 
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\Queues\Pages\CreateSupportQueue;
 use App\Filament\Resources\Support\Queues\Pages\EditSupportQueue;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 /** Destek kuyrukları: talep havuzları, atama stratejisi, SLA politikası ve üyeler. */
 class SupportQueueResource extends Resource
 {
-    use InSupportNavigation;
+    use InSupportNavigation, UsesReadableRouteKey;
 
     protected static ?string $model = SupportQueue::class;
 

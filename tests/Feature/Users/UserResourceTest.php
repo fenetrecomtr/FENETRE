@@ -45,14 +45,14 @@ describe('access', function () {
         expect(UserResource::canGloballySearch())->toBeFalse();
     });
 
-    it('addresses records by public id, not by database id', function () {
+    it('addresses records by a readable name-based key, not by the ULID', function () {
         signInAs(UserRole::Owner);
         $target = User::factory()->editor()->create();
 
-        expect(UserResource::getUrl('view', ['record' => $target]))->toContain($target->public_id)
-            ->and(UserResource::getUrl('view', ['record' => $target]))->not->toEndWith('/'.$target->id);
+        expect(UserResource::getUrl('view', ['record' => $target]))->toEndWith('-'.$target->id)
+            ->and(UserResource::getUrl('view', ['record' => $target]))->not->toContain($target->public_id);
 
-        $this->get('/admin/users/'.$target->id)->assertNotFound();
+        $this->get(UserResource::getUrl('view', ['record' => $target]))->assertOk();
     });
 });
 

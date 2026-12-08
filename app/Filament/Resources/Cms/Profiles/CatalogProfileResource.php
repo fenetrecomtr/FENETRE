@@ -13,6 +13,7 @@ use App\Filament\Resources\Cms\Profiles\Pages\CreateCatalogProfile;
 use App\Filament\Resources\Cms\Profiles\Pages\EditCatalogProfile;
 use App\Filament\Resources\Cms\Profiles\Pages\ListCatalogProfiles;
 use App\Filament\Resources\Cms\RelationManagers\RevisionsRelationManager;
+use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\CatalogProfile;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -40,6 +41,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CatalogProfileResource extends CmsResource
 {
+    use UsesReadableRouteKey;
+
     protected static ?string $model = CatalogProfile::class;
 
     protected static string $labelFile = 'cms_manage';
