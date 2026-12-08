@@ -27,3 +27,11 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# Derlenmiş varlıkların adı içerik özetini taşır (`app-AbC123.js`): içerik değişince ad değişir,
+# bu yüzden tarayıcıda bir yıl saklanabilir. Nginx kurulumunda etkisizdir.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^(/public)?/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+</IfModule>
