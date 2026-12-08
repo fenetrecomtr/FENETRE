@@ -203,7 +203,7 @@ return [
         ],
         /* Sürüm denetimine hiçbir zaman girmemesi gereken (`.gitignore` içinde bulunması zorunlu) yollar. */
         'gitignore_required' => [
-            '.env', 'auth.json', '/vendor', '/node_modules', '/public/build', '/public/hot', '.DS_Store',
+            '.env', 'auth.json', '/vendor', '/node_modules', '/public/hot', '.DS_Store',
             '/.env.testing', '/storage/logs/*', '*.sql', '*.sql.gz', '*.tar.gz', '/test-results/', '/playwright-report/', '/e2e/.run', '/dist',
             '.claude/settings.local.json',
         ],

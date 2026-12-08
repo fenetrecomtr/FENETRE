@@ -1,0 +1,2 @@
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
+@layer components{.support-suggestion-row{align-items:flex-start;gap:calc(var(--spacing) * 3);flex-direction:column;display:flex}@media (width>=40rem){.support-suggestion-row{flex-direction:row;justify-content:space-between}}}
