@@ -5,6 +5,12 @@
 
     RewriteEngine On
 
+    # Paylaşımlı hostingde proje public_html içinde durur: tarayıcıdan gelen `/public/...` adresi
+    # kök adrese yönlenir (tek geçerli adres kök adrestir). `THE_REQUEST` özgün isteği tutar;
+    # içeride yeniden yazılan istekler bu kuralı tetiklemez. Nginx kurulumunda etkisizdir.
+    RewriteCond %{THE_REQUEST} \s/public(/|\s|\?)
+    RewriteRule ^(.*)$ /$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -13,10 +19,8 @@
     RewriteCond %{HTTP:x-xsrf-token} .
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
-    # Redirect Trailing Slashes If Not A Folder...
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteCond %{REQUEST_URI} (.+)/$
-    RewriteRule ^ %1 [L,R=301]
+    # Sondaki eğik çizgi KALDIRILMAZ: sitenin kanonik adresleri `/blog/` biçimindedir ve
+    # yönlendirmeyi uygulama yönetir (Laravel'in varsayılan kaldırma kuralı bununla çakışır).
 
     # Send Requests To Front Controller...
     RewriteCond %{REQUEST_FILENAME} !-d

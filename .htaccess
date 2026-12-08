@@ -24,12 +24,10 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # Let's Encrypt / alan adı doğrulaması proje kökünden sunulur.
+    # Alan adı doğrulaması (`.well-known`) olduğu gibi sunulur.
     RewriteRule ^\.well-known/ - [L]
 
-    # `public/` yolunu doğrudan açma: tek geçerli adres kök adrestir.
-    RewriteRule ^public(/.*)?$ /$1 [R=301,L]
-
     # Geri kalan her şeyi `public/` klasörüne ilet.
+    RewriteCond %{REQUEST_URI} !^/public/
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
