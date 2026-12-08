@@ -1,0 +1,20 @@
+/*
+| Sistem yüzeyleri (hata sayfaları): yalnız sayfaya özgü yerleşim. Kap tasarım sisteminin yerleşim ilkellerinden (`layout.css`); bileşenler (rozet, başlık, metin,
+| düğme, girdi grubu, liste) tasarım sisteminden gelir. Renk, boyut ve boşluk yalnız token'dır.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Hata başlığı ortalı bloktur; arama ve bölüm listeleri okuma sütununda sola dayalı kalır. */
+    .sys-error-head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: calc(var(--spacing) * 3);
+        text-align: center;
+    }
+
+    .sys-error-head .ui-actions {
+        justify-content: center;
+    }
+}

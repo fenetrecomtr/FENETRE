@@ -1,0 +1,240 @@
+/*
+ * PWA: yüzeyden bağımsız temel kurallar (panel ve site ortak).
+ * Katmansızdır (@layer yok): Compact/Filament katmanlarının üstünde kazanır.
+ * Bölümler: tokenlar, taban, standalone, dokunmatik, azaltılmış hareket, TV, geniş ekran, çubuklar, yazdırma.
+ */
+
+:root {
+    --pwa-touch-target: 44px;
+    --pwa-tv-target: 56px;
+    --pwa-focus-ring: 2px;
+    --pwa-bar-bg: #18181b;
+    --pwa-bar-text: #fafafa;
+    --pwa-bar-accent: #fafafa;
+    --pwa-safe-top: env(safe-area-inset-top, 0px);
+    --pwa-safe-right: env(safe-area-inset-right, 0px);
+    --pwa-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --pwa-safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Taban */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a,
+button,
+summary,
+[role="button"],
+input,
+select,
+label {
+    touch-action: manipulation;
+}
+
+:focus-visible {
+    outline-width: var(--pwa-focus-ring);
+}
+
+/* Yüklü uygulama (standalone / pencere denetimleri katmanı): tarayıcıdaki "sayfa" hissi gider */
+@media (display-mode: standalone), (display-mode: window-controls-overlay) {
+    html,
+    body {
+        overscroll-behavior-y: none;
+    }
+
+    /* Gezinme ve düğmeler seçilmez; tablo/form/metin içeriği seçilebilir kalır. */
+    nav,
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"] {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
+/* İç kaydırma alanları sayfayı sürüklemez */
+[role="dialog"],
+[role="menu"],
+[role="listbox"] {
+    overscroll-behavior: contain;
+}
+
+/* Dokunmatik: en az 44 px hedef; iOS odakta yakınlaştırmasın diye 16 px yazı */
+@media (pointer: coarse) {
+    .fi-btn,
+    .fi-icon-btn,
+    .fi-dropdown-list-item,
+    .fi-sidebar-item-btn,
+    .pwa-bar__action,
+    .pwa-bar__close {
+        min-height: var(--pwa-touch-target);
+    }
+
+    .fi-icon-btn,
+    .pwa-bar__close {
+        min-width: var(--pwa-touch-target);
+    }
+
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+        font-size: max(16px, 1em);
+    }
+}
+
+/* Azaltılmış hareket */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* Televizyon (10-foot): büyük yazı ve hedefler, belirgin odak, overscan güvenli kenar */
+html[data-device="tv"] {
+    --pwa-focus-ring: 4px;
+
+    font-size: 125%;
+}
+
+html[data-device="tv"] body {
+    padding: 2.5vh 2.5vw;
+}
+
+html[data-device="tv"] :focus-visible {
+    outline: var(--pwa-focus-ring) solid currentColor;
+    outline-offset: 3px;
+}
+
+html[data-device="tv"] .fi-btn,
+html[data-device="tv"] .fi-icon-btn,
+html[data-device="tv"] .fi-dropdown-list-item,
+html[data-device="tv"] .fi-sidebar-item-btn {
+    min-height: var(--pwa-tv-target);
+}
+
+/* Geniş ekranlar: kademeli ölçek */
+@media (min-width: 1920px) {
+    html[data-device="tv"] {
+        font-size: 137.5%;
+    }
+}
+
+@media (min-width: 2560px) {
+    html:not([data-device="tv"]) {
+        font-size: 112.5%;
+    }
+}
+
+/* Durum/güncelleme/kurulum çubukları */
+.pwa-icon {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.pwa-bar {
+    position: fixed;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--pwa-bar-bg);
+    color: var(--pwa-bar-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.pwa-bar[hidden] {
+    display: none;
+}
+
+.pwa-bar--offline {
+    top: 0;
+    right: 0;
+    left: 0;
+    justify-content: center;
+    padding-top: calc(0.5rem + var(--pwa-safe-top));
+    padding-right: calc(1rem + var(--pwa-safe-right));
+    padding-left: calc(1rem + var(--pwa-safe-left));
+}
+
+.pwa-bar--update,
+.pwa-bar--install {
+    bottom: calc(1rem + var(--pwa-safe-bottom));
+    left: 50%;
+    max-width: calc(100vw - 2rem);
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+    transform: translateX(-50%);
+}
+
+.pwa-bar__action,
+.pwa-bar__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: var(--pwa-bar-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pwa-bar__action {
+    padding: 0.375rem 0.75rem;
+    background: rgb(255 255 255 / 0.14);
+}
+
+.pwa-bar__close {
+    padding: 0.375rem;
+}
+
+/* iOS/macOS yönerge penceresi */
+.pwa-guide {
+    max-width: min(28rem, calc(100vw - 2rem));
+    padding: 1.5rem;
+    border: 0;
+    border-radius: 1rem;
+    background: var(--pwa-bar-bg);
+    color: var(--pwa-bar-text);
+}
+
+.pwa-guide::backdrop {
+    background: rgb(0 0 0 / 0.55);
+}
+
+.pwa-guide h2 {
+    margin: 0.75rem 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.pwa-guide ol {
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+}
+
+/* Yazdırmada PWA öğeleri gizlenir */
+@media print {
+    .pwa-bar,
+    .pwa-guide {
+        display: none !important;
+    }
+}

@@ -1,0 +1,827 @@
+/*
+| Stil rehberi: yalnız KATALOG DÜZENİ (sayfa kabuğu, örnek blokları, renk/boyut örnekleri).
+| Bileşenlerin kendi stilleri ilgili grup dosyalarındadır ve burada tekrarlanmaz. Yalnız token'lar kullanılır;
+| ölçek ekran genişliğinden bağımsızdır, kırılımlar yalnız yerleşimi (içindekiler sütunu) değiştirir.
+*/
+
+/* ---- Sayfa kabuğu ---- */
+
+.sg-brand {
+    @apply type-body;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--text-lg--letter-spacing);
+}
+
+.sg-shell {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding: calc(var(--spacing) * 6) max(var(--gutter), var(--safe-right)) calc(var(--spacing) * 12) max(var(--gutter), var(--safe-left));
+}
+
+.sg-main {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+    min-width: 0;
+}
+
+.sg-page {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 8);
+    min-width: 0;
+}
+
+.sg-aside {
+    display: none;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .sg-shell:not([data-toc="false"]) {
+        grid-template-columns: minmax(0, 1fr) var(--panel-sm);
+        gap: calc(var(--spacing) * 10);
+    }
+
+    .sg-aside {
+        display: block;
+    }
+
+    .sg-aside .ui-toc {
+        position: sticky;
+        inset-block-start: calc(var(--safe-top) + var(--header-height) + var(--spacing) * 6);
+    }
+}
+
+.sg-intro {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+}
+
+.sg-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col-min-lg)), 1fr));
+    gap: calc(var(--spacing) * 3);
+    margin-top: calc(var(--spacing) * 3);
+}
+
+.sg-fill {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+/* Sayfa başlığı rehber kabuğunun içinde durur: kabuk zaten kenar boşluğu verir, bileşenin kendi kap boşluğu sıfırlanır. */
+:is(.sg-main, .sg-intro, .sg-page, .sg-preview-frame) > .ui-page-header .ui-page-header-inner {
+    max-width: none;
+    padding-inline: 0;
+}
+
+/* Tarayıcı yazı boyutu tercihini ölçen gizli sonda (`medium` anahtar sözcüğü tercihi izler; bkz. styleguide.js). */
+.sg-font-probe {
+    font-size: medium;
+}
+
+/* Görsel örneği okuma ölçüsünü ve dar ekranda kapsayıcıyı aşmaz. */
+.sg-demo-image {
+    max-width: min(100%, var(--container-narrow));
+}
+
+/* Kapak örneği okuma ölçüsünü aşmaz. */
+.sg-demo-cover {
+    width: 100%;
+    max-width: var(--container-narrow);
+}
+
+/* ---- Örnek bloğu ---- */
+
+.sg-specimen {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+    min-width: 0;
+    scroll-margin-top: calc(var(--safe-top) + var(--header-height) + var(--spacing) * 4);
+}
+
+.sg-specimen-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+}
+
+.sg-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+}
+
+.sg-code {
+    padding: calc(var(--spacing) * 0.25) calc(var(--spacing) * 1.25);
+    border-radius: var(--radius-xs);
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    /* Token adlarındaki tire birleşmez ve uzamaz: kopyalanan ad ekrandakiyle aynı görünür. */
+    font-variant-ligatures: none;
+}
+
+.sg-description {
+    max-width: var(--container-reading);
+}
+
+.sg-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    min-width: 0;
+    padding: calc(var(--spacing) * 4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-background);
+}
+
+.sg-stage:has(> .ui-cell-grid) {
+    --gutter: calc(var(--spacing) * 4);
+    overflow: clip;
+}
+
+.sg-stage[data-layout="stack"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: calc(var(--spacing) * 4);
+}
+
+.sg-stage[data-layout="grid"] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col-min-lg)), 1fr));
+    align-items: start;
+    gap: calc(var(--spacing) * 4);
+}
+
+/* Izgara örneğinde tüm satırı kaplayan öğe (yatay alan gibi geniş yerleşim isteyen örnekler). */
+.sg-stage[data-layout="grid"] > .sg-span-all {
+    grid-column: 1 / -1;
+}
+
+/* Tam genişlik bileşenler (header, section): iç boşluk yok; yatay taşma kırpılır, dikey açılır paneller görünür kalır. */
+.sg-stage[data-bleed="true"] {
+    display: block;
+    padding: 0;
+    overflow-x: clip;
+}
+
+.sg-stage[data-bleed="true"] > * + * {
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.sg-details {
+    min-width: 0;
+}
+
+.sg-details .ui-collapsible-content {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    min-width: 0;
+}
+
+/* Bileşen adı bağlantıları kendi yüksekliğiyle hedef olur: yan yana durduklarından görünmez alan komşusunu örterdi. */
+.sg-name {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--control-sm);
+    text-decoration: underline;
+}
+
+@media (pointer: coarse) {
+    .sg-name {
+        min-height: var(--hit-min);
+    }
+}
+
+.sg-previews {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    @apply type-meta;
+}
+
+/* ---- Bileşen sayfası: sözleşme, matrisler ve dizin ---- */
+
+.sg-contract {
+    min-width: 0;
+}
+
+.sg-type {
+    overflow-wrap: anywhere;
+}
+
+.sg-subtitle {
+    @apply type-body;
+    font-weight: var(--font-weight-semibold);
+}
+
+.sg-meta {
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.sg-matrix {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--col-min-lg), 100%), 1fr));
+    gap: calc(var(--spacing) * 3);
+}
+
+.sg-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.sg-cell-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    width: 100%;
+    min-width: 0;
+}
+
+.sg-search {
+    align-items: flex-end;
+}
+
+.sg-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--col-min-xl), 100%), 1fr));
+    gap: calc(var(--spacing) * 3);
+}
+
+.sg-index-item {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* `display` verilen öğede `hidden` niteliği kendiliğinden geçerli değildir. */
+.sg-index-item[hidden] {
+    display: none;
+}
+
+.sg-index-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+}
+
+.sg-examples {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+    min-width: 0;
+}
+
+/* ---- Section önizlemesi ---- */
+
+.sg-preview-frame {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    max-width: none;
+}
+
+/* Çerçeve kendi genişliğini korur; dar ekranda yatay kaydırılır. */
+.sg-frame-scroll {
+    overflow-x: auto;
+}
+
+.sg-frame {
+    max-width: none;
+    height: calc(var(--spacing) * 180);
+    border: var(--border-width) solid var(--color-border-strong);
+    background: var(--color-background);
+}
+
+.sg-subgroup {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+}
+
+.sg-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+}
+
+.sg-row > .ui-input,
+.sg-row > .ui-select {
+    width: var(--label-col);
+}
+
+.sg-row-end {
+    align-items: flex-end;
+}
+
+/* ---- Renk örnekleri ---- */
+
+.sg-swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--col-min-xs)), 1fr));
+    gap: calc(var(--spacing) * 3);
+}
+
+/* Telefonda renkler iki sütundur. */
+@media (width < theme(--breakpoint-sm)) {
+    .sg-swatch-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.sg-swatch {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    min-width: 0;
+}
+
+.sg-swatch-chip {
+    display: flex;
+    align-items: flex-end;
+    height: calc(var(--spacing) * 14);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.sg-swatch-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sg-swatch-name {
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sg-swatch-value {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* ---- Ölçü örnekleri (boşluk, yarıçap, gölge, kontrol, ikon, hareket) ---- */
+
+.sg-weight {
+    min-width: var(--col-min-xs);
+}
+
+.sg-bar-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+}
+
+.sg-bar-label {
+    min-width: calc(var(--spacing) * 8);
+    text-align: end;
+}
+
+.sg-bar {
+    display: block;
+    height: calc(var(--spacing) * 3);
+    border-radius: var(--radius-xs);
+    background: var(--color-primary);
+}
+
+.sg-bar-value {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.sg-sample {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1.5);
+    align-items: flex-start;
+}
+
+.sg-box {
+    width: calc(var(--spacing) * 14);
+    height: calc(var(--spacing) * 14);
+    border: var(--border-width) solid var(--color-border-strong);
+    background: var(--color-primary-soft);
+}
+
+.sg-box-wide {
+    width: var(--col-min-xs);
+}
+
+.sg-box-raised {
+    border-color: var(--color-border);
+    background: var(--color-card);
+}
+
+/* Gölge örneği sakin bir zemin üstünde durur (beyaz kutu beyaz zeminde gölgesini göstermez); değer altında satır satır yazılır. */
+.sg-sample:has(.sg-box-raised) {
+    width: var(--col-min-xl);
+    padding: calc(var(--spacing) * 4);
+    border-radius: var(--radius-md);
+    background: var(--color-muted);
+}
+
+.sg-sample-value {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.sg-icon-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--spacing) * 10);
+    height: calc(var(--spacing) * 10);
+    border: var(--border-width) dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+}
+
+.sg-dot {
+    width: calc(var(--spacing) * 6);
+    height: calc(var(--spacing) * 6);
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+}
+
+/* Dönen örnek: simetrik daire dönüşü göstermez; kesik halka (yükleme göstergesiyle aynı çizim) dönüşü görünür kılar. */
+.sg-dot-ring {
+    border: var(--ring-width) solid var(--color-primary);
+    border-inline-end-color: transparent;
+    background: none;
+}
+
+/* Süre ve eğri örneği: üstüne gelince ya da odaklanınca çubuk, ilgili süre token'ıyla kayar (azaltılmış harekette anlıktır). */
+.sg-slide {
+    --slide-duration: var(--duration-base);
+
+    position: relative;
+    display: block;
+    width: calc(var(--spacing) * 32);
+    height: calc(var(--spacing) * 4);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-muted);
+}
+
+.sg-slide::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: calc(var(--spacing) * 8);
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    transition: translate var(--slide-duration) var(--ease-out);
+}
+
+.sg-slide:is(:hover, :focus-visible)::before {
+    translate: calc(var(--dir) * var(--spacing) * 22);
+}
+
+.sg-slide[data-duration="fast"] { --slide-duration: var(--duration-fast); }
+.sg-slide[data-duration="slow"] { --slide-duration: var(--duration-slow); }
+
+/* Ölçek kanıtı satırında öğenin adı (ekran okuyucuda ve görsel olarak satırı tanıtır). */
+.sg-probe-label {
+    display: block;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* Dokunma alanı örneği: ::after 44x44 alanının sınırı kesik çizgiyle gösterilir (görsel boyut değişmez). */
+.sg-hit-demo::after {
+    outline: var(--border-width) dashed var(--color-primary);
+    outline-offset: 0;
+}
+
+/* Çerçeve satıra sığsın: satır en az dokunma alanı yüksekliği + küçük bir boşluk kadar yüksek olur, komşu çerçeveler üst üste binmez. */
+.ui-table-row:has(.sg-hit-demo) {
+    height: calc(var(--hit-min) + var(--spacing) * 2);
+}
+
+/* ---- Gezinme ve katman örnekleri ---- */
+
+/* Menü varyantları yan yana ama ayrı çerçevelerde ve adıyla durur; biri diğerinin parçası sanılmaz. */
+.sg-variants {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min-md)), 1fr));
+    gap: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 3);
+}
+
+.sg-variant {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* Mobil menü varyantı katalogda her genişlikte görünür (gerçek sayfada geniş görünümde gizlidir). */
+.sg-variant .ui-mobile-menu {
+    display: block;
+    margin-inline-start: 0;
+}
+
+/* Geniş görünümde açılan panel çerçevesinin içinde akar: sayfayı ve kendi düğmesini örtmez. */
+@media (width >= theme(--breakpoint-lg)) {
+    .sg-variant .ui-mobile-menu {
+        align-self: stretch;
+    }
+
+    .sg-variant .ui-mobile-menu-panel {
+        position: static;
+    }
+}
+
+/* Katalogdaki üst çubuk sayfa akışındadır; sabit konum yalnız gerçek sayfada kullanılır. */
+.sg-demo-header .ui-header {
+    position: relative;
+}
+
+.sg-demo-sidebar {
+    width: var(--panel-sm);
+    height: var(--menu-max);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+/* Uygulama kabuğu katalogda sabit yükseklikli bir çerçevededir ve kendi içinde kaydırılır. */
+.sg-demo-appshell {
+    height: calc(var(--spacing) * 120);
+    overflow: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.sg-demo-appshell .ui-app-shell-side > * {
+    position: static;
+}
+
+/* Hesap ekranı örneği ekran yerine sabit yükseklikli çerçeveyi doldurur. */
+.sg-demo-auth {
+    height: calc(var(--spacing) * 140);
+    overflow: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.sg-demo-auth .ui-auth {
+    min-height: 100%;
+}
+
+.sg-demo-auth .ui-auth-aside {
+    position: static;
+    height: auto;
+}
+
+/* Alt sekme çubuğu gerçekte ekrana sabittir; katalogda telefon genişliğinde kutuya yerleşir. */
+.sg-demo-tabbar {
+    width: 100%;
+    max-width: var(--panel-lg);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.sg-demo-tabbar .ui-tabbar {
+    position: static;
+    display: block;
+}
+
+.sg-hover-body {
+    display: flex;
+    gap: calc(var(--spacing) * 2.5);
+    align-items: flex-start;
+    width: var(--menu-min);
+}
+
+.sg-toast-static {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--col-min-xl), 100%), 1fr));
+    gap: calc(var(--spacing) * 3);
+    width: 100%;
+}
+
+/* Statik örnekler bir toaster'ın dışındadır: kapatma düğmesi bağlı olmadığından gizlenir (gerçek toast'larda toaster yönetir). */
+.sg-toast-static .ui-toast-close {
+    display: none;
+}
+
+/* ---- Ölçek kanıtı durum hücresi ---- */
+
+[data-sg-status][data-state="pass"] {
+    color: var(--color-success-soft-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+[data-sg-status][data-state="fail"] {
+    color: var(--color-destructive-soft-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+/* ---- Yerleşim ilkelleri örnekleri ---- */
+
+/* Yerleşim çerçevesi: ilkelin kapladığı alan kesik çizgiyle görünür; içindeki karolar gerçek aralığı gösterir. */
+.sg-layout-frame {
+    border: var(--border-width) dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-muted);
+}
+
+.sg-layout-tile {
+    display: block;
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+    @apply type-meta;
+}
+
+/* Kapların yan boşluğu kenarlığın içinde kalır: yalnız iç alan görünsün diye üst/alt boşluk eklenir. */
+.ui-container.sg-layout-frame {
+    padding-block: calc(var(--spacing) * 2);
+}
+
+.ui-measure.sg-layout-frame {
+    padding: calc(var(--spacing) * 3);
+}
+
+/* Kart görseli yer tutucusu. */
+.sg-card-media {
+    display: grid;
+    place-items: center;
+    height: calc(var(--spacing) * 20);
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+}
+
+/* Sabit başlıklı tablo örneği: kaydırmanın görünmesi için kısa kap yüksekliği. */
+.sg-table-scroll {
+    --table-max-h: calc(var(--spacing) * 56);
+}
+
+/* ---- Bileşen sayfası: yap/yapma, değer açıklamaları, sürüm notları, aileler arası gezinme ---- */
+
+/* Dar ekranda sayfa başındaki açılır içindekiler; geniş ekranda yan ray görünür. */
+.sg-toc-inline {
+    min-width: 0;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .sg-toc-inline {
+        display: none;
+    }
+}
+
+/* Yap / Yapma yan yana (dar ekranda alt alta); anlam renkle değil ikon ve etiketle de taşınır. */
+.sg-verdicts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(var(--col-min-lg), 100%), 1fr));
+    gap: calc(var(--spacing) * 3);
+}
+
+.sg-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    min-width: 0;
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--verdict-line);
+    border-radius: var(--radius-md);
+    background: var(--verdict-bg);
+    color: var(--verdict-fg);
+}
+
+.sg-verdict[data-kind="do"] {
+    --verdict-bg: var(--color-success-soft);
+    --verdict-fg: var(--color-success-soft-foreground);
+    --verdict-line: var(--color-success-line);
+}
+
+.sg-verdict[data-kind="dont"] {
+    --verdict-bg: var(--color-destructive-soft);
+    --verdict-fg: var(--color-destructive-soft-foreground);
+    --verdict-line: var(--color-destructive-line);
+}
+
+.sg-verdict-head {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1.5);
+    font-weight: var(--font-weight-semibold);
+}
+
+.sg-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+    @apply type-meta;
+}
+
+.sg-index-group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+    min-width: 0;
+}
+
+.sg-index-group[hidden] {
+    display: none;
+}
+
+.sg-values {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 1);
+    margin-top: calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.sg-release {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+}
+
+.sg-family-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 6);
+    padding-top: calc(var(--spacing) * 4);
+    border-top: var(--border-width) solid var(--color-border);
+}
+
+.sg-family-next {
+    margin-inline-start: auto;
+}
+
+/* ---- Yüksek karşıtlık ve yazdırma ---- */
+
+@media (forced-colors: active) {
+    .sg-code,
+    .sg-verdict,
+    .sg-cell,
+    .sg-index-item {
+        border: var(--border-width) solid CanvasText;
+    }
+}
+
+@media print {
+    .sg-aside,
+    .sg-toc-inline,
+    .sg-filters,
+    .sg-search,
+    .sg-family-nav {
+        display: none;
+    }
+}
+
+/* `display` verilen hücrede `hidden` niteliği kendiliğinden geçerli değildir (durum önizlemesi okunamadığında hücre gizlenir). */
+.sg-cell[hidden] {
+    display: none;
+}

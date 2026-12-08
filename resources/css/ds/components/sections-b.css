@@ -1,0 +1,1187 @@
+/*
+| Section düzenleri (B grubu): her biri kendine özgü kompozisyon. Sınıf sözleşmesi: kök `ui-section-<ad>`, parçalar `ui-<ad>-<parça>`
+| (örn. `.ui-hero-product-grid`); bölümler arası ortak parçalar `ui-sb-*` (üst etiket, açıklama, eylem satırı; başlık `x-ui.heading`). Düğme ve bağlantı
+| parçası yoktur: eylemler `x-ui.button` ile basılır; açık tema kuralı gereği vurgu zemininde de düğmeler normal varyantlarıyla durur.
+| Ölçek sabittir (başlık en çok 2xl, çoğu bölümde xl); duyarlılık yalnız yerleşimi (sütun sayısı, hizalama) değiştirir.
+| Bu dosya `layer(components)` içinde import edilir; boşluklar `calc(var(--spacing) * N)`, diğer her değer token'dır (var(--...)).
+| Kap tek tanımdır (`ui-container`, layout.css); üst etiket (`ui-sb-eyebrow`) tanımı A grubuyla paylaşılır: sections-a.css "Ortak" bölümü.
+|
+| İçindekiler: 0 ortak parçalar · 1 hero-product · 2 pricing-compare · 3 case-study-strip · 4 faq-split · 5 cta-band · 6 team-roster · 7 blog-feed
+| İçerik blokları (rich-text, image, table, faq bloğu, download, legal-notice) ve yasal sayfa şablonları section değildir: `content-blocks.css`.
+*/
+
+/* ==========================================================================
+   0. Ortak parçalar (yalnız B grubu section'ları kullanır)
+   ========================================================================== */
+
+/* Section kökleri: görünmez dokunma alanı ya da süs öğesi görünüm penceresini taşırsa yatay kaydırma doğmaz (clip kaydırma kabı oluşturmaz, sticky çalışır). */
+.ui-section-hero-product,
+.ui-section-pricing-compare,
+.ui-section-case-study-strip,
+.ui-section-faq-split,
+.ui-section-cta-band,
+.ui-section-team-roster,
+.ui-section-blog-feed {
+    overflow-x: clip;
+}
+
+.ui-sb-eyebrow {
+    margin-bottom: calc(var(--spacing) * 2);
+}
+
+.ui-sb-lede {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+/* Eylem satırı: düğmeler `x-ui.button`'dır; görsel boyut kompakt, dokunma alanı `hit-area` ile 44x44'e tamamlanır. */
+.ui-sb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    margin-top: calc(var(--spacing) * 4);
+}
+
+/* Kaydırma şeridi gezinmesi (vaka şeridi, galeri): önceki/sonraki düğmeleri. */
+.ui-sb-strip-nav {
+    display: flex;
+    gap: calc(var(--spacing) * 3);
+}
+
+/* Kaydırılacak bir şey yokken (ya da JS yokken) gizli; `visibility` düğmelerin yerini korur, görünürlük değişince başlık satırı sıçramaz. */
+.ui-sb-strip-nav:not([data-visible="true"]) {
+    visibility: hidden;
+}
+
+/* Ardışık zeminli bölümler: iki zeminli (muted/vurgu) bölüm alt alta gelince aradaki sınır kaybolmasın diye üstteki çizgi çizilir. */
+:is(.ui-section-pricing-compare, .ui-section-blog-feed, .ui-section-cta-band) + :is(.ui-section-pricing-compare, .ui-section-blog-feed, .ui-section-cta-band) {
+    border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+/* ==========================================================================
+   1. hero-product: asimetrik üç kolon (metin · çerçeveli ürün sahnesi · kenar notları)
+   ========================================================================== */
+
+.ui-section-hero-product {
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.ui-hero-product-grid {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+}
+
+.ui-hero-product-title {
+    max-width: var(--panel-md);
+    text-wrap: balance;
+}
+
+/* Sahne: köşe kırpma işaretleri yayın/ölçü çizimi hissi verir. */
+.ui-hero-product-stage {
+    position: relative;
+    margin: 0;
+    padding: calc(var(--spacing) * 3);
+}
+
+.ui-hero-product-stage::before,
+.ui-hero-product-stage::after,
+.ui-hero-product-frame::before,
+.ui-hero-product-frame::after {
+    content: "";
+    position: absolute;
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 3);
+    border: 0 solid var(--color-foreground);
+    pointer-events: none;
+}
+
+/* Köşe işaretleri dört köşede ayna simetrisindedir; konumları bilinçli fiziksel yazılır (RTL'de aynı görünür). */
+.ui-hero-product-stage::before {
+    top: 0;
+    left: 0;
+    border-width: var(--border-width) 0 0 var(--border-width);
+}
+
+.ui-hero-product-frame::before {
+    top: 0;
+    right: 0;
+    border-width: var(--border-width) var(--border-width) 0 0;
+}
+
+.ui-hero-product-frame::after {
+    bottom: 0;
+    left: 0;
+    border-width: 0 0 var(--border-width) var(--border-width);
+}
+
+.ui-hero-product-stage::after {
+    right: 0;
+    bottom: 0;
+    border-width: 0 var(--border-width) var(--border-width) 0;
+}
+
+/* Çerçeve: milimetrik zemin üstünde görsel; görsel yoksa yer tutucu kalır. */
+.ui-hero-product-frame {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-muted);
+    background-image:
+        linear-gradient(var(--color-border) var(--border-width), transparent var(--border-width)),
+        linear-gradient(90deg, var(--color-border) var(--border-width), transparent var(--border-width));
+    background-size: calc(var(--spacing) * 6) calc(var(--spacing) * 6);
+}
+
+.ui-hero-product-frame > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ui-hero-product-placeholder {
+    color: var(--color-muted-foreground);
+}
+
+.ui-hero-product-caption {
+    margin-top: calc(var(--spacing) * 3);
+    padding-top: calc(var(--spacing) * 2);
+    border-top: var(--border-width) solid var(--color-border);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* Kenar notları: üst çizgili kısa künyeler; simge yalnız notun kendi `icon` alanı varsa basılır. */
+.ui-hero-product-notes {
+    display: grid;
+    gap: calc(var(--spacing) * 4);
+}
+
+.ui-hero-product-note {
+    position: relative;
+    padding-top: calc(var(--spacing) * 2.5);
+    border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+.ui-hero-product-note-icon {
+    display: block;
+    margin-bottom: calc(var(--spacing) * 1);
+    color: var(--color-primary);
+}
+
+.ui-hero-product-note-title {
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-hero-product-note-text {
+    margin-top: calc(var(--spacing) * 0.5);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+@media (width >= theme(--breakpoint-md)) {
+    .ui-hero-product-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+        align-items: center;
+        column-gap: calc(var(--spacing) * 10);
+    }
+
+    .ui-hero-product-notes {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: calc(var(--spacing) * 6);
+    }
+}
+
+/* Notsuz hero iki sütundur ve sahne kabın sağ kenarında biter; başlık metin sütununun tamamını kullanır. */
+.ui-hero-product-grid[data-notes="false"] .ui-hero-product-title {
+    max-width: none;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    /* Üçüncü iz yalnız kenar notu varken açılır: boş bir sütun sağda yer tutmaz. */
+    .ui-hero-product-grid[data-notes="true"] {
+        grid-template-columns: minmax(0, 4.4fr) minmax(0, 6.4fr) minmax(0, 2.8fr);
+        column-gap: calc(var(--spacing) * 8);
+    }
+
+    /* Notlar sahnenin yan kenarında dikey dizilir; her not çerçeveye uzanan kılavuz çizgisi taşır. */
+    .ui-hero-product-notes {
+        grid-column: auto;
+        grid-template-columns: 1fr;
+        align-self: stretch;
+        align-content: space-between;
+        gap: calc(var(--spacing) * 5);
+    }
+
+    .ui-hero-product-note::before {
+        content: "";
+        position: absolute;
+        top: calc(var(--border-width) * -1);
+        inset-inline-end: 100%;
+        width: calc(var(--spacing) * 8);
+        border-top: var(--border-width) dashed var(--color-border-strong);
+    }
+}
+
+/* ==========================================================================
+   2. pricing-compare: karşılaştırma matrisi (gerçek tablo, kendi kaydırma alanında)
+   ========================================================================== */
+
+.ui-section-pricing-compare {
+    background: var(--color-muted);
+}
+
+/* Matrisin üstündeki seçici şeridi: zemin matrisle aynıdır, üst boşluk bölümün dikey ritmidir; alt boşluğu matris bölümü verir. */
+.ui-pricing-compare-toolbar {
+    padding-block-start: var(--section-pad);
+    background: var(--color-muted);
+}
+
+/* Ortalı başlık: karşılaştırma tablosunu çevre section'lardaki sola yaslı başlıklardan ayırır. */
+.ui-pricing-compare-head {
+    margin-bottom: calc(var(--spacing) * 5);
+    text-align: center;
+}
+
+.ui-pricing-compare-head .ui-sb-lede {
+    margin-inline: auto;
+}
+
+/*
+| Yapışkan ilk sütunun ölçüsü tek yerdedir: sütun genişliği ve kaydırma dolgusu (`scroll-padding`) aynı değeri okur, böylece
+| klavyeyle odaklanan hücre yapışkan sütunun altında kalmaz. Dar kapsayıcıda sütun daralır; sütun görünür genişliğin
+| yaklaşık %40'ını aşacağı noktada yapışkanlık tamamen kalkar.
+*/
+.ui-pricing-compare-frame {
+    --sticky-col: var(--col-min-sm);
+    --sticky-pad: var(--sticky-col);
+
+    container: ui-pricing-compare / inline-size;
+}
+
+.ui-pricing-compare-scroll {
+    scroll-padding-inline-start: var(--sticky-pad);
+    /* position: ekran okuyucu metinleri (ui-sr-only, mutlak konumlu) kaydırma alanının dışına taşmasın. */
+    position: relative;
+    overflow-x: auto;
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+}
+
+.ui-pricing-compare-table {
+    width: 100%;
+    min-width: var(--container-reading);
+    border-collapse: separate;
+    border-spacing: 0;
+    @apply type-meta;
+}
+
+.ui-pricing-compare-table th,
+.ui-pricing-compare-table td {
+    padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 3);
+    border-bottom: var(--border-width) solid var(--color-border);
+    text-align: center;
+    vertical-align: middle;
+}
+
+.ui-pricing-compare-table tbody:last-of-type tr:last-child > * {
+    border-bottom: 0;
+}
+
+/* Yapışkan ilk sütun: yatay kaydırmada özellik adları görünür kalır. Hücre kuralı (`th, td`) ile özgüllük eşitlenir: `!important` gerekmez. */
+.ui-pricing-compare-table :is(.ui-pricing-compare-corner, .ui-pricing-compare-feature) {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: var(--z-raised);
+    width: var(--sticky-col);
+    min-width: var(--sticky-col);
+    max-width: var(--sticky-col);
+    background: var(--color-card);
+    border-inline-end: var(--border-width) solid var(--color-border);
+    text-align: start;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+    hyphenate-limit-chars: 10 4 4;
+}
+
+/* Eşikler container sorgusu token okuyamadığı için yazılıdır: 27.5rem = `--col-min-sm` x 2.5, 22.5rem = `--col-min-xs` x 2.5. */
+@container ui-pricing-compare (width < 27.5rem) {
+    .ui-pricing-compare-scroll {
+        --sticky-col: var(--col-min-xs);
+        --sticky-pad: var(--col-min-xs);
+    }
+}
+
+@container ui-pricing-compare (width < 22.5rem) {
+    .ui-pricing-compare-scroll {
+        --sticky-pad: 0px;
+    }
+
+    .ui-pricing-compare-table :is(.ui-pricing-compare-corner, .ui-pricing-compare-feature) {
+        position: static;
+    }
+}
+
+/* Büyük harfli köşe başlığı hecelenmez ("FUNK-TIONEN" okunmaz); uzun sözcük gerekirse satır sonunda taşar. */
+.ui-pricing-compare-table .ui-pricing-compare-corner {
+    hyphens: manual;
+    vertical-align: bottom;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-pricing-compare-table .ui-pricing-compare-feature {
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-pricing-compare-hint {
+    display: block;
+    margin-top: calc(var(--spacing) * 0.5);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-normal);
+}
+
+/*
+| Plan başlığı iki satırdır ve tek blok gibi okunur: üstte sütunun adı (`th`; ekran okuyucuda her hücrenin başlığı yalnız budur),
+| altta fiyat, özet ve çağrı (`td`). Aradaki çizgi basılmaz; adlar alt çizgide, teklifler üst çizgide hizalanır.
+*/
+.ui-pricing-compare-table .ui-pricing-compare-plan {
+    min-width: var(--col-min-xs);
+    padding-block: calc(var(--spacing) * 4) 0;
+    border-bottom: 0;
+    text-align: center;
+    vertical-align: bottom;
+    font-weight: var(--font-weight-normal);
+}
+
+.ui-pricing-compare-table .ui-pricing-compare-offer {
+    padding-block: var(--spacing) calc(var(--spacing) * 3);
+    text-align: center;
+    vertical-align: top;
+}
+
+.ui-pricing-compare-plan > *,
+.ui-pricing-compare-offer > * {
+    display: block;
+}
+
+.ui-pricing-compare-offer > .ui-button:not([data-size^="icon"]) {
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--button-h);
+    margin-top: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 1);
+    white-space: normal;
+    /* Ortak eylem satırı kuralından ayrılır: `anywhere` en küçük içerik genişliğini sıfıra indirip sütunu daraltırdı; `break-word` sütunu en uzun sözcüğe göre açar, sözcük bölünmez. */
+    overflow-wrap: break-word;
+}
+
+.ui-pricing-compare-flag {
+    width: max-content;
+    margin: 0 auto calc(var(--spacing) * 1.5);
+}
+
+.ui-pricing-compare-name {
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-pricing-compare-price {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    letter-spacing: var(--text-xl--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-pricing-compare-period,
+.ui-pricing-compare-saving,
+.ui-pricing-compare-summary {
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: 0;
+}
+
+.ui-pricing-compare-summary {
+    margin-top: calc(var(--spacing) * 1);
+}
+
+.ui-pricing-compare-table .ui-pricing-compare-group {
+    background: var(--color-muted);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-semibold);
+    text-align: start;
+}
+
+/* Öne çıkan plan sütunu: hafif vurgu zemini ve üst çizgi. */
+.ui-pricing-compare-table [data-featured] {
+    background: var(--color-featured-surface);
+}
+
+.ui-pricing-compare-plan[data-featured] {
+    box-shadow: inset 0 var(--emphasis-line) 0 var(--color-primary);
+}
+
+.ui-pricing-compare-cell {
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-pricing-compare-yes {
+    color: var(--color-success);
+}
+
+/* Anlam taşıyan "dahil değil" simgesi: grafik nesne kontrastı en az 3:1 (WCAG 1.4.11); `--color-input` beyaz ve vurgu zemininde bunu sağlar. */
+.ui-pricing-compare-no {
+    color: var(--color-input);
+}
+
+.ui-pricing-compare-note {
+    margin-top: calc(var(--spacing) * 3);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/*
+| Telefon: aynı yazı ölçeğinde iki plan sütunu aynı anda tamamen görünür. Sütunlar görünür genişliğin payıdır (özellik %28, her plan %32):
+| iki plan tam görünür, üçüncü planın dar bir şeridi kenarda kalır ve kaydırma olduğunu gösterir; kalan planlar yatay kaydırmadadır; başlık sıkılaşır (plan özeti gizlenir, düğme etiketi sarar). Alt eşiğin (büyütülmüş
+| yazı) altında sütunlar sığmaz: yukarıdaki kaydırmalı düzen geçerlidir.
+*/
+@container ui-pricing-compare (width >= 17rem) and (width < 32rem) {
+    .ui-pricing-compare-table {
+        --view: calc(100cqi - 2 * var(--border-width));
+        --plans: 2;
+
+        table-layout: fixed;
+        width: calc(var(--view) * (0.28 + 0.32 * var(--plans)));
+        min-width: var(--view);
+    }
+
+    .ui-pricing-compare-table[data-plans="3"] {
+        --plans: 3;
+    }
+
+    .ui-pricing-compare-table[data-plans="4"] {
+        --plans: 4;
+    }
+
+    .ui-pricing-compare-table[data-plans="5"] {
+        --plans: 5;
+    }
+
+    .ui-pricing-compare-table[data-plans="6"] {
+        --plans: 6;
+    }
+
+    .ui-pricing-compare-table th,
+    .ui-pricing-compare-table td {
+        padding-inline: calc(var(--spacing) * 1.5);
+        overflow-wrap: anywhere;
+    }
+
+    .ui-pricing-compare-scroll {
+        --sticky-pad: calc((100cqi - 2 * var(--border-width)) * 0.28);
+    }
+
+    .ui-pricing-compare-table :is(.ui-pricing-compare-corner, .ui-pricing-compare-feature) {
+        position: sticky;
+        width: calc(var(--view) * 0.28);
+        min-width: 0;
+        max-width: none;
+    }
+
+    .ui-pricing-compare-table .ui-pricing-compare-plan {
+        width: calc(var(--view) * 0.32);
+        min-width: 0;
+        hyphens: auto;
+    }
+
+    .ui-pricing-compare-summary {
+        display: none;
+    }
+
+    .ui-pricing-compare-offer > .ui-button {
+        --button-px: calc(var(--spacing) * 1.5);
+    }
+}
+
+/* ==========================================================================
+   3. case-study-strip: yatay zaman çizgisi üzerinde vaka durakları (scroll-snap)
+   ========================================================================== */
+
+.ui-case-study-strip-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4);
+}
+
+.ui-case-study-strip-tools {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 4);
+}
+
+/* Kaydırma alanı: ilk durak site kapının sol kenarına hizalanır, sonra tam genişliğe taşar. */
+.ui-case-study-strip-viewport {
+    --strip-inset: max(var(--gutter), calc((100% - var(--container-site)) / 2 + var(--gutter)));
+
+    position: relative;
+    margin-top: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 3) var(--strip-inset) calc(var(--spacing) * 4);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--strip-inset);
+}
+
+/* Az vakada şerit kabı doldurur (durak büyür); çok vakada durak tabanında kalır ve şerit kayar. */
+.ui-case-study-strip-track {
+    display: flex;
+    width: max-content;
+    min-width: 100%;
+}
+
+.ui-case-study-strip-stop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 calc(var(--spacing) * 70);
+    padding-block: calc(var(--spacing) * 5) 0;
+    padding-inline: 0 calc(var(--spacing) * 6);
+    border-top: var(--border-width) solid var(--color-border-strong);
+    scroll-snap-align: start;
+}
+
+/* Durak noktası: çizgi üzerinde işaret. */
+.ui-case-study-strip-stop::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--spacing) * -1.25);
+    inset-inline-start: 0;
+    width: calc(var(--spacing) * 2);
+    height: calc(var(--spacing) * 2);
+    border-radius: var(--radius-full);
+    background: var(--color-primary);
+    box-shadow: 0 0 0 var(--halo-width) var(--color-background);
+}
+
+.ui-case-study-strip-when {
+    display: flex;
+    gap: calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* Gövde durağın kalan yüksekliğini doldurur: özet kaç satıra kırılırsa kırılsın bağlantı hep kartın alt kenarında hizalanır. */
+.ui-case-study-strip-stop > article {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+.ui-case-study-strip-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-top: calc(var(--spacing) * 3);
+}
+
+.ui-case-study-strip-link {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+/* Etiket kabı: görünüm `x-ui.badge` bileşeninden gelir, burada yalnız alt boşluk vardır. */
+.ui-case-study-strip-tag {
+    margin-bottom: calc(var(--spacing) * 2);
+}
+
+.ui-case-study-strip-title {
+    @apply type-title;
+}
+
+.ui-case-study-strip-client {
+    margin-top: calc(var(--spacing) * 0.5);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-case-study-strip-metric {
+    margin-top: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 2.5);
+    border-block: var(--border-width) dashed var(--color-border-strong);
+}
+
+.ui-case-study-strip-metric-value {
+    display: block;
+    color: var(--color-primary);
+    font-size: var(--text-2xl);
+    line-height: var(--text-2xl--line-height);
+    letter-spacing: var(--text-2xl--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+
+.ui-case-study-strip-metric-label {
+    display: block;
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-case-study-strip-summary {
+    margin-block: calc(var(--spacing) * 3);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+/* ==========================================================================
+   4. faq-split: sol sabit başlık, sağ akordeon (x-ui.accordion, details tabanlı)
+   ========================================================================== */
+
+.ui-section-faq-split {
+    border-block: var(--border-width) solid var(--color-border);
+}
+
+.ui-faq-split-grid {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+}
+
+.ui-faq-split-help {
+    margin-top: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 4);
+    border: var(--border-width) dashed var(--color-border-strong);
+    border-radius: var(--radius-lg);
+    background: var(--color-muted);
+}
+
+.ui-faq-split-help-title {
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-faq-split-help-text {
+    margin-top: calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-faq-split-help .ui-sb-actions {
+    margin-top: calc(var(--spacing) * 3);
+}
+
+/* Akordeon görünümü `x-ui.accordion` (flush) bileşenindendir; cevap kabı yalnız okuma genişliğini ve paragraf aralığını verir. */
+.ui-faq-split-answer {
+    max-width: var(--container-reading);
+    padding-inline-end: calc(var(--spacing) * 6);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.ui-faq-split-answer p + p {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .ui-faq-split-grid {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        column-gap: calc(var(--spacing) * 16);
+        align-items: start;
+    }
+
+}
+
+/* Sol kolon, uzun listede başlığı ekranda tutar; yalnız yeterince yüksek ekranda (alçak ekran ve uzun metinde alt kısım erişilemez kalırdı). */
+@media (width >= theme(--breakpoint-lg)) and (height >= 40rem) {
+    .ui-faq-split-aside {
+        position: sticky;
+        top: calc(var(--header-height) + var(--safe-top) + calc(var(--spacing) * 6));
+    }
+}
+
+/* ==========================================================================
+   5. cta-band: ince tam genişlik şerit; satır içi form ya da eylem
+   ========================================================================== */
+
+/* İnce şerit: dikey boşluk `--section-pad` ölçeğinin 5/12'sidir (md = 5 birim); panelin `data-spacing` seçimi şeridi de ölçekler. */
+.ui-section-cta-band {
+    padding-block: calc(var(--section-pad) * 5 / 12);
+}
+
+/* Vurgu şeridi açık zeminlidir (koyu zemin yoktur): yumuşak vurgu yüzeyi, koyu vurgu metni ve birincil üst çizgi. */
+.ui-section-cta-band[data-tone="brand"] {
+    border-top: var(--emphasis-line) solid var(--color-primary);
+    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+}
+
+.ui-section-cta-band[data-tone="muted"] {
+    border-block: var(--border-width) solid var(--color-border);
+    background: var(--color-muted);
+}
+
+.ui-cta-band-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4) calc(var(--spacing) * 8);
+}
+
+.ui-cta-band-copy {
+    flex: 1 1 var(--col-min-md);
+    min-width: 0;
+}
+
+.ui-cta-band-text {
+    margin-top: calc(var(--spacing) * 0.5);
+    @apply type-meta;
+}
+
+.ui-section-cta-band[data-tone="muted"] .ui-cta-band-text,
+.ui-section-cta-band[data-tone="muted"] .ui-cta-band-note {
+    color: var(--color-muted-foreground);
+}
+
+/* Eylem sütunu: dar ekranda metinle aynı sola yaslı kolonda tam genişliktedir; geniş ekranda içeriği kadar geniştir ve kabın sonuna yaslanır. */
+.ui-cta-band-action {
+    flex: 1 1 100%;
+    max-width: 100%;
+}
+
+.ui-cta-band-action .ui-sb-actions {
+    margin-top: 0;
+}
+
+@media (width >= theme(--breakpoint-md)) {
+    .ui-cta-band-action {
+        flex: 0 1 auto;
+        margin-inline-start: auto;
+    }
+
+    /* Satır içi form alanı için sabit bir taban ölçüsü. */
+    .ui-cta-band-action:has(.ui-cta-band-form) {
+        flex-basis: calc(var(--spacing) * 104);
+        min-width: min(100%, var(--popover-max));
+    }
+
+    .ui-cta-band-action .ui-sb-actions {
+        justify-content: flex-end;
+    }
+}
+
+/* Yumuşak vurgu zemininde çerçeveli ikinci düğme kart yüzeyinde durur: kenarı ve metni zeminden ayrışır. */
+.ui-section-cta-band[data-tone="brand"] .ui-button[data-variant="outline"] {
+    --button-bg: var(--color-card);
+}
+
+/* Alan, düğmenin yanında kendi taban ölçüsünü korur; ikisi sığmazsa düğme alt satıra iner (etiket sözcük ortasından bölünmez). */
+.ui-cta-band-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-cta-band-form .ui-input {
+    flex: 1 1 calc(var(--spacing) * 48);
+    min-width: 0;
+}
+
+.ui-cta-band-note {
+    margin-top: calc(var(--spacing) * 2);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* Form durumları: başarı iletisi, alan hatası ve onay kutusu tam satırdır (alan ve düğmenin altında). */
+.ui-cta-band-status,
+.ui-cta-band-error,
+.ui-cta-band-consent {
+    flex: 1 1 100%;
+}
+
+.ui-cta-band-status {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-cta-band-status .ui-icon {
+    color: var(--color-success);
+}
+
+/* Footer çeşidi: sayfa sonu kapanış çağrısı. Bölümün tam dikey ritmini alır, içerik ortalanır, başlık büyüktür (ölçek yine kompakttır: xl). */
+.ui-section-cta-band[data-variant="footer"] {
+    padding-block: var(--section-pad);
+}
+
+.ui-section-cta-band[data-variant="footer"] .ui-cta-band-row {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+}
+
+.ui-section-cta-band[data-variant="footer"] .ui-cta-band-copy {
+    flex: 0 1 auto;
+    max-width: var(--container-reading);
+}
+
+.ui-section-cta-band[data-variant="footer"] .ui-cta-band-action {
+    flex: 0 1 auto;
+    margin-inline-start: 0;
+}
+
+.ui-section-cta-band[data-variant="footer"] .ui-cta-band-action .ui-sb-actions,
+.ui-section-cta-band[data-variant="footer"] .ui-cta-band-form {
+    justify-content: center;
+}
+
+/* ==========================================================================
+   6. team-roster: birim başlıklı sicil; ad ····· görev noktalı yönlendirme çizgisi
+   ========================================================================== */
+
+.ui-team-roster-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: calc(var(--spacing) * 1) calc(var(--spacing) * 3);
+}
+
+.ui-team-roster-head :is(.ui-sb-eyebrow, .ui-sb-lede) {
+    flex-basis: 100%;
+    margin-top: 0;
+}
+
+.ui-team-roster-body {
+    margin-top: calc(var(--spacing) * 6);
+}
+
+.ui-team-roster-group {
+    display: grid;
+    gap: calc(var(--spacing) * 2);
+    padding-block: calc(var(--spacing) * 4);
+    border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+.ui-team-roster-unit {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    color: var(--color-foreground);
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-team-roster-unit::before {
+    content: "";
+    width: calc(var(--spacing) * 1.5);
+    height: calc(var(--spacing) * 1.5);
+    background: var(--color-primary);
+}
+
+.ui-team-roster-row {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    min-height: calc(var(--spacing) * 13);
+    margin-inline: calc(var(--spacing) * -2);
+    padding: calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+    .ui-team-roster-row:hover {
+        background: var(--color-accent);
+    }
+}
+
+.ui-team-roster-line {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.ui-team-roster-name {
+    @apply type-body;
+    font-weight: var(--font-weight-medium);
+}
+
+@media (hover: hover) {
+    a.ui-team-roster-name:hover {
+        color: var(--color-primary);
+        text-decoration-line: underline;
+    }
+}
+
+.ui-team-roster-leader {
+    display: none;
+}
+
+.ui-team-roster-role {
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.ui-team-roster-meta {
+    display: none;
+    flex: none;
+    color: var(--color-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-team-roster-contact,
+.ui-team-roster-slot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--control-md);
+    height: var(--control-md);
+    border-radius: var(--radius-full);
+    color: var(--color-muted-foreground);
+    transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-team-roster-slot {
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .ui-team-roster-contact:hover {
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+    }
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    /* Ad ve görev aynı satıra geçer; aralarını noktalı yönlendirme çizgisi doldurur. */
+    .ui-team-roster-line {
+        flex-direction: row;
+        align-items: baseline;
+        gap: calc(var(--spacing) * 2);
+    }
+
+    .ui-team-roster-leader {
+        display: block;
+        flex: 1 1 calc(var(--spacing) * 4);
+        min-width: calc(var(--spacing) * 4);
+        border-bottom: var(--border-width) dotted var(--color-border-strong);
+        transform: translateY(calc(var(--spacing) * -1));
+    }
+
+    .ui-team-roster-role {
+        text-align: end;
+    }
+
+    .ui-team-roster-meta {
+        display: block;
+        min-width: calc(var(--spacing) * 24);
+        text-align: end;
+    }
+}
+
+/* Geniş yerleşim: birim adı tam genişlikte başlık satırıdır; üyeler iki sütuna dizilir. */
+@media (width >= theme(--breakpoint-md)) {
+    .ui-team-roster-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: calc(var(--spacing) * 8);
+    }
+
+    /* Tek üyeli birim satırı yarım genişlikte bırakmaz. */
+    .ui-team-roster-list:has(> :only-child) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ==========================================================================
+   7. blog-feed: editoryal; solda öne çıkan yazı, sağda tarih sütunlu dizin
+   ========================================================================== */
+
+.ui-section-blog-feed {
+    background: var(--color-muted);
+}
+
+.ui-blog-feed-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 3);
+    margin-bottom: calc(var(--spacing) * 6);
+}
+
+.ui-blog-feed-grid {
+    display: grid;
+    gap: calc(var(--spacing) * 8);
+}
+
+/* Yazı başlığındaki bağlantı kartın tamamını tıklanabilir yapar; odak halkası kartı sarar. */
+.ui-blog-feed-stretch::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+.ui-blog-feed-stretch:focus-visible {
+    outline: none;
+}
+
+.ui-blog-feed-featured,
+.ui-blog-feed-entry {
+    position: relative;
+}
+
+.ui-blog-feed-featured:has(:focus-visible),
+.ui-blog-feed-entry:has(:focus-visible) {
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: var(--ring-offset);
+}
+
+.ui-blog-feed-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    margin-bottom: calc(var(--spacing) * 3);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-secondary);
+}
+
+.ui-blog-feed-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ui-blog-feed-cover-empty {
+    color: var(--color-muted-foreground);
+}
+
+/* Kapak üstü rozet (`x-ui.badge`, opak zemin): yalnız konum burada; görünüm rozet bileşeninden gelir. */
+.ui-blog-feed-badge {
+    position: absolute;
+    top: calc(var(--spacing) * 3);
+    inset-inline-start: calc(var(--spacing) * 3);
+}
+
+.ui-blog-feed-category {
+    color: var(--color-primary-soft-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-blog-feed-featured-title {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+@media (hover: hover) {
+    .ui-blog-feed-featured:hover .ui-blog-feed-featured-title a,
+    .ui-blog-feed-entry:hover .ui-blog-feed-entry-title a {
+        color: var(--color-primary);
+        text-decoration-line: underline;
+    }
+}
+
+.ui-blog-feed-excerpt {
+    max-width: var(--container-reading);
+    margin-top: calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+    @apply type-body;
+}
+
+.ui-blog-feed-author {
+    margin-top: calc(var(--spacing) * 3);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-blog-feed-item {
+    border-bottom: var(--border-width) solid var(--color-border-strong);
+}
+
+.ui-blog-feed-item:first-child {
+    border-top: var(--border-width) solid var(--color-border-strong);
+}
+
+.ui-blog-feed-entry {
+    display: grid;
+    grid-template-columns: calc(var(--spacing) * 24) minmax(0, 1fr);
+    gap: calc(var(--spacing) * 3);
+    padding-block: calc(var(--spacing) * 3.5);
+    border-radius: var(--radius-sm);
+}
+
+.ui-blog-feed-date {
+    padding-top: calc(var(--spacing) * 0.5);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tarih yoksa gövde iki kolonu da kaplar. */
+.ui-blog-feed-entry-body:only-child {
+    grid-column: 1 / -1;
+}
+
+.ui-blog-feed-entry-title {
+    margin-top: calc(var(--spacing) * 1);
+    @apply type-body;
+    font-weight: var(--font-weight-medium);
+}
+
+@media (width >= theme(--breakpoint-md)) {
+    /* Öne çıkan yazı yoksa (`data-layout="list"`) dizin tam kap genişliğini alır; ikinci sütun boş kalmaz. */
+    .ui-blog-feed-grid[data-layout="split"] {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+        column-gap: calc(var(--spacing) * 12);
+        align-items: stretch;
+    }
+
+    /* Dizin, öne çıkan yazının yüksekliğini doldurur: satırlar eşit pay alır, altta boşluk kalmaz. */
+    .ui-blog-feed-grid[data-layout="split"] .ui-blog-feed-index,
+    .ui-blog-feed-grid[data-layout="split"] .ui-blog-feed-list {
+        height: 100%;
+    }
+
+    .ui-blog-feed-grid[data-layout="split"] .ui-blog-feed-list {
+        display: grid;
+        grid-auto-rows: 1fr;
+    }
+
+    .ui-blog-feed-grid[data-layout="split"] .ui-blog-feed-entry {
+        align-items: center;
+        height: 100%;
+    }
+}

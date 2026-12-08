@@ -1,0 +1,45 @@
+/*
+| Katalog görünümleri: yalnız sayfaya özgü yerleşim. Plan, fiyat ve dahil olanlar tasarım sisteminin kendi bileşenleridir
+| (`x-ui.plan`, `x-ui.price`); kap, yığın ve ana + yan sütun `layout.css`, bölüm bandı ve bölüm başlığı `patterns.css`'tendir.
+| Burada yalnız fiyat seçicisinin yerleşimi bulunur.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* ==========================================================================
+       Fiyat seçicisi yerleşimi (form `ui-inline-form`; yalnız yerleşim bağlamı burada)
+       ========================================================================== */
+
+    /* Bölüm başlığının sağındaki ve karşılaştırma matrisinin üstündeki seçici kabı belli bir genişlik ister: satır hesabı
+       buna göre yapılır. Genişlik üst sınır değil tercihtir: kap ve alanlar daralır, sığmayan parça alt satıra iner
+       (hiçbir motorda sayfa taşmaz). */
+    :is(.ui-section-head-action:has(.ui-inline-form), .site-compare-form) {
+        flex: 0 1 calc(var(--col-min-md) * 2 + var(--spacing) * 32);
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    :is(.ui-section-head-action, .site-compare-form) .ui-inline-form > .ui-field {
+        flex: 1 1 var(--col-min-sm);
+        min-width: 0;
+    }
+
+    /* Telefonda tek sütun: seçiciler ve düğme aynı sol ve sağ kenarı paylaşır. */
+    @media (width < theme(--breakpoint-sm)) {
+        :is(.ui-section-head-action:has(.ui-inline-form), .site-compare-form) {
+            flex-basis: 100%;
+        }
+
+        :is(.ui-section-head-action, .site-compare-form) .ui-inline-form {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    /* Karşılaştırma matrisinin üstündeki seçici şeridi kabın sağ kenarında tek satırdır; zemini ve dikey boşluğu tasarım
+       sisteminin `ui-pricing-compare-toolbar` sınıfındandır. */
+    .site-compare-controls {
+        display: flex;
+        justify-content: flex-end;
+    }
+}

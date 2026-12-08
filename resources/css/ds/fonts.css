@@ -1,0 +1,78 @@
+/*
+| Geist: statik (variable olmayan) woff2 dosyaları, kendi sunucumuzdan. Ağırlık başına TEK alt küme (latin + beş dilin ve
+| yakın dillerin gerektirdiği latin-ext harfleri + para simgeleri); tarayıcı yalnız sayfada kullanılan ağırlığı indirir.
+| `font-display: swap`: metin hemen yedek yazı tipiyle görünür. Ağırlıklar: 400 gövde, 500 etiket/düğme, 600 başlık ve vurgu
+| (daha kalın yüz yoktur; tarayıcının `bolder` isteği 600 ile çizilir).
+|
+| Dosya yolu sürümlüdür (`/fonts/geist/v1/`) ve sunucuda bir yıl `immutable` önbelleklenir: alt küme değişirse dizin sürümü artar
+| (yol listesinin tek PHP kaynağı `App\Support\DesignSystem\FontFiles`). Lisans: `public/fonts/geist/OFL.txt` (SIL OFL 1.1).
+|
+| Yeniden üretim (proje bağımlılığı değildir, geçici sanal ortamda): kaynak google/fonts deposunun
+| 87a44ad3d4535f7b3a5a715a08e8944f144afd06 sürümündeki `ofl/geist/Geist[wght].ttf` (Geist 1.800, sha256
+| 73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659);
+| araç fonttools 4.60.1 + brotli 1.1.0. Her ağırlık için `fonttools varLib.instancer <kaynak> wght=<ağırlık>`, ardından
+| `pyftsubset --flavor=woff2 --layout-features=ccmp,dnom,frac,liga,locl,numr,pnum,tnum,kern,mark,mkmk --unicodes=U+0000-017F,
+| U+018F,U+0192,U+01A0-01A1,U+01AF-01B0,U+01CD-01CE,U+01E4-01E9,U+0218-021B,U+0237,U+0259,U+02B9,U+02BB-02BC,U+02C6-02C8,
+| U+02D8-02DD,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1E20-1E21,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+2000-206F,
+| U+20A0-20C0,U+2113,U+2122,U+2190-2193,U+2212,U+2215,U+FEFF,U+FFFD`.
+*/
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-400.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-500.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Geist";
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url("/fonts/geist/v1/geist-600.woff2") format("woff2");
+}
+
+/*
+| Yedek yazı tipi: Geist yüklenene kadar sistem Arial'i (ya da ölçü uyumlu Liberation Sans) Geist ölçülerine uyarlanır; swap anında
+| satır kırılması ve düzen kayması (CLS) olmaz. Ağırlık başına ayrı yüz vardır: `size-adjust` Geist ile yedeğin ortalama harf
+| genişliği oranıdır (TR/DE örnek metinde fark %1,5'in altı); dikey ölçüler Geist `hhea` değerlerinin (1005 / -295 / 0) bu orana
+| bölünmüş halidir. 600 yedeği kalın Arial'den türer (sahte kalınlaştırma olmaz).
+*/
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 400;
+    src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans");
+    size-adjust: 102.5%;
+    ascent-override: 98%;
+    descent-override: 28.8%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 500;
+    src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Liberation Sans"), local("LiberationSans");
+    size-adjust: 105.3%;
+    ascent-override: 95.4%;
+    descent-override: 28%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: "Geist Fallback";
+    font-weight: 600;
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+    size-adjust: 99.7%;
+    ascent-override: 100.8%;
+    descent-override: 29.6%;
+    line-gap-override: 0%;
+}

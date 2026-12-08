@@ -1,0 +1,24 @@
+/*
+| Ödeme akışı sayfaları (ödeme formu, ödeme bağlantısı, sonuç sayfaları): yalnız sayfaya özgü kurallar. Kap, form, ana + yan sütun ve
+| bot koruması tasarım sisteminin yerleşim ilkellerinden (`layout.css`); seçenek grubu, özet satırı ve ikon hizası ortak kalıplardan
+| (`ds/components/patterns.css`); bileşenler (alan, girdi, düğme, kart, uyarı, rozet, metin) tasarım sisteminden gelir. Renk, boyut ve boşluk
+| yalnız token'dır ve ölçek hiçbir ekranda değişmez (yalnız sütun sayısı değişir).
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Kalem satırı etiketi: uzun adlar kırılır, dönem notu etiketin altında durur. */
+    .checkout-line-label {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .checkout-line-period {
+        display: block;
+    }
+
+    [data-checkout-stale-body]:not([hidden]) {
+        display: grid;
+        gap: calc(var(--spacing) * 2);
+    }
+}

@@ -1,0 +1,556 @@
+/*
+| Ortak kalıplar: birden çok sayfada tekrar eden yerleşim parçaları TEK yerde yazılır; sayfa dosyaları (`entries/site-*.css`) yalnız
+| sayfaya özgü kuralları taşır. Bileşen blade'leri (`x-ui.section-head`, `chip-group`, `choice-group`, `contact-list`, `icon-line`,
+| `byline`) ve `ui-band` / `ui-summary-row` / `data-rule` yardımcıları bu dosyayı okur; `ds.css` her sayfada yükler.
+|
+| Renk, boyut ve boşluk yalnız token'dır (tokens.css); boşluk `calc(var(--spacing) * N)` yazımıyla (1 birim = 4px).
+|
+| İçindekiler: 1 bölüm bandı · 2 bölüm başlığı · 3 özet satırı · 4 seçenek grubu · 5 ikon + metin satırı · 6 çip grubu ·
+|             7 iletişim listesi · 8 çizgili ayraç · 9 yazar satırı · 10 okuma genişliği ve dar yığın · 11 vurgulu eşleşme
+|             12 iletişim yerleşimi · 13 kapak, başvuru kodu, anahtar, ad vurgusu ve sonuç başlığı bağlantısı
+|             14 meşgul bölge ve betik kapısı
+*/
+
+/* ==========================================================================
+   1. Bölüm bandı: tam genişlik bölüm; dikey boşluk `layout.css`'teki ortak `--section-pad` kuralından gelir, burada yalnız ton sınırı vardır
+   ========================================================================== */
+
+.ui-band[data-tone="muted"] {
+    border-block-start: var(--border-width) solid var(--color-border);
+}
+
+/* ==========================================================================
+   2. Bölüm başlığı (`x-ui.section-head`): başlık + açıklama solda, isteğe bağlı eylem/seçici sağda
+   ========================================================================== */
+
+.ui-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 4);
+}
+
+.ui-section-head[data-action-align="center"] {
+    align-items: center;
+}
+
+.ui-section-head-body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+    flex: 1 1 var(--panel-md);
+    min-width: 0;
+}
+
+.ui-section-head-lede {
+    max-width: var(--container-reading);
+}
+
+/* ==========================================================================
+   3. Özet satırı: etiket solda, değer sağda (ödeme kalemleri, toplamlar, çalışma saatleri, eksen/uç metinleri)
+   ========================================================================== */
+
+/* Etiket ile değer yan yana sığmazsa (yazı %200, dar sütun) değer alt satıra iner ve sağda kalır; satır kabı genişletmez. */
+.ui-summary-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--spacing) calc(var(--spacing) * 4);
+}
+
+.ui-summary-row > * {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.ui-summary-row > :last-child:not(:only-child) {
+    margin-inline-start: auto;
+}
+
+/* Tutarlar: sabit genişlikli rakam, tek satır. */
+.ui-summary-row[data-numeric] > :last-child {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ui-summary-row[data-tone="success"] {
+    color: var(--color-success-soft-foreground);
+}
+
+/* Vurgulu satır (genel toplam): üstünde ayraç, bir basamak büyük ve kalın. */
+.ui-summary-row[data-emphasis] {
+    padding-top: calc(var(--spacing) * 2);
+    border-top: var(--border-width) solid var(--color-border);
+    @apply type-title;
+}
+
+/* ==========================================================================
+   4. Seçenek grubu (`x-ui.choice-group`): onay kutusu/radyo listesi; dikey ya da yan yana
+   ========================================================================== */
+
+.ui-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-choice-group[data-layout="row"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 6);
+}
+
+/* ==========================================================================
+   5. İkon + metin satırı (`x-ui.icon-line`): ikon ilk metin satırının ortasına oturur ((satır yüksekliği - ikon boyutu) / 2)
+   ========================================================================== */
+
+.ui-icon-line {
+    --line: var(--text-base--line-height);
+    --size: var(--icon-md);
+
+    flex: none;
+    margin-top: calc((var(--line) - var(--size)) / 2);
+}
+
+.ui-icon-line[data-text="sm"] {
+    --line: var(--text-sm--line-height);
+    --size: var(--icon-sm);
+}
+
+/* Satır: ikon + metin yan yana (`x-ui.icon-line`); `data-size="sm"` küçük metin + küçük ikon, `data-tone` ikon rengi. */
+.ui-icon-row {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 2);
+    min-width: 0;
+}
+
+.ui-icon-row[data-size="sm"] {
+    @apply type-meta;
+}
+
+.ui-icon-row[data-tone="success"] > .ui-icon-line {
+    color: var(--color-success);
+}
+
+.ui-icon-row[data-tone="muted"] > .ui-icon-line {
+    color: var(--color-muted-foreground);
+}
+
+.ui-icon-row-body {
+    min-width: 0;
+}
+
+/* ==========================================================================
+   6. Çip grubu (`x-ui.chip-group`): süzgeç çipleri satırı (çip içi sayaç `.ui-chip-count` tasarım sisteminin `data.css` dosyasındadır)
+   ========================================================================== */
+
+.ui-chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+}
+
+/*
+| Sarılan tıklanır çip satırları: çipin görünmez 44px alanı üst/alt satırınkiyle örtüşmesin diye dokunmatikte satır aralığı
+| 44px ile çip yüksekliğinin farkıdır. Görsel çip ölçüsü değişmez.
+*/
+@media (pointer: coarse) {
+    :is(.ui-chip-group, .ui-tag-list):has(:is(a, button).ui-chip) {
+        row-gap: calc(var(--hit-min) - var(--control-sm));
+    }
+
+    :is(.ui-chip-group, .ui-tag-list):has(:is(a, button).ui-chip[data-size="sm"]) {
+        row-gap: calc(var(--hit-min) - var(--chip-sm));
+    }
+}
+
+/* ==========================================================================
+   7. İletişim listesi (`x-ui.contact-list`): ikon + etiket + değer; `grid` kart içi ızgara, `compact` dar yan kutu
+   ========================================================================== */
+
+.ui-contact-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 5);
+}
+
+.ui-contact-list[data-variant="grid"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min-md)), 1fr));
+}
+
+.ui-contact-list[data-variant="compact"] {
+    gap: calc(var(--spacing) * 2);
+}
+
+.ui-contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing);
+    min-width: 0;
+}
+
+/* Adres ve e-posta sözcük arası taşımayabilir: dar kapta ya da büyütülmüş yazıda satır içinde kırılır. */
+.ui-contact-item dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.ui-contact-list[data-variant="compact"] .ui-contact-item {
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+}
+
+.ui-contact-term {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+}
+
+.ui-contact-item address {
+    font-style: normal;
+}
+
+/* Dokunmatikte iletişim ve tanım listesinin değer bağlantısı (telefon, e-posta, yol tarifi) 44px blok hedeftir; fare görünümü değişmez. */
+@media (pointer: coarse) {
+    .ui-contact-item dd > a,
+    .ui-dl-detail > a {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        min-width: var(--hit-min);
+        max-width: 100%;
+        min-height: var(--hit-min);
+    }
+}
+
+/* ==========================================================================
+   8. Çizgili ayraç (`data-rule="top|bottom"`): blok ile komşusu arasında tek çizgi + tek iç boşluk (4 birim).
+      `data-rule-strong` ağır ayraç (grup başlığı). Ayrı `border` + `padding` çifti yazılmaz.
+   ========================================================================== */
+
+[data-rule] {
+    --rule-color: var(--color-border);
+}
+
+[data-rule][data-rule-strong] {
+    --rule-color: var(--color-border-strong);
+}
+
+[data-rule="top"] {
+    padding-top: calc(var(--spacing) * 4);
+    border-top: var(--border-width) solid var(--rule-color);
+}
+
+[data-rule="bottom"] {
+    padding-bottom: calc(var(--spacing) * 4);
+    border-bottom: var(--border-width) solid var(--rule-color);
+}
+
+/* ==========================================================================
+   9. Yazar satırı (`x-ui.byline`): avatar + ad (ya da verilen metin) yan yana
+   ========================================================================== */
+
+.ui-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+/* ==========================================================================
+   10. Okuma genişliği (`ui-reading`: boşluksuz `ui-measure`) ve dar yığın (`data-width="sm"`)
+   ========================================================================== */
+
+.ui-reading {
+    max-width: var(--container-reading);
+    min-width: 0;
+}
+
+.ui-stack[data-width="sm"] {
+    max-width: var(--panel-sm);
+}
+
+/* ==========================================================================
+   11. Vurgulu eşleşme (`<mark>`): arama sonuçlarında eşleşen sözcük; yalnız renkle değil kalın yazıyla da belli olur
+   ========================================================================== */
+
+mark {
+    padding-inline: calc(var(--spacing) * 0.25);
+    border-radius: var(--radius-xs);
+    background-color: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-actions > :is(.ui-badge, .ui-chip) {
+    max-width: 100%;
+}
+
+/* ==========================================================================
+   12. İletişim yerleşimi (`site.forms.contact`): `ui-split` içinde blok akışı + iletişim kartı. Sütundaki bloklar kendi kabını ve
+   sayfa boşluğunu ikinci kez eklemez; form ana sütunu doldurur.
+   ========================================================================== */
+
+.ui-contact-layout.ui-split {
+    padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
+}
+
+.ui-contact-layout.ui-split .ui-split-main :is(.ui-container, .ui-container[data-width], .ui-page-body, .ui-measure) {
+    max-width: none;
+    padding-inline: 0;
+}
+
+.ui-contact-layout.ui-split .ui-split-main .ui-page-body {
+    padding-block: 0;
+}
+
+.ui-contact-layout.ui-split .ui-split-main > .ui-block {
+    --section-pad: var(--section-pad-xs);
+}
+
+.ui-contact-layout.ui-split .ui-split-main > .ui-block:first-child {
+    padding-top: 0;
+}
+
+/* ==========================================================================
+   13. Sayfalarda kullanılan küçük kalıplar: sayfa dosyaları yalnız yerleşim yazdığından görünümleri buradadır
+   ========================================================================== */
+
+/* Kapak: oran sabit olduğundan görsel yüklenmeden yer ayrılır (düzen kayması yok). */
+.ui-cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-secondary);
+}
+
+.ui-cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Başvuru kodu: tek dokunuşla bütünüyle seçilir. */
+.ui-ref {
+    overflow-wrap: anywhere;
+    padding: 0 calc(var(--spacing) * 1.5);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    user-select: all;
+}
+
+/* Anahtar: eş aralıklı yazıyla okunur, dar alanda sarar. */
+.ui-key {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;
+    @apply type-meta;
+}
+
+.ui-strong {
+    font-weight: var(--font-weight-semibold);
+}
+
+/* Sonuç başlığı bağlantısı vurgu siyah olduğundan alt çizgiyle ayrışır; üzerine gelince çizgi koyulaşır. */
+.ui-title-link.ui-link {
+    color: var(--color-primary);
+    text-decoration-line: underline;
+}
+
+@media (hover: hover) {
+    .ui-title-link.ui-link:hover {
+        text-decoration-color: currentColor;
+    }
+}
+
+/* ==========================================================================
+   14. Meşgul bölge ve betik kapısı
+   ========================================================================== */
+
+/*
+| Meşgul bölge (`ui-busy-region`): betik içeriği yenilerken (`aria-busy="true"`) bölge kısa süre soluk görünür; yenilenemeyen
+| (`data-stale`) bölgede yalnız `data-stale-target` ile işaretli tutarlar soluktur. Yerleşim kaymaz; durum renkten bağımsız
+| ayrıca metinle (rozet, canlı bölge) anlatılır.
+*/
+.ui-busy-region[aria-busy="true"] {
+    opacity: var(--busy-opacity);
+    transition: opacity var(--duration-fast) var(--ease-out);
+}
+
+.ui-busy-region[data-stale] [data-stale-target] {
+    opacity: var(--busy-opacity);
+}
+
+/*
+| Betik kapısı (`data-script-wait`): Livewire ayrıştırmayı bekleten klasik bir betik olduğundan gecikme sırasında modüller çalışmaz;
+| süre bu yüzden stilde tutulur. O ana dek not akıştan çıkarılmış ve görünmezdir; hazır olunca öğe `hidden` alır, betiksiz ortamda hiç görünmez.
+*/
+[data-script-wait] {
+    animation: ui-script-wait 0s linear calc(var(--duration-pulse) * 2.5) both;
+}
+
+[data-script-wait="now"] {
+    animation: none;
+}
+
+@media (scripting: none) {
+    [data-script-wait] {
+        display: none;
+    }
+}
+
+@keyframes ui-script-wait {
+    from {
+        position: absolute;
+        visibility: hidden;
+    }
+}
+
+/*
+| İzometrik akış çizimi (`x-ui.iso-scene`): koddan çizilen süs. Yüzler token yüzeylerinden boyanır (üst açık, sol orta, sağ
+| koyu); çekirdek blok vurgu rengindedir. Paket ve alt yazı hareketi SVG animasyonudur; hareket azaltma istenince hareket
+| katmanı gizlenir ve ilk alt yazı sabit görünür.
+*/
+/* Çizim 500 birimlik görünüm alanındadır ve en çok o genişlikte (1 birim = 1 piksel) çizilir; yazılar bu yüzden tasarım sistemi yazı
+   boyutuyla birebir görünür. Kap 500 pikselden darsa çizim küçülür; `--iso-text` yazıyı aynı oranda büyütür (tür ayrımlı bölme
+   desteklenmeyen tarayıcıda dar ekranda sabit çarpan). */
+.ui-iso-scene {
+    container-type: inline-size;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: calc(var(--spacing) * 4);
+}
+
+.ui-iso-svg {
+    --iso-text: 1;
+
+    width: min(100%, var(--iso-view-width));
+    height: auto;
+    overflow: visible;
+
+    @supports (width: calc(1px / 1px)) {
+        --iso-text: max(1, calc(var(--iso-view-width) / (100cqw - var(--spacing) * 8)));
+    }
+
+    @supports not (width: calc(1px / 1px)) {
+        @variant max-sm {
+            --iso-text: 1.5;
+        }
+    }
+}
+
+.ui-iso-face {
+    stroke: var(--color-border-strong);
+    stroke-width: var(--border-width);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+
+    &[data-face="top"] {
+        fill: var(--color-card);
+    }
+
+    &[data-face="left"] {
+        fill: var(--color-muted);
+    }
+
+    &[data-face="right"] {
+        fill: var(--color-accent);
+    }
+}
+
+.ui-iso-box[data-core="true"] .ui-iso-face {
+    stroke: var(--color-primary);
+
+    &[data-face="top"] {
+        fill: var(--color-scene-core-top);
+    }
+
+    &[data-face="left"] {
+        fill: var(--color-primary);
+    }
+
+    &[data-face="right"] {
+        fill: var(--color-scene-core-right);
+    }
+}
+
+.ui-iso-track {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: var(--border-width);
+    stroke-dasharray: 2 5;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-iso-icon {
+    fill: none;
+    stroke: var(--color-foreground);
+    stroke-width: calc(var(--border-width) * 2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ui-iso-box[data-core="true"] ~ .ui-iso-icon {
+    stroke: var(--color-primary-foreground);
+}
+
+.ui-iso-glow {
+    fill: var(--color-scene-glow);
+    pointer-events: none;
+}
+
+.ui-iso-packet {
+    fill: var(--color-primary);
+    stroke: var(--color-card);
+    stroke-width: 1.5;
+}
+
+.ui-iso-core-label,
+.ui-iso-node-label,
+.ui-iso-caption {
+    letter-spacing: 0.02em;
+}
+
+.ui-iso-core-label {
+    fill: var(--color-primary-foreground);
+    font-size: calc(var(--text-xs) * var(--iso-text));
+    letter-spacing: 0;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-iso-node-label {
+    fill: var(--color-muted-foreground);
+    font-size: calc(var(--text-xs) * var(--iso-text));
+}
+
+.ui-iso-caption {
+    fill: var(--color-foreground);
+    font-size: calc(var(--text-sm) * var(--iso-text));
+}
+
+.ui-iso-still {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-iso-motion,
+    .ui-iso-glow {
+        display: none;
+    }
+
+    .ui-iso-still {
+        display: inline;
+    }
+}

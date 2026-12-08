@@ -1,0 +1,95 @@
+<?php
+
+/*
+| Palette de commandes du panneau (Ctrl/Cmd+K) : sections, résultats de recherche, actions et messages de commandes console. Les titres sont en casse titre ; les phrases suivent l’orthographe française courante.
+*/
+
+return [
+    'title' => 'Palette de Commandes',
+    'placeholder' => 'Rechercher un enregistrement, une page ou une action...',
+    'results' => 'Résultats de recherche',
+    'trigger' => 'Rechercher...',
+    'realtime' => [
+        'connected' => 'Mises à jour en direct connectées',
+        'connecting' => 'Connexion aux mises à jour en direct en cours',
+        'unavailable' => 'Mises à jour en direct indisponibles, les données sont actualisées régulièrement',
+    ],
+    'sections' => [
+        'recent' => 'Enregistrements Récents',
+        'actions' => 'Actions',
+        'navigation' => 'Navigation',
+        'settings' => 'Paramètres',
+        'records' => 'Enregistrements',
+    ],
+    'groups' => [
+        'customer' => 'Clients',
+        'license' => 'Licences',
+        'installation' => 'Installations',
+        'ticket' => 'Tickets de Support',
+        'order' => 'Commandes',
+        'invoice' => 'Factures',
+        'user' => 'Utilisateurs',
+        'page' => 'Pages',
+        'post' => 'Articles',
+    ],
+    'types' => [
+        'customer' => 'Client',
+        'license' => 'Licence',
+        'installation' => 'Installation',
+        'ticket' => 'Ticket de Support',
+        'order' => 'Commande',
+        'invoice' => 'Facture',
+        'user' => 'Utilisateur',
+        'page' => 'Page',
+        'post' => 'Article',
+    ],
+    'actions' => [
+        'new_customer' => 'Nouveau Client',
+        'new_license' => 'Nouvelle Licence',
+        'new_plan' => 'Nouveau Forfait',
+        'new_module' => 'Nouveau Module',
+        'new_page' => 'Nouvelle Page',
+        'new_post' => 'Nouvel Article',
+        'new_user' => 'Inviter un Utilisateur',
+        'shortcuts' => 'Afficher les raccourcis clavier',
+        'notifications_read' => 'Marquer toutes les notifications comme lues',
+    ],
+    'keywords' => [
+        'new_customer' => 'client ajouter créer',
+        'new_license' => 'licence ajouter créer clé',
+        'new_plan' => 'forfait plan ajouter créer',
+        'new_module' => 'module ajouter créer',
+        'new_page' => 'page ajouter créer cms',
+        'new_post' => 'article blog ajouter créer',
+        'new_user' => 'utilisateur ajouter inviter admin',
+        'shortcuts' => 'raccourcis clavier aide',
+        'notifications_read' => 'notifications lues effacer',
+    ],
+    'notices' => [
+        'rate_limited' => 'Vous avez effectué trop de recherches. Réessayez dans un instant.',
+        'degraded' => 'La recherche avancée est temporairement indisponible ; les résultats proviennent de la recherche de base.',
+        'section_error' => 'Cette section n’a pas pu être chargée pour le moment.',
+    ],
+    'empty' => [
+        'title' => 'Aucun résultat',
+        'hint' => 'Vérifiez l’orthographe ou essayez les préfixes > actions, / pages, @ clients, # tickets, ! licences.',
+        'too_short' => 'Saisissez au moins :min caractères pour rechercher.',
+    ],
+    'hints' => [
+        'navigate' => 'naviguer',
+        'open' => 'ouvrir',
+        'new_tab' => 'ouvrir dans un nouvel onglet',
+        'actions' => 'actions',
+        'pages' => 'pages',
+        'customers' => 'clients',
+        'tickets' => 'tickets',
+        'licenses' => 'licences',
+    ],
+    'notifications_marked' => 'Toutes les notifications ont été marquées comme lues.',
+    'command' => [
+        'unknown_entity' => ':entity n’est pas un type d’entité valide.',
+        'reindexed' => ':entity réindexé : :count enregistrements.',
+        'done' => 'Index de recherche reconstruit (:count enregistrements).',
+        'failed' => 'L’enregistrement d’identifiant :id n’a pas pu être indexé.',
+    ],
+];

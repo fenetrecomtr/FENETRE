@@ -1,0 +1,41 @@
+/*
+| Durum sitesi: yalnız sayfaya özgü yerleşim (bileşen satırları, abonelik formu). 90 günlük çubuklar tasarım sisteminin `x-ui.tracker` bileşenidir. Kap, yığın, form ve
+| bot koruması tasarım sisteminin yerleşim ilkellerinden (`layout.css`); özet satırı ortak kalıplardan (`ds/components/patterns.css`);
+| bileşenler (uyarı, rozet, kart, istatistik, tablo, açılır alan, metin) tasarım sisteminden gelir. Renk, boyut ve boşluk yalnız
+| token'dır. Duyarlı kırılımlar yalnız yerleşimi değiştirir, yazı boyutunu asla. Durum yalnız renkle anlatılmaz: rozetlerde ikon +
+| metin, günlük sorunlarda erişilebilir tablo ve metin özeti bulunur.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Genel durum uyarısındaki "güncellendi" notu başlığın altında kendi satırında durur. */
+    .status-overall-meta {
+        display: block;
+        margin-top: var(--spacing);
+    }
+
+    .status-incident-badges,
+    .status-component-state {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: calc(var(--spacing) * 2);
+    }
+
+    .status-component-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    }
+
+    .status-day {
+        white-space: nowrap;
+    }
+
+    /* Yan yana akış bağlantılarının görünmez 44px dokunma alanları üst üste binmesin. */
+    .status-feeds {
+        column-gap: calc(var(--spacing) * 4);
+    }
+}

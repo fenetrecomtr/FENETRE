@@ -1,0 +1,5 @@
+- combobox "Plan" [expanded]: Standard
+- listbox "Plan":
+  - option "Basic"
+  - option "Standard" [selected]
+  - option "Advanced"

@@ -1,0 +1,22 @@
+/*
+| Arama sonuç sayfası: yalnız sayfaya özgü kurallar (sonuç satırı, başlık bağlantısı, yer izi ve özet). Kap tasarım sisteminin yerleşim ilkellerinden (`layout.css`);
+| bölüm başlığı, çip grubu, okuma genişliği, çizgili ayraç ve vurgulu eşleşme ortak kalıplardan (`ds/components/patterns.css`);
+| bileşenler (girdi, çip, başlık, bağlantı, metin, boş durum, sayfalama) tasarım sisteminden gelir. Renk, boyut ve boşluk yalnız token'dır.
+*/
+@reference "./ds.css";
+
+@layer components {
+    /* Satırın üst ve alt boşluğu eşittir: ayraç iki sonucun tam ortasında durur. */
+    .site-search-result {
+        padding-block: calc(var(--spacing) * 4);
+    }
+
+    /* Yer izi kırpılmaz: dar ekranda sarar. */
+    .site-search-trail {
+        overflow-wrap: anywhere;
+    }
+
+    .site-search-excerpt {
+        overflow-wrap: anywhere;
+    }
+}

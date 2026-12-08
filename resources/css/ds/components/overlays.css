@@ -1,0 +1,1463 @@
+/*
+| Katman bileşenleri: dialog, sheet, alert dialog, popover, dropdown menu, select menu/combobox, tooltip, hover card,
+| collapsible, toast ve komut paleti.
+|
+| Sözleşme: kök sınıf `ui-<bileşen>`; varyant `data-variant`, boyut `data-size`, yerleşim `data-placement`/`data-side`.
+| Yalnız tokens.css değişkenleri kullanılır; ölçek her ekranda aynıdır. Dosya zaten `layer(components)` içinde import edilir.
+| Yerel platform özellikleri öncelikli: <dialog>, Popover API, <details>, :popover-open, CSS çapa konumlandırma
+| (desteklenmeyen tarayıcıda JS `--ui-top/--ui-left` verir). Hareket yalnız opacity/translate; azaltma tercihi base.css'te kapanır.
+*/
+
+/* =========================================================================================================
+   ORTAK: kaydırma kilidi, yüzen panel yüzeyi
+   ========================================================================================================= */
+
+/* Modal açıkken sayfa kaymaz (JS gerekmez); çubuk yeri ayrılı kalır, arka plan yana sıçramaz (klasik kaydırma çubuklu sistemlerde). */
+html:has(dialog.ui-dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
+/* Yüzen panel (popover/menü/seçim listesi): Popover API üst katmanında, tetikleyiciye çapalı. */
+.ui-floating {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: calc(var(--spacing) * 1.5);
+    width: max-content;
+    min-width: var(--ui-min-width, 0px);
+    max-width: min(var(--panel-lg), 100%);
+    /* Kısa görünümde (yatay telefon, yakınlaştırma) panel görünüm alanını aşmaz, kendi içinde kayar. */
+    max-height: min(var(--floating-max-h), calc(100dvh - var(--spacing) * 4));
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-popover-foreground);
+    @apply type-body;
+    opacity: 0;
+    transform: translateY(calc(var(--spacing) * -1));
+    transition:
+        opacity var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease-out),
+        overlay var(--duration-fast) allow-discrete,
+        display var(--duration-fast) allow-discrete;
+}
+
+.ui-floating[data-placement^="top"] {
+    transform: translateY(calc(var(--spacing) * 1));
+}
+
+.ui-floating:popover-open {
+    opacity: 1;
+    transform: none;
+}
+
+@starting-style {
+    .ui-floating:popover-open {
+        opacity: 0;
+        transform: translateY(calc(var(--spacing) * -1));
+    }
+
+    .ui-floating[data-placement^="top"]:popover-open {
+        transform: translateY(calc(var(--spacing) * 1));
+    }
+}
+
+/* Çapa konumlandırma destekleniyorsa: her kök kendi çapa kapsamını kurar, panel tetikleyiciye göre yerleşir. */
+@supports ((anchor-scope: --ui-a) and (position-anchor: --ui-a)) {
+    .ui-popover,
+    .ui-dropdown,
+    .ui-select-menu {
+        anchor-scope: --ui-anchor;
+    }
+
+    .ui-popover-trigger,
+    .ui-dropdown-trigger,
+    .ui-select-trigger {
+        anchor-name: --ui-anchor;
+    }
+
+    .ui-floating {
+        position-anchor: --ui-anchor;
+        position-area: bottom span-right;
+        position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+        /* `100%` çapanın seçilen yanındaki boş alandır. Alt sınır (30 birim) korunur: yan bundan darsa tarayıcı karşı yana çevirir. */
+        max-height: min(var(--floating-max-h), max(100% - var(--spacing) * 2, var(--spacing) * 30));
+        /* Yatayda da aynı pay: panel görünüm kenarına yapışmaz. Alt sınır (menü genişliği) korunur: yan bundan darsa tarayıcı karşı yana çevirir. */
+        max-width: min(var(--panel-lg), max(100% - var(--spacing) * 2, var(--menu-min)));
+        margin-block: calc(var(--spacing) * 1);
+    }
+
+    .ui-floating[data-placement="bottom-end"] { position-area: bottom span-left; }
+    .ui-floating[data-placement="bottom"] { position-area: bottom; }
+    .ui-floating[data-placement="top-start"] { position-area: top span-right; }
+    .ui-floating[data-placement="top-end"] { position-area: top span-left; }
+    .ui-floating[data-placement="top"] { position-area: top; }
+
+    .ui-floating[data-placement="right"],
+    .ui-floating[data-placement="left"] {
+        margin-block: 0;
+        margin-inline: calc(var(--spacing) * 1);
+    }
+
+    .ui-floating[data-placement="right"] { position-area: right span-bottom; }
+    .ui-floating[data-placement="left"] { position-area: left span-bottom; }
+}
+
+/* Çapa desteği yoksa konumu JS hesaplar (--ui-top / --ui-left). */
+@supports not ((anchor-scope: --ui-a) and (position-anchor: --ui-a)) {
+    .ui-floating {
+        top: var(--ui-top, 0px);
+        left: var(--ui-left, 0px);
+        max-height: min(var(--floating-max-h), var(--ui-available-height, 100dvh));
+    }
+}
+
+/* =========================================================================================================
+   DIALOG · SHEET · ALERT DIALOG
+   Yerel <dialog>: kap tüm görünüm alanını kaplar (arka plan = kapın kendisi), panel ortada durur.
+   Boyutlar: sm 22rem · md 28rem · lg 40rem. Sheet: data-side right | left | top | bottom.
+   Güvenli alan (çentik/ana ekran çubuğu) YALNIZ kenara yapışan yüzeyde uygulanır: ortalı dialog'da kap dolgusu, sheet'te panel
+   dolgusu verir; footer'lar güvenli alanı ayrıca eklemez (çift sayım olmaz).
+   ========================================================================================================= */
+
+.ui-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-popover-foreground);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    opacity: 0;
+    transition:
+        opacity var(--duration-base) var(--ease-out),
+        overlay var(--duration-base) allow-discrete,
+        display var(--duration-base) allow-discrete;
+}
+
+.ui-dialog[open] {
+    display: grid;
+    place-items: center;
+    padding: max(var(--gutter), var(--safe-top)) max(var(--gutter), var(--safe-right)) max(var(--gutter), var(--safe-bottom)) max(var(--gutter), var(--safe-left));
+    opacity: 1;
+}
+
+.ui-dialog::backdrop {
+    background-color: var(--color-scrim);
+    opacity: 0;
+    transition:
+        opacity var(--duration-base) var(--ease-out),
+        overlay var(--duration-base) allow-discrete,
+        display var(--duration-base) allow-discrete;
+}
+
+.ui-dialog[open]::backdrop {
+    opacity: 1;
+}
+
+@starting-style {
+    .ui-dialog[open],
+    .ui-dialog[open]::backdrop {
+        opacity: 0;
+    }
+}
+
+.ui-dialog-panel {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--container-narrow);
+    max-height: 100%;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(calc(var(--spacing) * 2));
+    transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.ui-dialog[open] .ui-dialog-panel {
+    transform: none;
+}
+
+@starting-style {
+    .ui-dialog[open] .ui-dialog-panel {
+        transform: translateY(calc(var(--spacing) * 2));
+    }
+}
+
+.ui-dialog[data-size="sm"] .ui-dialog-panel { max-width: var(--panel-md); }
+.ui-dialog[data-size="lg"] .ui-dialog-panel { max-width: var(--container-reading); }
+
+.ui-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 4) calc(var(--spacing) * 4) calc(var(--spacing) * 3);
+}
+
+.ui-dialog-heading {
+    display: grid;
+    /* `minmax(0, 1fr)`: ızgara öğesinin en küçük içerik genişliği (uzun bileşik sözcük) sütunu panelden büyütmez. */
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+    min-width: 0;
+    gap: calc(var(--spacing) * 1);
+}
+
+.ui-dialog-title {
+    @apply type-title;
+    overflow-wrap: anywhere;
+}
+
+.ui-dialog-description {
+    color: var(--color-muted-foreground);
+    @apply type-body;
+    overflow-wrap: anywhere;
+}
+
+/* Kapatma düğmesi `x-ui.button` (ghost, icon-sm) bileşenidir; burada yalnız başlık satırına hizalanır. */
+.ui-dialog-close {
+    margin-block: calc(var(--spacing) * -0.5) 0;
+    margin-inline: 0 calc(var(--spacing) * -1);
+}
+
+.ui-dialog-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 calc(var(--spacing) * 4) calc(var(--spacing) * 4);
+}
+
+/* Taşan ve odaklanabilir içeriği olmayan kaydırma kabı JS ile odaklanabilir bölge olur: halka kabın içinde çizilir. */
+.ui-dialog [data-ui-scroll]:focus-visible {
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+/* Başlıksız dialog'da gövde üst boşluğu kendi alır. */
+.ui-dialog-panel > .ui-dialog-body:first-child {
+    padding-top: calc(var(--spacing) * 4);
+}
+
+.ui-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    border-top: var(--border-width) solid var(--color-border);
+    background-color: var(--color-muted);
+}
+
+.ui-dialog-footer form {
+    display: contents;
+}
+
+/*
+| Çok kısa görünümde (yatay telefon, %400 yakınlaştırma) sabit başlık ve alt satır gövdeye yer bırakmaz: panelin tamamı kayar.
+| Komut paleti kendi sonuç listesini kaydırır, kapsam dışıdır.
+*/
+@media (height <= 24rem) {
+    .ui-dialog:not(.ui-command) .ui-dialog-panel {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .ui-dialog:not(.ui-command) .ui-dialog-panel > * {
+        flex: none;
+    }
+
+    .ui-dialog:not(.ui-command) .ui-dialog-body {
+        overflow: visible;
+    }
+}
+
+/* ---- Sheet ---- */
+
+.ui-sheet[open] {
+    padding: 0;
+}
+
+.ui-sheet .ui-dialog-panel {
+    max-width: var(--panel-md);
+    height: 100%;
+    border-radius: 0;
+    box-shadow: var(--shadow-lg);
+}
+
+.ui-sheet[data-size="lg"] .ui-dialog-panel { max-width: var(--container-narrow); }
+
+.ui-sheet[data-side="right"][open] { place-items: stretch end; }
+.ui-sheet[data-side="left"][open] { place-items: stretch start; }
+.ui-sheet[data-side="top"][open] { place-items: start stretch; }
+.ui-sheet[data-side="bottom"][open] { place-items: end stretch; }
+
+/*
+| `data-side` mantıksal yöndür: `right` satır sonu, `left` satır başıdır (RTL'de ayna görüntüsü); yatay kayma `--dir` ile döner.
+| Güvenli alan dolguları fiziksel kalır (çentik ekranın fiziksel kenarındadır), bu yüzden RTL'de aşağıda yer değiştirir.
+*/
+.ui-sheet[data-side="right"] .ui-dialog-panel {
+    border-width: 0;
+    border-inline-start-width: var(--border-width);
+    padding-top: var(--safe-top);
+    padding-right: var(--safe-right);
+    padding-bottom: var(--safe-bottom);
+    transform: translateX(calc(var(--dir) * 100%));
+}
+
+.ui-sheet[data-side="left"] .ui-dialog-panel {
+    border-width: 0;
+    border-inline-end-width: var(--border-width);
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
+    padding-bottom: var(--safe-bottom);
+    transform: translateX(calc(var(--dir) * -100%));
+}
+
+[dir="rtl"] .ui-sheet[data-side="right"] .ui-dialog-panel {
+    padding-right: 0;
+    padding-left: var(--safe-left);
+}
+
+[dir="rtl"] .ui-sheet[data-side="left"] .ui-dialog-panel {
+    padding-left: 0;
+    padding-right: var(--safe-right);
+}
+
+.ui-sheet[data-side="top"] .ui-dialog-panel,
+.ui-sheet[data-side="bottom"] .ui-dialog-panel {
+    max-width: none;
+    height: auto;
+    max-height: calc(100dvh - var(--spacing) * 8);
+}
+
+.ui-sheet[data-side="top"] .ui-dialog-panel {
+    border-width: 0 0 var(--border-width);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    padding-top: var(--safe-top);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+    transform: translateY(-100%);
+}
+
+.ui-sheet[data-side="bottom"] .ui-dialog-panel {
+    border-width: var(--border-width) 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+    transform: translateY(100%);
+}
+
+.ui-sheet[open] .ui-dialog-panel {
+    transform: none;
+}
+
+@starting-style {
+    .ui-sheet[data-side="right"][open] .ui-dialog-panel { transform: translateX(calc(var(--dir) * 100%)); }
+    .ui-sheet[data-side="left"][open] .ui-dialog-panel { transform: translateX(calc(var(--dir) * -100%)); }
+    .ui-sheet[data-side="top"][open] .ui-dialog-panel { transform: translateY(-100%); }
+    .ui-sheet[data-side="bottom"][open] .ui-dialog-panel { transform: translateY(100%); }
+}
+
+/* Alttan çekmecede tutamaç: yalnız görsel ipucu. */
+.ui-sheet[data-side="bottom"] .ui-dialog-panel::before {
+    content: "";
+    flex: none;
+    align-self: center;
+    width: calc(var(--spacing) * 8);
+    height: calc(var(--spacing) * 1);
+    margin-top: calc(var(--spacing) * 2);
+    border-radius: var(--radius-full);
+    background-color: var(--color-border-strong);
+}
+
+/*
+| Uyarlanır çekmece (`data-adaptive`): telefonda yandan değil alttan açılır, geniş ekranda `data-side` kenarında kalır.
+| Alt çekmece kurallarının aynısıdır; yalnız dar görünümde, yan kenarlı çekmeceye uygulanır.
+*/
+@media (width < theme(--breakpoint-sm)) {
+    .ui-sheet[data-adaptive]:is([data-side="right"], [data-side="left"])[open] {
+        place-items: end stretch;
+    }
+
+    .ui-sheet[data-adaptive]:is([data-side="right"], [data-side="left"]) .ui-dialog-panel {
+        max-width: none;
+        height: auto;
+        max-height: calc(100dvh - var(--spacing) * 8);
+        border-width: var(--border-width) 0 0;
+        border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+        transform: translateY(100%);
+    }
+
+    .ui-sheet[data-adaptive]:is([data-side="right"], [data-side="left"])[open] .ui-dialog-panel {
+        transform: none;
+    }
+
+    .ui-sheet[data-adaptive]:is([data-side="right"], [data-side="left"]) .ui-dialog-panel::before {
+        content: "";
+        flex: none;
+        align-self: center;
+        width: calc(var(--spacing) * 8);
+        height: calc(var(--spacing) * 1);
+        margin-top: calc(var(--spacing) * 2);
+        border-radius: var(--radius-full);
+        background-color: var(--color-border-strong);
+    }
+
+    @starting-style {
+        .ui-sheet[data-adaptive]:is([data-side="right"], [data-side="left"])[open] .ui-dialog-panel { transform: translateY(100%); }
+    }
+}
+
+/* =========================================================================================================
+   POPOVER · DROPDOWN MENU
+   ========================================================================================================= */
+
+.ui-popover,
+.ui-dropdown {
+    display: inline-block;
+}
+
+/* Çıplak tetikleyici: metin gibi görünen, odak halkalı düğme. */
+.ui-popover-trigger:not(.ui-button),
+.ui-dropdown-trigger:not(.ui-button),
+.ui-trigger:not(.ui-button) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    border-radius: var(--radius-md);
+    color: inherit;
+    @apply type-body;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-floating-chevron {
+    transition: rotate var(--duration-base) var(--ease-out);
+}
+
+[aria-expanded="true"] > .ui-floating-chevron {
+    rotate: 180deg;
+}
+
+.ui-popover-panel {
+    --ui-min-width: var(--menu-min);
+    padding: calc(var(--spacing) * 3);
+}
+
+.ui-menu {
+    --ui-min-width: var(--menu-min);
+}
+
+/* Fareyle açılan menüde odak öğeye değil panele verilir (öğe halkası yalnız klavye içindir); panelin kendi halkası çizilmez. */
+.ui-menu:focus {
+    outline: none;
+}
+
+.ui-menu-item {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    width: 100%;
+    min-height: var(--control-md);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+    border-radius: var(--radius-md);
+    color: var(--color-popover-foreground);
+    @apply type-meta;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.ui-menu-item .ui-icon {
+    color: var(--color-muted-foreground);
+}
+
+.ui-menu-item-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-menu-item-shortcut {
+    margin-inline-start: auto;
+    color: var(--color-muted-foreground);
+    font-family: var(--font-sans);
+    @apply type-caption;
+}
+
+/* Vurgu: fare üzerinde ya da klavye odağında (öğeler odağı fareyle de alır). */
+.ui-menu-item:focus,
+.ui-menu-item:focus-visible {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+}
+
+/* Fareyle alınan odakta halka yoktur; klavye odağı halka ile gösterilir. */
+.ui-menu-item:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.ui-menu-item:focus-visible {
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+.ui-menu-item[data-variant="destructive"],
+.ui-menu-item[data-variant="destructive"] .ui-icon {
+    color: var(--color-destructive-soft-foreground);
+}
+
+.ui-menu-item[data-variant="destructive"]:focus {
+    background-color: var(--color-destructive-soft);
+}
+
+.ui-menu-item:is(:disabled, [aria-disabled="true"]) {
+    opacity: var(--disabled-opacity);
+    pointer-events: none;
+}
+
+.ui-menu-separator {
+    height: var(--border-width);
+    margin: calc(var(--spacing) * 1) calc(var(--spacing) * -1.5);
+    background-color: var(--color-border);
+}
+
+.ui-menu-label {
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5) calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+    font-weight: var(--font-weight-medium);
+}
+
+/* =========================================================================================================
+   SELECT MENU · COMBOBOX
+   JS'siz: yerel <select> (primitives). JS ile: gizlenen <select> + özel düğme ve liste.
+   ========================================================================================================= */
+
+.ui-select-menu {
+    position: relative;
+    width: 100%;
+}
+
+/* Etkinleştirilince yerel select görünmez ama form/doğrulama için yerinde kalır. */
+.ui-select-menu[data-enhanced] .ui-select-native {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ui-select-menu[data-enhanced] .ui-select-icon {
+    z-index: var(--z-raised);
+}
+
+.ui-select-trigger {
+    --control-h: var(--control-md);
+
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: var(--control-h);
+    padding-inline: calc(var(--spacing) * 2.5) calc(var(--spacing) * 8);
+    border: var(--border-width) solid var(--color-input);
+    border-radius: var(--radius-md);
+    background-color: var(--color-background);
+    box-shadow: var(--shadow-xs);
+    color: var(--color-foreground);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    text-align: start;
+    transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.ui-select-menu[data-size="sm"] .ui-select-trigger { --control-h: var(--control-sm); }
+.ui-select-menu[data-size="lg"] .ui-select-trigger { --control-h: var(--control-lg); }
+
+@media (hover: hover) {
+    .ui-select-trigger:hover:not(:disabled, :focus-visible, [aria-invalid="true"]) {
+        border-color: var(--color-input-hover);
+    }
+}
+
+.ui-select-trigger:focus-visible {
+    border-color: var(--color-ring);
+    outline-offset: 0;
+}
+
+.ui-select-trigger[aria-invalid="true"] {
+    border-color: var(--color-destructive);
+}
+
+.ui-select-trigger[aria-invalid="true"]:focus-visible {
+    outline-color: var(--color-destructive);
+}
+
+.ui-select-trigger:disabled {
+    background-color: var(--color-muted);
+    opacity: var(--disabled-opacity);
+}
+
+.ui-select-trigger[data-placeholder] .ui-select-value {
+    color: var(--color-muted-foreground);
+}
+
+.ui-select-value {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-select-panel {
+    --ui-min-width: var(--ui-anchor-width, var(--menu-min));
+    flex-direction: column;
+    padding: 0;
+}
+
+/* `display` yalnız açıkken verilir: kapalıyken yerel `[popover]` gizlemesi geçerlidir ve çıkış animasyonu (allow-discrete) çalışır. */
+.ui-select-panel:popover-open {
+    display: flex;
+}
+
+.ui-select-search {
+    flex: none;
+    width: 100%;
+    height: var(--control-lg);
+    padding-inline: calc(var(--spacing) * 2.5);
+    border-bottom: var(--border-width) solid var(--color-border);
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+}
+
+.ui-select-search:focus-visible {
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+.ui-select-search::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.ui-select-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: calc(var(--spacing) * 1.5);
+}
+
+.ui-select-list:focus-visible {
+    outline-offset: calc(var(--ring-width) * -1);
+    border-radius: var(--radius-lg);
+}
+
+.ui-select-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    min-height: var(--control-md);
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2.5);
+    border-radius: var(--radius-md);
+    @apply type-meta;
+    cursor: pointer;
+}
+
+.ui-select-option-label {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Seçili işareti: yalnız seçili seçenekte görünür. */
+.ui-select-option > .ui-icon {
+    visibility: hidden;
+    color: var(--color-primary);
+}
+
+.ui-select-option[data-selected] {
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-select-option[data-selected] > .ui-icon {
+    visibility: visible;
+}
+
+.ui-select-option[data-active] {
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-strong);
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
+}
+
+.ui-select-option[aria-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+}
+
+.ui-select-group-label {
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2.5) calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-select-empty {
+    padding: calc(var(--spacing) * 3);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+    text-align: center;
+}
+
+/* =========================================================================================================
+   TOOLTIP · HOVER CARD
+   CSS ile açılır (hover + klavye odağı); içerik sarmalayıcının çocuğudur, bu yüzden üzerine gelinince kapanmaz (WCAG 1.4.13).
+   Çapa konumlandırma destekleniyorsa içerik `position: fixed` + `position-area` ile yerleşir: kaydırma/`overflow` kırpan atalar
+   (dialog gövdesi, kart, tablo) ipucunu kesmez ve çarpışmada yön çevirme (flip) tarayıcıdadır. Desteklenmiyorsa sarmalayıcıya göre
+   mutlak konum + JS çevirmesi (uiHint) yedek olarak çalışır. Esc ile kapatma ve yatay itme JS'tedir (data-dismissed, --ui-hint-shift).
+   ========================================================================================================= */
+
+.ui-tooltip,
+.ui-hover-card {
+    --ui-hint-delay: var(--duration-hint);
+    --ui-hint-close-delay: 0s;
+
+    position: relative;
+    display: inline-flex;
+}
+
+/* Hover kartı: imleç içerikten kısa süre çıkınca hemen kapanmaz (köprü dışına kayan imleç kartı kaybettirmez). */
+.ui-hover-card {
+    --ui-hint-close-delay: var(--duration-hint-close);
+}
+
+.ui-tooltip-content,
+.ui-hover-card-content {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    visibility: hidden;
+    opacity: 0;
+    /* Görünüm alanı kenarına çarpınca JS (uiHint) yatay itme değerini yazar; kapalıyken de uygulanır, taşma üretmez.
+       Değer ölçülen fiziksel pikseldir, bu yüzden yazı yönüyle çevrilmez. */
+    transform: translateX(var(--ui-hint-shift, 0px));
+    /* Kapalı konum yerleşimin yazdığı `--ui-hint-from`, açık konum `--ui-hint-to`; yerleşim kuralları yalnız bu iki değişkeni verir. */
+    translate: var(--ui-hint-from, 0 0);
+    transition:
+        opacity var(--duration-fast) var(--ease-out) var(--ui-hint-close-delay),
+        translate var(--duration-fast) var(--ease-out) var(--ui-hint-close-delay),
+        visibility 0s linear calc(var(--duration-fast) + var(--ui-hint-close-delay));
+}
+
+/* Betik bağlanana dek (JS'siz kalıcı olarak) kapalı ipucu hiç yer kaplamaz: gizli ama konumlu bir kutu sayfayı yatayda
+   genişletirdi. `uiHint` kökü `data-ready` ile işaretler; sonrasında konumu ölçüp içeride tutar. */
+:is(.ui-tooltip, .ui-hover-card):not([data-ready], :hover, :focus-within) > :is(.ui-tooltip-content, .ui-hover-card-content) {
+    display: none;
+}
+
+/* Görünmez köprü: tetikleyici ile içerik arasındaki boşlukta imleç kaybolmaz. Arkada durur (z-index: -1): içeriğin kendisini örtmez. */
+.ui-tooltip-content::before,
+.ui-hover-card-content::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: calc(var(--spacing) * -2);
+}
+
+.ui-tooltip:hover > .ui-tooltip-content,
+.ui-hover-card:hover > .ui-hover-card-content {
+    visibility: visible;
+    opacity: 1;
+    translate: var(--ui-hint-to, 0 0);
+    transition-delay: var(--ui-hint-delay);
+}
+
+/* Bitişik ipuçları arasında gezerken ikincisi beklemeden açılır: uiHint, bir ipucundan çıkıldıktan sonra kısa süre kökü `data-hint-warm` ile işaretler. */
+html[data-hint-warm] .ui-tooltip:hover > .ui-tooltip-content {
+    transition-delay: 0s;
+}
+
+/* Klavye odağı: yalnız `:focus-visible` açar; fare tıklamasının bıraktığı odak ipucunu açık tutmaz. */
+.ui-tooltip:has(:focus-visible) > .ui-tooltip-content,
+.ui-hover-card:has(:focus-visible) > .ui-hover-card-content {
+    visibility: visible;
+    opacity: 1;
+    translate: var(--ui-hint-to, 0 0);
+    transition-delay: 0s;
+}
+
+.ui-tooltip[data-dismissed] > .ui-tooltip-content,
+.ui-hover-card[data-dismissed] > .ui-hover-card-content {
+    visibility: hidden;
+    opacity: 0;
+    transition-delay: 0s;
+}
+
+/* Tooltip: koyu, küçük, tek satırlık metin kutusu. */
+.ui-tooltip-content {
+    width: max-content;
+    max-width: min(var(--popover-max), var(--viewport-inline-max));
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    @apply type-caption;
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+}
+
+.ui-tooltip[data-placement="top"] > .ui-tooltip-content,
+.ui-tooltip:not([data-placement]) > .ui-tooltip-content {
+    --ui-hint-from: -50% calc(var(--spacing) * 1);
+    --ui-hint-to: -50% 0;
+    bottom: calc(100% + var(--spacing) * 1.5);
+    left: 50%;
+}
+
+.ui-tooltip[data-placement="bottom"] > .ui-tooltip-content {
+    --ui-hint-from: -50% calc(var(--spacing) * -1);
+    --ui-hint-to: -50% 0;
+    top: calc(100% + var(--spacing) * 1.5);
+    left: 50%;
+}
+
+/* `left`/`right` yerleşimi bilinçli fizikseldir: yön adı ekran kenarını söyler ve JS (uiHint) çarpışmada fiziksel koordinatla çevirir. */
+.ui-tooltip[data-placement="left"] > .ui-tooltip-content {
+    --ui-hint-from: calc(var(--spacing) * 1) -50%;
+    --ui-hint-to: 0 -50%;
+    right: calc(100% + var(--spacing) * 1.5);
+    top: 50%;
+}
+
+.ui-tooltip[data-placement="right"] > .ui-tooltip-content {
+    --ui-hint-from: calc(var(--spacing) * -1) -50%;
+    --ui-hint-to: 0 -50%;
+    left: calc(100% + var(--spacing) * 1.5);
+    top: 50%;
+}
+
+/* Hover card: açık yüzeyli kart; hizalama data-align, yön data-placement. */
+.ui-hover-card-content {
+    --ui-hover-card-width: min(var(--hover-card-w), var(--viewport-inline-max));
+
+    width: var(--ui-hover-card-width);
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-popover-foreground);
+    @apply type-body;
+    overflow-wrap: anywhere;
+}
+
+.ui-hover-card[data-placement="bottom"] > .ui-hover-card-content,
+.ui-hover-card:not([data-placement]) > .ui-hover-card-content {
+    --ui-hint-from: 0 calc(var(--spacing) * -1);
+    top: calc(100% + var(--spacing) * 1.5);
+}
+
+.ui-hover-card[data-placement="top"] > .ui-hover-card-content {
+    --ui-hint-from: 0 calc(var(--spacing) * 1);
+    bottom: calc(100% + var(--spacing) * 1.5);
+}
+
+.ui-hover-card[data-align="start"] > .ui-hover-card-content { inset-inline-start: 0; }
+.ui-hover-card[data-align="end"] > .ui-hover-card-content { inset-inline-end: 0; }
+
+.ui-hover-card[data-align="center"] > .ui-hover-card-content {
+    inset-inline-start: 50%;
+    margin-inline-start: calc(var(--ui-hover-card-width) / -2);
+}
+
+/*
+| Çapa konumlandırma: sarmalayıcı çapadır (kapsamı kendisidir), içerik görünüm alanına göre sabitlenir ve çapanın yanına
+| `position-area` ile oturur; sığmazsa karşı yana çevrilir. Yukarıdaki mutlak konum kuralları yedekte kalır.
+*/
+@supports ((anchor-scope: --ui-a) and (position-anchor: --ui-a)) {
+    .ui-tooltip,
+    .ui-hover-card {
+        anchor-scope: --ui-hint;
+        anchor-name: --ui-hint;
+    }
+
+    .ui-tooltip-content,
+    .ui-hover-card-content {
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        position-anchor: --ui-hint;
+        /* Dikey yerleşim yalnız dikeyde, yatay yerleşim yalnız yatayda çevrilir (Firefox'ta çapraz çevirme listesi hover durumunu bozar). */
+        position-try-fallbacks: flip-block;
+    }
+
+    .ui-tooltip:is([data-placement="left"], [data-placement="right"]) > .ui-tooltip-content {
+        position-try-fallbacks: flip-inline;
+    }
+
+    /* Tek anahtar sözcük (`bottom`) tetikleyicinin her iki yanını kapsadığı için alt yerleşim gereksiz yere üste çevriliyordu; `center` ikinci anahtar sözcüğü açıkça verir. */
+    .ui-tooltip[data-placement="top"] > .ui-tooltip-content,
+    .ui-tooltip:not([data-placement]) > .ui-tooltip-content {
+        --ui-hint-from: 0 calc(var(--spacing) * 1);
+        --ui-hint-to: 0 0;
+        inset: auto;
+        position-area: top center;
+        margin-bottom: calc(var(--spacing) * 1.5);
+    }
+
+    .ui-tooltip[data-placement="bottom"] > .ui-tooltip-content {
+        --ui-hint-from: 0 calc(var(--spacing) * -1);
+        --ui-hint-to: 0 0;
+        inset: auto;
+        position-area: bottom center;
+        margin-top: calc(var(--spacing) * 1.5);
+    }
+
+    .ui-tooltip[data-placement="left"] > .ui-tooltip-content {
+        --ui-hint-from: calc(var(--spacing) * 1) 0;
+        --ui-hint-to: 0 0;
+        inset: auto;
+        position-area: left center;
+        margin: 0 calc(var(--spacing) * 1.5) 0 0;
+    }
+
+    .ui-tooltip[data-placement="right"] > .ui-tooltip-content {
+        --ui-hint-from: calc(var(--spacing) * -1) 0;
+        --ui-hint-to: 0 0;
+        inset: auto;
+        position-area: right center;
+        margin: 0 0 0 calc(var(--spacing) * 1.5);
+    }
+
+    .ui-hover-card[data-placement="bottom"] > .ui-hover-card-content,
+    .ui-hover-card:not([data-placement]) > .ui-hover-card-content {
+        inset: auto;
+        margin-inline: 0;
+        margin-top: calc(var(--spacing) * 1.5);
+        position-area: bottom span-right;
+    }
+
+    .ui-hover-card[data-placement="top"] > .ui-hover-card-content {
+        inset: auto;
+        margin-inline: 0;
+        margin-bottom: calc(var(--spacing) * 1.5);
+        position-area: top span-right;
+    }
+
+    .ui-hover-card[data-align="end"][data-placement="bottom"] > .ui-hover-card-content,
+    .ui-hover-card[data-align="end"]:not([data-placement]) > .ui-hover-card-content { position-area: bottom span-left; }
+    .ui-hover-card[data-align="end"][data-placement="top"] > .ui-hover-card-content { position-area: top span-left; }
+    .ui-hover-card[data-align="center"][data-placement="bottom"] > .ui-hover-card-content,
+    .ui-hover-card[data-align="center"]:not([data-placement]) > .ui-hover-card-content { position-area: bottom; }
+    .ui-hover-card[data-align="center"][data-placement="top"] > .ui-hover-card-content { position-area: top; }
+}
+
+/* =========================================================================================================
+   COLLAPSIBLE
+   Yerel <details>; yükseklik geçişi ::details-content destekleyen tarayıcıda yumuşaktır.
+   ========================================================================================================= */
+
+.ui-collapsible {
+    interpolate-size: allow-keywords;
+}
+
+.ui-collapsible-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing) * 2);
+    min-height: var(--control-md);
+    padding-inline: calc(var(--spacing) * 1);
+    border-radius: var(--radius-md);
+    @apply type-body;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-collapsible-label {
+    flex: 1;
+    min-width: 0;
+}
+
+.ui-collapsible-chevron {
+    color: var(--color-muted-foreground);
+    transition: rotate var(--duration-base) var(--ease-out);
+}
+
+.ui-collapsible[open] > .ui-collapsible-trigger .ui-collapsible-chevron {
+    rotate: 180deg;
+}
+
+.ui-collapsible::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+        block-size var(--duration-slow) var(--ease-out),
+        content-visibility var(--duration-slow) allow-discrete;
+}
+
+.ui-collapsible[open]::details-content {
+    block-size: auto;
+}
+
+.ui-collapsible-content {
+    padding: calc(var(--spacing) * 1) calc(var(--spacing) * 1) calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+}
+
+/* =========================================================================================================
+   TOAST
+   Bölge sabit konumlu ve işaretçiye saydamdır; toast'lar tıklanabilir. JS'siz: süre bitince CSS ile kaybolur (fare/odak varken duraklar).
+   ========================================================================================================= */
+
+.ui-toaster {
+    --ui-toast-lifetime: var(--duration-toast);
+
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: var(--gutter) max(var(--gutter), var(--safe-right)) var(--toaster-offset, max(var(--gutter), var(--safe-bottom))) max(var(--gutter), var(--safe-left));
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+}
+
+/* Alt sekme çubuğu varsa bölge onun üstünde durur (kurulum kartı ve onay bandıyla aynı hesap). */
+body:has(.ui-tabbar) .ui-toaster {
+    @variant max-lg {
+        --toaster-offset: calc(var(--tabbar-height) + max(var(--safe-bottom), var(--spacing) * 2) + var(--gutter));
+    }
+}
+
+/* Onay bandı görünürken (sabit konumlu) bölge onun üstünde durur; band yüksekliği `--ui-consent-block` ile gelir. */
+body:has(.ui-consent[data-reserve]) .ui-toaster {
+    @variant max-lg {
+        --toaster-offset: calc(var(--ui-consent-block, 0px) + max(var(--gutter), var(--safe-bottom)) + var(--spacing) * 5);
+    }
+}
+
+body:has(.ui-tabbar):has(.ui-consent[data-reserve]) .ui-toaster {
+    @variant max-lg {
+        --toaster-offset: calc(var(--tabbar-height) + max(var(--safe-bottom), var(--spacing) * 2) + var(--ui-consent-block, 0px) + var(--spacing) * 5);
+    }
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-toaster {
+        inset-block: auto 0;
+        inset-inline: auto 0;
+        align-items: flex-end;
+        width: var(--panel-lg);
+        max-width: 100%;
+    }
+}
+
+/*
+| Çekmece içinde barındırılan bölge çekmecenin eylem satırını örtmesin diye karşı kenara geçer: alt çekmecede üst kenara,
+| sağ çekmecede (geniş ekranda) satır başına. Diğer pencerelerde konum değişmez.
+*/
+.ui-sheet[data-side="bottom"] > .ui-toaster {
+    inset-block: 0 auto;
+    padding-block: max(var(--gutter), var(--safe-top)) var(--gutter);
+}
+
+/* Uyarlanır çekmece telefonda alttan açıldığı için bölgesi de üst kenara geçer. */
+@media (width < theme(--breakpoint-sm)) {
+    .ui-sheet[data-adaptive] > .ui-toaster {
+        inset-block: 0 auto;
+        padding-block: max(var(--gutter), var(--safe-top)) var(--gutter);
+    }
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-sheet[data-side="right"] > .ui-toaster {
+        inset-inline: 0 auto;
+        align-items: flex-start;
+    }
+}
+
+.ui-toast {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: calc(var(--spacing) * 2.5);
+    width: 100%;
+    max-width: var(--panel-lg);
+    max-height: var(--toast-max-h);
+    padding-block: calc(var(--spacing) * 2.5);
+    padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background-color: var(--color-popover);
+    box-shadow: var(--shadow-lg);
+    color: var(--color-popover-foreground);
+    pointer-events: auto;
+    animation: ui-toast-in var(--duration-slow) var(--ease-out) both;
+    transition:
+        opacity var(--duration-base) var(--ease-in),
+        translate var(--duration-base) var(--ease-in);
+}
+
+.ui-toast[data-state="closed"] {
+    opacity: 0;
+    translate: 0 calc(var(--spacing) * 2);
+    pointer-events: none;
+}
+
+/*
+| JS'siz kullanımda yalnız kalıcı olmayan toast (uyarı, hata ve eylemli olanlar dışında) süre sonunda çökerek gizlenir;
+| üzerine gelinince/odakta duraklar (WCAG 2.2.1).
+*/
+.ui-toaster:not([data-enhanced]) .ui-toast:not([data-variant="warning"], [data-variant="destructive"], :has([data-ui-toast-action])) {
+    animation:
+        ui-toast-in var(--duration-slow) var(--ease-out) both,
+        ui-toast-out var(--duration-base) var(--ease-in) var(--ui-toast-lifetime) forwards;
+}
+
+.ui-toaster:not([data-enhanced]) .ui-toast:is(:hover, :focus-within) {
+    animation-play-state: paused;
+}
+
+.ui-toaster:not([data-enhanced]) .ui-toast-close {
+    display: none;
+}
+
+/* F8 ile odaklanan bölge: halka görünüm alanının içinde çizilir. */
+.ui-toaster:focus-visible {
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+@keyframes ui-toast-in {
+    from {
+        opacity: 0;
+        translate: 0 calc(var(--spacing) * 2);
+    }
+}
+
+@keyframes ui-toast-out {
+    to {
+        opacity: 0;
+        visibility: hidden;
+        max-height: 0;
+        padding-block: 0;
+        border-width: 0;
+    }
+}
+
+.ui-toast-icon {
+    display: inline-flex;
+    padding-top: calc(var(--spacing) * 0.25);
+    color: var(--color-muted-foreground);
+}
+
+.ui-toast-icon [data-icon] {
+    display: none;
+}
+
+.ui-toast[data-variant="default"] [data-icon="default"],
+.ui-toast[data-variant="info"] [data-icon="info"],
+.ui-toast[data-variant="success"] [data-icon="success"],
+.ui-toast[data-variant="warning"] [data-icon="warning"],
+.ui-toast[data-variant="destructive"] [data-icon="destructive"] {
+    display: block;
+}
+
+.ui-toast[data-variant="info"] .ui-toast-icon { color: var(--color-info); }
+.ui-toast[data-variant="success"] .ui-toast-icon { color: var(--color-success); }
+.ui-toast[data-variant="warning"] .ui-toast-icon { color: var(--color-warning); }
+.ui-toast[data-variant="destructive"] .ui-toast-icon { color: var(--color-destructive); }
+
+/* Ekran okuyucu önekleri: yalnız etkin varyantınki okunur (JS şablonu tüm varyantları taşır). */
+.ui-toast [data-prefix] {
+    display: none;
+}
+
+.ui-toast[data-variant="info"] [data-prefix="info"],
+.ui-toast[data-variant="success"] [data-prefix="success"],
+.ui-toast[data-variant="warning"] [data-prefix="warning"],
+.ui-toast[data-variant="destructive"] [data-prefix="destructive"] {
+    display: block;
+}
+
+.ui-toast-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 0.5);
+    min-width: 0;
+    /* Uzun metin ve uzun sözcük kırpılmaz: sarar, kart yüksekliğini aşan metin gövde içinde kayar. */
+    max-height: calc(var(--toast-max-h) - var(--spacing) * 5);
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    overscroll-behavior: contain;
+    padding-top: calc(var(--spacing) * 0.25);
+}
+
+.ui-toast-title {
+    @apply type-meta;
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-toast-description {
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.ui-toast-action {
+    justify-self: start;
+    margin-top: calc(var(--spacing) * 1);
+    border-radius: var(--radius-xs);
+    color: var(--color-primary);
+    @apply type-meta;
+    font-weight: var(--font-weight-medium);
+    text-decoration-line: underline;
+}
+
+.ui-toast-title:empty,
+.ui-toast-description:empty {
+    display: none;
+}
+
+/* =========================================================================================================
+   KOMUT PALETİ
+   Dialog tabanlı; panel üstte durur. Sonuç satırı: başlık (vurgulu) + özet, sağda tür etiketi.
+   ========================================================================================================= */
+
+.ui-command-root {
+    display: inline-block;
+}
+
+.ui-command-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    height: var(--control-md);
+    padding-inline: calc(var(--spacing) * 2.5) calc(var(--spacing) * 1.5);
+    border: var(--border-width) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--color-background);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+    transition: border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+    .ui-command-trigger:hover {
+        border-color: var(--color-input);
+        color: var(--color-foreground);
+    }
+}
+
+.ui-command-trigger-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.ui-command[open] {
+    place-items: start center;
+    padding-top: max(var(--spacing) * 12, var(--safe-top));
+}
+
+.ui-command-panel {
+    max-width: var(--container-reading);
+    max-height: min(var(--command-max-h), 100%);
+}
+
+.ui-command-form {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    flex: none;
+    padding-inline: calc(var(--spacing) * 3) calc(var(--spacing) * 2);
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.ui-command-form-icon {
+    color: var(--color-muted-foreground);
+}
+
+.ui-command-input {
+    flex: 1;
+    min-width: 0;
+    height: var(--control-lg);
+    margin-block: calc(var(--spacing) * 1);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-foreground);
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+}
+
+/* Odak halkası girdinin değil, tüm arama satırının çevresinde (içe doğru) çizilir: odak göstergesi çevre çizgisi alanı yeterli olur. */
+.ui-command-input:focus-visible {
+    outline: none;
+}
+
+.ui-command-form:has(.ui-command-input:focus-visible) {
+    outline: var(--ring-width) solid var(--color-ring);
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+.ui-command-input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.ui-command-esc {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-sm);
+}
+
+.ui-command-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(var(--spacing) * 1);
+}
+
+.ui-command-status {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+}
+
+.ui-command-status:empty {
+    display: none;
+}
+
+.ui-command-group-heading {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 2) calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-command-item {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2.5);
+    min-height: var(--control-md);
+    padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2);
+    border-radius: var(--radius-md);
+    color: var(--color-popover-foreground);
+    @apply type-meta;
+}
+
+.ui-command-item-icon {
+    color: var(--color-muted-foreground);
+}
+
+.ui-command-item-main {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: calc(var(--spacing) * 0.5);
+}
+
+.ui-command-item-title {
+    overflow: hidden;
+    font-weight: var(--font-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-command-item-excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+}
+
+.ui-command-item-type {
+    flex: none;
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+}
+
+.ui-command-all {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-medium);
+    text-decoration-line: underline;
+}
+
+.ui-command-item[data-active],
+.ui-command-item:focus-visible {
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border-strong);
+    background-color: var(--color-accent);
+}
+
+.ui-command-item:focus-visible {
+    outline-offset: calc(var(--ring-width) * -1);
+}
+
+.ui-command-footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+    border-top: var(--border-width) solid var(--color-border);
+    background-color: var(--color-muted);
+    color: var(--color-muted-foreground);
+    @apply type-caption;
+}
+
+.ui-command-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+}
+
+/* Dokunmatik cihazlarda klavye ipuçları anlamsızdır. */
+@media (hover: none) {
+    .ui-command-footer,
+    .ui-command-trigger-keys {
+        display: none;
+    }
+}
+
+/* Gövdesiz dialog (örn. yalnız başlıklı onay): boş gövde boşluk üretmez. */
+.ui-dialog-body:empty {
+    display: none;
+}
+
+/* Dikey bitişik liste satırları (menü, seçenek, komut): hit-area örtüşeceğinden dokunmatik işaretçide satırın kendisi 44px olur. */
+@media (pointer: coarse) {
+    .ui-menu-item,
+    .ui-select-option,
+    .ui-command-item {
+        min-height: var(--hit-min);
+    }
+}

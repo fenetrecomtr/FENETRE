@@ -1,0 +1,95 @@
+<?php
+
+/*
+| Panel command palette (Ctrl/Cmd+K): sections, search results, actions and console command messages. Headings use title case; sentences follow regular American English.
+*/
+
+return [
+    'title' => 'Command Palette',
+    'placeholder' => 'Search records, pages or actions...',
+    'results' => 'Search results',
+    'trigger' => 'Search...',
+    'realtime' => [
+        'connected' => 'Live updates connected',
+        'connecting' => 'Connecting to live updates',
+        'unavailable' => 'Live updates unavailable, data refreshes at regular intervals',
+    ],
+    'sections' => [
+        'recent' => 'Recent Records',
+        'actions' => 'Actions',
+        'navigation' => 'Navigation',
+        'settings' => 'Settings',
+        'records' => 'Records',
+    ],
+    'groups' => [
+        'customer' => 'Customers',
+        'license' => 'Licenses',
+        'installation' => 'Installations',
+        'ticket' => 'Support Tickets',
+        'order' => 'Orders',
+        'invoice' => 'Invoices',
+        'user' => 'Users',
+        'page' => 'Pages',
+        'post' => 'Posts',
+    ],
+    'types' => [
+        'customer' => 'Customer',
+        'license' => 'License',
+        'installation' => 'Installation',
+        'ticket' => 'Support Ticket',
+        'order' => 'Order',
+        'invoice' => 'Invoice',
+        'user' => 'User',
+        'page' => 'Page',
+        'post' => 'Post',
+    ],
+    'actions' => [
+        'new_customer' => 'New Customer',
+        'new_license' => 'New License',
+        'new_plan' => 'New Plan',
+        'new_module' => 'New Module',
+        'new_page' => 'New Page',
+        'new_post' => 'New Post',
+        'new_user' => 'Invite User',
+        'shortcuts' => 'Show Keyboard Shortcuts',
+        'notifications_read' => 'Mark All Notifications as Read',
+    ],
+    'keywords' => [
+        'new_customer' => 'customer add create',
+        'new_license' => 'license add create key',
+        'new_plan' => 'plan add create package',
+        'new_module' => 'module add create',
+        'new_page' => 'page add create cms',
+        'new_post' => 'post blog add create',
+        'new_user' => 'user add invite admin',
+        'shortcuts' => 'keyboard shortcuts help',
+        'notifications_read' => 'notifications read clear',
+    ],
+    'notices' => [
+        'rate_limited' => 'You have searched too often. Try again in a moment.',
+        'degraded' => 'Advanced search is temporarily unavailable; results come from basic search.',
+        'section_error' => 'This section could not be loaded right now.',
+    ],
+    'empty' => [
+        'title' => 'No results found',
+        'hint' => 'Check the spelling, or try the prefixes > actions, / pages, @ customers, # tickets, ! licenses.',
+        'too_short' => 'Type at least :min characters to search.',
+    ],
+    'hints' => [
+        'navigate' => 'navigate',
+        'open' => 'open',
+        'new_tab' => 'open in new tab',
+        'actions' => 'actions',
+        'pages' => 'pages',
+        'customers' => 'customers',
+        'tickets' => 'tickets',
+        'licenses' => 'licenses',
+    ],
+    'notifications_marked' => 'All notifications were marked as read.',
+    'command' => [
+        'unknown_entity' => ':entity is not a valid entity type.',
+        'reindexed' => 'Reindexed :entity: :count records.',
+        'done' => 'Search index rebuilt (:count records).',
+        'failed' => 'The record with ID :id could not be indexed.',
+    ],
+];

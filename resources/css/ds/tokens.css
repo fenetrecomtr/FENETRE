@@ -1,0 +1,530 @@
+/*
+| Tasarım token'ları: genel sitenin tek ölçek ve renk kaynağıdır.
+|
+| Kurallar:
+| - Yalnız açık tema; koyu tema ve renk şeması medya sorgusu yoktur.
+| - Ölçek her ekranda AYNIDIR (telefon, masaüstü, TV/4K): font-size, kontrol yüksekliği ve ikon boyutu
+|   sabit rem değerleridir; vw/vh/clamp ve duyarlı font-size yardımcıları kullanılmaz.
+| - Yazı boyutu basamakları (kompakt mobil uygulama ölçeği, 6 basamak):
+|     xs 12/16 · sm 13/18 · base 14/20 (gövde) · lg 16/22 (form alanı, alt başlık) · xl 18/24 · 2xl 20/26 (en büyük başlık)
+|   Gövde basamağı `base` (14px) bilinçlidir; `sm` (13px) ikincil bilgi/etiket (type-meta), `xs` (12px) mono etiket ve üst etikettir.
+|   Basamaklar bilinçli olarak yakındır (kompakt uygulama ölçeği); adet kilitlidir, değerler tek yerden (burası) ayarlanır.
+| - Dokunma/odak hedefi görsel boyutu büyütmeden `hit-area` yardımcısıyla en az 44x44 olur.
+| - Kod/mono metin kapsayıcıdan bağımsız basamak kullanır (kesirli em boyutu yok): kod blokları ve satır içi kod `--text-sm`,
+|   küçük mono etiketler (üst etiket, dizin, tarih, sayaç) `--text-xs`. Geist Mono yoktur: mono metin sistem mono yazı tipiyle çizilir
+|   (platformdan platforma biçim değişir; ölçü ve satır yüksekliği aynıdır).
+| - Bileşen sınıfları token'ları `var(--...)` ile okur; sabit değer yazılmaz.
+|
+| Üç katman (yalnız bu yön okunur: bileşen -> semantik -> primitive):
+| 1. Primitive (`:root`, utility ÜRETMEZ): ham renk rampaları (`--neutral-*`, `--red-*`, `--green-*`, `--amber-*`,
+|    `--cyan-*`), gölge rengi (`--shadow-color`) ve tek yarıçap tabanı (`--radius`). Ham hex yalnız burada yazılır; bileşen
+|    CSS'i primitive OKUMAZ. Ad: `--{renk ailesi}-{basamak}`.
+| 2. Semantik (`@theme`, utility üretir): anlam adı taşır (`--color-primary`, `--color-muted-hover`, `--radius-md`) ve yalnız
+|    `var()` / `calc()` / `color-mix()` ile primitive'den ya da başka semantik token'dan türer; ham hex yazılmaz. Vurgu rengi
+|    siyahtır ve nötr rampadan beslenir (`--color-primary*`, `--color-ring`); shadcn anlamındaki `--color-accent` nötr hover/seçili yüzeyidir. Durum karışımları (`--state-*-mix`,
+|    `--color-*-hover`) burada tanımlanır; bileşen CSS'i kendi `color-mix` yüzdesini ya da `black`/`white` adlı renk yazmaz.
+| 3. Bileşen (yerel): `--button-*`, `--chip-*`, `--tone-*` gibi değişkenler bileşenin kendi kuralında tanımlanır, semantik
+|    token'dan beslenir ve varyantlar yalnız bunları değiştirir. Tek kullanımlık ölçüler de bu katmandadır
+|    (`calc(var(--spacing) * N)`).
+|
+| Adlandırma: ölçü kümeleri `{aile}-{sm|md|lg}` (`--control-md`, `--icon-lg`, `--badge-sm`: değer = boyut/yükseklik, basamak adı = ek);
+| `*-line` RENK takısıdır (`--color-success-line`: ince çizgi rengi), çizgi KALINLIĞI `--border-width` / `--emphasis-line`'dır;
+| `--state-hover-mix` ve `--state-pressed-mix` karışım yüzdesidir (ikincil yüzey ve dolu durum tonları buradan türer);
+| `*-opacity` opaklık kümesidir (disabled, press, busy, quiet).
+|
+| Durum yalnız renkle taşınmaz (WCAG 1.4.1): dört durum rengi (600 basamağı) parlaklıkta bilerek yakındır (L* ~50), renk körlüğü
+| ve gri tonlamada ayrışmaz. Bu yüzden her durum göstergesi ikinci bir ipucu taşır: ikon, metin etiketi, desen ya da konum.
+| Durum rengi veri görselleştirme paleti DEĞİLDİR.
+|
+| Kontrast: metin/zemin çiftleri `DesignTokenTest` matrisiyle ölçülür (>= 4.5:1) ve stil rehberindeki "Kontrast Çiftleri"
+| tablosunda yazılıdır; düz durum renkleri (600) metin olarak nötr yüzeylerin (muted, secondary, secondary-hover, accent,
+| primary-soft) hepsinde AA'yı sağlar. Kenarlık çiftleri (input, ring) >= 3:1 (WCAG 1.4.11); dekoratif `border` ayraçları kapsam dışıdır.
+|
+| Okunmayan ama bilinçli tutulan (ayrılmış) token'lar: `--color-success-foreground`, `--color-warning-foreground` (dolu durum
+| zemininin metin çifti; yalnız stil rehberinde okunur), `--color-on-primary-line` (dolu vurgu zemini üzerindeki ayraç; henüz
+| kullanım yok) ve `--breakpoint-xl` (yerleşim kırılımı basamağı; `--container-site` 85.375rem (1366px) olduğundan 85.375rem üstünde yerleşim
+| değişmez, basamak ileride çok geniş ekran düzeni için ayrılmıştır).
+*/
+
+/* ---- Primitive katman: ham değerler. Değerler hex yazılır (e-posta ve belge çıktıları oklch okuyamaz); oklch karşılığı yorumdadır. ---- */
+@layer theme {
+    :root {
+        /* Nötr rampa (hue ~265, çok düşük kroma). */
+        --neutral-0: #ffffff; /* oklch(1 0 0) */
+        --neutral-50: #f5f6f8; /* oklch(0.973 0.003 264.5) */
+        --neutral-100: #eceef2; /* oklch(0.949 0.006 264.5) */
+        --neutral-150: #e7e9ef; /* oklch(0.934 0.008 271.3) */
+        --neutral-200: #e3e5ea; /* oklch(0.922 0.007 268.5) */
+        --neutral-300: #cfd3da; /* oklch(0.866 0.011 261.8) */
+        --neutral-500: #80868f; /* oklch(0.618 0.015 258.4) */
+        --neutral-600: #565c69; /* oklch(0.474 0.022 265.8) */
+        --neutral-700: #3f4450; /* oklch(0.386 0.022 266.6) */
+        --neutral-800: #1f2229; /* oklch(0.252 0.014 267) */
+        --neutral-900: #0f1115; /* oklch(0.177 0.009 264.3) */
+        --neutral-1000: #000000; /* oklch(0 0 0) */
+
+        /* Durum rampaları: 100 açık zemin · 600 dolgu (ve nötr yüzey üstü metin: >= 4.5:1) · 700 açık durum zemini üstü metin. */
+        --red-100: #fdeceb; /* oklch(0.956 0.019 21.6) */
+        --red-600: #bc261e; /* oklch(0.518 0.187 28.7) */
+        --red-700: #b42318; /* oklch(0.5 0.182 29.5) */
+        --green-100: #e8f6ee; /* oklch(0.961 0.018 161.1) */
+        --green-600: #147138; /* oklch(0.483 0.122 150.9) */
+        --green-700: #116a34; /* oklch(0.462 0.117 150.9) */
+        --amber-100: #fdf3e1; /* oklch(0.967 0.026 82.4) */
+        --amber-600: #8e5400; /* oklch(0.501 0.112 65.6) */
+        --amber-700: #8a5100; /* oklch(0.49 0.11 65.1) */
+        --cyan-100: #def6fb; /* oklch(0.957 0.026 211.6) */
+        --cyan-600: #026b85; /* oklch(0.49 0.09 222.4) */
+        --cyan-700: #005f76; /* oklch(0.45 0.083 221.8) */
+
+        /* Gölge ve perde rengi kanalları (rgb): nötr 900. */
+        --shadow-color: 15 17 21;
+
+        /* Yarıçap tabanı: tüm basamaklar bundan çarpanla türer. */
+        --radius: 0.5rem;
+    }
+}
+
+/* `static`: token'lar kullanılsın ya da kullanılmasın her zaman :root'a yazılır (bileşen CSS'i var() ile okur). */
+@theme static {
+    /* Tailwind varsayılanlarını temizle: yalnız bu dosyadaki token'lar vardır. */
+    --color-*: initial;
+    --font-*: initial;
+    --text-*: initial;
+    --radius-*: initial;
+    --shadow-*: initial;
+    --inset-shadow-*: initial;
+    --drop-shadow-*: initial;
+    --text-shadow-*: initial;
+    --ease-*: initial;
+    --animate-*: initial;
+    --breakpoint-2xl: initial;
+
+    /* ---- Renk: nötr ölçek + siyah vurgu (primary) + durum renkleri. Belgelenmiş metin/zemin çiftleri WCAG AA (>= 4.5:1; matris DesignTokenTest'te). ---- */
+    --color-background: var(--neutral-0);
+    --color-foreground: var(--neutral-900);
+    --color-card: var(--neutral-0);
+    --color-card-foreground: var(--neutral-900);
+    --color-popover: var(--neutral-0);
+    --color-popover-foreground: var(--neutral-900);
+
+    /*
+     | Yüzeyler (shadcn anlamıyla): muted = sakin zemin bandı, secondary = ikincil düğme, accent = hover/seçili yüzey.
+     | muted-hover = muted kap üstündeki öğenin hover zemini; `secondary` ile bilerek aynıdır, o nedenle ondan türer.
+     | Komşu basamaklar OKLab'da ayırt edilir (dE >= 0.012).
+     */
+    --color-muted: var(--neutral-50);
+    --color-muted-foreground: var(--neutral-600);
+    --color-muted-hover: var(--color-secondary);
+    --color-secondary: var(--neutral-100);
+    --color-secondary-foreground: var(--neutral-900);
+    --color-accent: var(--neutral-150);
+    --color-accent-foreground: var(--neutral-900);
+
+    /* Çizgiler: border = dekoratif ayraç (bilgi taşımaz, 1.4.11 dışı; yüksek kontrast tercihinde 3:1 üstüne çıkar); border-strong = vurgulu ayraç (tablo başlığı, çizgi); input = form alanı kenarı (>= 3:1, WCAG 1.4.11; beyaz, muted, secondary, accent ve primary-soft zeminlerinde sağlanır). */
+    --color-border: var(--neutral-200);
+    --color-border-strong: var(--neutral-300);
+    --color-input: var(--neutral-500);
+    /* Devre dışı form alanı: soluklaştırma yerine kendi renk çifti (yazı 3.4:1 kalır, okunur); düğme/çip/ikon `--disabled-opacity` kullanır. */
+    --color-disabled: var(--neutral-50);
+    --color-disabled-foreground: var(--neutral-500);
+    --color-disabled-border: var(--neutral-300);
+
+    /*
+     | Vurgu siyahtır: birincil düğme, seçim denetimi, bağlantı ve odak halkası. Siyah koyulaşamadığı için üstüne gelme tonu
+     | birkaç basamak açılır (nötr 800; 700 gibi belirgin gri-mavi sıçrama yoktur). Bağlantı metinden renkle ayrışmaz: alt çizgiyle ayrışır; seçili durum renk dışında ağırlık, çizgi ya da işaret taşır.
+     */
+    --color-primary: var(--neutral-1000);
+    --color-primary-hover: var(--neutral-800);
+    --color-primary-foreground: var(--neutral-0);
+    /* Seçili/vurgulu yüzey: `accent` ile bilerek aynıdır (ikisi birlikte değişir), o nedenle ondan türer. */
+    --color-primary-soft: var(--color-accent);
+    --color-primary-soft-foreground: var(--neutral-1000);
+    --color-ring: var(--neutral-1000);
+
+    /* Durum renkleri: düz (dolgu) + soft (açık zemin) + soft-foreground (zemin üstü metin). */
+    --color-destructive: var(--red-600);
+    --color-destructive-foreground: var(--neutral-0);
+    --color-destructive-soft: var(--red-100);
+    --color-destructive-soft-foreground: var(--red-700);
+    --color-success: var(--green-600);
+    --color-success-foreground: var(--neutral-0);
+    --color-success-soft: var(--green-100);
+    --color-success-soft-foreground: var(--green-700);
+    --color-warning: var(--amber-600);
+    --color-warning-foreground: var(--neutral-0);
+    --color-warning-soft: var(--amber-100);
+    --color-warning-soft-foreground: var(--amber-700);
+    --color-info: var(--cyan-600);
+    --color-info-foreground: var(--neutral-0);
+    --color-info-soft: var(--cyan-100);
+    --color-info-soft-foreground: var(--cyan-700);
+
+    /* ---- Durum karışımları: üstüne gelme ve basılı/dolu durum tonları yalnız buradan türer. ---- */
+    --state-hover-mix: 7%;
+    --state-pressed-mix: 12%;
+    --color-secondary-hover: color-mix(in srgb, var(--color-secondary), var(--color-foreground) var(--state-hover-mix));
+    --color-destructive-hover: color-mix(in srgb, var(--color-destructive), var(--color-foreground) var(--state-pressed-mix));
+    --color-info-hover: color-mix(in srgb, var(--color-info), var(--color-foreground) var(--state-pressed-mix));
+    /* Form alanı ve seçim denetimi kenarının üstüne gelme tonu (kontrast yönünde koyulaşır). */
+    --color-input-hover: color-mix(in srgb, var(--color-input), var(--color-foreground) 35%);
+
+    /* Durum kutularının ince çizgisi (uyarı, çağrı kutusu). */
+    --color-destructive-line: color-mix(in srgb, var(--color-destructive) 40%, transparent);
+    --color-success-line: color-mix(in srgb, var(--color-success) 40%, transparent);
+    --color-warning-line: color-mix(in srgb, var(--color-warning) 40%, transparent);
+    --color-info-line: color-mix(in srgb, var(--color-info) 40%, transparent);
+
+    /* Dolu vurgu zemini üstündeki ince çizgi/yüzey. */
+    --color-on-primary-line: color-mix(in srgb, var(--color-primary-foreground) 16%, transparent);
+
+    /* Öne çıkarılan öğenin (plan satırı/sütunu) hafif vurgu zemini. */
+    --color-featured-surface: color-mix(in srgb, var(--color-primary-soft) 50%, var(--color-card));
+
+    /* Tablo satırı: üzerine gelinen satır hafif, seçili satır belirgin koyudur; ikisi aynı zemin olmaz (veri tablosu, seçili-hover ayrımı). */
+    --color-row-hover: color-mix(in srgb, var(--color-accent) 60%, var(--color-card));
+    --color-row-selected: color-mix(in srgb, var(--color-primary) 7%, var(--color-accent));
+
+    /* Sayfa çerçevesi: kapın iki yanındaki dikey ray çizgileri ve kart ızgarası hücre çizgileri (soluk); bölümler arası yatay çizgi (bir kademe belirgin). */
+    --color-frame-line: color-mix(in srgb, var(--color-foreground) 5%, transparent);
+    --color-section-line: color-mix(in srgb, var(--color-foreground) 10%, transparent);
+
+    /* İzometrik akış çizimi (`x-ui.iso-scene`) ve sayfa başlığı ışık hüzmesi: vurgulu çekirdek bloğun üst/sağ yüzü, varış parlaması, hüzme. */
+    --color-scene-core-top: color-mix(in srgb, var(--color-primary) 72%, var(--color-card));
+    --color-scene-core-right: color-mix(in srgb, var(--color-primary) 84%, var(--color-card));
+    --color-scene-beam: var(--color-info);
+    --color-scene-dot: color-mix(in srgb, var(--color-foreground) 20%, transparent);
+    --color-scene-hatch: color-mix(in srgb, var(--color-foreground) 3%, transparent);
+    /* Sayfa başlığı arka planı: kayan çapraz ışık şeritleri (`--beam-repeat` = `--beam-period` / sin(90° - açı) karo genişliği, dikişsiz kayma),
+       nokta deseni ve kenar taraması. Süre/boyut sabitleri burada, CSS yalnız okur. */
+    --beam-angle: 115deg;
+    --beam-period: 640px;
+    --beam-repeat: 706.16px;
+    --beam-blur: 12px;
+    --beam-opacity: 0.2;
+    --beam-slow: 12s;
+    --beam-fast: 3.51s;
+    --beam-stripes: repeating-linear-gradient(
+        var(--beam-angle),
+        var(--color-scene-beam) 0px,
+        var(--color-scene-beam) 50px,
+        transparent 110px,
+        transparent 150px,
+        color-mix(in srgb, var(--color-scene-beam) 50%, transparent) 240px,
+        transparent 280px,
+        var(--color-scene-beam) 320px
+    );
+    --dot-pitch: 9.5px;
+    --dot-radius: 0.75px;
+    --iso-view-width: 500px;
+    --dot-falloff: 1.7;
+    --dot-phase: 3.5px;
+    --hatch-size: 10px;
+    --color-scene-glow: color-mix(in srgb, var(--color-primary) 38%, transparent);
+
+    /* Katman perdesi (modal/çekmece arkası). */
+    --color-scrim: color-mix(in srgb, var(--neutral-900) 40%, transparent);
+
+    /* ---- Tipografi: Geist (statik dosyalar, fonts.css) + sistem yedeği. Mono için Geist Mono yoktur: sistem mono. ---- */
+    --font-sans: "Geist", "Geist Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+
+    --font-weight-normal: 400;
+    --font-weight-medium: 500;
+    --font-weight-semibold: 600;
+
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.125rem;
+    --text-base: 0.875rem;
+    --text-base--line-height: 1.25rem;
+    --text-lg: 1rem;
+    --text-lg--line-height: 1.375rem;
+    --text-lg--letter-spacing: -0.006em;
+    --text-xl: 1.125rem;
+    --text-xl--line-height: 1.5rem;
+    --text-xl--letter-spacing: -0.012em;
+    --text-2xl: 1.25rem;
+    --text-2xl--line-height: 1.625rem;
+    --text-2xl--letter-spacing: -0.018em;
+
+    /* ---- Yarıçap ---- */
+    --radius-xs: calc(var(--radius) * 0.375);
+    --radius-sm: calc(var(--radius) * 0.5);
+    --radius-md: calc(var(--radius) * 0.75);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.5);
+    --radius-full: 9999px;
+
+    /* ---- Gölge: ince ve yumuşak; ayrım çoğunlukla 1px çizgiyle yapılır. Rol: xs/sm yüzey yükseltmesi (düğme, girdi, kart);
+         md/lg yüzen katmanlar (menü, popover, diyalog, bildirim). ---- */
+    --shadow-xs: 0 1px 2px 0 rgb(var(--shadow-color) / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(var(--shadow-color) / 0.08), 0 1px 2px -1px rgb(var(--shadow-color) / 0.06);
+    --shadow-md: 0 4px 8px -2px rgb(var(--shadow-color) / 0.08), 0 2px 4px -2px rgb(var(--shadow-color) / 0.05);
+    --shadow-lg: 0 12px 24px -6px rgb(var(--shadow-color) / 0.12), 0 4px 8px -4px rgb(var(--shadow-color) / 0.06);
+
+    /* ---- Hareket: kısa ve sade; renk, opaklık ve küçük dönüşümler (translate, scale, rotate) geçiş yapar; yerleşim özellikleri canlandırılmaz. ---- */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --animate-spin: ui-spin var(--duration-spin) linear infinite;
+    --animate-pulse: ui-pulse var(--duration-pulse) var(--ease-in-out) infinite;
+    --animate-fade-in: ui-fade-in var(--duration-base) var(--ease-out) both;
+
+    /* Tüm keyframe adları `ui-` önekini taşır (çakışmayı önler). */
+    @keyframes ui-spin {
+        to { transform: rotate(360deg); }
+    }
+
+    @keyframes ui-pulse {
+        50% { opacity: 0.5; }
+    }
+
+    @keyframes ui-fade-in {
+        from { opacity: 0; }
+    }
+
+    /* ---- Duyarlı kırılımlar yalnız YERLEŞİM içindir (sütun sayısı, menü biçimi); ölçeği asla değiştirmez. ---- */
+    --breakpoint-sm: 40rem;
+    --breakpoint-md: 48rem;
+    --breakpoint-lg: 64rem;
+    --breakpoint-xl: 85.375rem;
+
+    /* ---- Kap genişlikleri (max-w-site, max-w-prose-narrow ...): dar 28 · okuma 40 · makale 48 · görsel 64 · site 72. ---- */
+    --container-site: 85.375rem;
+    --container-figure: 64rem;
+    --container-article: 48rem;
+    --container-reading: 40rem;
+    --container-narrow: 28rem;
+
+    /* ---- Izgara sütun alt sınırı (auto-fit/auto-fill minmax tabanı): ham rem yazılmaz, bu basamaklardan biri seçilir. ---- */
+    --col-min-xs: 9rem;
+    --col-min-sm: 11rem;
+    --col-min-md: 14rem;
+    --col-min-lg: 16rem;
+    --col-min-xl: 18rem;
+    --col-min-2xl: 20rem;
+
+    /* ---- Menü ve yüzen katman ölçüleri (tek bileşene özgü ölçüler bileşenin kendi yerel değişkenidir). ---- */
+    --menu-min: 12rem;
+    --menu-max: 20rem;
+    --popover-max: 16rem;
+    --floating-max-h: 20rem;
+    --hover-card-w: 18rem;
+    --toast-max-h: 16rem;
+    --command-max-h: 32rem;
+
+    /* ---- Tarayıcı otomatik doldurma zemini: iç gölgeyle alanın her yerini kendi zeminiyle kaplayan yayılım (alandan büyük bir ölçü). ---- */
+    --autofill-cover: 100rem;
+
+    /* ---- Etiket sütunu: terim/değer listeleri ve form satırları. ---- */
+    --label-col: 10rem;
+
+    /* ---- Boşluk: Tailwind çarpanı (1 birim = 4px); p-4 = 16px. Ölçek 0,25 birimin (1px) katlarıdır; bileşen yerel ölçüleri `calc(var(--spacing) * N)` yazar. ---- */
+    --spacing: 0.25rem;
+
+    /* ---- Kontrol yükseklikleri (görsel boyut; dokunma alanı hit-area ile 44px'e tamamlanır). ---- */
+    --control-sm: 1.75rem;
+    --control-md: 2rem;
+    --control-lg: 2.25rem;
+
+    /* ---- İkon boyutları ve çizgi kalınlığı (Heroicons, tek set). ---- */
+    --icon-xs: 0.75rem;
+    --icon-sm: 0.875rem;
+    --icon-md: 1rem;
+    --icon-lg: 1.125rem;
+    --icon-stroke: 1.75;
+
+    /* ---- Seçim denetimleri, rozet ve çip ölçüleri (görsel boyut; ölçek ekrana göre değişmez). ---- */
+    --check-size: 1rem;
+    --switch-width: 2rem;
+    --switch-height: 1.125rem;
+    --badge-sm: 1rem;
+    --badge-md: 1.25rem;
+    --badge-lg: 1.5rem;
+    --chip-sm: 1.5rem;
+
+    /* ---- Uzun metin (.ui-prose) satır yüksekliği: okuma için gövde basamağından biraz açık. ---- */
+    --prose-leading: 1.5rem;
+    --prose-leading-sm: 1.375rem;
+
+    /* ---- Görsel boyut ölçeği: avatar, işaretçi, marka işareti, panel genişlikleri. ---- */
+    /* Baş harf avatar tonları: durum renklerinden bağımsız, nötr basamaklar (renk = anlam kuralı; yeşil avatar "başarı" demez). */
+    --avatar-tone-1-bg: var(--neutral-100);
+    --avatar-tone-1-fg: var(--neutral-700);
+    --avatar-tone-2-bg: var(--neutral-200);
+    --avatar-tone-2-fg: var(--neutral-900);
+    --avatar-tone-3-bg: var(--neutral-300);
+    --avatar-tone-3-fg: var(--neutral-900);
+    --avatar-tone-4-bg: var(--neutral-700);
+    --avatar-tone-4-fg: var(--neutral-0);
+    --avatar-sm: 1.5rem;
+    --avatar-md: 2rem;
+    --avatar-lg: 2.5rem;
+    --marker-size: 1.75rem;
+    --brand-mark-height: 1.5rem;
+    --panel-sm: 14rem;
+    --panel-md: 22rem;
+    --panel-lg: 24rem;
+
+    /* ---- Çizgi kalınlığı: ayraç/kenarlık tek değer; vurgu çizgisi (alıntı, çağrı kutusu, durum şeridi) ve işaretçi halesi ayrı basamak. ---- */
+    --border-width: 1px;
+    --emphasis-line: 0.125rem;
+    --halo-width: 0.1875rem;
+
+    /* ---- Üst etiket (eyebrow) harf aralığı: metin varyantı ve tüm section üst etiketleri okur. ---- */
+    --tracking-eyebrow: 0.06em;
+
+    /* ---- Yumuşatılmış görsel (logo duvarı): tam kontrast gerektirmeyen dekoratif görsellerin opaklığı. ---- */
+    --quiet-opacity: 0.8;
+
+    /* ---- Alt çizgi: tek ofset, kalınlık ve renk. base.css her öğeye bu üçünü verir; bileşenler yalnız `text-decoration-line: underline` yazar
+         (link, prose, menü, liste, uyarı, duyuru ve onay bağlantıları ile hover alt çizgileri aynı çizgiyi çizer). ---- */
+    --underline-offset: 0.2em;
+    --underline-thickness: var(--border-width);
+    --underline-color: color-mix(in srgb, currentColor, transparent 30%);
+
+    /* ---- Dokunma/odak: görünmez hit-area en az 44x44; odak halkası 2px, 2px boşluklu. ---- */
+    --hit-min: 2.75rem;
+    --ring-width: 2px;
+    --ring-offset: 2px;
+
+    /* ---- Devre dışı durum: düğme, çip, form alanı, seçim denetimi, menü ve sayfalama öğeleri aynı opaklığı okur. ---- */
+    --disabled-opacity: 0.5;
+
+    /* ---- Basılı ve meşgul durum: basılı öğe (press yardımcısı) soluklaşırken metin kontrastı AA üstünde kalır; gönderilen form (`aria-busy`) ayrı değeri okur. ---- */
+    --press-opacity: 0.82;
+    --busy-opacity: 0.6;
+
+    /* ---- Hareket süreleri ---- */
+    --duration-fast: 120ms;
+    --duration-base: 160ms;
+    --duration-slow: 200ms;
+    --duration-pulse: 1600ms;
+    --duration-spin: 800ms;
+    --duration-progress: 1200ms;
+    --duration-hint: 350ms;
+    --duration-hint-close: 200ms;
+    --duration-toast: 8s;
+    --duration-ambient: 6s;
+    --duration-marquee: 40s;
+    --duration-marquee-slow: 60s;
+    --duration-marquee-fast: 25s;
+    /* Gecikme: anlık (0s) süre yalnız "sonra uygula" animasyonlarının süresidir; `--busy-delay` kısa eylemlerde meşgul görünümü (metin yerine döndürücü) bastırır. */
+    --duration-instant: 0s;
+    --busy-delay: 150ms;
+
+    /* ---- Katman sırası (z-index), alttan üste: raised < header < dropdown < toast < tabbar-sheet < skip (atlama bağlantısı her zaman en üstte). Yalnız okunan basamaklar. Açılır pencere/çekmece yerel katmanda (dialog) olduğundan ayrı basamak yoktur. ---- */
+    --z-raised: 10;
+    --z-header: 30;
+    --z-dropdown: 40;
+    --z-toast: 70;
+    --z-tabbar-sheet: 80;
+    --z-skip: 100;
+
+    /* ---- Yerleşim sabitleri: `--gutter` dar ekran kap yan boşluğu; `md` kırılımından itibaren `--gutter-wide` okunur (layout.css). Yazı ölçeği kilitlidir, yerleşim boşluğu kırılımla değişebilir. ---- */
+    --header-height: 3.75rem;
+    /* Yapışkan üst çubuğun buzlu cam görünümü: zemin opaklığı (kart renginin yüzdesi) ve arkadaki içeriğin bulanıklığı. */
+    --header-glass-opacity: 72%;
+    --header-glass-blur: 0.75rem;
+    --tabbar-height: 3.25rem;
+    --gutter: 1rem;
+    --gutter-wide: 1.5rem;
+
+    /* Dikey bölüm boşluğu basamakları (`--section-pad` bunlardan birini okur; layout.css): xs sıkı şablon kabı · sm · md varsayılan · lg. */
+    --section-pad-xs: calc(var(--spacing) * 4);
+    --section-pad-sm: calc(var(--spacing) * 6);
+    --section-pad-md: calc(var(--spacing) * 12);
+    --section-pad-lg: calc(var(--spacing) * 20);
+
+    /* Görüntü alanına sığan yüzen katmanların üst sınırı (kenar boşlukları düşülmüş görüntü genişliği); ölçek değil yerleşim sınırıdır. */
+    --viewport-inline-max: calc(100vw - 2 * var(--gutter));
+
+    /* ---- Güvenli alan (çentik/ana ekran çubuğu); env() desteklenmezse 0. ---- */
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* Token tabanlı yardımcılar: Tailwind'in sayısal ölçeğiyle karşılığı olmayan değerler. */
+@utility h-control-sm { height: var(--control-sm); }
+@utility h-control-md { height: var(--control-md); }
+@utility h-control-lg { height: var(--control-lg); }
+@utility size-icon-xs { width: var(--icon-xs); height: var(--icon-xs); }
+@utility size-icon-sm { width: var(--icon-sm); height: var(--icon-sm); }
+@utility size-icon-md { width: var(--icon-md); height: var(--icon-md); }
+@utility size-icon-lg { width: var(--icon-lg); height: var(--icon-lg); }
+
+/*
+| Bileşik tipografi rolleri: altı basamaktan türer, boyut eklemez. Bileşen CSS'i `@apply` ile okur; tekrar eden
+| boyut + satır yüksekliği (+ aralık + ağırlık) beşlileri tek yerde durur.
+| title = kart/diyalog/bölüm satırı başlığı · body = gövde · meta = ikincil bilgi · caption = en küçük yardımcı metin · eyebrow = büyük harfli üst etiket.
+*/
+@utility type-title {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    letter-spacing: var(--text-lg--letter-spacing);
+    font-weight: var(--font-weight-semibold);
+}
+
+@utility type-body {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+}
+
+@utility type-meta {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+}
+
+@utility type-caption {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+@utility type-eyebrow {
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+}
+
+/*
+| Görünmez dokunma/odak alanı: öğenin görsel boyutunu büyütmeden etkin alanı en az 44x44 yapar.
+| Kullanım: öğeye `hit-area` sınıfı. `::after` kullanır; aynı öğede başka `::after` tanımlanmaz.
+| Üst öğede `overflow: hidden` varsa alan kırpılır; yan yana öğelerde alanlar örtüşebilir (boşluk >= 8px önerilir).
+*/
+@utility hit-area {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(calc(100% + 2px), var(--hit-min));
+        height: max(calc(100% + 2px), var(--hit-min));
+        transform: translate(-50%, -50%);
+    }
+}
+
+/* Uygulama kabuğu öğeleri (üst çubuk, sekme çubuğu, düğme): seçilemez, dokunma menüsü yok. İçerik metni seçilebilir kalır. */
+@utility chrome {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/*
+| Basılı geri bildirimi: basılı iken opaklık düşer (hover'a bağlı olmayan, dokunmatik uyumlu). Anlıktır, geçiş TANIMLAMAZ:
+| `utilities` katmanı `components`'ten sonra geldiği için burada yazılan `transition` bileşenin kendi geçiş listesini ezerdi.
+*/
+@utility press {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+        opacity: var(--press-opacity);
+    }
+}

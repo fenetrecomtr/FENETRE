@@ -1,0 +1,110 @@
+<?php
+
+/*
+| Genel destek portalı (talep formu, takip sayfası, memnuniyet anketi), bildirim bağları ve destek raporları.
+*/
+
+return [
+    'form' => [
+        'errors' => [
+            'reattach' => 'Your files could not be kept. Please select them again.',
+            'rate_limited' => 'Too many attempts in a short time. Please try again later.',
+            'verification_failed' => 'Verification could not be completed. Please reload the page and try again.',
+            'unavailable' => 'The support desk is temporarily unavailable. Please try again later.',
+            'too_fast' => 'The form was submitted too quickly. Please wait a few seconds and try again.',
+        ],
+        'fields' => [
+            'licenseKey' => 'License Key',
+            'attachments' => 'Attachments',
+            'body' => 'Your Message',
+            'consent' => 'Consent',
+            'domain' => 'Domain',
+            'email' => 'Email Address',
+            'name' => 'Full Name',
+            'subject' => 'Subject',
+            'type' => 'Request Type',
+            'website' => 'Leave this field empty',
+        ],
+    ],
+    'notifications' => [
+        'system_actor' => 'System',
+    ],
+    'reports' => [
+        'agents' => [
+            'agent' => 'Agent',
+            'csat' => 'Satisfaction',
+            'empty' => 'No tickets were resolved in the selected range.',
+            'first_response' => 'Avg. First Response',
+            'heading' => 'Team Performance',
+            'open_load' => 'Open Workload',
+            'reopen_rate' => 'Reopen Rate',
+            'resolved' => 'Resolved',
+        ],
+        'charts' => [
+            'by_category' => 'By Category',
+            'by_channel' => 'By Channel',
+            'by_queue' => 'By Queue',
+            'by_tag' => 'By Tag',
+            'created' => 'Opened',
+            'csat' => 'Satisfaction Distribution',
+            'rating' => ':n Stars',
+            'resolved' => 'Resolved',
+            'tickets' => 'Tickets',
+            'uncategorized' => 'Uncategorized',
+            'volume' => 'Ticket Volume',
+        ],
+        'commands' => [
+            'aggregated' => ':days days summarized.',
+            'pruned' => ':count expired access tokens deleted.',
+        ],
+        'export' => [
+            'done' => 'Report exported: :count rows.',
+            'failed' => ':count rows could not be exported.',
+        ],
+        'filters' => [
+            'all_queues' => 'All Queues',
+            'from' => 'From',
+            'queue' => 'Queue',
+            'until' => 'Until',
+        ],
+        'stats' => [
+            'created' => 'Tickets Opened',
+            'csat' => 'Satisfaction Score',
+            'csat_detail' => ':count ratings',
+            'first_response' => 'First Response Time',
+            'median_and_p90' => 'Median :median, 90th percentile: :p90',
+            'median_only' => 'Median :median',
+            'no_data' => 'No data',
+            'open_now' => 'Open Now',
+            'reopened' => 'Reopened',
+            'resolution' => 'Resolution Time',
+            'resolved' => 'Tickets Resolved',
+            'sla_detail' => ':met of :total tickets',
+            'sla_first' => 'First Response SLA Compliance',
+            'sla_resolution' => 'Resolution SLA Compliance',
+        ],
+        'subheading' => 'Volume, response and resolution times, SLA compliance, and customer satisfaction.',
+        'table' => [
+            'all_queues' => 'All Queues',
+            'created' => 'Opened',
+            'csat_avg' => 'Satisfaction',
+            'date' => 'Date',
+            'first_response_p50' => 'First Response (Median)',
+            'first_response_p90' => 'First Response (90th Percentile)',
+            'heading' => 'Daily Summary',
+            'queue' => 'Queue',
+            'reopened' => 'Reopened',
+            'resolution_p50' => 'Resolution (Median)',
+            'resolved' => 'Resolved',
+            'sla_first' => 'First Response SLA',
+            'sla_resolution' => 'Resolution SLA',
+        ],
+        'title' => 'Support Reports',
+    ],
+    'ticket' => [
+        'team_name' => 'Support Team',
+        'cannot_resolve' => 'This request cannot be marked as resolved right now.',
+        'read_only' => 'This request is closed and no further replies can be added. If you have a new question, you can create a new request.',
+        'team' => 'Support Team',
+    ],
+];

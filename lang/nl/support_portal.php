@@ -1,0 +1,110 @@
+<?php
+
+/*
+| Genel destek portalı (talep formu, takip sayfası, memnuniyet anketi), bildirim bağları ve destek raporları.
+*/
+
+return [
+    'form' => [
+        'errors' => [
+            'reattach' => 'Uw bestanden konden niet worden bewaard. Selecteer ze opnieuw.',
+            'rate_limited' => 'Te veel pogingen in korte tijd. Probeer het later opnieuw.',
+            'verification_failed' => 'De verificatie kon niet worden voltooid. Laad de pagina opnieuw en probeer het nogmaals.',
+            'unavailable' => 'De helpdesk is tijdelijk niet beschikbaar. Probeer het later opnieuw.',
+            'too_fast' => 'Het formulier is te snel verzonden. Wacht een paar seconden en probeer het opnieuw.',
+        ],
+        'fields' => [
+            'licenseKey' => 'Licentiesleutel',
+            'attachments' => 'Bijlagen',
+            'body' => 'Uw bericht',
+            'consent' => 'Toestemming',
+            'domain' => 'Domeinnaam',
+            'email' => 'E-mailadres',
+            'name' => 'Volledige naam',
+            'subject' => 'Onderwerp',
+            'type' => 'Soort verzoek',
+            'website' => 'Laat dit veld leeg',
+        ],
+    ],
+    'notifications' => [
+        'system_actor' => 'Systeem',
+    ],
+    'reports' => [
+        'agents' => [
+            'agent' => 'Medewerker',
+            'csat' => 'Tevredenheid',
+            'empty' => 'In de geselecteerde periode zijn geen tickets opgelost.',
+            'first_response' => 'Gem. eerste reactie',
+            'heading' => 'Teamprestaties',
+            'open_load' => 'Open werklast',
+            'reopen_rate' => 'Heropeningspercentage',
+            'resolved' => 'Opgelost',
+        ],
+        'charts' => [
+            'by_category' => 'Per categorie',
+            'by_channel' => 'Per kanaal',
+            'by_queue' => 'Per wachtrij',
+            'by_tag' => 'Per label',
+            'created' => 'Geopend',
+            'csat' => 'Verdeling van tevredenheid',
+            'rating' => ':n sterren',
+            'resolved' => 'Opgelost',
+            'tickets' => 'Tickets',
+            'uncategorized' => 'Zonder categorie',
+            'volume' => 'Ticketvolume',
+        ],
+        'commands' => [
+            'aggregated' => ':days dagen samengevat.',
+            'pruned' => ':count verlopen toegangstokens verwijderd.',
+        ],
+        'export' => [
+            'done' => 'Rapport geëxporteerd: :count rijen.',
+            'failed' => ':count rijen konden niet worden geëxporteerd.',
+        ],
+        'filters' => [
+            'all_queues' => 'Alle wachtrijen',
+            'from' => 'Van',
+            'queue' => 'Wachtrij',
+            'until' => 'Tot',
+        ],
+        'stats' => [
+            'created' => 'Geopende tickets',
+            'csat' => 'Tevredenheidsscore',
+            'csat_detail' => ':count beoordelingen',
+            'first_response' => 'Tijd tot eerste reactie',
+            'median_and_p90' => 'Mediaan :median, 90e percentiel: :p90',
+            'median_only' => 'Mediaan :median',
+            'no_data' => 'Geen gegevens',
+            'open_now' => 'Nu open',
+            'reopened' => 'Heropend',
+            'resolution' => 'Oplostijd',
+            'resolved' => 'Opgeloste tickets',
+            'sla_detail' => ':met van :total tickets',
+            'sla_first' => 'SLA-naleving eerste reactie',
+            'sla_resolution' => 'SLA-naleving oplossing',
+        ],
+        'subheading' => 'Volume, reactie- en oplostijden, naleving van SLA’s en klanttevredenheid.',
+        'table' => [
+            'all_queues' => 'Alle wachtrijen',
+            'created' => 'Geopend',
+            'csat_avg' => 'Tevredenheid',
+            'date' => 'Datum',
+            'first_response_p50' => 'Eerste reactie (mediaan)',
+            'first_response_p90' => 'Eerste reactie (90e percentiel)',
+            'heading' => 'Dagoverzicht',
+            'queue' => 'Wachtrij',
+            'reopened' => 'Heropend',
+            'resolution_p50' => 'Oplossing (mediaan)',
+            'resolved' => 'Opgelost',
+            'sla_first' => 'SLA eerste reactie',
+            'sla_resolution' => 'SLA oplossing',
+        ],
+        'title' => 'Supportrapporten',
+    ],
+    'ticket' => [
+        'team_name' => 'Supportteam',
+        'cannot_resolve' => 'Dit verzoek kan op dit moment niet als opgelost worden gemarkeerd.',
+        'read_only' => 'Dit verzoek is gesloten en er kunnen geen antwoorden meer worden toegevoegd. Heeft u een nieuwe vraag, maak dan een nieuw verzoek aan.',
+        'team' => 'Supportteam',
+    ],
+];

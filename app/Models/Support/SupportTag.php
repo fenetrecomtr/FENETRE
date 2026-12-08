@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Models\Support;
+
+use App\Models\Concerns\TracksAuthors;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+/** Serbest talep etiketi; adı küçük harfe normalize edilir. */
+#[Fillable(['name', 'color'])]
+class SupportTag extends Model
+{
+    use TracksAuthors;
+
+    protected $table = 'support_tags';
+
+    /** @return Attribute<string, string> */
+    protected function name(): Attribute
+    {
+        return Attribute::make(set: fn (string $value): string => mb_strtolower(trim($value)));
+    }
+
+    /** @return BelongsToMany<Ticket, $this> */
+    public function tickets(): BelongsToMany
+    {
+        return $this->belongsToMany(Ticket::class, 'support_ticket_tag', 'tag_id', 'ticket_id');
+    }
+}

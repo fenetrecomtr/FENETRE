@@ -1,0 +1,313 @@
+/*
+| İçerik blokları ve sayfa şablonları (section değildir): 8 rich-text · 9 image · 10 table · 11 faq (blok + sayfa) · 12 download · 13 legal-notice ·
+| 14 yasal sayfa · 15 bağlantı kartları. Sınıf sözleşmesi section'larla aynıdır (`ui-section-<ad>`, `ui-<ad>-<parça>`); boşluklar
+| `calc(var(--spacing) * N)`, diğer her değer token'dır. Bu dosya `layer(components)` içinde sections-b.css'ten hemen sonra import edilir.
+*/
+
+/* ==========================================================================
+   8. rich-text: okuma genişliğinde metin; uzunsa üstte içindekiler
+   ========================================================================== */
+
+.ui-section-rich-text-toc {
+    max-width: var(--container-reading);
+    margin-bottom: calc(var(--spacing) * 6);
+    padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-muted);
+}
+
+/* Zengin metin içindeki tablo: dar ekranda yatay kayar; kaydırma bölgesi taşınca odaklanabilir. */
+.ui-prose-scroll {
+    overflow-x: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.ui-prose-scroll > table {
+    min-width: var(--container-narrow);
+}
+
+.ui-prose-scroll :is(th, td):first-child {
+    padding-inline-start: calc(var(--spacing) * 3);
+}
+
+.ui-prose-scroll tr:last-child :is(th, td) {
+    border-bottom: 0;
+}
+
+/* ==========================================================================
+   9. image: ölçülü figür (okuma genişliğinin 1,6 katı), ince çerçeve, küçük yazı
+   ========================================================================== */
+
+.ui-section-image-figure {
+    max-width: var(--container-figure);
+}
+
+.ui-section-image-link {
+    display: block;
+    border-radius: var(--radius-lg);
+}
+
+.ui-section-image-media {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+}
+
+.ui-section-image-caption {
+    margin-top: calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+/* ==========================================================================
+   10. table: ui.table'ın bölüm kabı; başlık (caption) tablonun üstünde
+   ========================================================================== */
+
+.ui-section-table .ui-table {
+    max-width: 100%;
+}
+
+/* ==========================================================================
+   11. faq: blok içinde (çerçevesiz) çizgi taşımaz; dikey boşluk her iki durumda `--section-pad`tan gelir
+   ========================================================================== */
+
+.ui-section-faq-split[data-framed="false"] {
+    border-block: 0;
+}
+
+/* Cevap, süzülmüş zengin metindir: renk ve ölçü cevap kabından miras alınır. */
+.ui-faq-split-answer .ui-prose {
+    color: inherit;
+}
+
+/* Sayfa düzeyinde ardışık gruplar arasında çift çizgi oluşmaz. */
+.ui-section-faq-split[data-framed="true"] + .ui-section-faq-split[data-framed="true"],
+.ui-page-header + .ui-section-faq-split[data-framed="true"] {
+    border-top: 0;
+}
+
+/* Sayfanın son bölümüyse alt çizgiyi alt bilginin üst çizgisi verir. */
+main > .ui-section-faq-split[data-framed="true"]:last-child {
+    border-bottom: 0;
+}
+
+.ui-faq-index {
+    padding-block: calc(var(--spacing) * 5) 0;
+}
+
+.ui-faq-index-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--spacing) * 2);
+}
+
+/* Dokunmatikte sarılan konu çipleri: satır aralığı görünmez 44px alanların örtüşmesini önler (çip satırı kuralıyla aynı ölçü). */
+@media (pointer: coarse) {
+    .ui-faq-index-list:has(a.ui-chip) {
+        row-gap: calc(var(--hit-min) - var(--control-sm));
+    }
+
+    .ui-faq-index-list:has(a.ui-chip[data-size="sm"]) {
+        row-gap: calc(var(--hit-min) - var(--chip-sm));
+    }
+}
+
+.ui-faq-search {
+    width: min(100%, var(--panel-md));
+}
+
+/* Telefonda arama sayfa başlığının eylem satırını bütünüyle doldurur. */
+@media (width < theme(--breakpoint-sm)) {
+    .ui-page-header-actions:has(> .ui-faq-search) {
+        width: 100%;
+    }
+
+    .ui-faq-search {
+        width: 100%;
+    }
+}
+
+.ui-faq-empty {
+    padding-block: calc(var(--spacing) * 10);
+}
+
+/* ==========================================================================
+   12. download: dosya kartı (simge, metin, eylem)
+   ========================================================================== */
+
+.ui-section-download-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+    max-width: var(--container-article);
+    padding: calc(var(--spacing) * 4);
+}
+
+.ui-section-download-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--control-lg);
+    height: var(--control-lg);
+    border-radius: var(--radius-md);
+    background: var(--color-primary-soft);
+    color: var(--color-primary-soft-foreground);
+}
+
+/* Metin sütunu: uzun dosya adı kartı taşırmaz. */
+.ui-section-download-body {
+    min-width: 0;
+}
+
+.ui-section-download-text {
+    margin-top: calc(var(--spacing) * 1);
+    color: var(--color-muted-foreground);
+    @apply type-meta;
+}
+
+.ui-section-download-meta {
+    display: flex;
+    gap: calc(var(--spacing) * 1.5);
+    margin-top: calc(var(--spacing) * 1.5);
+    color: var(--color-muted-foreground);
+    font-variant-numeric: tabular-nums;
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+}
+
+.ui-section-download-action {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-section-download-card {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .ui-section-download-action {
+        grid-column: auto;
+        justify-self: end;
+    }
+}
+
+/* ==========================================================================
+   13. legal-notice: künye tablosu
+   ========================================================================== */
+
+/* Kapsız (gömülü) künye okuma genişliğinde kalır; kapla basılan künye okuma genişliğini `data-width="reading"` ile alır. */
+.ui-section-legal-notice:not(.ui-container) {
+    max-width: var(--container-reading);
+}
+
+/* Başlık görünümü `x-ui.heading` bileşenindendir; burada yalnız bağlantıyla gelindiğinde üst çubuğun altında kalmama payı vardır. */
+.ui-section-legal-notice-title {
+    scroll-margin-top: calc(var(--header-height) + var(--safe-top) + calc(var(--spacing) * 4));
+}
+
+.ui-section-legal-notice-intro {
+    margin-top: calc(var(--spacing) * 2);
+    color: var(--color-muted-foreground);
+}
+
+.ui-section-legal-notice-list {
+    margin-top: calc(var(--spacing) * 4);
+}
+
+/* ==========================================================================
+   14. yasal sayfa: blog yazısıyla aynı yerleşim (`ui-split`, layout.css): metin + yapışkan içindekiler; yazdırma stili
+   ========================================================================== */
+
+.ui-legal-heading .ui-page-header-meta {
+    margin-top: calc(var(--spacing) * 2);
+}
+
+.ui-legal {
+    padding-block: calc(var(--spacing) * 8);
+}
+
+/* Şablon kabı sayfa genişliğini verir; içindeki bloklar kendi kabını ikinci kez eklemez ve daha sıkı bir ritimle akar. */
+.ui-legal-body .ui-block[data-spacing] {
+    --section-pad: var(--section-pad-xs);
+}
+
+.ui-legal-body :is(.ui-container, .ui-container[data-width]) {
+    max-width: none;
+    padding-inline: 0;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    /* İçindekiler yoksa metin tek sütunda akar. */
+    .ui-split.ui-legal[data-toc="false"] {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Yazdırma: `!important` yalnız burada ve bilinçlidir; ekran kurallarının (display) her koşulda basılı çıktıda ezilmesi gerekir. */
+@media print {
+    /* Yasal sayfada içindekiler, yazdır düğmesi ve arama da basılmaz (kabuk `print.css` ile her sayfada gizlidir). */
+    .ui-legal .ui-split-aside,
+    .ui-legal-print,
+    .ui-faq-search {
+        display: none !important;
+    }
+
+    .ui-legal {
+        display: block;
+        padding-block: 0;
+    }
+
+    .ui-legal-body .ui-prose {
+        max-width: none;
+        color: var(--color-foreground);
+    }
+
+    /* Basılı belgede bağlantı hedefi görünür kalır. */
+    .ui-legal-body .ui-prose a[href^="http"]::after {
+        content: " (" attr(href) ")";
+    }
+
+    .ui-legal-body .ui-prose :is(h2, h3, h4) {
+        break-after: avoid;
+    }
+
+    .ui-prose-scroll {
+        overflow: visible;
+    }
+}
+
+/* ==========================================================================
+   15. bağlantı kartları: alt sayfalar, ilgili özellikler; hakkımızda şirket bilgileri
+   ========================================================================== */
+
+.ui-content-links,
+.ui-content-entity {
+    padding-block: calc(var(--spacing) * 8);
+}
+
+.ui-content-links-title {
+    margin-bottom: calc(var(--spacing) * 4);
+}
+
+.ui-content-links-list {
+    display: grid;
+    gap: calc(var(--spacing) * 3);
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-content-links-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .ui-content-links-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

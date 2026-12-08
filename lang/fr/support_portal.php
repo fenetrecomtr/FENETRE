@@ -1,0 +1,110 @@
+<?php
+
+/*
+| Genel destek portalı (talep formu, takip sayfası, memnuniyet anketi), bildirim bağları ve destek raporları.
+*/
+
+return [
+    'form' => [
+        'errors' => [
+            'reattach' => 'Vos fichiers n’ont pas pu être conservés. Veuillez les sélectionner à nouveau.',
+            'rate_limited' => 'Trop de tentatives en peu de temps. Veuillez réessayer plus tard.',
+            'verification_failed' => 'La vérification n’a pas pu être effectuée. Veuillez recharger la page et réessayer.',
+            'unavailable' => 'Le support est momentanément indisponible. Veuillez réessayer plus tard.',
+            'too_fast' => 'Le formulaire a été envoyé trop rapidement. Veuillez patienter quelques secondes puis réessayer.',
+        ],
+        'fields' => [
+            'licenseKey' => 'Clé de licence',
+            'attachments' => 'Pièces jointes',
+            'body' => 'Votre message',
+            'consent' => 'Consentement',
+            'domain' => 'Nom de domaine',
+            'email' => 'Adresse e-mail',
+            'name' => 'Nom et prénom',
+            'subject' => 'Objet',
+            'type' => 'Type de demande',
+            'website' => 'Laissez ce champ vide',
+        ],
+    ],
+    'notifications' => [
+        'system_actor' => 'Système',
+    ],
+    'reports' => [
+        'agents' => [
+            'agent' => 'Agent',
+            'csat' => 'Satisfaction',
+            'empty' => 'Aucun ticket résolu sur la période sélectionnée.',
+            'first_response' => 'Première réponse (moy.)',
+            'heading' => 'Performance de l’équipe',
+            'open_load' => 'Charge ouverte',
+            'reopen_rate' => 'Taux de réouverture',
+            'resolved' => 'Résolus',
+        ],
+        'charts' => [
+            'by_category' => 'Par catégorie',
+            'by_channel' => 'Par canal',
+            'by_queue' => 'Par file',
+            'by_tag' => 'Par étiquette',
+            'created' => 'Ouverts',
+            'csat' => 'Répartition de la satisfaction',
+            'rating' => ':n étoiles',
+            'resolved' => 'Résolus',
+            'tickets' => 'Tickets',
+            'uncategorized' => 'Sans catégorie',
+            'volume' => 'Volume de tickets',
+        ],
+        'commands' => [
+            'aggregated' => ':days jours synthétisés.',
+            'pruned' => ':count jetons d’accès expirés supprimés.',
+        ],
+        'export' => [
+            'done' => 'Rapport exporté : :count lignes.',
+            'failed' => ':count lignes n’ont pas pu être exportées.',
+        ],
+        'filters' => [
+            'all_queues' => 'Toutes les files',
+            'from' => 'Du',
+            'queue' => 'File',
+            'until' => 'Au',
+        ],
+        'stats' => [
+            'created' => 'Tickets ouverts',
+            'csat' => 'Score de satisfaction',
+            'csat_detail' => ':count évaluations',
+            'first_response' => 'Délai de première réponse',
+            'median_and_p90' => 'Médiane :median, 90e centile : :p90',
+            'median_only' => 'Médiane :median',
+            'no_data' => 'Aucune donnée',
+            'open_now' => 'Ouverts actuellement',
+            'reopened' => 'Rouverts',
+            'resolution' => 'Délai de résolution',
+            'resolved' => 'Tickets résolus',
+            'sla_detail' => ':met sur :total tickets',
+            'sla_first' => 'Respect du SLA de première réponse',
+            'sla_resolution' => 'Respect du SLA de résolution',
+        ],
+        'subheading' => 'Volume, délais de réponse et de résolution, respect des SLA et satisfaction client.',
+        'table' => [
+            'all_queues' => 'Toutes les files',
+            'created' => 'Ouverts',
+            'csat_avg' => 'Satisfaction',
+            'date' => 'Date',
+            'first_response_p50' => 'Première réponse (médiane)',
+            'first_response_p90' => 'Première réponse (90e centile)',
+            'heading' => 'Synthèse quotidienne',
+            'queue' => 'File',
+            'reopened' => 'Rouverts',
+            'resolution_p50' => 'Résolution (médiane)',
+            'resolved' => 'Résolus',
+            'sla_first' => 'SLA première réponse',
+            'sla_resolution' => 'SLA résolution',
+        ],
+        'title' => 'Rapports d’assistance',
+    ],
+    'ticket' => [
+        'team_name' => 'Équipe d’assistance',
+        'cannot_resolve' => 'Cette demande ne peut pas être marquée comme résolue pour le moment.',
+        'read_only' => 'Cette demande est clôturée et aucune réponse ne peut plus être ajoutée. Pour une nouvelle question, vous pouvez créer une nouvelle demande.',
+        'team' => 'Équipe d’assistance',
+    ],
+];

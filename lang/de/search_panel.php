@@ -1,0 +1,95 @@
+<?php
+
+/*
+| Befehlspalette des Panels (Strg/Cmd+K): Bereiche, Suchergebnisse, Aktionen und Konsolenmeldungen. Überschriften stehen in Title Case; Sätze folgen der normalen deutschen Rechtschreibung.
+*/
+
+return [
+    'title' => 'Befehlspalette',
+    'placeholder' => 'Datensätze, Seiten oder Aktionen suchen ...',
+    'results' => 'Suchergebnisse',
+    'trigger' => 'Suchen ...',
+    'realtime' => [
+        'connected' => 'Live-Aktualisierung verbunden',
+        'connecting' => 'Verbindung zur Live-Aktualisierung wird hergestellt',
+        'unavailable' => 'Live-Aktualisierung nicht verfügbar, Daten werden regelmäßig aktualisiert',
+    ],
+    'sections' => [
+        'recent' => 'Zuletzt Geöffnet',
+        'actions' => 'Aktionen',
+        'navigation' => 'Navigation',
+        'settings' => 'Einstellungen',
+        'records' => 'Datensätze',
+    ],
+    'groups' => [
+        'customer' => 'Kunden',
+        'license' => 'Lizenzen',
+        'installation' => 'Installationen',
+        'ticket' => 'Support-Tickets',
+        'order' => 'Bestellungen',
+        'invoice' => 'Rechnungen',
+        'user' => 'Benutzer',
+        'page' => 'Seiten',
+        'post' => 'Beiträge',
+    ],
+    'types' => [
+        'customer' => 'Kunde',
+        'license' => 'Lizenz',
+        'installation' => 'Installation',
+        'ticket' => 'Support-Ticket',
+        'order' => 'Bestellung',
+        'invoice' => 'Rechnung',
+        'user' => 'Benutzer',
+        'page' => 'Seite',
+        'post' => 'Beitrag',
+    ],
+    'actions' => [
+        'new_customer' => 'Neuer Kunde',
+        'new_license' => 'Neue Lizenz',
+        'new_plan' => 'Neuer Tarif',
+        'new_module' => 'Neues Modul',
+        'new_page' => 'Neue Seite',
+        'new_post' => 'Neuer Beitrag',
+        'new_user' => 'Benutzer Einladen',
+        'shortcuts' => 'Tastenkürzel Anzeigen',
+        'notifications_read' => 'Alle Benachrichtigungen als Gelesen Markieren',
+    ],
+    'keywords' => [
+        'new_customer' => 'kunde anlegen erstellen hinzufügen',
+        'new_license' => 'lizenz anlegen erstellen schlüssel',
+        'new_plan' => 'tarif plan anlegen erstellen paket',
+        'new_module' => 'modul anlegen erstellen',
+        'new_page' => 'seite anlegen erstellen cms',
+        'new_post' => 'beitrag blog anlegen erstellen',
+        'new_user' => 'benutzer einladen anlegen admin',
+        'shortcuts' => 'tastenkürzel tastatur hilfe',
+        'notifications_read' => 'benachrichtigungen gelesen löschen',
+    ],
+    'notices' => [
+        'rate_limited' => 'Sie haben zu oft gesucht. Versuchen Sie es gleich noch einmal.',
+        'degraded' => 'Die erweiterte Suche ist vorübergehend nicht verfügbar; die Ergebnisse stammen aus der Basissuche.',
+        'section_error' => 'Dieser Bereich konnte gerade nicht geladen werden.',
+    ],
+    'empty' => [
+        'title' => 'Keine Ergebnisse gefunden',
+        'hint' => 'Prüfen Sie die Schreibweise oder probieren Sie die Präfixe > Aktionen, / Seiten, @ Kunden, # Tickets, ! Lizenzen.',
+        'too_short' => 'Geben Sie zum Suchen mindestens :min Zeichen ein.',
+    ],
+    'hints' => [
+        'navigate' => 'navigieren',
+        'open' => 'öffnen',
+        'new_tab' => 'in neuem Tab öffnen',
+        'actions' => 'Aktionen',
+        'pages' => 'Seiten',
+        'customers' => 'Kunden',
+        'tickets' => 'Tickets',
+        'licenses' => 'Lizenzen',
+    ],
+    'notifications_marked' => 'Alle Benachrichtigungen wurden als gelesen markiert.',
+    'command' => [
+        'unknown_entity' => ':entity ist kein gültiger Entitätstyp.',
+        'reindexed' => ':entity neu indiziert: :count Datensätze.',
+        'done' => 'Suchindex neu aufgebaut (:count Datensätze).',
+        'failed' => 'Der Datensatz mit der ID :id konnte nicht indiziert werden.',
+    ],
+];

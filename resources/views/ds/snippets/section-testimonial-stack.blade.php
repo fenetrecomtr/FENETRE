@@ -1,0 +1,1 @@
+<x-ui.section.testimonial-stack title="What Customers Say" :items="[['quote' => 'Month end now takes one afternoon.', 'name' => 'Ada Example', 'role' => 'Operations Lead', 'company' => 'Sample Logistics']]" />

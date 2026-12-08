@@ -1,0 +1,1 @@
+<x-ui.section.pull-quote heading-tag="h2" title="Customer Testimonial" quote="The switch went smoothly and the team was productive within a week." author="Mira Demir" role="Operations Manager" company="Sample Logistics" :metric="['value' => '2x', 'label' => 'Orders per day']" />

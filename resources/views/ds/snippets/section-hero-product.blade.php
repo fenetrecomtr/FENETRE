@@ -1,0 +1,1 @@
+<x-ui.section.hero-product heading-tag="h2" title="Run Operations From One Place" description="Orders, stock and invoices together." :actions="[['label' => 'See the Plans', 'href' => '/pricing']]" :notes="[['title' => 'Self Hosted', 'text' => 'Your data stays with you.']]" />

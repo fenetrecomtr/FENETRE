@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Services\Accounts;
+
+use Illuminate\Support\Facades\RateLimiter;
+
+/** Hesap formlarının hız sınırları. Anahtarlarda ham e-posta tutulmaz. */
+final class AccountThrottle
+{
+    private const HOUR = 3600;
+
+    /** Form gönderimi (IP başına, form başına): sınır aşıldıysa beklenecek saniye, değilse null ve deneme sayılır. */
+    public function form(string $form, ?string $ip): ?int
+    {
+        return $this->consume("account-form:{$form}:{$ip}", (int) config('accounts.form_attempts_per_hour'), self::HOUR);
+    }
+
+    /** Giriş denemesi: aynı IP'den toplam ve aynı e-posta + IP çifti için dakikalık sınır. */
+    public function login(string $email, ?string $ip): ?int
+    {
+        return $this->consume("account-login-ip:{$ip}", (int) config('accounts.login.ip_attempts_per_minute'), 60)
+            ?? $this->consume($this->pairKey($email, $ip), (int) config('accounts.login.attempts_per_minute'), 60);
+    }
+
+    public function loginFailed(?string $ip): void
+    {
+        RateLimiter::hit("account-login-failed:{$ip}", self::HOUR);
+    }
+
+    /** Bu IP'den yeterince hatalı deneme geldi mi? (Bot doğrulaması bundan sonra istenir.) */
+    public function suspicious(?string $ip): bool
+    {
+        return RateLimiter::tooManyAttempts("account-login-failed:{$ip}", max(1, (int) config('accounts.login.captcha_after_failures')));
+    }
+
+    public function loginSucceeded(string $email, ?string $ip): void
+    {
+        RateLimiter::clear($this->pairKey($email, $ip));
+    }
+
+    /** Aynı adrese gönderilecek hesap iletisi kotası; doluysa false. */
+    public function allowsMail(string $email): bool
+    {
+        return $this->consume('account-mail:'.$this->hash($email), (int) config('accounts.mails_per_hour'), self::HOUR) === null;
+    }
+
+    private function consume(string $key, int $maxAttempts, int $decaySeconds): ?int
+    {
+        if (RateLimiter::tooManyAttempts($key, max(1, $maxAttempts))) {
+            return max(1, RateLimiter::availableIn($key));
+        }
+
+        RateLimiter::hit($key, $decaySeconds);
+
+        return null;
+    }
+
+    private function pairKey(string $email, ?string $ip): string
+    {
+        return 'account-login:'.$this->hash($email).'|'.$ip;
+    }
+
+    private function hash(string $email): string
+    {
+        return hash('sha256', mb_strtolower(trim($email)));
+    }
+}

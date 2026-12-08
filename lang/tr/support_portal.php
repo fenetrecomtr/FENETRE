@@ -1,0 +1,110 @@
+<?php
+
+/*
+| Genel destek portalı (talep formu, takip sayfası, memnuniyet anketi), bildirim bağları ve destek raporları.
+*/
+
+return [
+    'form' => [
+        'errors' => [
+            'reattach' => 'Dosyalar korunamadı; lütfen yeniden seçin.',
+            'rate_limited' => 'Kısa sürede çok fazla deneme yapıldı. Lütfen daha sonra yeniden deneyin.',
+            'verification_failed' => 'Doğrulama tamamlanamadı. Lütfen sayfayı yenileyip tekrar deneyin.',
+            'unavailable' => 'Destek hattı geçici olarak kullanılamıyor. Lütfen daha sonra yeniden deneyin.',
+            'too_fast' => 'Form çok hızlı gönderildi. Lütfen birkaç saniye bekleyip yeniden deneyin.',
+        ],
+        'fields' => [
+            'licenseKey' => 'Lisans Anahtarı',
+            'attachments' => 'Ekler',
+            'body' => 'Mesajınız',
+            'consent' => 'Onay',
+            'domain' => 'Alan Adı',
+            'email' => 'E-posta Adresi',
+            'name' => 'Ad Soyad',
+            'subject' => 'Konu',
+            'type' => 'Talep Türü',
+            'website' => 'Bu alanı boş bırakın',
+        ],
+    ],
+    'notifications' => [
+        'system_actor' => 'Sistem',
+    ],
+    'reports' => [
+        'agents' => [
+            'agent' => 'Ajan',
+            'csat' => 'Memnuniyet',
+            'empty' => 'Seçili aralıkta çözülen talep yok.',
+            'first_response' => 'Ort. İlk Yanıt',
+            'heading' => 'Ekip Performansı',
+            'open_load' => 'Açık Yük',
+            'reopen_rate' => 'Yeniden Açılma',
+            'resolved' => 'Çözülen',
+        ],
+        'charts' => [
+            'by_category' => 'Kategoriye Göre',
+            'by_channel' => 'Kanala Göre',
+            'by_queue' => 'Kuyruğa Göre',
+            'by_tag' => 'Etikete Göre',
+            'created' => 'Açılan',
+            'csat' => 'Memnuniyet Dağılımı',
+            'rating' => ':n Puan',
+            'resolved' => 'Çözülen',
+            'tickets' => 'Talep',
+            'uncategorized' => 'Kategorisiz',
+            'volume' => 'Talep Hacmi',
+        ],
+        'commands' => [
+            'aggregated' => ':days gün özetlendi.',
+            'pruned' => ':count süresi dolmuş bağlantı jetonu silindi.',
+        ],
+        'export' => [
+            'done' => 'Rapor dışa aktarıldı: :count satır.',
+            'failed' => ':count satır dışa aktarılamadı.',
+        ],
+        'filters' => [
+            'all_queues' => 'Tüm Kuyruklar',
+            'from' => 'Başlangıç',
+            'queue' => 'Kuyruk',
+            'until' => 'Bitiş',
+        ],
+        'stats' => [
+            'created' => 'Açılan Talep',
+            'csat' => 'Memnuniyet Puanı',
+            'csat_detail' => ':count değerlendirme',
+            'first_response' => 'İlk Yanıt Süresi',
+            'median_and_p90' => 'Ortanca :median, %90: :p90',
+            'median_only' => 'Ortanca :median',
+            'no_data' => 'Veri yok',
+            'open_now' => 'Şu An Açık',
+            'reopened' => 'Yeniden Açılan',
+            'resolution' => 'Çözüm Süresi',
+            'resolved' => 'Çözülen Talep',
+            'sla_detail' => ':met / :total talep',
+            'sla_first' => 'İlk Yanıt SLA Uyumu',
+            'sla_resolution' => 'Çözüm SLA Uyumu',
+        ],
+        'subheading' => 'Hacim, yanıt ve çözüm süreleri, SLA uyumu ve müşteri memnuniyeti.',
+        'table' => [
+            'all_queues' => 'Tüm Kuyruklar',
+            'created' => 'Açılan',
+            'csat_avg' => 'Memnuniyet',
+            'date' => 'Tarih',
+            'first_response_p50' => 'İlk Yanıt (Ortanca)',
+            'first_response_p90' => 'İlk Yanıt (%90)',
+            'heading' => 'Günlük Özet',
+            'queue' => 'Kuyruk',
+            'reopened' => 'Yeniden Açılan',
+            'resolution_p50' => 'Çözüm (Ortanca)',
+            'resolved' => 'Çözülen',
+            'sla_first' => 'İlk Yanıt SLA',
+            'sla_resolution' => 'Çözüm SLA',
+        ],
+        'title' => 'Destek Raporları',
+    ],
+    'ticket' => [
+        'team_name' => 'Destek Ekibi',
+        'cannot_resolve' => 'Talep şu anda çözüldü olarak işaretlenemiyor.',
+        'read_only' => 'Bu talep kapatıldı; yeni bir yanıt eklenemez. Yeni bir sorunuz varsa yeni talep oluşturabilirsiniz.',
+        'team' => 'Destek Ekibi',
+    ],
+];

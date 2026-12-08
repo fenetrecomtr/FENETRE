@@ -1,0 +1,20 @@
+/*
+| Stil rehberi (`/_design`, yalnız yerelde açık) CSS girişi: genel site paketine (`ds.css`) karışmaz, yalnız rehber düzeninden yüklenir.
+| Katman sırası `ds.css` içinde bildirilir; bu dosya aynı `components` katmanına yalnız katalog düzenini ekler.
+|
+| Rehberin belirteç örnekleri (renk, yazı basamağı, ağırlık, boşluk, yarıçap, gölge, kontrol, ikon, hareket) token'a bağlı Tailwind
+| yardımcılarını gösterir. Bunlar rehber paketine aittir (site paketine sızmaz) ve taranmaz, AÇIKÇA listelenir; böylece rehber
+| düzyazısındaki sıradan sözcükler (container, hidden ...) yardımcı sınıfa dönüşüp bileşenleri ezmez.
+*/
+@reference "./ds.css";
+
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+@source inline("bg-{background,card,popover,muted,muted-hover,secondary,secondary-hover,accent,foreground,muted-foreground,border,border-strong,input,input-hover,ring,primary,primary-hover,primary-soft,featured-surface,destructive,destructive-hover,destructive-soft,success,success-soft,warning,warning-soft,info,info-hover,info-soft}");
+@source inline("text-{foreground,background,card-foreground,popover-foreground,muted-foreground,secondary-foreground,accent-foreground,primary-foreground,primary-soft-foreground,destructive-foreground,destructive-soft-foreground,success-foreground,success-soft-foreground,warning-foreground,warning-soft-foreground,info-foreground,info-soft-foreground}");
+@source inline("text-{xs,sm,base,lg,xl,2xl} font-{normal,medium,semibold,sans,mono}");
+@source inline("w-{1,2,3,4,6,8,12,16} rounded-{xs,sm,md,lg,xl,full} shadow-{xs,sm,md,lg}");
+@source inline("h-control-{sm,md,lg} size-icon-{sm,md,lg} animate-{spin,pulse}");
+
+@import "../ds/components/styleguide.css" layer(components);
+@import "../ds/components/auth.css" layer(components);

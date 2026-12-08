@@ -1,0 +1,20 @@
+{
+    "key": "LICENSE-KEY-PLACEHOLDER",
+    "domain": "erp.customer.example.test",
+    "subject": "Fatura PDF olusmuyor",
+    "message": "PDF olusturma islemi hata veriyor.",
+    "contact_name": "Deniz Kaya",
+    "contact_email": "deniz@customer.example.test",
+    "priority": "high",
+    "type": "incident",
+    "locale": "tr",
+    "erp_version": "1.4.2",
+    "diagnostics": {
+        "php_version": "8.5.8",
+        "db_version": "8.0.46",
+        "last_error_code": "PDF_RENDER_FAILED",
+        "enabled_modules": ["inventory", "finance"],
+        "secret_dump": "must-be-dropped"
+    },
+    "idempotency_key": "01JH0000000000000000000000"
+}

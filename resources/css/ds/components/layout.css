@@ -1,0 +1,448 @@
+/*
+| Sayfa iskeleti: blok sarmalayıcısı (`ui-block`, `BlockRenderer`) ve section köklerinin dikey ritmi.
+| Dikey boşluğun TEK kaynağı `--section-pad`tır: sarmalayıcı yalnız değeri seçer (panelden gelen `data-spacing`),
+| section kökleri değeri BURADAKİ tek kuralla okur. Sarmalayıcı kendi padding'ini eklemez; böylece boşluk ikiye katlanmaz
+| ve stil rehberindeki sarmalayıcısız örnek ile sitedeki hâli aynı aralığı çizer. Koyu zemin yoktur: panelin "koyu"
+| seçimi vurgu tonuna eşlenir (`BlockRenderer::TONES`).
+| Basamaklar (tokens.css `--section-pad-*`, aralık birimi `--spacing` = 4px): xs = 4 (yalnız iç kullanım: sıkı şablon kabı, `data-spacing`
+| ile seçilmez) · sm = 6 · md = 12 (varsayılan) · lg = 20.
+*/
+
+:root {
+    /* Sarmalayıcısız section'lar (stil rehberi örnekleri, şablon kapları) için varsayılan; `ui-block` içinde bu değer kalıtılır. */
+    --section-pad: var(--section-pad-md);
+
+    /* Kap yan boşluğu `md` kırılımından itibaren genişler: 1366px kap pencere kenarına yapışmaz (yalnız yerleşim değişir). */
+    @media (width >= theme(--breakpoint-md)) {
+        --gutter: var(--gutter-wide);
+    }
+}
+
+.ui-block {
+    &[data-spacing="sm"] {
+        --section-pad: var(--section-pad-sm);
+    }
+
+    &[data-spacing="lg"] {
+        --section-pad: var(--section-pad-lg);
+    }
+
+    &[data-tone="muted"] {
+        background: var(--color-muted);
+    }
+
+    &[data-tone="brand"] {
+        background: var(--color-primary-soft);
+        color: var(--color-primary-soft-foreground);
+    }
+}
+
+/* Section kökleri, (kökü bulunmayan bölümlerde) iç kapları ve `ui-band` bandı: her biri aynı dikey boşluğu okur. */
+:is(
+    .ui-section-hero-manifesto-inner,
+    .ui-section-services-index-inner,
+    .ui-section-feature-bento-inner,
+    .ui-section-process-rail-inner,
+    .ui-section-metrics-ledger-inner,
+    .ui-section-logo-wall-marquee-inner,
+    .ui-section-testimonial-stack-inner,
+    .ui-section-feature-split-inner,
+    .ui-section-screenshot-gallery-inner,
+    .ui-section-intro-inner,
+    .ui-section-stats-band-inner,
+    .ui-section-pull-quote-inner,
+    .ui-section-changelog-inner,
+    .ui-section-hero-product,
+    .ui-section-pricing-compare,
+    .ui-section-case-study-strip,
+    .ui-section-faq-split,
+    .ui-section-team-roster,
+    .ui-section-blog-feed,
+    .ui-section-flow,
+    .ui-section-download,
+    .ui-section-image,
+    .ui-section-table,
+    .ui-section-rich-text,
+    .ui-section-legal-notice,
+    .ui-band
+) {
+    padding-block: var(--section-pad);
+}
+
+/* Çağrı kutusu okuma genişliğinde kalır ama bölüm başlıklarıyla aynı kenardan başlar: dar kap sayfanın ortasına kaymaz. */
+.ui-section-flow[data-width="reading"]:has(> .ui-callout) {
+    max-width: var(--container-site);
+}
+
+.ui-section-flow[data-width="reading"] > .ui-callout {
+    max-width: var(--container-reading);
+}
+
+/*
+| Sayfa yerleşim ilkelleri: kap, sayfa gövdesi, okuma ölçüsü, dikey yığın, eylem satırı ve ana + yan sütun.
+| Tüm site sayfaları ve stil rehberi aynı kuralları buradan okur; sayfa dosyaları (`site-*.css`) yalnız sayfaya özgü kuralları taşır.
+| Boşluk `calc(var(--spacing) * N)` yazımıyla (1 birim = 4px); duyarlı kırılımlar mobil-önce `@media (width >= theme(--breakpoint-*))` ile yazılır
+| (kırılım değerleri tokens.css'tedir; ham rem yazılmaz) ve yalnız yerleşimi değiştirir, ölçeği değiştirmez.
+*/
+
+/* Kap: azami genişlik + güvenli alana saygılı yan boşluk. `data-width="reading"` okuma genişliği, `narrow` dar sütun. */
+.ui-container,
+.ui-page-body {
+    width: 100%;
+    max-width: var(--container-site);
+    margin-inline: auto;
+    padding-inline: max(var(--gutter), var(--safe-left)) max(var(--gutter), var(--safe-right));
+}
+
+:is(.ui-container, .ui-page-body)[data-width="reading"] {
+    max-width: calc(var(--container-reading) + 2 * var(--gutter));
+}
+
+:is(.ui-container, .ui-page-body)[data-width="narrow"] {
+    max-width: calc(var(--container-narrow) + 2 * var(--gutter));
+}
+
+/* Sayfa gövdesi: sayfa başlığının altındaki içerik sütunu. Tüm sayfa türleri aynı dikey boşluk ve aynı bölüm aralığını kullanır. */
+.ui-page-body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+    padding-block: calc(var(--spacing) * 6) calc(var(--spacing) * 8);
+}
+
+/* Okuma ölçüsü: uzun satırlı içerik (form, metin) kapta sola dayalı, okuma genişliğinde kalır. */
+.ui-measure {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 6);
+    max-width: var(--container-reading);
+    min-width: 0;
+}
+
+/* Dikey akış: form ve genel içerik yığını tek kuraldır (`ui-form` = `ui-stack` varsayılanı). Boşluk basamağı `data-gap`:
+   xs = 2, sm = 3, varsayılan = 4, lg = 6 aralık birimi. */
+.ui-stack,
+.ui-form {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 4);
+    min-width: 0;
+}
+
+.ui-stack[data-gap="xs"] {
+    gap: calc(var(--spacing) * 2);
+}
+
+.ui-stack[data-gap="sm"] {
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-stack[data-gap="lg"] {
+    gap: calc(var(--spacing) * 6);
+}
+
+/*
+| Betik gerektiren form (`data-requires-script`: betiksiz yolu olmayan Livewire formu, örn. bot doğrulaması açıkken): betik kapalıyken
+| alanlar ve gönder düğmesi gizlenir, yalnız `<noscript>` içindeki alternatif yol görünür. Betiksiz POST yolu olan formlarda ise yalnız
+| betiğe bağlı düğmeler (`data-awaits-script`, `data-script-only`) gizlenir; yerlerine `noscript` içindeki düğme geçer.
+*/
+@media (scripting: none) {
+    .ui-form[data-requires-script] > :not(noscript) {
+        display: none;
+    }
+
+    :root [data-awaits-script],
+    :root [data-script-only] {
+        display: none;
+    }
+}
+
+/* Eylem satırı: düğmeler yan yana, sığmazsa alt satıra sarar. */
+.ui-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing) * 6);
+    align-items: start;
+}
+
+.ui-split-main,
+.ui-split-aside {
+    min-width: 0;
+}
+
+/* Tek sütunda (yan sütunun alta indiği genişlikte) ana içerik makale ölçüsünü aşmaz: tablette satırlar 100 karakteri geçmez. */
+.ui-split > .ui-split-main {
+    max-width: var(--container-article);
+}
+
+/* Yan sütun dar ekranda ana içeriğin ÜSTÜNDE (talep bilgileri, içindekiler) ya da altında (varsayılan: ödeme özeti) durur. */
+.ui-split[data-aside-first] > .ui-split-aside {
+    order: -1;
+}
+
+/* Yan sütunun kendisi değil içindeki öğe yapışkansa (içindekiler) sütun tam yüksekliğe uzar. */
+.ui-split[data-stretch] {
+    align-items: stretch;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .ui-split {
+        grid-template-columns: minmax(0, 1fr) var(--panel-md);
+        column-gap: calc(var(--spacing) * 8);
+    }
+
+    .ui-split[data-aside="sm"] {
+        grid-template-columns: minmax(0, 1fr) var(--panel-sm);
+    }
+
+    .ui-split > .ui-split-main {
+        grid-column: 1;
+        grid-row: 1;
+        max-width: none;
+    }
+
+    .ui-split > .ui-split-aside {
+        grid-column: 2;
+        grid-row: 1;
+        order: 0;
+    }
+
+    /* Dengeli iki sütun (`data-balanced`): eşit genişlikte iki sütun; yan sütun solda (bilgiler), ana içerik sağda (form) durur. */
+    .ui-split[data-balanced] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ui-split[data-balanced] > .ui-split-aside {
+        grid-column: 1;
+    }
+
+    .ui-split[data-balanced] > .ui-split-main {
+        grid-column: 2;
+    }
+
+    /* Yapışkan yan sütun üst çubuğun (yapışkan, güvenli alan dahil) altında kalır; tek ofset kaynağı burasıdır. */
+    .ui-split-aside[data-sticky] {
+        position: sticky;
+        top: calc(var(--header-height) + var(--safe-top) + var(--spacing) * 4);
+    }
+}
+
+/*
+| Uzun sözcüklü diller (DE/NL) ve en dar görünüm (320px): section ızgaraları varsayılan olarak TEK ve daralabilen sütundur
+| (`minmax(0, 1fr)`; örtük `auto` sütunu en uzun sözcüğe göre genişleyip taşırdı). `:where` özgüllüksüzdür: her section kendi
+| çok sütunlu yerleşimini tek sınıf seçicisiyle yazar ve bu varsayılanı her zaman ezer.
+*/
+:where(
+    .ui-section-hero-manifesto-inner,
+    .ui-section-services-index-head,
+    .ui-section-services-index-list,
+    .ui-section-process-rail-inner,
+    .ui-section-process-rail-head,
+    .ui-section-process-rail-track,
+    .ui-section-intro-inner,
+    .ui-section-feature-bento-intro,
+    .ui-section-feature-split-inner,
+    .ui-section-feature-split-copy,
+    .ui-section-screenshot-gallery-inner,
+    .ui-section-testimonial-stack-intro,
+    .ui-section-testimonial-stack-list,
+    .ui-hero-product-grid,
+    .ui-hero-product-notes,
+    .ui-faq-split-grid,
+    .ui-blog-feed-grid,
+    .ui-team-roster-group,
+    .ui-team-roster-list,
+    .ui-content-links-list
+) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+:where(
+    .ui-section-hero-manifesto-inner,
+    .ui-section-services-index-head,
+    .ui-section-services-index-list,
+    .ui-section-process-rail-inner,
+    .ui-section-process-rail-head,
+    .ui-section-process-rail-content,
+    .ui-section-intro-inner,
+    .ui-section-feature-bento-grid,
+    .ui-section-feature-split-inner,
+    .ui-section-feature-split-copy,
+    .ui-section-screenshot-gallery-inner,
+    .ui-section-testimonial-stack-list,
+    .ui-hero-product-grid,
+    .ui-faq-split-grid,
+    .ui-blog-feed-grid,
+    .ui-blog-feed-head,
+    .ui-case-study-strip-head,
+    .ui-content-links-list
+) > * {
+    min-width: 0;
+}
+
+/*
+| Section ve sayfa başlıkları ile açıklamaları: geniş kapta sözcük bölünmez (yalnız elle konan tire), sığmayan tek sözcük güvenlik
+| olarak kırılır. Otomatik heceleme yalnız dar görünümdedir ve kısa sözcükleri bölmez (en az 10 harfli sözcük, iki yanda 4 harf).
+*/
+:is([data-section], .ui-page-header, .ui-section-head) :is(h1, h2, h3, h4, p, dt, dd),
+.ui-section-services-index-title {
+    overflow-wrap: break-word;
+    hyphens: manual;
+
+    @variant max-sm {
+        overflow-wrap: anywhere;
+        hyphens: auto;
+        hyphenate-limit-chars: 10 4 4;
+    }
+}
+
+/*
+| Eylem satırlarındaki düğmeler sarar: yazı ve kontrol basamağı aynı kalır, yalnız yükseklik içerikle büyür (`min-height`).
+| Kare ikon düğmeleri kapsam dışıdır.
+*/
+:is(
+    .ui-actions,
+    .ui-sb-actions,
+    .ui-page-header-actions,
+    .ui-section-hero-manifesto-actions,
+    .ui-section-feature-bento-actions,
+    .ui-section-process-rail-actions,
+    .ui-cta-band-form,
+    .ui-card-footer,
+    .ui-form
+) .ui-button:not([data-size^="icon"]) {
+    flex-shrink: 1;
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    min-height: var(--button-h);
+    padding-block: calc(var(--spacing) * 1);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* Gösterge adı ve açıklaması dar sütunda kabı genişletmez. */
+.ui-stat-label > span,
+.ui-stat-description {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    @variant max-sm {
+        hyphens: auto;
+        hyphenate-limit-chars: 10 4 4;
+    }
+}
+
+/* Eylem satırı kapları da daralabilir: ızgara ya da esnek ebeveyn içinde en uzun düğme metni kadar genişlemezler. */
+:is(.ui-actions, .ui-sb-actions, .ui-page-header-actions, .ui-section-hero-manifesto-actions, .ui-section-feature-bento-actions, .ui-section-process-rail-actions) {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Giriş bloğunun üstündeki ekmek kırıntısı: sayfa başlığındakiyle aynı üst boşluk. */
+.ui-entry-crumbs {
+    padding-block-start: calc(var(--spacing) * 3);
+}
+
+/*
+| Sayfa çerçevesi (`ui-page-frame`): ana içerik ve alt bilgiyi sarar. Kapın iki yanında (`--container-site` kenarlarında) sayfa boyunca
+| kesintisiz iki dikey ray çizgisi iner (lg ve üstü; dar ekranda yoktur). Raylar içeriğin üstünde çizilir ama tıklamayı geçirir.
+| Bölümler arası yatay çizgi: ardışık iki blok arasında tam genişlik çizgi; rayları keser.
+*/
+.ui-page-frame {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.ui-page-frame-rails {
+    display: none;
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .ui-page-frame-rails {
+        position: absolute;
+        inset: 0;
+        z-index: var(--z-raised);
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--container-site)) minmax(0, 1fr);
+        pointer-events: none;
+    }
+
+    .ui-page-frame-rail:first-child {
+        border-inline-end: var(--border-width) solid var(--color-frame-line);
+    }
+
+    .ui-page-frame-rail:last-child {
+        border-inline-start: var(--border-width) solid var(--color-frame-line);
+    }
+}
+
+.ui-block + .ui-block {
+    border-block-start: var(--border-width) solid var(--color-section-line);
+}
+
+/*
+| Çerçeveli hücre ızgarası (`ui-cell-grid`): hücreleri boşluk yerine ince çizgiler ayırır. Izgara kabın yan boşluğu (`--gutter`) kadar dışarı taşar;
+| lg ve üstünde kabın kenarı sayfa çerçevesinin ray çizgisidir, bu yüzden ızgara kendi sol çizgisini çizmez. Her hücre sağ ve alt çizgisini taşır;
+| sağ çizgi bir sonraki hücreye 1 piksel bindirilir (son sütunda ızgarada kırpılır), böylece ray çizgisiyle çift çizgi oluşmaz.
+*/
+.ui-cell-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% + 2 * var(--gutter));
+    margin-inline: calc(var(--gutter) * -1);
+    overflow: hidden;
+    border-block-start: var(--border-width) solid var(--color-frame-line);
+    border-inline-start: var(--border-width) solid var(--color-frame-line);
+}
+
+.ui-cell-grid:last-child {
+    margin-block-end: calc(var(--border-width) * -1);
+}
+
+.ui-cell-grid-cell {
+    min-width: 0;
+    margin-inline-end: calc(var(--border-width) * -1);
+    padding: calc(var(--spacing) * 5);
+    border-inline-end: var(--border-width) solid var(--color-frame-line);
+    border-block-end: var(--border-width) solid var(--color-frame-line);
+    background: var(--color-background);
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+    .ui-cell-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ui-cell-grid-cell {
+        padding: calc(var(--spacing) * 7);
+    }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+    .ui-cell-grid {
+        border-inline-start-width: 0;
+    }
+
+    .ui-cell-grid[data-columns="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .ui-cell-grid[data-columns="4"] {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .ui-cell-grid-cell {
+        padding: calc(var(--spacing) * 9) var(--gutter);
+    }
+}

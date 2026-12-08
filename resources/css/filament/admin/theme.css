@@ -1,0 +1,41 @@
+/*
+ * Yönetim paneli teması: Filament taban teması + Sharp + Compact (birleşik sıra).
+ * Compact'in layers.css dosyası Filament CSS'inden ÖNCE gelmelidir.
+ */
+@import '../../../../vendor/filament/compact-theme/resources/css/layers.css';
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '../../../../vendor/filament/sharp-theme/resources/css/theme.css';
+@import '../../../../vendor/filament/compact-theme/resources/css/theme.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Tema token'larına dokunulmaz: Sharp ve Compact varsayılanları (kare köşe,
+ * yoğun ölçüler) demodaki gibi kalır. Tek fark birincil renk: siyah (AdminPanelProvider).
+ */
+
+/*
+ * Etiket girdilerindeki (örn. security.txt iletişim adresleri) kullanıcı metni olduğu gibi gösterilir:
+ * Sharp'ın rozetlerdeki büyük harf stili sistem etiketleri içindir, e-posta/adres büyütülmez.
+ */
+.fi-fo-tags-input .fi-badge {
+    text-transform: none;
+}
+
+/*
+ * Erişilebilirlik (WCAG 2.2 AA): tablo yer tutucu metni (boş hücre, "belirtilmemiş") varsayılan açık griyle
+ * yetersiz karşıtlık verir; koyulaştırılır. Sıralama düğmeleri en az 24 px yüksekliğinde dokunma hedefi sunar.
+ */
+.fi-ta-placeholder {
+    color: var(--gray-600);
+}
+
+.dark .fi-ta-placeholder {
+    color: var(--gray-400);
+}
+
+.fi-ta-header-cell-sort-btn,
+.fi-ta-header-cell button {
+    min-height: 1.5rem;
+}

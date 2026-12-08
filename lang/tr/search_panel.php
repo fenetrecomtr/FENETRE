@@ -1,0 +1,95 @@
+<?php
+
+/*
+| Panel komut paleti (Ctrl/Cmd+K): bölümler, arama sonuçları, eylemler ve konsol komutu iletileri. Başlıklar her sözcük büyük harfle; cümleler normal yazılır.
+*/
+
+return [
+    'title' => 'Komut Paleti',
+    'placeholder' => 'Kayıt, sayfa veya eylem arayın...',
+    'results' => 'Arama sonuçları',
+    'trigger' => 'Ara...',
+    'realtime' => [
+        'connected' => 'Canlı akış bağlı',
+        'connecting' => 'Canlı akışa bağlanılıyor',
+        'unavailable' => 'Canlı akış kapalı, veriler düzenli aralıklarla yenilenir',
+    ],
+    'sections' => [
+        'recent' => 'Son Kayıtlar',
+        'actions' => 'Eylemler',
+        'navigation' => 'Gezinme',
+        'settings' => 'Ayarlar',
+        'records' => 'Kayıtlar',
+    ],
+    'groups' => [
+        'customer' => 'Müşteriler',
+        'license' => 'Lisanslar',
+        'installation' => 'Kurulumlar',
+        'ticket' => 'Destek Talepleri',
+        'order' => 'Siparişler',
+        'invoice' => 'Faturalar',
+        'user' => 'Kullanıcılar',
+        'page' => 'Sayfalar',
+        'post' => 'Yazılar',
+    ],
+    'types' => [
+        'customer' => 'Müşteri',
+        'license' => 'Lisans',
+        'installation' => 'Kurulum',
+        'ticket' => 'Destek Talebi',
+        'order' => 'Sipariş',
+        'invoice' => 'Fatura',
+        'user' => 'Kullanıcı',
+        'page' => 'Sayfa',
+        'post' => 'Yazı',
+    ],
+    'actions' => [
+        'new_customer' => 'Yeni Müşteri',
+        'new_license' => 'Yeni Lisans',
+        'new_plan' => 'Yeni Plan',
+        'new_module' => 'Yeni Modül',
+        'new_page' => 'Yeni Sayfa',
+        'new_post' => 'Yeni Yazı',
+        'new_user' => 'Kullanıcı Davet Et',
+        'shortcuts' => 'Klavye Kısayollarını Göster',
+        'notifications_read' => 'Tüm Bildirimleri Okundu İşaretle',
+    ],
+    'keywords' => [
+        'new_customer' => 'müşteri ekle oluştur',
+        'new_license' => 'lisans ekle oluştur anahtar',
+        'new_plan' => 'plan ekle oluştur paket',
+        'new_module' => 'modül ekle oluştur',
+        'new_page' => 'sayfa ekle oluştur cms',
+        'new_post' => 'yazı blog ekle oluştur',
+        'new_user' => 'kullanıcı ekle davet yönetici',
+        'shortcuts' => 'klavye kısayol yardım',
+        'notifications_read' => 'bildirim okundu temizle',
+    ],
+    'notices' => [
+        'rate_limited' => 'Çok fazla arama yaptınız. Kısa bir süre sonra yeniden deneyin.',
+        'degraded' => 'Gelişmiş arama geçici olarak kullanılamıyor; sonuçlar temel arama ile getirildi.',
+        'section_error' => 'Bu bölüm şu anda yüklenemedi.',
+    ],
+    'empty' => [
+        'title' => 'Sonuç bulunamadı',
+        'hint' => 'Yazımı kontrol edin ya da > eylem, / sayfa, @ müşteri, # destek talebi, ! lisans önekini deneyin.',
+        'too_short' => 'Aramak için en az :min karakter yazın.',
+    ],
+    'hints' => [
+        'navigate' => 'gezin',
+        'open' => 'aç',
+        'new_tab' => 'yeni sekmede aç',
+        'actions' => 'eylemler',
+        'pages' => 'sayfalar',
+        'customers' => 'müşteriler',
+        'tickets' => 'talepler',
+        'licenses' => 'lisanslar',
+    ],
+    'notifications_marked' => 'Tüm bildirimler okundu olarak işaretlendi.',
+    'command' => [
+        'unknown_entity' => ':entity geçerli bir varlık türü değil.',
+        'reindexed' => ':entity dizini yenilendi: :count kayıt.',
+        'done' => 'Arama dizini yenilendi (:count kayıt).',
+        'failed' => ':id kimlikli kayıt dizine yazılamadı.',
+    ],
+];
