@@ -2,6 +2,7 @@
  * Genel site tasarım sistemi: tek JS girişi. Tüm içerik JS'siz de tam gelir; bu betik yalnız iyileştirmedir.
  * Alpine CSP derlemesi kullanılır (satır içi ifade yok); bileşenler `resources/js/ds/*` içinde Alpine.data ile kaydedilir.
  */
+import '../ds/deprecated-globals.js';
 import Alpine from '@alpinejs/csp';
 
 import registerPrimitives from '../ds/primitives.js';
