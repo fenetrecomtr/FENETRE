@@ -38,7 +38,7 @@ final class PageCache
     {
         return 'page:'.sha1(implode('|', [
             $format, $origin, $locale, $path, $page,
-            (string) config('version.current'), $this->fingerprint->buildId(),
+            (string) config('version.current'), (string) config('site.page_cache.generation'), $this->fingerprint->buildId(),
             AnnouncementBoot::cspSource(), SpeculationRules::cspSource(),
             SeoEpoch::current(),
         ]));
