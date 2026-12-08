@@ -1,0 +1,7 @@
+@import '../tokens.css' layer(sharp-theme);
+
+@import './components/code.css' layer(sharp-theme);
+@import './components/key-value.css' layer(sharp-theme);
+@import './components/image.css' layer(sharp-theme);
+@import './components/repeatable.css' layer(sharp-theme);
+@import './components/text.css' layer(sharp-theme);

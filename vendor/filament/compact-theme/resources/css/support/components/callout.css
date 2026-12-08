@@ -1,0 +1,11 @@
+.fi-callout {
+    @apply sm:rounded-(--compact-theme-radius-card) sm:gap-2 sm:px-3.5 sm:py-3;
+
+    & .fi-callout-main {
+        @apply sm:gap-2;
+    }
+
+    & .fi-callout-footer {
+        @apply sm:gap-2;
+    }
+}

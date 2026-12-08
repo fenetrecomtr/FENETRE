@@ -1,0 +1,39 @@
+.fi-fo-key-value {
+    & .fi-fo-key-value-table {
+        & > thead {
+            & > tr {
+                & > th {
+                    @apply sm:px-(--compact-theme-cell-px);
+
+                    &.fi-has-action {
+                        @apply sm:p-0;
+                    }
+                }
+            }
+        }
+
+        & > tbody {
+            & > tr {
+                & > td {
+                    /* Must stay under the shortened input height, or this cell
+                       drives the row height instead. */
+                    &.fi-has-action {
+                        @apply sm:px-(--compact-theme-cell-px) sm:py-1.5;
+                    }
+                }
+            }
+        }
+    }
+
+    & .fi-fo-key-value-add-action-ctn {
+        @apply sm:px-(--compact-theme-cell-px);
+    }
+}
+
+.fi-fo-key-value-wrp {
+    &.fi-fo-field-has-inline-label {
+        & .fi-fo-field-label-col {
+            @apply sm:pt-1;
+        }
+    }
+}

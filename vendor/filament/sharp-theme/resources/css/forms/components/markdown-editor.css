@@ -1,0 +1,65 @@
+.fi-fo-markdown-editor {
+    &.fi-disabled {
+        @apply shadow-none;
+    }
+
+    &
+        .EasyMDEContainer
+        .cm-s-easymde
+        .cm-formatting-code
+        + .cm-comment:not(.cm-formatting-code) {
+        border-radius: var(--sharp-theme-radius);
+    }
+
+    & .EasyMDEContainer .editor-toolbar .bold::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M4 2h7a4.5 4.5 0 0 1 3.274 7.587A4.75 4.75 0 0 1 11.25 18H4V2Zm2.5 6.5v-4H11a2 2 0 1 1 0 4H6.5Zm0 2.5v4.5h4.75a2.25 2.25 0 0 0 0-4.5H6.5Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .italic::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M8 2h9v1.5h-3.965l-4.483 13H12v1.5H3v-1.5h3.965l4.483-13H8V2Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .strikethrough::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M11.617 3.963c-1.186-.318-2.418-.323-3.416.015-.992.336-1.49.91-1.642 1.476-.152.566-.007 1.313.684 2.1.528.6 1.273 1.1 2.128 1.446h8.629v1.5H2v-1.5h4.563a5.976 5.976 0 0 1-.447-.456C5.18 7.479 4.798 6.231 5.11 5.066c.312-1.164 1.268-2.055 2.61-2.509 1.336-.451 2.877-.42 4.286-.043.856.23 1.684.592 2.409 1.074l.625.415-.83 1.25-.625-.415a6.723 6.723 0 0 0-1.968-.875ZM14.541 12.395c.53.99.607 2.062.18 3.01-.421.94-1.289 1.648-2.441 2.038-1.336.452-2.877.42-4.286.043-1.409-.377-2.759-1.121-3.69-2.18l-.495-.564 1.127-.99.495.564c.696.791 1.765 1.403 2.952 1.721 1.186.318 2.418.323 3.416-.015.853-.288 1.34-.756 1.555-1.232.21-.467.205-1.049-.136-1.69l-.354-.662 1.323-.705.354.662Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .link::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath d='M12.232 4.232a2.5 2.5 0 0 1 3.536 3.536l-1.225 1.224-.53.53 1.061 1.06.53-.53 1.224-1.224a4 4 0 0 0-5.656-5.656l-3 3a4 4 0 0 0 .225 5.865l.569.489.977-1.138-.569-.489a2.5 2.5 0 0 1-.142-3.667l3-3ZM11.603 7.963l-.569-.489-.977 1.138.569.489a2.5 2.5 0 0 1 .142 3.667l-3 3a2.5 2.5 0 0 1-3.536-3.536l1.225-1.224.53-.53-1.061-1.06-.53.53-1.224 1.224a4 4 0 1 0 5.656 5.656l3-3a4 4 0 0 0-.225-5.865Z' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .heading::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M7 12h10' /%3E%3Cpath d='M7 5v14' /%3E%3Cpath d='M17 5v14' /%3E%3Cpath d='M15 19h4' /%3E%3Cpath d='M15 5h4' /%3E%3Cpath d='M5 19h4' /%3E%3Cpath d='M5 5h4' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .quote::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M1 2h18v11.9h-6.867L10 18l-2.133-4.1H1V2ZM6 6h8v1.5H6V6Zm0 2.5h5V10H6V8.5Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .code::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M6.811 5.75 2.561 10l4.25 4.25-1.061 1.061L.439 10 5.75 4.689l1.061 1.061Zm6.378 0L17.439 10l-4.25 4.25 1.061 1.061L19.561 10 14.25 4.689l-1.061 1.061Zm-1.073-3.611L9.362 18.117l-1.478-.255L10.638 1.884l1.478.255Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .unordered-list::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M6 4h12v1.5H6V4Zm0 5.25h12v1.5H6v-1.5ZM6 14.5h12V16H6v-1.5ZM2 3.75h2v2H2v-2ZM2 9h2v2H2V9Zm0 5.25h2v2H2v-2Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .ordered-list::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath d='M3 1.25a.75.75 0 0 0 0 1.5h.25v2.5a.75.75 0 0 0 1.5 0V2A.75.75 0 0 0 4 1.25H3ZM2.97 8.654a3.5 3.5 0 0 1 1.524-.12.034.034 0 0 1-.012.012L2.415 9.579A.75.75 0 0 0 2 10.25v1c0 .414.336.75.75.75h2.5a.75.75 0 0 0 0-1.5H3.927l1.225-.613c.52-.26.848-.79.848-1.371 0-.647-.429-1.327-1.193-1.451a5.03 5.03 0 0 0-2.277.155.75.75 0 0 0 .44 1.434ZM7 3h11v1.5H7V3Zm0 6.25h11v1.5H7v-1.5ZM7 15.5h11V17H7v-1.5ZM2.625 13.875a.75.75 0 0 0 0 1.5h1.5a.125.125 0 0 1 0 .25H3.5a.75.75 0 0 0 0 1.5h.625a.125.125 0 0 1 0 .25h-1.5a.75.75 0 0 0 0 1.5h1.5a1.625 1.625 0 0 0 1.37-2.5 1.625 1.625 0 0 0-1.37-2.5h-1.5Z' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .table::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M1 3h18v14H1V3Zm1.5 3.125h6.75V8.25H2.5V6.125Zm8.25 0h6.75V8.25h-6.75V6.125ZM2.5 9.755h6.75v2.125H2.5V9.755Zm8.25 0h6.75v2.125h-6.75V9.755ZM2.5 13.385h6.75V15.5H2.5v-2.115Zm8.25 0h6.75V15.5h-6.75v-2.115Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .upload-image::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M1 3h18v14H1V3Zm1.5 8.06v4.44h15v-3.44L14.75 9.31l-2.44 2.44.47.47.53.53-1.06 1.06-.53-.53L6 7.561l-3.5 3.499ZM12 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .undo::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M8.31 2.774 3.622 7.25h10.003a5.375 5.375 0 0 1 0 10.75H10v-1.5h3.625a3.875 3.875 0 0 0 0-7.75H3.622l4.688 4.475-1.036 1.085L.664 8l6.61-6.311 1.036 1.085Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+
+    & .EasyMDEContainer .editor-toolbar .redo::before {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='currentColor'%3E%3Cpath fill-rule='evenodd' d='M11.69 2.774 16.378 7.25H6.375a5.375 5.375 0 0 0 0 10.75H10v-1.5H6.375a3.875 3.875 0 0 1 0-7.75h10.003l-4.688 4.475 1.036 1.085L19.336 8l-6.61-6.311-1.036 1.085Z' clip-rule='evenodd' /%3E%3C/svg%3E");
+    }
+}

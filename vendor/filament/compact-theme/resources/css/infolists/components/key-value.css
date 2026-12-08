@@ -1,0 +1,16 @@
+.fi-in-key-value {
+    @apply sm:rounded-(--compact-theme-radius-control);
+
+    & thead th {
+        @apply sm:py-1.5;
+    }
+
+    & tbody th,
+    & tbody td {
+        @apply sm:py-1;
+
+        &.fi-in-placeholder {
+            @apply sm:py-1.5;
+        }
+    }
+}

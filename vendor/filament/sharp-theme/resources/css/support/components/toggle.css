@@ -1,0 +1,73 @@
+.fi-toggle {
+    @apply rounded-(--sharp-theme-radius) duration-100;
+
+    & > :first-child {
+        /* The thumb sits inside the track's 2px border, so its radius is the
+           knob minus that — concentric at any retuned value. */
+        @apply rounded-[max(0px,calc(var(--sharp-theme-radius)_-_2px))] shadow-none duration-100;
+    }
+
+    &.fi-color {
+        @apply border-(color:--color-800) bg-color-800 dark:border-(color:--color-700) dark:bg-color-700;
+
+        & .fi-icon {
+            @apply text-(color:--color-800) dark:text-(color:--color-700);
+        }
+
+        & > :first-child > :first-child:not(:has(*))::before {
+            border-color: var(--color-800);
+        }
+
+        & > :first-child > :last-child:not(:has(*))::before {
+            background-color: var(--color-800);
+        }
+
+        @variant dark {
+            & > :first-child > :first-child:not(:has(*))::before {
+                border-color: var(--color-700);
+            }
+
+            & > :first-child > :last-child:not(:has(*))::before {
+                background-color: var(--color-700);
+            }
+        }
+    }
+
+    &.fi-toggle-on {
+        & > :first-child {
+            & > :first-child {
+                @apply duration-75;
+            }
+
+            & > :last-child {
+                @apply duration-100;
+            }
+        }
+    }
+
+    &.fi-toggle-off {
+        & > :first-child {
+            & > :first-child {
+                @apply duration-100;
+            }
+
+            & > :last-child {
+                @apply duration-75;
+            }
+        }
+    }
+
+    & > :first-child > :first-child:not(:has(*))::before {
+        content: '';
+        height: 0.375rem;
+        width: 0.375rem;
+        border: 1px solid var(--text, var(--gray-500));
+    }
+
+    & > :first-child > :last-child:not(:has(*))::before {
+        content: '';
+        background-color: var(--text, var(--gray-500));
+        height: 0.5rem;
+        width: 0.125rem;
+    }
+}

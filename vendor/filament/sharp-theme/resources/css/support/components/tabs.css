@@ -1,0 +1,91 @@
+.fi-tabs {
+    &.fi-contained {
+        &:not(.fi-vertical) {
+            /* lint-allow ladder: the active underline sits on the container's baseline */
+            @apply pb-0;
+        }
+    }
+
+    &:not(.fi-contained) {
+        /* lint-allow ladder: part of the stripped card, not density */
+        @apply mx-0 bg-transparent p-0 shadow-none ring-0;
+
+        &:not(.fi-vertical) {
+            position: relative;
+
+            /* A bar, not a `border-b`: a partial border would trace the
+               container's corner curve at a retuned knob. */
+            &::after {
+                content: '';
+                position: absolute;
+                inset-inline: 0;
+                bottom: 0;
+                height: 1px;
+                border-radius: var(--sharp-theme-radius);
+                background-color: var(--sharp-theme-rule);
+                pointer-events: none;
+            }
+        }
+    }
+
+    &.fi-vertical {
+        & .fi-tabs-item {
+            &.fi-active::before {
+                content: '';
+                position: absolute;
+                inset-inline-start: 0;
+                inset-block: 0;
+                width: 2px;
+                border-radius: var(--sharp-theme-radius);
+                background-color: var(--sharp-theme-selection);
+            }
+        }
+    }
+}
+
+.fi-tabs-item {
+    @apply hover:bg-gray-400/10 focus-visible:bg-gray-400/10 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+
+    &:not(.fi-sc-tabs-header-overflow) {
+        position: relative;
+    }
+
+    /* The `:not()` keeps vertical items on their start-edge pill instead —
+       separate pseudo-elements, so both would otherwise render. */
+    &.fi-active {
+        @apply bg-transparent;
+
+        &:not(:where(.fi-vertical) *)::after {
+            content: '';
+            position: absolute;
+            inset-inline: var(--sharp-theme-radius);
+            bottom: 0;
+            height: 2px;
+            border-radius: var(--sharp-theme-radius);
+            background-color: var(--sharp-theme-selection);
+            /* The container's baseline bar is later in tree order and would
+               otherwise paint over this. */
+            z-index: 1;
+        }
+    }
+
+    &:not(.fi-active) {
+        & .fi-tabs-item-label {
+            @apply text-gray-600 dark:text-gray-400;
+        }
+
+        /* Filament's own hover and focus rules resolve to a descendant and so
+           match nothing; the step is drawn here instead. */
+        &:hover {
+            & .fi-tabs-item-label {
+                @apply text-gray-800 group-focus-visible:text-gray-800 dark:text-gray-200 dark:group-focus-visible:text-gray-200;
+            }
+        }
+
+        &:focus-visible {
+            & .fi-tabs-item-label {
+                @apply text-gray-800 dark:text-gray-200;
+            }
+        }
+    }
+}

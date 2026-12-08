@@ -1,0 +1,36 @@
+.fi-ta-table {
+    &.fi-ta-table-stacked-on-mobile {
+        & > tbody > tr > .fi-ta-selection-cell {
+            @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+        }
+
+        & > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell) {
+            @apply sm:first:ps-1.5 sm:last:pe-1.5;
+
+            &.fi-ta-summary-row-heading-cell {
+                @apply sm:px-(--compact-theme-cell-px) sm:first:ps-4 sm:last:pe-4;
+            }
+
+            &.fi-ta-summary-header-cell {
+                @apply sm:px-(--compact-theme-cell-px) sm:first:ps-4;
+            }
+
+            &.fi-ta-individual-search-cell {
+                @apply sm:px-(--compact-theme-cell-px);
+            }
+
+            &.fi-ta-group-selection-cell,
+            &:has(.fi-ta-reorder-handle) {
+                @apply sm:px-(--compact-theme-cell-px) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+            }
+
+            &:has(.fi-ta-actions) {
+                @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+
+                & > .fi-ta-actions {
+                    @apply sm:gap-2;
+                }
+            }
+        }
+    }
+}

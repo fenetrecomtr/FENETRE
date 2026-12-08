@@ -1,0 +1,63 @@
+.fi-sidebar-group-label {
+    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) uppercase text-gray-600 dark:text-gray-400;
+}
+
+.fi-sidebar-group-collapse-btn {
+    & .fi-icon.fi-size-md {
+        /* lint-allow sizing: icon scaled to the micro-label; box geometry untouched */
+        @apply size-4;
+    }
+}
+
+.fi-sidebar {
+    /* lint-allow border-color: a new chrome edge, on the theme's hairline */
+    @apply border-(color:--sharp-theme-rule) border-e lg:bg-white dark:lg:bg-gray-900;
+
+    &.fi-sidebar-open {
+        @apply shadow-lg ring-0 lg:shadow-none;
+    }
+}
+
+.fi-sidebar-close-overlay {
+    @apply duration-150;
+}
+
+.fi-sidebar-header-controls {
+    @apply after:border-(color:--sharp-theme-sidebar-group-rule);
+}
+
+.fi-sidebar-nav-groups {
+    & > .fi-sidebar-group:not(:first-child) {
+        @apply border-t-(color:--sharp-theme-sidebar-group-rule) border-t;
+    }
+}
+
+.fi-sidebar-item {
+    &.fi-active {
+        & > .fi-sidebar-item-btn {
+            /* A pseudo-element, not an inset shadow: a shadow would curve at
+               a retuned knob. */
+            &::before {
+                content: '';
+                position: absolute;
+                inset-inline-start: 0;
+                inset-block: 0;
+                width: 2px;
+                border-radius: var(--sharp-theme-radius);
+                background-color: var(--sharp-theme-selection);
+            }
+
+            .fi-sidebar-item-grouped-border-part {
+                @apply rounded-(--sharp-theme-radius);
+            }
+        }
+    }
+}
+
+.fi-sidebar-item-grouped-border-part {
+    @apply rounded-(--sharp-theme-radius);
+}
+
+.fi-sidebar-footer {
+    @apply border-(color:--sharp-theme-sidebar-group-rule);
+}

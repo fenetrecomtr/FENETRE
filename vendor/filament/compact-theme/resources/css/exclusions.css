@@ -1,0 +1,5 @@
+/* `:not(#fi):not(#fi)` is a specificity anchor so this outranks every
+   class-based override in the same layer — `#fi` is never a real id. */
+.fi-simple-layout :not(#fi):not(#fi) {
+    all: revert-layer;
+}

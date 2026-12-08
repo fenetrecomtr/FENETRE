@@ -1,0 +1,5 @@
+/* Personality theme layers precede `compact-theme` so its spacing wins where
+   they meet; `compact-theme-bridge` follows both so import order cannot change
+   the pairing. */
+@layer theme, base, components, sharp-theme, soft-theme, noir-theme,
+    compact-theme, compact-theme-bridge, utilities;

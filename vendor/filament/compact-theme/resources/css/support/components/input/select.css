@@ -1,0 +1,35 @@
+select.fi-select-input {
+    @apply sm:py-1 sm:ps-2.5;
+
+    &.fi-select-input-has-inline-prefix {
+        @apply sm:ps-0;
+    }
+}
+
+.fi-select-input {
+    & div[x-ref='select'] {
+        @apply sm:min-h-8;
+    }
+
+    & .fi-select-input-btn {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:min-h-8 sm:py-1 sm:ps-2.5;
+    }
+
+    & .fi-select-input-value-badges-ctn {
+        @apply sm:gap-1;
+    }
+
+    & .fi-select-input-ctn-multiple {
+        & .fi-select-input-value-ctn {
+            @apply sm:min-h-8 sm:py-1 sm:ps-2.5;
+        }
+    }
+
+    & .fi-select-input-message {
+        @apply sm:px-2.5 sm:py-1.5;
+    }
+
+    & .fi-select-input-max-items-message {
+        @apply sm:px-2.5 sm:py-1.5;
+    }
+}

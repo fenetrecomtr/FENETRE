@@ -1,0 +1,7 @@
+.fi-in-image {
+    &.fi-stacked:not(.fi-circular) {
+        & .fi-in-image-limited-remaining-text {
+            @apply rounded-(--sharp-theme-radius);
+        }
+    }
+}

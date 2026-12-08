@@ -1,0 +1,36 @@
+.fi-global-search-results-ctn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:mt-1.5;
+}
+
+.fi-sidebar {
+    & .fi-global-search-ctn {
+        @apply sm:mt-2;
+    }
+}
+
+.fi-global-search-no-results-message {
+    @apply sm:px-3.5 sm:py-3;
+}
+
+.fi-global-search-result-group-header {
+    @apply sm:px-3.5 sm:py-1.5;
+}
+
+.fi-global-search-result {
+    /* lint-allow ladder: clearance tracks the shorter compact group header */
+    @apply sm:scroll-mt-8;
+}
+
+.fi-global-search-result-link {
+    @apply sm:px-3.5 sm:py-2;
+}
+
+.fi-global-search-result.fi-global-search-result-has-actions {
+    & .fi-global-search-result-link {
+        @apply sm:pb-0;
+    }
+}
+
+.fi-global-search-result-actions {
+    @apply sm:mt-2 sm:gap-x-2 sm:px-3.5 sm:pb-2;
+}

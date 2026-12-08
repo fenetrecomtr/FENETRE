@@ -1,0 +1,7 @@
+.fi-ta-text-summary {
+    @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+}

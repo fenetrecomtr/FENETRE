@@ -1,0 +1,8 @@
+@import '../tokens.css' layer(sharp-theme);
+
+@import './components/global-search.css' layer(sharp-theme);
+@import './components/header.css' layer(sharp-theme);
+@import './components/layout.css' layer(sharp-theme);
+@import './components/sidebar.css' layer(sharp-theme);
+@import './components/theme-switcher.css' layer(sharp-theme);
+@import './components/topbar.css' layer(sharp-theme);

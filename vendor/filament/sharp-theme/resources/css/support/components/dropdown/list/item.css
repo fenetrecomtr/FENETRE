@@ -1,0 +1,5 @@
+.fi-dropdown-list-item {
+    & .fi-dropdown-list-item-image {
+        @apply rounded-(--sharp-theme-radius);
+    }
+}

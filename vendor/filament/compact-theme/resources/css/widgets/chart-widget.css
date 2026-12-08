@@ -1,0 +1,18 @@
+.fi-wi-chart {
+    & .fi-wi-chart-filter {
+        &.fi-input-wrp {
+            /* Tracks the compact input height so the header keeps its own. */
+            @apply sm:-my-1.5;
+        }
+
+        &.fi-dropdown {
+            & .fi-wi-chart-filter-content {
+                @apply sm:gap-y-(--compact-theme-gap-sections) sm:p-(--compact-theme-card-p);
+            }
+
+            & .fi-wi-chart-filter-content-actions-ctn {
+                @apply sm:gap-2;
+            }
+        }
+    }
+}

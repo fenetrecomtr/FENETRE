@@ -1,0 +1,36 @@
+.fi-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:py-(--compact-theme-control-py) sm:gap-1 sm:px-2.5;
+
+    &.fi-size-xs {
+        @apply sm:px-2 sm:py-1.5;
+    }
+
+    &.fi-size-sm {
+        @apply sm:px-2;
+    }
+
+    &.fi-size-lg {
+        @apply sm:gap-1.5 sm:px-3 sm:py-2;
+    }
+
+    &.fi-size-xl {
+        @apply sm:gap-1.5 sm:px-3.5 sm:py-2.5;
+    }
+}
+
+.fi-btn-group {
+    @apply sm:rounded-(--compact-theme-radius-control);
+
+    & > .fi-btn {
+        /* Only the group's outer corners round. */
+        @apply sm:rounded-none;
+
+        &:nth-child(1 of .fi-btn) {
+            @apply sm:rounded-s-(--compact-theme-radius-control);
+        }
+
+        &:nth-last-child(1 of .fi-btn) {
+            @apply sm:rounded-e-(--compact-theme-radius-control);
+        }
+    }
+}

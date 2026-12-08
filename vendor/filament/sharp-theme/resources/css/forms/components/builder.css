@@ -1,0 +1,5 @@
+.fi-fo-builder {
+    & .fi-fo-builder-item {
+        @apply shadow-none;
+    }
+}

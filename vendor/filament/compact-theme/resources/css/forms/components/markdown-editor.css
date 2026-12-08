@@ -1,0 +1,9 @@
+.fi-fo-markdown-editor {
+    &.fi-disabled {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:px-2.5 sm:py-2;
+    }
+
+    & .EasyMDEContainer .editor-toolbar {
+        @apply sm:px-2 sm:py-1.5;
+    }
+}

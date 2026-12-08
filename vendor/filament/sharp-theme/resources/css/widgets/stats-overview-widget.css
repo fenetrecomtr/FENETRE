@@ -1,0 +1,41 @@
+.fi-wi-stats-overview-stat {
+    @apply shadow-none;
+
+    --stat-chart-border-width: 1;
+    --stat-chart-fill: none;
+    --stat-chart-line-tension: 0;
+
+    & .fi-wi-stats-overview-stat-label {
+        /* The size is a step below `--sharp-theme-microlabel-size` on purpose: at the
+           token's size this label wraps and the stat grows 20px. */
+        /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+        @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) uppercase leading-5 text-gray-600 dark:text-gray-400;
+    }
+
+    & .fi-wi-stats-overview-stat-label-ctn {
+        & .fi-icon.fi-size-md {
+            /* lint-allow sizing: icon scaled to the micro-label; box geometry untouched */
+            @apply size-4;
+        }
+    }
+
+    & .fi-wi-stats-overview-stat-value {
+        @apply slashed-zero;
+    }
+
+    & .fi-wi-stats-overview-stat-description {
+        /* lint-allow ladder: horizontal only — vertical growth would eat the sparkline band */
+        @apply px-1.5;
+        /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+        @apply tracking-(--sharp-theme-microlabel-tracking) rounded-(--sharp-theme-radius) justify-self-start bg-gray-50 text-[0.625rem] font-medium uppercase leading-5 text-gray-600 ring-1 ring-inset ring-gray-600/30 dark:bg-gray-400/10 dark:text-gray-400 dark:ring-gray-400/30;
+
+        &.fi-color {
+            @apply text-(--text) bg-color-50 ring-color-600/30 dark:text-(--dark-text) dark:bg-color-400/10 dark:ring-color-400/30;
+        }
+
+        & .fi-icon {
+            /* lint-allow sizing: icon scaled to the micro-label; box geometry untouched */
+            @apply size-4;
+        }
+    }
+}

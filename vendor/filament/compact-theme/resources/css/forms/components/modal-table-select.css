@@ -1,0 +1,13 @@
+.fi-fo-modal-table-select {
+    &:not(.fi-fo-modal-table-select-multiple) {
+        @apply sm:gap-x-2;
+    }
+
+    &.fi-fo-modal-table-select-multiple {
+        @apply sm:gap-1.5;
+
+        & .fi-fo-modal-table-select-badges-ctn {
+            @apply sm:gap-1;
+        }
+    }
+}

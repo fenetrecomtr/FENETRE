@@ -1,0 +1,17 @@
+.fi-fo-radio {
+    @apply sm:gap-3;
+
+    &:not(.fi-inline).fi-grid-direction-col {
+        /* The `-mt` and the labels' `pt` fake the column gap — they move
+           together. */
+        @apply sm:-mt-3;
+
+        & > .fi-fo-radio-label {
+            @apply sm:pt-3;
+        }
+    }
+
+    & > .fi-fo-radio-label {
+        @apply sm:gap-x-2;
+    }
+}

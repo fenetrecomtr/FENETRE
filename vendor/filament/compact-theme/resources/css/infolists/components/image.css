@@ -1,0 +1,14 @@
+.fi-in-image {
+    @apply sm:gap-1;
+
+    &.fi-in-image-overlap-1,
+    &.fi-in-image-overlap-2,
+    &.fi-in-image-overlap-3,
+    &.fi-in-image-overlap-4,
+    &.fi-in-image-overlap-5,
+    &.fi-in-image-overlap-6,
+    &.fi-in-image-overlap-7,
+    &.fi-in-image-overlap-8 {
+        @apply sm:gap-x-0;
+    }
+}

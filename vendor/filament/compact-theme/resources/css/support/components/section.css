@@ -1,0 +1,90 @@
+.fi-section {
+    &:not(.fi-section-not-contained):not(.fi-compact) {
+        &:not(.fi-divided) {
+            & > .fi-section-content-ctn > .fi-section-content {
+                @apply sm:p-(--compact-theme-card-p);
+            }
+        }
+
+        &.fi-divided {
+            & > .fi-section-content-ctn > .fi-section-content {
+                & > * {
+                    @apply sm:p-(--compact-theme-card-p);
+                }
+            }
+        }
+
+        & > .fi-section-content-ctn > .fi-section-footer {
+            @apply sm:px-(--compact-theme-card-p) sm:py-(--compact-theme-card-header-py);
+        }
+
+        &:not(.fi-aside) {
+            @apply sm:rounded-(--compact-theme-radius-card);
+
+            & > .fi-section-header {
+                @apply sm:px-(--compact-theme-card-p) sm:py-(--compact-theme-card-header-py);
+            }
+        }
+
+        &.fi-aside {
+            & > .fi-section-content-ctn {
+                @apply sm:rounded-(--compact-theme-radius-card);
+            }
+        }
+    }
+
+    &.fi-section-not-contained {
+        &:not(.fi-aside):not(.fi-compact) {
+            @apply sm:gap-y-(--compact-theme-gap-sections);
+
+            &:not(.fi-collapsed) {
+                & > .fi-section-content-ctn {
+                    @apply sm:gap-y-(--compact-theme-gap-sections);
+                }
+            }
+
+            &.fi-divided {
+                & > .fi-section-content-ctn > .fi-section-content {
+                    & > * {
+                        @apply sm:py-(--compact-theme-card-p);
+                    }
+                }
+            }
+        }
+    }
+
+    &.fi-aside {
+        @apply sm:gap-x-4 sm:gap-y-3;
+    }
+
+    & > .fi-section-header {
+        @apply sm:gap-2;
+
+        & > .fi-section-header-content > .fi-section-header-after-ctn,
+        & > .fi-section-header-after-ctn {
+            &:has(.fi-btn.fi-size-sm:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-0.5;
+            }
+
+            &:has(.fi-btn.fi-size-md:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-1;
+            }
+
+            &:has(.fi-btn.fi-size-lg:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-1.5;
+            }
+
+            &:has(.fi-btn.fi-size-xl:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-2;
+            }
+        }
+
+        & > .fi-section-collapse-btn {
+            @apply sm:-my-1;
+        }
+    }
+
+    & .fi-section-header-content {
+        @apply sm:gap-2;
+    }
+}

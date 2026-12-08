@@ -1,0 +1,145 @@
+.fi-ta-ctn {
+    @apply sm:rounded-(--compact-theme-radius-card);
+
+    /* The chrome's inline padding is the table's outer gutter, which the cells
+       below reach as their own padding plus `ps-1.5` — it follows the cell
+       rhythm, not the card knob. */
+    & .fi-ta-header {
+        @apply sm:gap-2 sm:px-4 sm:py-3;
+
+        & .fi-ta-actions {
+            &:has(.fi-btn.fi-size-sm:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-0.5;
+            }
+
+            &:has(.fi-btn.fi-size-md:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-1;
+            }
+
+            &:has(.fi-btn.fi-size-lg:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-1.5;
+            }
+
+            &:has(.fi-btn.fi-size-xl:not(.fi-dropdown-panel *)) {
+                @apply sm:-my-2;
+            }
+        }
+    }
+
+    & .fi-ta-header-toolbar {
+        @apply sm:gap-3 sm:px-4 sm:py-2;
+
+        & > * {
+            @apply sm:min-h-8 sm:gap-x-3;
+        }
+
+        & .fi-ta-grouping-settings {
+            & .fi-dropdown {
+                & .fi-ta-grouping-settings-fields {
+                    @apply sm:p-(--compact-theme-card-p) sm:gap-y-4;
+
+                    & label {
+                        @apply sm:gap-y-(--compact-theme-gap-fields);
+                    }
+                }
+            }
+
+            & > .fi-ta-grouping-settings-fields {
+                @apply sm:gap-x-2;
+            }
+        }
+
+        & .fi-ta-filters-dropdown {
+            & .fi-ta-filters {
+                @apply sm:p-(--compact-theme-card-p);
+            }
+        }
+
+        & .fi-ta-col-manager-dropdown {
+            & .fi-ta-col-manager {
+                @apply sm:p-(--compact-theme-card-p);
+            }
+        }
+    }
+
+    & .fi-ta-filters {
+        @apply sm:gap-y-3;
+
+        &.fi-ta-filters-below-content {
+            @apply sm:px-4 sm:py-3;
+        }
+
+        & .fi-ta-filters-actions-ctn {
+            @apply sm:gap-2;
+        }
+    }
+
+    & .fi-ta-filters-above-content-ctn {
+        @apply sm:px-4 sm:py-3;
+
+        &.fi-open {
+            &:not(:has(.fi-ta-filters-actions-ctn)) {
+                & .fi-ta-filters-trigger-action-ctn {
+                    @apply sm:mt-2;
+                }
+            }
+
+            &:has(.fi-ta-filters-actions-ctn) {
+                & .fi-ta-filters-trigger-action-ctn {
+                    /* Tracks the compacted actions row, so the trigger stays
+                       level with it. */
+                    @apply sm:-mt-6;
+                }
+            }
+        }
+    }
+
+    & .fi-ta-reorder-indicator {
+        @apply sm:gap-x-2 sm:px-4 sm:py-1;
+    }
+
+    & .fi-ta-selection-indicator {
+        @apply sm:px-4 sm:py-1;
+
+        & .fi-ta-selection-indicator-actions-ctn {
+            @apply sm:gap-x-2;
+        }
+
+        & > * {
+            @apply sm:gap-x-2;
+        }
+    }
+
+    & .fi-ta-filter-indicators {
+        @apply sm:gap-x-2 sm:px-4 sm:py-1;
+
+        & > :nth-child(1) {
+            @apply sm:gap-x-2;
+
+            & .fi-ta-filter-indicators-badges-ctn {
+                @apply sm:gap-1;
+            }
+        }
+    }
+
+    & .fi-pagination {
+        @apply sm:px-4 sm:py-2;
+    }
+
+    & .fi-ta-filters-before-content-ctn,
+    & .fi-ta-filters-after-content-ctn {
+        @apply sm:rounded-(--compact-theme-radius-control);
+
+        & .fi-ta-filters {
+            @apply sm:p-(--compact-theme-card-p) sm:lg:py-3;
+        }
+    }
+
+    & .fi-ta-filters-before-content-ctn {
+        @apply sm:lg:rounded-s-(--compact-theme-radius-card);
+    }
+
+    & .fi-ta-filters-after-content-ctn {
+        @apply sm:lg:rounded-e-(--compact-theme-radius-card);
+    }
+}

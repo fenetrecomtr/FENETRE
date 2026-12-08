@@ -1,0 +1,10 @@
+.fi-async-component {
+    & > .fi-async-component-loading {
+        @apply sm:min-h-8;
+    }
+}
+
+/* lint-allow selector: async errors are rendered only by Filament 5.x. */
+.fi-async-component-error {
+    @apply sm:min-h-8;
+}

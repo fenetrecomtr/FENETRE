@@ -1,0 +1,21 @@
+.fi-breadcrumbs {
+    & ol {
+        & li {
+            @apply text-gray-600 dark:text-gray-400;
+
+            & .fi-breadcrumbs-item-separator {
+                @apply hidden;
+            }
+
+            /* Stacked `before:` variants rather than a `&::before` block: a
+               `dark:` inside one compiles to a dead `:where()`. */
+            &:not(:first-child) {
+                @apply before:text-gray-400 before:content-['/'] dark:before:text-gray-500;
+            }
+
+            & [aria-current='page'] {
+                @apply text-gray-950 dark:text-white;
+            }
+        }
+    }
+}

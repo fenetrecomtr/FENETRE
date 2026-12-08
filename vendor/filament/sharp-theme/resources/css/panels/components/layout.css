@@ -1,0 +1,36 @@
+.fi-body {
+    @apply bg-gray-100 dark:bg-gray-950;
+}
+
+.fi-simple-layout {
+    @apply relative isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--sharp-theme-blueprint-grid);
+    }
+}
+
+.fi-simple-main {
+    @apply relative shadow-none;
+
+    /* Corner marks: a full-size border box masked down to its four elbows, so
+       each one follows `--sharp-theme-radius`. Without `mask-composite` the marks
+       are skipped rather than drawn as a full frame. */
+    @supports (mask-composite: intersect) {
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border: 1px solid var(--sharp-theme-corner-mark);
+            border-radius: inherit;
+            mask-image: var(--sharp-theme-corner-mark-mask);
+            mask-composite: intersect;
+        }
+    }
+}

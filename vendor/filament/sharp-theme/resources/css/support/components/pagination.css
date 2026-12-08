@@ -1,0 +1,22 @@
+.fi-pagination {
+    & .fi-pagination-items {
+        @apply shadow-none;
+    }
+
+    & .fi-pagination-item {
+        /* Single-side joins: two full-width borders would double every seam
+           to 2px. The outer edges sit on the group ring alone. */
+        @apply border-e-0 border-s first:border-s-0 last:border-e-0;
+
+        &.fi-active {
+            & .fi-pagination-item-btn {
+                @apply bg-primary-800 dark:bg-primary-700;
+            }
+
+            & .fi-pagination-item-label {
+                /* lint-allow dark-parity: the white label suits both the 800 and dark-700 fills */
+                @apply text-white;
+            }
+        }
+    }
+}

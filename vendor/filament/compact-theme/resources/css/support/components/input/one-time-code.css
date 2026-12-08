@@ -1,0 +1,7 @@
+.fi-one-time-code-input-ctn {
+    @apply sm:gap-1.5;
+
+    & > .fi-one-time-code-input-digit {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:h-10 sm:w-9;
+    }
+}

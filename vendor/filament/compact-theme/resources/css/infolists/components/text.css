@@ -1,0 +1,30 @@
+.fi-in-text {
+    &.fi-in-text-affixed {
+        @apply sm:gap-2;
+    }
+
+    & .fi-in-text-affix {
+        @apply sm:gap-2;
+    }
+
+    &.fi-in-text-list-limited {
+        &.fi-in-text-has-badges {
+            @apply sm:gap-y-1.5;
+        }
+    }
+
+    &:not(.fi-in-text-has-line-breaks) {
+        ul&.fi-in-text-has-badges,
+        &.fi-in-text-has-badges ul {
+            @apply sm:gap-x-1;
+        }
+    }
+
+    ul&.fi-in-text-has-badges,
+    &.fi-in-text-has-badges ul {
+        &:not(ul.fi-in-text-has-line-breaks),
+        &:not(.fi-in-text-has-line-breaks ul) {
+            @apply sm:gap-x-1;
+        }
+    }
+}

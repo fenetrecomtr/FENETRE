@@ -1,0 +1,141 @@
+.fi-ta-content-ctn {
+    & .fi-ta-content-header {
+        @apply sm:gap-x-4 sm:gap-y-3 sm:px-4;
+
+        & .fi-ta-page-checkbox {
+            @apply sm:my-2;
+        }
+
+        & .fi-ta-sorting-settings {
+            @apply sm:gap-x-2 sm:py-2;
+        }
+    }
+
+    &:not(.fi-ta-ctn-with-footer .fi-ta-content-ctn) {
+        @apply sm:rounded-b-(--compact-theme-radius-card);
+    }
+
+    & .fi-ta-content {
+        &.fi-ta-content-grid {
+            @apply sm:gap-3 sm:px-4 sm:py-3;
+
+            &.fi-ta-content-grouped {
+                @apply sm:pt-0;
+            }
+
+            /* The negative inset and the width both cancel the grid's own
+               inline padding — they move together. */
+            & .fi-ta-group-header {
+                @apply sm:-mx-4;
+
+                @variant sm {
+                    width: calc(100% + 2rem);
+                }
+            }
+
+            & .fi-ta-record {
+                @apply sm:rounded-(--compact-theme-radius-card);
+            }
+        }
+
+        &:not(.fi-ta-content-grid) {
+            & .fi-ta-record {
+                &:not(.fi-ta-record-with-content-prefix) {
+                    & .fi-ta-record-content {
+                        @apply sm:ps-4;
+                    }
+
+                    & .fi-ta-actions {
+                        @apply sm:ps-4;
+                    }
+                }
+
+                &:not(.fi-ta-record-with-content-suffix) {
+                    & .fi-ta-record-content {
+                        @apply sm:pe-4;
+                    }
+
+                    & .fi-ta-actions {
+                        @apply sm:pe-4;
+                    }
+                }
+
+                &.fi-ta-record-with-content-prefix {
+                    @apply sm:ps-2.5;
+
+                    & .fi-ta-record-content {
+                        @apply sm:ps-2.5;
+                    }
+
+                    & .fi-ta-actions {
+                        @apply sm:ps-2.5;
+                    }
+                }
+
+                &.fi-ta-record-with-content-suffix {
+                    @apply sm:pe-2.5;
+
+                    & .fi-ta-record-content {
+                        @apply sm:pe-2.5;
+                    }
+
+                    & .fi-ta-actions {
+                        @apply sm:pe-2.5;
+                    }
+                }
+
+                & .fi-ta-actions {
+                    @apply sm:md:ps-2.5;
+                }
+            }
+        }
+
+        & .fi-ta-group-header {
+            @apply sm:px-2.5;
+        }
+
+        & .fi-ta-record {
+            & .fi-ta-reorder-handle {
+                @apply sm:my-1.5;
+            }
+
+            & .fi-ta-record-checkbox {
+                @apply sm:my-(--compact-theme-cell-py);
+            }
+
+            & .fi-ta-record-content-ctn {
+                @apply sm:py-(--compact-theme-cell-py) sm:gap-y-2;
+
+                & .fi-ta-record-content {
+                    &.fi-collapsible {
+                        @apply sm:mt-2;
+                    }
+                }
+            }
+
+            & .fi-ta-record-collapse-btn {
+                @apply sm:my-1.5;
+            }
+
+            &:not(.fi-ta-record-with-content-prefix) {
+                & .fi-ta-record-content {
+                    @apply sm:ps-3.5;
+                }
+
+                & .fi-ta-actions {
+                    @apply sm:ps-3.5;
+                }
+            }
+
+            &:not(.fi-ta-record-with-content-suffix) {
+                & .fi-ta-record-content {
+                    @apply sm:pe-3.5;
+                }
+
+                & .fi-ta-actions {
+                    @apply sm:pe-3.5;
+                }
+            }
+        }
+    }
+}

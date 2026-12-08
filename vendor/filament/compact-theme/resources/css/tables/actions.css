@@ -1,0 +1,21 @@
+.fi-ta-actions:not(.fi-ta-empty-state *) {
+    @apply sm:gap-2;
+}
+
+.fi-ta-actions {
+    .fi-ta-content-loading
+        > .fi-ta-content
+        &
+        :is(.fi-icon-btn, .fi-btn, .fi-btn.fi-color, .fi-link),
+    .fi-ta-content-loading
+        > .fi-ta-table
+        > .fi-ta-records
+        > .fi-ta-row
+        &
+        :is(.fi-icon-btn, .fi-btn, .fi-btn.fi-color, .fi-link) {
+        @variant sm {
+            /* lint-allow radius: Loading actions use skeleton corners, not control corners. */
+            border-radius: var(--loading-skeleton-border-radius);
+        }
+    }
+}

@@ -1,0 +1,9 @@
+.fi-ta-row {
+    &.fi-selected {
+        /* Filament draws the selection rail as an inset shadow on this cell;
+           positioning it would drop the row's own divider across it. */
+        & > *:first-child {
+            @apply inset-shadow-[2px_0_0_0_var(--sharp-theme-selection)] rtl:inset-shadow-[-2px_0_0_0_var(--sharp-theme-selection)];
+        }
+    }
+}

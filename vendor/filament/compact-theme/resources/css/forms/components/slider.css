@@ -1,0 +1,15 @@
+.fi-fo-slider {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-3;
+
+    & .noUi-connects {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .noUi-handle {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    &.fi-fo-slider-vertical {
+        @apply sm:mt-3;
+    }
+}

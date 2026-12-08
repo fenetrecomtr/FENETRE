@@ -1,0 +1,67 @@
+.fi-fo-builder {
+    @apply sm:gap-y-3;
+
+    & .fi-fo-builder-actions {
+        @apply sm:gap-x-2;
+    }
+
+    & .fi-fo-builder-items {
+        & > * + * {
+            @apply sm:mt-3;
+        }
+    }
+
+    & .fi-fo-builder-item {
+        @apply sm:rounded-(--compact-theme-radius-card);
+    }
+
+    & .fi-fo-builder-item-header {
+        @apply sm:gap-x-2 sm:px-3.5 sm:py-2;
+    }
+
+    & .fi-fo-builder-item-header-start-actions {
+        @apply sm:gap-x-2;
+    }
+
+    & .fi-fo-builder-item-header-end-actions {
+        @apply sm:gap-x-2;
+    }
+
+    & .fi-fo-builder-item-content {
+        &:not(.fi-fo-builder-item-content-has-preview) {
+            @apply sm:px-3.5 sm:py-3;
+        }
+    }
+
+    &.fi-fo-builder-not-contained > .fi-fo-builder-items > .fi-fo-builder-item {
+        @apply sm:rounded-none;
+
+        & > .fi-fo-builder-item-content {
+            @apply sm:p-0;
+        }
+    }
+
+    & .fi-fo-builder-block-picker-ctn {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-builder-add-between-items {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-builder-label-between-items-ctn {
+        @apply sm:-mb-2;
+    }
+
+    & .fi-fo-builder-block-picker {
+        & .fi-fo-builder-block-picker-group {
+            &:not(:last-child) {
+                @apply sm:mb-1.5;
+            }
+        }
+
+        & .fi-fo-builder-block-picker-group-label {
+            @apply sm:py-1;
+        }
+    }
+}

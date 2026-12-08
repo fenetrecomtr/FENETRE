@@ -1,0 +1,39 @@
+.fi-fo-rich-editor {
+    & .fi-fo-rich-editor-floating-toolbar {
+        @apply shadow-md;
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-panel,
+    &
+        .fi-fo-rich-editor-dropdown-tool-menu:not(
+            :where(.fi-fo-rich-editor-dropdown-tool-panel > *)
+        ) {
+        @apply shadow-md;
+    }
+
+    & .tiptap {
+        [data-resize-handle] {
+            border-radius: var(--sharp-theme-radius);
+        }
+
+        [data-resize-state='true'] [data-resize-wrapper] {
+            border-radius: var(--sharp-theme-radius);
+        }
+
+        /* The bare `rounded` utility compiles to a literal, so it does not
+           follow the radius knob the way `rounded-md` and friends do. */
+        span[data-type='mention'] {
+            border-radius: var(--sharp-theme-radius);
+        }
+    }
+
+    & div[data-type='customBlock'] {
+        @apply shadow-none;
+    }
+}
+
+& .fi-fo-rich-editor-text-color-select-option {
+    & .fi-fo-rich-editor-text-color-select-option-preview {
+        @apply rounded-(--sharp-theme-radius);
+    }
+}

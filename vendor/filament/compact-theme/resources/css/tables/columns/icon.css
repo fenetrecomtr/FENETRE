@@ -1,0 +1,26 @@
+.fi-ta-icon {
+    @apply sm:gap-1;
+
+    .fi-ta-content-loading > .fi-ta-content &,
+    .fi-ta-content-loading > .fi-ta-table > .fi-ta-records > .fi-ta-row & {
+        &::after {
+            @apply sm:inset-x-(--compact-theme-cell-px) sm:inset-y-(--compact-theme-cell-py);
+        }
+
+        &.fi-inline::after {
+            @apply sm:inset-0;
+        }
+
+        .fi-ta-table-stacked-on-mobile &::after {
+            @apply sm:inset-x-(--compact-theme-cell-px) sm:inset-y-(--compact-theme-cell-py);
+        }
+    }
+
+    &:not(.fi-inline) {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+}

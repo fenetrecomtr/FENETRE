@@ -1,0 +1,55 @@
+.fi-body {
+    --sharp-theme-selection: var(--primary-600);
+
+    --sharp-theme-microlabel-size: 0.6875rem;
+    --sharp-theme-microlabel-tracking: 0.1em;
+
+    --sharp-theme-rule: var(--gray-200);
+    --sharp-theme-table-vertical-lines: var(--gray-100);
+    --sharp-theme-sidebar-group-rule: var(--sharp-theme-rule);
+    --sharp-theme-blueprint-lines: rgb(23 23 23 / 0.05);
+    --sharp-theme-corner-mark-size: 12px;
+    --sharp-theme-corner-mark: var(--gray-300);
+
+    /* The gradient stops and the tile size are one 24px pitch — move them
+       together. */
+    --sharp-theme-blueprint-grid:
+        linear-gradient(
+                to right,
+                transparent 11.5px,
+                var(--sharp-theme-blueprint-lines) 11.5px 12.5px,
+                transparent 12.5px
+            )
+            center / 24px 24px repeat,
+        linear-gradient(
+                to bottom,
+                transparent 11.5px,
+                var(--sharp-theme-blueprint-lines) 11.5px 12.5px,
+                transparent 12.5px
+            )
+            center / 24px 24px repeat;
+
+    --sharp-theme-corner-mark-mask:
+        linear-gradient(
+            to right,
+            #000 0 var(--sharp-theme-corner-mark-size),
+            transparent var(--sharp-theme-corner-mark-size)
+                calc(100% - var(--sharp-theme-corner-mark-size)),
+            #000 calc(100% - var(--sharp-theme-corner-mark-size)) 100%
+        ),
+        linear-gradient(
+            to bottom,
+            #000 0 var(--sharp-theme-corner-mark-size),
+            transparent var(--sharp-theme-corner-mark-size)
+                calc(100% - var(--sharp-theme-corner-mark-size)),
+            #000 calc(100% - var(--sharp-theme-corner-mark-size)) 100%
+        );
+}
+
+.dark .fi-body {
+    --sharp-theme-selection: var(--primary-500);
+    --sharp-theme-rule: rgb(255 255 255 / 0.1);
+    --sharp-theme-table-vertical-lines: rgb(255 255 255 / 0.04);
+    --sharp-theme-blueprint-lines: rgb(255 255 255 / 0.05);
+    --sharp-theme-corner-mark: rgb(255 255 255 / 0.2);
+}

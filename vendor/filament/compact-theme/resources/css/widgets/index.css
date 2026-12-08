@@ -1,0 +1,7 @@
+@import '../tokens.css' layer(compact-theme);
+
+@import './chart-widget.css' layer(compact-theme);
+@import './stats-overview-widget.css' layer(compact-theme);
+@import './widget.css' layer(compact-theme);
+
+@import '../exclusions.css' layer(compact-theme);

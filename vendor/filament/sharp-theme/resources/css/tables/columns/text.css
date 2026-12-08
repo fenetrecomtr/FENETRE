@@ -1,0 +1,7 @@
+.fi-ta-text {
+    &.fi-numeric {
+        /* The utility, never the `font-variant-numeric` longhand: the longhand
+           would replace `tabular-nums` instead of composing with it. */
+        @apply slashed-zero;
+    }
+}

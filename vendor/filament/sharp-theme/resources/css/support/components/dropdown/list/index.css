@@ -1,0 +1,4 @@
+.fi-dropdown-list {
+    /* lint-allow ladder: the panel inset is removed so item tints run full-bleed to the panel edge */
+    @apply p-0;
+}

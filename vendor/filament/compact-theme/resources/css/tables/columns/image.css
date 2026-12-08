@@ -1,0 +1,37 @@
+.fi-ta-image {
+    @apply sm:gap-1;
+
+    .fi-ta-content-loading > .fi-ta-content &,
+    .fi-ta-content-loading > .fi-ta-table > .fi-ta-records > .fi-ta-row & {
+        &::after {
+            @apply sm:inset-y-(--compact-theme-cell-py) sm:start-(--compact-theme-cell-px);
+        }
+
+        &.fi-inline::after {
+            @apply sm:inset-y-0 sm:start-0;
+        }
+
+        .fi-ta-table-stacked-on-mobile &::after {
+            @apply sm:inset-y-(--compact-theme-cell-py) sm:start-(--compact-theme-cell-px);
+        }
+    }
+
+    &.fi-ta-image-overlap-1,
+    &.fi-ta-image-overlap-2,
+    &.fi-ta-image-overlap-3,
+    &.fi-ta-image-overlap-4,
+    &.fi-ta-image-overlap-5,
+    &.fi-ta-image-overlap-6,
+    &.fi-ta-image-overlap-7,
+    &.fi-ta-image-overlap-8 {
+        @apply sm:gap-x-0;
+    }
+
+    &:not(.fi-inline) {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+}

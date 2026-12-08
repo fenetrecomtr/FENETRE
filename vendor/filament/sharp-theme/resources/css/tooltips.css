@@ -1,0 +1,17 @@
+/* `--tippy-background-color` drives the box and the arrow together. */
+.tippy-box {
+    --tippy-background-color: var(--gray-900);
+    --tippy-box-shadow: none;
+    --tooltip-bg: var(--tippy-background-color);
+    --tooltip-box-shadow: var(--tippy-box-shadow);
+
+    border-radius: var(--sharp-theme-radius);
+    color: var(--color-white);
+    font-size: var(--sharp-theme-microlabel-size);
+
+    @variant dark {
+        --tippy-background-color: var(--gray-100);
+
+        color: var(--gray-950);
+    }
+}

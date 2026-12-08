@@ -1,0 +1,23 @@
+.fi-fo-date-time-picker {
+    & .fi-fo-date-time-picker-panel {
+        @apply shadow-md;
+    }
+
+    & .fi-fo-date-time-picker-calendar {
+        & .fi-fo-date-time-picker-calendar-day {
+            @apply rounded-(--sharp-theme-radius);
+
+            &.fi-selected {
+                /* lint-allow dark-parity: white sits on the deep fill in both modes */
+                @apply bg-primary-800 dark:bg-primary-700 text-white;
+            }
+
+            &.fi-fo-date-time-picker-calendar-day-today:not(.fi-selected):not(
+                    .fi-disabled
+                ) {
+                /* lint-allow border-color: the today marker is ink, not a border */
+                @apply text-gray-950 ring-1 ring-inset ring-gray-900 dark:text-white dark:ring-gray-100;
+            }
+        }
+    }
+}

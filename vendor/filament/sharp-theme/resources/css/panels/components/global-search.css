@@ -1,0 +1,8 @@
+.fi-global-search-results-ctn {
+    @apply shadow-md;
+}
+
+.fi-global-search-result-group-header {
+    /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) bg-gray-50 font-medium uppercase leading-5 text-gray-600 dark:bg-gray-900 dark:text-gray-400;
+}

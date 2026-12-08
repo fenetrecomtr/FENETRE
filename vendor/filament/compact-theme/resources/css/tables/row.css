@@ -1,0 +1,5 @@
+.fi-ta-row {
+    & .fi-ta-group-header-cell {
+        @apply sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+}

@@ -1,0 +1,13 @@
+.fi-section {
+    &:not(.fi-section-not-contained) {
+        &:not(.fi-aside) {
+            @apply shadow-none;
+        }
+
+        &.fi-aside {
+            & > .fi-section-content-ctn {
+                @apply shadow-none;
+            }
+        }
+    }
+}

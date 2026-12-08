@@ -1,0 +1,42 @@
+.fi-ta-cell {
+    &:not(:last-child) {
+        border-inline-end: 1px solid var(--sharp-theme-table-vertical-lines);
+    }
+
+    &:has(.fi-ta-reorder-handle) {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        @apply sm:first-of-type:pe-6 sm:last-of-type:ps-6;
+    }
+
+    &:has(.fi-ta-actions) {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        @apply sm:first-of-type:pe-6 sm:last-of-type:ps-6;
+    }
+
+    &:has(.fi-ta-record-checkbox) {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        @apply sm:first-of-type:pe-6 sm:last-of-type:ps-6;
+    }
+
+    &.fi-ta-selection-cell {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        @apply sm:first-of-type:pe-6 sm:last-of-type:ps-6;
+    }
+
+    &.fi-ta-group-selection-cell {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        @apply sm:first-of-type:pe-6 sm:last-of-type:ps-6;
+    }
+
+    .fi-ta-table-stacked-on-mobile &:not(:last-child) {
+        border-inline-end: none;
+
+        @variant sm {
+            border-inline-end: 1px solid var(--sharp-theme-table-vertical-lines);
+        }
+    }
+}
+
+.fi-ta-search-field > .fi-ta-cell-label {
+    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) font-medium uppercase text-gray-600 dark:text-gray-400;
+}

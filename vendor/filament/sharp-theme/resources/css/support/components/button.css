@@ -1,0 +1,64 @@
+.fi-btn {
+    &.fi-outlined {
+        @apply shadow-none;
+    }
+
+    &:not(.fi-outlined) {
+        input:checked + label&,
+        &[aria-pressed='true'] {
+            @apply bg-primary-800 dark:bg-primary-700 text-white;
+
+            &.fi-force-enabled,
+            &:not(.fi-disabled):not([disabled]) {
+                @apply hover:bg-primary-900 dark:hover:bg-primary-800;
+            }
+        }
+
+        &.fi-color {
+            &:not(label):not([aria-pressed]) {
+                /* lint-allow dark-parity: white sits on the deep fill in both modes */
+                @apply bg-color-800 dark:bg-color-700 text-white;
+
+                &.fi-force-enabled,
+                &:not(.fi-disabled):not([disabled]) {
+                    @apply hover:bg-color-900 dark:hover:bg-color-800 hover:text-white;
+                }
+
+                & > .fi-icon {
+                    /* lint-allow dark-parity: white icons sit on the deep fill in both modes */
+                    @apply text-white;
+                }
+            }
+
+            &:is(label, [aria-pressed]) {
+                input:checked + &,
+                &[aria-pressed='true'] {
+                    @apply bg-color-800 dark:bg-color-700 text-white;
+                }
+
+                &.fi-force-enabled,
+                &:not(.fi-disabled):not([disabled]) {
+                    input:checked + &,
+                    &[aria-pressed='true'] {
+                        @apply hover:bg-color-900 dark:hover:bg-color-800 hover:text-white;
+                    }
+                }
+            }
+        }
+
+        &:is(label, [aria-pressed]) {
+            &
+                > .fi-icon:is(
+                    :checked + label > .fi-icon,
+                    [aria-pressed='true'] > .fi-icon
+                ) {
+                /* lint-allow dark-parity: white icons sit on the deep fill in both modes */
+                @apply text-white;
+            }
+        }
+    }
+}
+
+.fi-btn-group {
+    @apply shadow-none;
+}

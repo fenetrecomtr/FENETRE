@@ -1,0 +1,117 @@
+.fi-modal:not(.fi-no-database) {
+    &:not(.fi-modal-slide-over) {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & .fi-modal-header {
+                @apply sm:pt-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-content {
+                @apply sm:gap-y-(--compact-theme-gap-sections) sm:py-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-footer .fi-modal-footer-actions {
+                @apply sm:gap-2;
+            }
+        }
+
+        /* Icon windows keep their stock inline padding — the icon column is
+           sized against it. Block padding still compacts. */
+        &
+            > .fi-modal-window-ctn
+            > .fi-modal-window:not(.fi-modal-window-has-icon) {
+            & .fi-modal-header {
+                @apply sm:px-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-content {
+                @apply sm:px-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-footer {
+                @apply sm:px-(--compact-theme-card-p);
+            }
+        }
+
+        &:not(.fi-width-screen) {
+            & > .fi-modal-window-ctn > .fi-modal-window {
+                @apply sm:rounded-(--compact-theme-radius-card);
+            }
+        }
+    }
+
+    &.fi-modal-has-sticky-header:not(.fi-modal-slide-over) {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & > .fi-modal-header {
+                @apply sm:pb-(--compact-theme-card-p) sm:rounded-t-(--compact-theme-radius-card);
+            }
+        }
+    }
+
+    &.fi-modal-has-sticky-footer:not(.fi-modal-slide-over) {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & > .fi-modal-footer {
+                @apply sm:rounded-b-(--compact-theme-radius-card) sm:py-(--compact-theme-card-p);
+            }
+        }
+    }
+
+    &:not(.fi-modal-has-sticky-footer):not(.fi-modal-slide-over) {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & .fi-modal-footer {
+                @apply sm:pb-(--compact-theme-card-p);
+            }
+
+            &:not(.fi-modal-window-has-content) {
+                & .fi-modal-footer {
+                    @apply sm:mt-4;
+                }
+
+                &:not(.fi-modal-window-has-footer) {
+                    & .fi-modal-header {
+                        @apply sm:pb-(--compact-theme-card-p);
+                    }
+                }
+            }
+        }
+    }
+
+    &.fi-modal-slide-over {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & .fi-modal-header {
+                @apply sm:px-(--compact-theme-card-p) sm:pt-(--compact-theme-card-p) sm:gap-x-2;
+            }
+
+            & .fi-modal-close-btn {
+                @apply sm:end-4 sm:top-4;
+            }
+
+            & .fi-modal-content {
+                @apply sm:gap-y-(--compact-theme-gap-sections) sm:px-(--compact-theme-card-p) sm:py-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-footer {
+                @apply sm:px-(--compact-theme-card-p) sm:pb-(--compact-theme-card-p);
+            }
+
+            & .fi-modal-footer .fi-modal-footer-actions {
+                @apply sm:gap-2;
+            }
+        }
+    }
+
+    &.fi-modal-slide-over.fi-modal-has-sticky-header {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & > .fi-modal-header {
+                @apply sm:pb-(--compact-theme-card-p);
+            }
+        }
+    }
+
+    &.fi-modal-slide-over.fi-modal-has-sticky-footer {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            & > .fi-modal-footer {
+                @apply sm:py-(--compact-theme-card-p);
+            }
+        }
+    }
+}

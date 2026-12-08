@@ -1,0 +1,26 @@
+.fi-ta-col-manager {
+    @apply sm:gap-3;
+
+    /* The `-mt` and the items' `pt` fake the row gap — they move together. */
+    & .fi-ta-col-manager-items {
+        @apply sm:-mt-4 sm:gap-x-4;
+    }
+
+    & .fi-ta-col-manager-item {
+        @apply sm:gap-2 sm:pt-4;
+
+        & .fi-ta-col-manager-label {
+            @apply sm:gap-x-2;
+        }
+    }
+
+    & .fi-ta-col-manager-group {
+        & .fi-ta-col-manager-group-items {
+            @apply sm:ps-6;
+        }
+    }
+
+    & .fi-ta-col-manager-actions-ctn {
+        @apply sm:gap-2;
+    }
+}

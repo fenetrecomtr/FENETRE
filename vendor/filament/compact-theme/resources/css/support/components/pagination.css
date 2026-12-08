@@ -1,0 +1,25 @@
+.fi-pagination {
+    @apply sm:gap-x-2;
+
+    & .fi-pagination-items {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-pagination-item {
+        &:first-of-type {
+            & .fi-pagination-item-btn {
+                @apply sm:rounded-s-(--compact-theme-radius-control);
+            }
+        }
+
+        &:last-of-type {
+            & .fi-pagination-item-btn {
+                @apply sm:rounded-e-(--compact-theme-radius-control);
+            }
+        }
+    }
+
+    & .fi-pagination-item-btn {
+        @apply sm:py-1.5;
+    }
+}

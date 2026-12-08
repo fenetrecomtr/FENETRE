@@ -1,0 +1,23 @@
+.fi-fo-toggle-buttons {
+    &:not(.fi-btn-group) {
+        @apply sm:gap-2;
+
+        &:not(.fi-inline).fi-grid-direction-col {
+            /* The `-mt` and the buttons' `pt` fake the column gap — they move
+               together. */
+            @apply sm:-mt-2;
+
+            & .fi-fo-toggle-buttons-btn-ctn {
+                @apply sm:pt-2;
+            }
+        }
+    }
+}
+
+.fi-fo-toggle-buttons-wrp {
+    &.fi-fo-field-has-inline-label {
+        & .fi-fo-field-label-col {
+            @apply sm:pt-1;
+        }
+    }
+}

@@ -1,0 +1,10 @@
+.fi-in-code {
+    & .phiki {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:px-3.5 sm:py-2;
+    }
+
+    &.fi-copyable,
+    & > .fi-copyable {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+}

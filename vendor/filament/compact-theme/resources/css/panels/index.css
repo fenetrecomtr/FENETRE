@@ -1,0 +1,15 @@
+@import '../tokens.css' layer(compact-theme);
+
+@import './components/global-search.css' layer(compact-theme);
+@import './components/header.css' layer(compact-theme);
+@import './components/layout.css' layer(compact-theme);
+@import './components/page.css' layer(compact-theme);
+@import './components/sidebar.css' layer(compact-theme);
+@import './components/tenant-menu.css' layer(compact-theme);
+@import './components/theme-switcher.css' layer(compact-theme);
+@import './components/topbar.css' layer(compact-theme);
+@import './components/user-menu.css' layer(compact-theme);
+@import './widgets/account-widget.css' layer(compact-theme);
+@import './widgets/filament-info-widget.css' layer(compact-theme);
+
+@import '../exclusions.css' layer(compact-theme);

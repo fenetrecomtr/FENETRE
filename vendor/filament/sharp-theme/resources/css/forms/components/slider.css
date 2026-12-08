@@ -1,0 +1,11 @@
+.fi-fo-slider {
+    @apply shadow-none;
+
+    & .noUi-connect {
+        @apply bg-(--sharp-theme-selection);
+    }
+
+    & .noUi-tooltip {
+        @apply text-(length:--sharp-theme-microlabel-size) bg-gray-900 text-white shadow-none ring-0 dark:bg-gray-100 dark:text-gray-950;
+    }
+}

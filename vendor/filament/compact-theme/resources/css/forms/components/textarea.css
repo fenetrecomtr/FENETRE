@@ -1,0 +1,13 @@
+.fi-fo-textarea {
+    & textarea {
+        @apply sm:px-2.5 sm:py-1;
+    }
+}
+
+.fi-fo-textarea-wrp {
+    &.fi-fo-field-has-inline-label {
+        & .fi-fo-field-label-col {
+            @apply sm:pt-1;
+        }
+    }
+}

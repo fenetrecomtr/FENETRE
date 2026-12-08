@@ -1,0 +1,9 @@
+.fi-breadcrumbs {
+    & ol {
+        @apply sm:gap-x-1.5;
+
+        & li {
+            @apply sm:gap-x-1.5;
+        }
+    }
+}

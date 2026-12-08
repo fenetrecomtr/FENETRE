@@ -1,0 +1,21 @@
+select.fi-select-input {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='square' stroke-linejoin='miter' stroke-width='1.27' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+.fi-select-input {
+    & .fi-select-input-value-badges-ctn > .fi-badge {
+        /* Long selected values can wrap the control when every letter is tracked. */
+        @apply tracking-normal;
+    }
+
+    & .fi-select-input-btn {
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%236b7280' stroke-linecap='square' stroke-linejoin='miter' stroke-width='1.27' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    }
+
+    /* The 1.33 stroke paints the same width on screen as the chevron beside
+       it, which sits in a larger box. Keep this a mask: a baked-in fill would
+       freeze the hover and focus colors. */
+    & .fi-select-input-value-remove-btn {
+        mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-linecap='square' stroke-width='1.33'%3E%3Cpath d='m4.75 4.75 6.5 6.5m0-6.5-6.5 6.5' /%3E%3C/svg%3E");
+    }
+}

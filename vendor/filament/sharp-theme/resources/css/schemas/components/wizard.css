@@ -1,0 +1,70 @@
+.fi-sc-wizard {
+    & .fi-sc-wizard-header {
+        & .fi-sc-wizard-header-step {
+            & .fi-sc-wizard-header-step-btn {
+                & .fi-sc-wizard-header-step-icon-ctn {
+                    @apply rounded-(--sharp-theme-radius);
+                }
+
+                & .fi-sc-wizard-header-step-text {
+                    & .fi-sc-wizard-header-step-label {
+                        /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+                        @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) uppercase leading-5;
+                    }
+                }
+            }
+
+            & .fi-sc-wizard-header-step-separator {
+                @apply hidden;
+            }
+
+            &:not(:last-child)::after {
+                @apply hidden md:block;
+
+                content: '';
+                position: absolute;
+                inset-block: 0;
+                inset-inline-end: 0;
+                width: 1px;
+                background-color: var(--sharp-theme-rule);
+            }
+
+            &:not(.fi-completed) {
+                &.fi-active {
+                    & .fi-sc-wizard-header-step-btn {
+                        & .fi-sc-wizard-header-step-icon-ctn {
+                            & .fi-icon {
+                                /* lint-allow dark-parity: white sits on the 800/700 fill in both modes */
+                                @apply text-white;
+                            }
+                        }
+                    }
+                }
+            }
+
+            &.fi-active {
+                & .fi-sc-wizard-header-step-btn {
+                    & .fi-sc-wizard-header-step-icon-ctn {
+                        /* lint-allow border-color: the marker border joins its own fill */
+                        @apply border-primary-800 bg-primary-800 dark:border-primary-700 dark:bg-primary-700;
+
+                        & .fi-sc-wizard-header-step-number {
+                            /* lint-allow dark-parity: white sits on the 800/700 fill in both modes */
+                            @apply text-white;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    &.fi-contained {
+        @apply shadow-none;
+    }
+
+    &:not(.fi-contained) {
+        & .fi-sc-wizard-header {
+            @apply shadow-none;
+        }
+    }
+}

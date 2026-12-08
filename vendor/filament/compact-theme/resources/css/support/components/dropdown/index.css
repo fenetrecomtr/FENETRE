@@ -1,0 +1,3 @@
+& .fi-dropdown-panel {
+    @apply sm:rounded-(--compact-theme-radius-control);
+}

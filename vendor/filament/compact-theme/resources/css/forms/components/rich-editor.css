@@ -1,0 +1,77 @@
+.fi-fo-rich-editor {
+    & .fi-fo-rich-editor-toolbar {
+        @apply sm:gap-x-2 sm:px-2 sm:py-1.5;
+    }
+
+    & .fi-fo-rich-editor-toolbar.fi-fo-rich-editor-sticky-toolbar {
+        @apply sm:rounded-t-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-rich-editor-floating-toolbar {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2;
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-trigger {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-panel,
+    &
+        .fi-fo-rich-editor-dropdown-tool-menu:not(
+            :where(.fi-fo-rich-editor-dropdown-tool-panel > *)
+        ) {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-rich-editor-dropdown-tool-option {
+        @apply sm:rounded-(--compact-theme-radius-nested);
+    }
+
+    & .fi-fo-rich-editor-tool {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-rich-editor-uploading-file-message {
+        @apply sm:gap-x-2 sm:px-4 sm:py-1;
+    }
+
+    & .fi-fo-rich-editor-file-validation-message {
+        @apply sm:gap-x-2 sm:px-4 sm:py-1;
+    }
+
+    & .fi-fo-rich-editor-content {
+        @apply sm:px-4 sm:py-2;
+    }
+
+    & .fi-fo-rich-editor-panel-header {
+        @apply sm:gap-2 sm:px-3.5 sm:py-2;
+    }
+
+    & .fi-fo-rich-editor-merge-tags-list {
+        @apply sm:gap-1.5 sm:px-3.5 sm:py-2;
+    }
+
+    & .fi-fo-rich-editor-merge-tag-btn {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-group-header {
+        @apply sm:px-3.5 sm:py-1.5;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-list {
+        @apply sm:gap-1.5 sm:px-3.5 sm:py-2;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-search {
+        @apply sm:gap-1.5 sm:px-3.5;
+    }
+
+    & .fi-fo-rich-editor-custom-blocks-search-input {
+        @apply sm:py-2;
+    }
+
+    & .fi-fo-rich-editor-custom-block-btn {
+        @apply sm:rounded-(--compact-theme-radius-control) sm:gap-1;
+    }
+}

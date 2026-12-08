@@ -1,0 +1,19 @@
+.fi-page-sub-navigation-sidebar {
+    @apply sm:gap-y-6;
+}
+
+.fi-page {
+    &.fi-page-has-sub-navigation {
+        & .fi-page-main {
+            @apply sm:gap-6;
+        }
+    }
+}
+
+.fi-page-header-main-ctn {
+    @apply sm:gap-y-6 sm:py-6;
+}
+
+.fi-page-content {
+    @apply sm:gap-y-6;
+}

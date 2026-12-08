@@ -1,0 +1,7 @@
+.fi-header-heading {
+    @apply font-semibold;
+}
+
+.fi-simple-header-heading {
+    @apply font-semibold;
+}

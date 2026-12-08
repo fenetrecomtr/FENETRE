@@ -1,0 +1,15 @@
+.filepond--media-preview .playpausebtn {
+    border-radius: var(--sharp-theme-radius);
+}
+
+.filepond--media-preview .timeline {
+    border-radius: var(--sharp-theme-radius);
+}
+
+.filepond--media-preview .playhead {
+    border-radius: var(--sharp-theme-radius);
+}
+
+.filepond--media-preview-wrapper {
+    border-radius: var(--sharp-theme-radius);
+}

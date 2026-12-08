@@ -1,0 +1,24 @@
+.fi-fo-field {
+    @apply sm:gap-y-(--compact-theme-gap-fields);
+
+    &.fi-fo-field-has-inline-label {
+        @apply sm:gap-x-3;
+    }
+
+    & .fi-fo-field-label-ctn,
+    & .fi-fo-field-label {
+        @apply sm:gap-x-2;
+    }
+
+    & .fi-fo-field-label-col {
+        @apply sm:gap-y-(--compact-theme-gap-fields);
+    }
+
+    & .fi-fo-field-content-col {
+        @apply sm:gap-y-(--compact-theme-gap-fields);
+    }
+
+    & .fi-fo-field-content-ctn {
+        @apply sm:gap-x-2;
+    }
+}

@@ -1,0 +1,263 @@
+.fi-sc-fused-group {
+    & .fi-sc {
+        @apply sm:rounded-(--compact-theme-radius-control);
+
+        & .fi-sc-component {
+            & .fi-sc-actions {
+                @apply sm:py-(--compact-theme-control-py) sm:px-2.5;
+            }
+        }
+
+        & > :first-child .fi-input-wrp {
+            @apply sm:rounded-t-(--compact-theme-radius-control);
+        }
+
+        & > :last-child .fi-input-wrp {
+            @apply sm:rounded-b-(--compact-theme-radius-control);
+        }
+
+        &.fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:rounded-es-(--compact-theme-radius-control) sm:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:rounded-se-(--compact-theme-radius-control) sm:rounded-es-none;
+            }
+        }
+
+        &.sm\:fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:rounded-es-(--compact-theme-radius-control) sm:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:rounded-se-(--compact-theme-radius-control) sm:rounded-es-none;
+            }
+        }
+
+        &.md\:fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:md:rounded-es-(--compact-theme-radius-control) sm:md:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:md:rounded-se-(--compact-theme-radius-control) sm:md:rounded-es-none;
+            }
+        }
+
+        &.lg\:fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:lg:rounded-es-(--compact-theme-radius-control) sm:lg:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:lg:rounded-se-(--compact-theme-radius-control) sm:lg:rounded-es-none;
+            }
+        }
+
+        &.xl\:fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:xl:rounded-es-(--compact-theme-radius-control) sm:xl:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:xl:rounded-se-(--compact-theme-radius-control) sm:xl:rounded-es-none;
+            }
+        }
+
+        &.\32xl\:fi-grid-cols {
+            & > :first-child .fi-input-wrp {
+                @apply sm:2xl:rounded-es-(--compact-theme-radius-control) sm:2xl:rounded-se-none;
+            }
+
+            & > :last-child .fi-input-wrp {
+                @apply sm:2xl:rounded-se-(--compact-theme-radius-control) sm:2xl:rounded-es-none;
+            }
+        }
+
+        @supports (container-type: inline-size) {
+            &.\@3xs\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@3xs:rounded-se-none sm:@3xs:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@3xs:rounded-se-(--compact-theme-radius-control) sm:@3xs:rounded-es-none;
+                }
+            }
+
+            &.\@2xs\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@2xs:rounded-se-none sm:@2xs:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@2xs:rounded-se-(--compact-theme-radius-control) sm:@2xs:rounded-es-none;
+                }
+            }
+
+            &.\@xs\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@xs:rounded-se-none sm:@xs:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@xs:rounded-se-(--compact-theme-radius-control) sm:@xs:rounded-es-none;
+                }
+            }
+
+            &.\@sm\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@sm:rounded-se-none sm:@sm:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@sm:rounded-se-(--compact-theme-radius-control) sm:@sm:rounded-es-none;
+                }
+            }
+
+            &.\@md\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@md:rounded-se-none sm:@md:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@md:rounded-se-(--compact-theme-radius-control) sm:@md:rounded-es-none;
+                }
+            }
+
+            &.\@lg\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@lg:rounded-se-none sm:@lg:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@lg:rounded-se-(--compact-theme-radius-control) sm:@lg:rounded-es-none;
+                }
+            }
+
+            &.\@xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@xl:rounded-se-none sm:@xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@xl:rounded-se-(--compact-theme-radius-control) sm:@xl:rounded-es-none;
+                }
+            }
+
+            &.\@2xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@2xl:rounded-se-none sm:@2xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@2xl:rounded-se-(--compact-theme-radius-control) sm:@2xl:rounded-es-none;
+                }
+            }
+
+            &.\@3xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@3xl:rounded-se-none sm:@3xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@3xl:rounded-se-(--compact-theme-radius-control) sm:@3xl:rounded-es-none;
+                }
+            }
+
+            &.\@4xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@4xl:rounded-se-none sm:@4xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@4xl:rounded-se-(--compact-theme-radius-control) sm:@4xl:rounded-es-none;
+                }
+            }
+
+            &.\@5xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@5xl:rounded-se-none sm:@5xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@5xl:rounded-se-(--compact-theme-radius-control) sm:@5xl:rounded-es-none;
+                }
+            }
+
+            &.\@6xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@6xl:rounded-se-none sm:@6xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@6xl:rounded-se-(--compact-theme-radius-control) sm:@6xl:rounded-es-none;
+                }
+            }
+
+            &.\@7xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:@7xl:rounded-se-none sm:@7xl:rounded-es-(--compact-theme-radius-control);
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:@7xl:rounded-se-(--compact-theme-radius-control) sm:@7xl:rounded-es-none;
+                }
+            }
+        }
+
+        @supports not (container-type: inline-size) {
+            &.\!\@sm\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:rounded-es-(--compact-theme-radius-control) sm:rounded-se-none;
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:rounded-se-(--compact-theme-radius-control) sm:rounded-es-none;
+                }
+            }
+
+            &.\!\@md\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:md:rounded-es-(--compact-theme-radius-control) sm:md:rounded-se-none;
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:md:rounded-se-(--compact-theme-radius-control) sm:md:rounded-es-none;
+                }
+            }
+
+            &.\!\@lg\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:lg:rounded-es-(--compact-theme-radius-control) sm:lg:rounded-se-none;
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:lg:rounded-se-(--compact-theme-radius-control) sm:lg:rounded-es-none;
+                }
+            }
+
+            &.\!\@xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:xl:rounded-es-(--compact-theme-radius-control) sm:xl:rounded-se-none;
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:xl:rounded-se-(--compact-theme-radius-control) sm:xl:rounded-es-none;
+                }
+            }
+
+            &.\!\@2xl\:fi-grid-cols {
+                & > :first-child .fi-input-wrp {
+                    @apply sm:2xl:rounded-es-(--compact-theme-radius-control) sm:2xl:rounded-se-none;
+                }
+
+                & > :last-child .fi-input-wrp {
+                    @apply sm:2xl:rounded-se-(--compact-theme-radius-control) sm:2xl:rounded-es-none;
+                }
+            }
+        }
+    }
+}

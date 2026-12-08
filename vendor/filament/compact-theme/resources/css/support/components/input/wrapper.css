@@ -1,0 +1,60 @@
+.fi-input-wrp {
+    /* Fields inside a fused group keep Filament's square seams, so the group
+       still reads as one control. */
+    &:not(.fi-sc-fused-group *) {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+
+    & .fi-input-wrp-prefix {
+        @apply sm:gap-x-2 sm:ps-2.5;
+
+        &.fi-inline {
+            @apply sm:pe-1.5;
+
+            &.fi-input-wrp-prefix-has-label {
+                @apply sm:pe-1;
+            }
+        }
+
+        &:not(.fi-inline) {
+            @apply sm:pe-2.5 sm:ps-2.5;
+        }
+    }
+
+    & .fi-input-wrp-content-ctn,
+    & > :not(.fi-input-wrp-prefix, .fi-input-wrp-suffix) {
+        &.fi-input-wrp-content-ctn-ps {
+            @apply sm:ps-2.5;
+        }
+    }
+
+    &.fi-loading {
+        & > .fi-input-wrp-content-ctn.fi-input-wrp-content-ctn-ps {
+            @apply sm:ps-0;
+        }
+    }
+
+    & .fi-input-wrp-suffix {
+        @apply sm:gap-x-2 sm:pe-2.5;
+
+        &.fi-inline {
+            @apply sm:ps-1.5;
+
+            &.fi-input-wrp-suffix-has-label {
+                @apply sm:ps-1;
+            }
+        }
+
+        &:not(.fi-inline) {
+            @apply sm:ps-2.5;
+        }
+    }
+
+    & .fi-input-wrp-actions {
+        @apply sm:gap-2;
+
+        & .fi-btn.fi-size-sm {
+            @apply sm:py-1;
+        }
+    }
+}

@@ -1,0 +1,42 @@
+.fi-fo-file-upload {
+    /* On the static root: FilePond's inner panels scale during animations. */
+    & .filepond--root {
+        /* lint-allow border-color: the dropzone ring becomes a border, same color pair */
+        @apply border border-gray-950/10 shadow-none ring-0 dark:border-white/20;
+    }
+
+    & .filepond--root[data-disabled='disabled'] {
+        @apply border-gray-950/10 dark:border-white/10;
+    }
+
+    & .filepond--root:not([data-style-panel-layout~='circle']) {
+        & .filepond--item-panel,
+        & .filepond--file,
+        & .filepond--drip {
+            border-radius: var(--sharp-theme-radius);
+        }
+
+        & .filepond--image-preview-wrapper {
+            border-radius: var(--sharp-theme-radius);
+        }
+
+        & .filepond--file-action-button {
+            border-radius: var(--sharp-theme-radius);
+        }
+    }
+
+    & .fi-fo-file-upload-editor {
+        & .fi-fo-file-upload-editor-control-panel {
+            & .fi-fo-file-upload-editor-control-panel-group {
+                & .fi-btn.fi-active {
+                    @apply bg-primary-800 dark:bg-primary-700 text-white;
+
+                    & > .fi-icon {
+                        /* lint-allow dark-parity: white icons sit on the deep fill in both modes */
+                        @apply text-white;
+                    }
+                }
+            }
+        }
+    }
+}

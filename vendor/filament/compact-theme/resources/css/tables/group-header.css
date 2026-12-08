@@ -1,0 +1,3 @@
+.fi-ta-group-header {
+    @apply sm:gap-x-2 sm:py-1.5;
+}

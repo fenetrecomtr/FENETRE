@@ -1,0 +1,7 @@
+input[type='radio'].fi-radio-input {
+    @apply checked:bg-primary-800 dark:checked:bg-primary-700 shadow-none disabled:checked:bg-gray-400 dark:disabled:checked:bg-gray-600;
+
+    &.fi-invalid {
+        @apply checked:bg-danger-800 dark:checked:bg-danger-700;
+    }
+}

@@ -1,0 +1,46 @@
+.fi-fo-repeater {
+    & .fi-fo-repeater-item {
+        @apply shadow-none;
+    }
+}
+
+.fi-fo-table-repeater {
+    & > table {
+        @apply shadow-none;
+
+        & > thead {
+            & > tr {
+                & > th {
+                    @apply border-(color:--sharp-theme-table-vertical-lines);
+
+                    /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+                    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) font-medium uppercase leading-5 text-gray-600 dark:text-gray-400;
+                }
+            }
+        }
+    }
+
+    @supports (container-type: inline-size) {
+        & > table {
+            & > tbody {
+                & > tr {
+                    & > td {
+                        @apply @xl:border-(color:--sharp-theme-table-vertical-lines) @xl:[&:not(:last-of-type)]:border-e;
+                    }
+                }
+            }
+        }
+    }
+
+    @supports not (container-type: inline-size) {
+        & > table {
+            & > tbody {
+                & > tr {
+                    & > td {
+                        @apply lg:border-(color:--sharp-theme-table-vertical-lines) lg:[&:not(:last-of-type)]:border-e;
+                    }
+                }
+            }
+        }
+    }
+}

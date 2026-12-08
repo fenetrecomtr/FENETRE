@@ -1,0 +1,9 @@
+.fi-fieldset {
+    &:not(.fi-fieldset-not-contained) {
+        @apply sm:rounded-(--compact-theme-radius-card) sm:p-(--compact-theme-card-p);
+    }
+
+    &.fi-fieldset-not-contained {
+        @apply sm:pt-(--compact-theme-card-p);
+    }
+}

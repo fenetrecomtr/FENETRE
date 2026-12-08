@@ -1,0 +1,8 @@
+.fi-ta-ctn {
+    @apply shadow-none;
+
+    & .fi-ta-filters-before-content-ctn,
+    & .fi-ta-filters-after-content-ctn {
+        @apply shadow-md lg:shadow-none;
+    }
+}

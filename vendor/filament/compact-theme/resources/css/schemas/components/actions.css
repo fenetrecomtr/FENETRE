@@ -1,0 +1,13 @@
+.fi-sc-actions {
+    @apply sm:gap-1.5;
+
+    & .fi-sc-actions-label-ctn {
+        @apply sm:gap-x-2;
+    }
+
+    &.fi-sticky {
+        & .fi-ac {
+            @apply sm:md:rounded-(--compact-theme-radius-card) sm:px-3.5 sm:py-3;
+        }
+    }
+}

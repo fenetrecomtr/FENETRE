@@ -1,0 +1,17 @@
+.fi-ta-empty-state {
+    @apply relative isolate;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        border-radius: inherit;
+        background: var(--sharp-theme-blueprint-grid);
+    }
+
+    & .fi-ta-empty-state-icon-bg {
+        @apply rounded-(--sharp-theme-radius);
+    }
+}

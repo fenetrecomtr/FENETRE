@@ -1,0 +1,6 @@
+@import '../tokens.css' layer(sharp-theme);
+
+@import './components/actions.css' layer(sharp-theme);
+@import './components/fused-group.css' layer(sharp-theme);
+@import './components/tabs.css' layer(sharp-theme);
+@import './components/wizard.css' layer(sharp-theme);

@@ -1,0 +1,6 @@
+.fi-theme-switcher-btn {
+    &.fi-active {
+        /* lint-allow dark-parity: white sits on the deep fill in both modes */
+        @apply bg-primary-800 dark:bg-primary-700 text-white;
+    }
+}

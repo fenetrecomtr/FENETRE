@@ -1,0 +1,36 @@
+.fi-wi-chart {
+    /* Chart.js reads these as plain numbers, so a length, or a token that
+       resolves to one, is dropped and the chart keeps Filament's own value. */
+    --chart-border-width: 1;
+    --chart-line-tension: 0;
+    --chart-bar-border-radius: 0;
+    --chart-legend-border-radius: 0;
+    --chart-point-style: rect;
+    --chart-tooltip-corner-radius: 0;
+    --chart-tooltip-border-width: 1;
+
+    /* Filament reads these hidden elements' colors with `getComputedStyle`;
+       it is how the canvas follows light and dark mode. */
+    & .fi-wi-chart-grid-color {
+        @apply dark:text-white/8 text-gray-100;
+    }
+
+    & .fi-wi-chart-text-color {
+        @apply text-gray-600 dark:text-gray-400;
+    }
+
+    & .fi-wi-chart-tooltip-bg-color {
+        /* lint-allow dark-parity: the tooltip panel stays dark in both modes */
+        @apply text-gray-900;
+    }
+
+    & .fi-wi-chart-tooltip-text-color {
+        @apply text-white dark:text-gray-200;
+    }
+
+    /* Coupled to the border width above: light mode turns the edge off by
+       color, so the width holds at 1 in both modes. */
+    & .fi-wi-chart-tooltip-border-color {
+        @apply dark:text-white/12 text-transparent;
+    }
+}

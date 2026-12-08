@@ -1,0 +1,9 @@
+.fi-ta-stack {
+    &.fi-gap-md {
+        @apply sm:space-y-1.5;
+    }
+
+    &.fi-gap-lg {
+        @apply sm:space-y-2;
+    }
+}

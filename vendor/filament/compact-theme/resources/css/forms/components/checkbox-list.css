@@ -1,0 +1,27 @@
+.fi-fo-checkbox-list {
+    & .fi-fo-checkbox-list-search-input-wrp {
+        @apply sm:mb-3;
+    }
+
+    & .fi-fo-checkbox-list-actions {
+        @apply sm:mb-1.5;
+    }
+
+    & .fi-fo-checkbox-list-options {
+        @apply sm:gap-3;
+
+        &.fi-grid-direction-col {
+            /* The `-mt` and the options' `pt` fake the column gap — they move
+               together. */
+            @apply sm:-mt-3;
+
+            & .fi-fo-checkbox-list-option-ctn {
+                @apply sm:pt-3;
+            }
+        }
+    }
+
+    & .fi-fo-checkbox-list-option {
+        @apply sm:gap-x-2;
+    }
+}

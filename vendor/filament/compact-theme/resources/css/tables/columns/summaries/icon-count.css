@@ -1,0 +1,15 @@
+.fi-ta-icon-count-summary {
+    @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:gap-y-1;
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    & > ul {
+        @apply sm:gap-y-1;
+
+        & > li {
+            @apply sm:gap-x-1;
+        }
+    }
+}

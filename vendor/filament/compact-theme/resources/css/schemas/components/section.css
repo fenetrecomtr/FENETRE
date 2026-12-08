@@ -1,0 +1,7 @@
+.fi-sc-section {
+    @apply sm:gap-1.5;
+
+    & .fi-sc-section-label-ctn {
+        @apply sm:gap-x-2;
+    }
+}

@@ -1,0 +1,21 @@
+{
+    "name": "filament/compact-theme",
+    "description": "A density theme for Filament panels.",
+    "license": "proprietary",
+    "homepage": "https://filamentphp.com/plugins/filament-compact-theme",
+    "support": {
+        "issues": "https://github.com/filamentphp/compact-theme/issues",
+        "source": "https://github.com/filamentphp/compact-theme",
+        "email": "support@filamentphp.com"
+    },
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.13|^5.8"
+    },
+    "autoload": {
+        "psr-4": {
+            "Filament\\CompactTheme\\": "src/"
+        }
+    }
+}

@@ -1,0 +1,12 @@
+@import '../tokens.css' layer(compact-theme);
+
+@import './components/code.css' layer(compact-theme);
+@import './components/color.css' layer(compact-theme);
+@import './components/entry.css' layer(compact-theme);
+@import './components/key-value.css' layer(compact-theme);
+@import './components/icon.css' layer(compact-theme);
+@import './components/image.css' layer(compact-theme);
+@import './components/repeatable.css' layer(compact-theme);
+@import './components/text.css' layer(compact-theme);
+
+@import '../exclusions.css' layer(compact-theme);

@@ -1,0 +1,5 @@
+.fi-account-widget {
+    & .fi-section-content {
+        @apply sm:gap-x-2;
+    }
+}

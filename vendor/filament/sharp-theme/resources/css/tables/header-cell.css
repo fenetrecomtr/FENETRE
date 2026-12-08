@@ -1,0 +1,24 @@
+.fi-ta-header-cell {
+    /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) font-medium uppercase leading-5 text-gray-600 dark:text-gray-400;
+
+    &:not(.fi-grouped):not(:last-child) {
+        border-inline-end: 1px solid var(--sharp-theme-table-vertical-lines);
+    }
+
+    & .fi-icon.fi-size-md {
+        /* lint-allow sizing: icon scaled to the micro-label; box geometry untouched */
+        @apply size-4;
+    }
+
+    &.fi-ta-header-cell-sorted {
+        & .fi-icon {
+            @apply text-(--sharp-theme-selection);
+        }
+    }
+}
+
+.fi-ta-header-group-cell {
+    /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+    @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) font-medium uppercase leading-5 text-gray-600 dark:text-gray-400;
+}

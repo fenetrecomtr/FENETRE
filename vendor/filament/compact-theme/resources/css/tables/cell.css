@@ -1,0 +1,42 @@
+.fi-ta-cell {
+    /* 6px edge + the columns' 10px padding = the same 16px outer gutter as the
+       `ps-4` cells below. */
+    @apply sm:first:ps-1.5 sm:last:pe-1.5;
+
+    &:has(.fi-ta-reorder-handle) {
+        @apply sm:px-(--compact-theme-cell-px) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+
+    &:has(.fi-ta-actions) {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+
+    &:has(.fi-ta-record-checkbox) {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+
+    /* lint-allow selector: lazy table state placeholders are rendered only by Filament 5.x. */
+    & .fi-ta-state-placeholder {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    &.fi-ta-summary-row-heading-cell {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first:ps-4 sm:last:pe-4;
+    }
+
+    &.fi-ta-summary-header-cell {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-1.5 sm:first:ps-4;
+    }
+
+    &.fi-ta-individual-search-cell {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-1.5;
+    }
+
+    &.fi-ta-selection-cell {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+
+    &.fi-ta-group-selection-cell {
+        @apply sm:px-(--compact-theme-cell-px) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+    }
+}

@@ -1,0 +1,9 @@
+.fi-filament-info-widget {
+    & .fi-section-content {
+        @apply sm:gap-x-2;
+    }
+}
+
+.fi-filament-info-widget-version {
+    @apply sm:mt-1.5;
+}

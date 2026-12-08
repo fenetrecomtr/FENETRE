@@ -1,0 +1,27 @@
+{
+    "name": "filament/sharp-theme",
+    "description": "A square, high-contrast theme for Filament panels.",
+    "license": "proprietary",
+    "homepage": "https://filamentphp.com/plugins/filament-sharp-theme",
+    "support": {
+        "issues": "https://github.com/filamentphp/sharp-theme/issues",
+        "source": "https://github.com/filamentphp/sharp-theme",
+        "email": "support@filamentphp.com"
+    },
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.13|^5.8"
+    },
+    "suggest": {
+        "kienso/blade-google-material-symbols": "Required to use the optional Material Symbols Sharp icon preset."
+    },
+    "conflict": {
+        "kienso/blade-google-material-symbols": "<1.0 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Filament\\SharpTheme\\": "src/"
+        }
+    }
+}

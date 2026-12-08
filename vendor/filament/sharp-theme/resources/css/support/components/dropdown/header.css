@@ -1,0 +1,12 @@
+.fi-dropdown-header {
+    & span {
+        /* lint-allow leading: keeps the stock line box at the smaller micro-label size */
+        @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) uppercase leading-5 text-gray-600 dark:text-gray-400;
+    }
+
+    &.fi-color {
+        & span {
+            @apply text-(--text) dark:text-(--dark-text);
+        }
+    }
+}

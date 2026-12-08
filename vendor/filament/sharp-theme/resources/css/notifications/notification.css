@@ -1,0 +1,53 @@
+.fi-no-notification {
+    @apply duration-150;
+
+    &:not(.fi-inline) {
+        @apply shadow-md;
+
+        &.fi-color {
+            @apply inset-shadow-[3px_0_0_0_var(--color-600)] rtl:inset-shadow-[-3px_0_0_0_var(--color-600)] dark:inset-shadow-[3px_0_0_0_var(--color-500)] dark:rtl:inset-shadow-[-3px_0_0_0_var(--color-500)];
+        }
+
+        &.fi-transition-leave-end {
+            @apply scale-100;
+        }
+    }
+}
+
+.fi-no {
+    &.fi-align-start,
+    &.fi-align-left {
+        & .fi-no-notification {
+            &.fi-transition-enter-start {
+                @apply translate-none;
+            }
+        }
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+        & .fi-no-notification {
+            &.fi-transition-enter-start {
+                @apply translate-none;
+            }
+        }
+    }
+
+    &.fi-align-center {
+        &.fi-vertical-align-start {
+            & .fi-no-notification {
+                &.fi-transition-enter-start {
+                    @apply translate-none;
+                }
+            }
+        }
+
+        &.fi-vertical-align-end {
+            & .fi-no-notification {
+                &.fi-transition-enter-start {
+                    @apply translate-none;
+                }
+            }
+        }
+    }
+}

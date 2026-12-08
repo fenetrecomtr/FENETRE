@@ -1,0 +1,81 @@
+.fi-ta-text {
+    .fi-ta-content-loading > .fi-ta-content &,
+    .fi-ta-content-loading > .fi-ta-table > .fi-ta-records > .fi-ta-row & {
+        &::after {
+            @apply sm:inset-x-(--compact-theme-cell-px);
+        }
+
+        &:is(
+                .fi-wrapped,
+                .fi-ta-text-has-descriptions,
+                .fi-ta-text-has-line-breaks,
+                .fi-ta-text-list-limited,
+                .fi-ta-text-has-line-clamp
+            )::after,
+        &:has(> .fi-ta-text-item[style*='--line-clamp'])::after {
+            @apply sm:inset-y-(--compact-theme-cell-py);
+        }
+
+        &.fi-inline::after {
+            @apply sm:inset-x-0;
+        }
+
+        &.fi-inline:is(
+                .fi-wrapped,
+                .fi-ta-text-has-descriptions,
+                .fi-ta-text-has-line-breaks,
+                .fi-ta-text-list-limited,
+                .fi-ta-text-has-line-clamp
+            )::after,
+        &.fi-inline:has(> .fi-ta-text-item[style*='--line-clamp'])::after {
+            @apply sm:inset-y-0;
+        }
+
+        .fi-ta-table-stacked-on-mobile &::after {
+            @apply sm:inset-x-(--compact-theme-cell-px);
+        }
+
+        .fi-ta-table-stacked-on-mobile
+            &:is(
+                .fi-wrapped,
+                .fi-ta-text-has-descriptions,
+                .fi-ta-text-has-line-breaks,
+                .fi-ta-text-list-limited,
+                .fi-ta-text-has-line-clamp
+            )::after,
+        .fi-ta-table-stacked-on-mobile
+            &:has(> .fi-ta-text-item[style*='--line-clamp'])::after {
+            @apply sm:inset-y-(--compact-theme-cell-py);
+        }
+    }
+
+    &.fi-ta-text-has-descriptions,
+    &.fi-ta-text-list-limited {
+        &.fi-ta-text-has-badges {
+            @apply sm:gap-y-1.5;
+        }
+    }
+
+    &:not(.fi-inline) {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py);
+    }
+
+    &:not(.fi-ta-text-has-line-breaks) {
+        ul&.fi-ta-text-has-badges,
+        &.fi-ta-text-has-badges ul {
+            @apply sm:gap-x-1;
+        }
+    }
+
+    ul&.fi-ta-text-has-badges,
+    &.fi-ta-text-has-badges ul {
+        &:not(ul.fi-ta-text-has-line-breaks),
+        &:not(.fi-ta-text-has-line-breaks ul) {
+            @apply sm:gap-x-1;
+        }
+    }
+}

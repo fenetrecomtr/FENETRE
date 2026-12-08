@@ -1,0 +1,61 @@
+@layer compact-theme-bridge {
+    .fi-body {
+        --compact-theme-radius-card: var(--sharp-theme-radius);
+        --compact-theme-radius-control: var(--sharp-theme-radius);
+        --compact-theme-radius-nested: var(--sharp-theme-radius);
+    }
+}
+
+/* Sharp strips the tab card to a bare baseline rule, so Compact's card inset
+   would lift the active underline off it. Tab items still densify. */
+@layer compact-theme-bridge {
+    @media (width >= 40rem) {
+        /* lint-allow ladder: the tab strip is a baseline rule, not a card */
+        .fi-tabs:not(.fi-contained) {
+            padding-block: 0;
+        }
+
+        /* lint-allow ladder: the tab strip is a baseline rule, not a card */
+        .fi-tabs.fi-contained:not(.fi-vertical) {
+            padding-bottom: 0;
+        }
+    }
+}
+
+/* Re-equalises the utility-column insets Sharp centres and Compact re-splits,
+   in Compact's own units so only the symmetry is restored. Multiplying
+   `--compact-theme-cell-px` by zero is what makes the value resolve to nothing
+   without Compact, dropping the two paddings below to `revert-layer`. */
+@layer compact-theme-bridge {
+    .fi-body {
+        --sharp-theme-compact-cell-edge: calc(
+            0 * var(--compact-theme-cell-px) + var(--spacing) * 4
+        );
+    }
+
+    @media (width >= 40rem) {
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        .fi-ta-cell:has(.fi-ta-reorder-handle):first-of-type,
+        .fi-ta-cell:has(.fi-ta-actions):first-of-type,
+        .fi-ta-cell:has(.fi-ta-record-checkbox):first-of-type,
+        .fi-ta-cell.fi-ta-selection-cell:first-of-type,
+        .fi-ta-cell.fi-ta-group-selection-cell:first-of-type {
+            padding-inline-end: var(
+                --sharp-theme-compact-cell-edge,
+                revert-layer
+            );
+        }
+
+        /* lint-allow ladder: utility-cell edge symmetry against the vertical rules */
+        .fi-ta-cell:has(.fi-ta-reorder-handle):last-of-type,
+        .fi-ta-cell:has(.fi-ta-actions):last-of-type,
+        .fi-ta-cell:has(.fi-ta-record-checkbox):last-of-type,
+        .fi-ta-cell.fi-ta-selection-cell:last-of-type,
+        .fi-ta-cell.fi-ta-group-selection-cell:last-of-type {
+            padding-inline-start: var(
+                --sharp-theme-compact-cell-edge,
+                revert-layer
+            );
+        }
+    }
+}

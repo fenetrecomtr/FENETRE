@@ -1,0 +1,21 @@
+.fi-ta-table {
+    &.fi-ta-table-stacked-on-mobile {
+        & > tbody > tr {
+            &.fi-selected {
+                &::before {
+                    @apply bg-(--sharp-theme-selection);
+                }
+
+                & > *:first-child {
+                    @apply max-sm:inset-shadow-none;
+                }
+            }
+        }
+
+        & > tbody > tr > .fi-ta-cell:not(.fi-ta-selection-cell) {
+            & > .fi-ta-cell-label {
+                @apply text-(length:--sharp-theme-microlabel-size) tracking-(--sharp-theme-microlabel-tracking) font-medium uppercase text-gray-600 dark:text-gray-400;
+            }
+        }
+    }
+}

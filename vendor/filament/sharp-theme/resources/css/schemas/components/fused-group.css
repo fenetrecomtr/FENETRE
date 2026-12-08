@@ -1,0 +1,5 @@
+.fi-sc-fused-group {
+    & > .fi-sc {
+        @apply shadow-none;
+    }
+}

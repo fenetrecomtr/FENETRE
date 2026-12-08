@@ -1,0 +1,29 @@
+.fi-wi-stats-overview-stat {
+    @apply sm:rounded-(--compact-theme-radius-card) sm:p-(--compact-theme-card-p);
+
+    /* The sparkline is a 24px overlay pinned to the card bottom, so this
+       padding tracks the chart height, not the card-padding knob. */
+    &:has(.fi-wi-stats-overview-stat-chart) {
+        @apply sm:pb-6;
+    }
+
+    & .fi-wi-stats-overview-stat-value {
+        @apply sm:text-2xl;
+    }
+
+    & .fi-wi-stats-overview-stat-placeholder {
+        @apply sm:text-2xl;
+    }
+
+    & .fi-wi-stats-overview-stat-content {
+        @apply sm:gap-y-1.5;
+    }
+
+    & .fi-wi-stats-overview-stat-label-ctn {
+        @apply sm:gap-x-1.5;
+    }
+
+    & .fi-wi-stats-overview-stat-chart {
+        @apply sm:rounded-b-(--compact-theme-radius-card);
+    }
+}

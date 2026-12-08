@@ -1,0 +1,9 @@
+.fi-tenant-menu-trigger {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2 sm:py-1.5;
+}
+
+.fi-sidebar {
+    & .fi-tenant-menu {
+        @apply sm:mt-2;
+    }
+}

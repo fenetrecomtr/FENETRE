@@ -1,0 +1,27 @@
+.fi-body {
+    @apply sm:[--topbar-height:var(--compact-theme-topbar-h)];
+}
+
+.fi-topbar {
+    @apply sm:px-3.5;
+}
+
+.fi-topbar-start {
+    @apply sm:me-4;
+}
+
+.fi-topbar-collapse-sidebar-btn-ctn {
+    @apply sm:w-8;
+}
+
+.fi-topbar-nav-groups {
+    @apply sm:me-3.5 sm:ms-3.5 sm:gap-x-3 sm:lg:my-1.5;
+}
+
+.fi-topbar-end {
+    @apply sm:gap-x-3;
+}
+
+.fi-topbar-item-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-1.5 sm:px-2.5 sm:py-1.5;
+}

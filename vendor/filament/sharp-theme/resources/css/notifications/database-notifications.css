@@ -1,0 +1,5 @@
+.fi-no-database {
+    & .fi-no-notification-unread-ctn {
+        @apply before:bg-(--sharp-theme-selection);
+    }
+}

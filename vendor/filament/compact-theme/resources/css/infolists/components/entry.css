@@ -1,0 +1,23 @@
+.fi-in-entry {
+    @apply sm:gap-y-(--compact-theme-gap-fields);
+
+    &.fi-in-entry-has-inline-label {
+        @apply sm:gap-x-3;
+    }
+
+    & .fi-in-entry-label-ctn {
+        @apply sm:gap-x-2;
+    }
+
+    & .fi-in-entry-label-col {
+        @apply sm:gap-y-(--compact-theme-gap-fields);
+    }
+
+    & .fi-in-entry-content-col {
+        @apply sm:gap-y-(--compact-theme-gap-fields);
+    }
+
+    & .fi-in-entry-content-ctn {
+        @apply sm:gap-x-2;
+    }
+}

@@ -1,0 +1,25 @@
+.fi-ta-split {
+    &.default\:fi-ta-split {
+        @apply sm:gap-2;
+    }
+
+    &.sm\:fi-ta-split {
+        @apply sm:gap-2;
+    }
+
+    &.md\:fi-ta-split {
+        @apply sm:md:gap-2;
+    }
+
+    &.lg\:fi-ta-split {
+        @apply sm:lg:gap-2;
+    }
+
+    &.xl\:fi-ta-split {
+        @apply sm:xl:gap-2;
+    }
+
+    &.\32xl\:fi-ta-split {
+        @apply sm:2xl:gap-2;
+    }
+}

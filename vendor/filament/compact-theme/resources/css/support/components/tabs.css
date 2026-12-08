@@ -1,0 +1,13 @@
+.fi-tabs {
+    &.fi-contained {
+        @apply sm:px-2.5 sm:py-2;
+    }
+
+    &:not(.fi-contained) {
+        @apply sm:rounded-(--compact-theme-radius-card) sm:py-1.5;
+    }
+}
+
+.fi-tabs-item {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-1.5 sm:px-2.5 sm:py-1.5;
+}

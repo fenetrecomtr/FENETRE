@@ -1,0 +1,5 @@
+.fi-one-time-code-input-ctn {
+    & > .fi-one-time-code-input-digit {
+        @apply slashed-zero;
+    }
+}

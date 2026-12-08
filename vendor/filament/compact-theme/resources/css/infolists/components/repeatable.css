@@ -1,0 +1,69 @@
+.fi-in-repeatable {
+    ul& {
+        @apply sm:gap-3;
+    }
+
+    &.fi-contained {
+        & > .fi-in-repeatable-item {
+            @apply sm:rounded-(--compact-theme-radius-card) sm:px-3.5 sm:py-3;
+        }
+    }
+}
+
+.fi-in-table-repeatable {
+    @apply sm:gap-2;
+
+    & > table {
+        @apply sm:rounded-(--compact-theme-radius-card);
+
+        & > thead {
+            & > tr {
+                & > th {
+                    @apply sm:px-(--compact-theme-cell-px) sm:first-of-type:rounded-ss-(--compact-theme-radius-card) sm:last-of-type:rounded-se-(--compact-theme-radius-card);
+                }
+            }
+        }
+
+        & > tbody {
+            & > tr {
+                @apply sm:p-(--compact-theme-card-p) sm:gap-4;
+            }
+        }
+    }
+
+    @supports (container-type: inline-size) {
+        & > table {
+            & > tbody {
+                & > tr {
+                    @apply sm:@xl:p-0;
+
+                    & > td {
+                        @apply sm:@xl:px-(--compact-theme-cell-px);
+
+                        & .fi-in-entry {
+                            @apply sm:@xl:gap-y-0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @supports not (container-type: inline-size) {
+        & > table {
+            & > tbody {
+                & > tr {
+                    @apply sm:lg:p-0;
+
+                    & > td {
+                        @apply sm:lg:px-(--compact-theme-cell-px);
+
+                        & .fi-in-entry {
+                            @apply sm:lg:gap-y-0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

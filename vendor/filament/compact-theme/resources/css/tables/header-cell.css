@@ -1,0 +1,7 @@
+.fi-ta-header-cell {
+    @apply sm:px-(--compact-theme-cell-px) sm:py-(--compact-theme-cell-py) sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+}
+
+.fi-ta-header-group-cell {
+    @apply sm:px-(--compact-theme-cell-px) sm:py-1.5 sm:first-of-type:ps-4 sm:last-of-type:pe-4;
+}

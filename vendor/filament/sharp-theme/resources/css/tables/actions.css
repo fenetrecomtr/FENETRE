@@ -1,0 +1,18 @@
+.fi-ta-actions {
+    .fi-ta-content-loading
+        > .fi-ta-content
+        &
+        :is(.fi-icon-btn, .fi-btn, .fi-btn.fi-color, .fi-link),
+    .fi-ta-content-loading
+        > .fi-ta-table
+        > .fi-ta-records
+        > .fi-ta-row
+        &
+        :is(.fi-icon-btn, .fi-btn, .fi-btn.fi-color, .fi-link) {
+        @apply text-transparent;
+        background-color: var(
+            --loading-skeleton-bg,
+            var(--loading-skeleton-background-color)
+        );
+    }
+}

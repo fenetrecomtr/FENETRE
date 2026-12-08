@@ -1,0 +1,29 @@
+.fi-sc-tabs {
+    & .fi-sc-tabs-header-overflow-open {
+        @apply sm:px-2;
+    }
+
+    & .fi-sc-tabs-tab {
+        &.fi-active {
+            @apply sm:mt-4;
+        }
+    }
+
+    &.fi-contained {
+        @apply sm:rounded-(--compact-theme-radius-card);
+
+        & .fi-sc-tabs-tab {
+            &.fi-active {
+                @apply sm:p-(--compact-theme-card-p) sm:mt-0;
+            }
+        }
+    }
+
+    &.fi-vertical {
+        & .fi-sc-tabs-tab {
+            &.fi-active {
+                @apply sm:ms-4 sm:mt-0;
+            }
+        }
+    }
+}

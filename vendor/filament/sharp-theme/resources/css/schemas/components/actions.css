@@ -1,0 +1,7 @@
+.fi-sc-actions {
+    &.fi-sticky {
+        & .fi-ac {
+            @apply shadow-md;
+        }
+    }
+}

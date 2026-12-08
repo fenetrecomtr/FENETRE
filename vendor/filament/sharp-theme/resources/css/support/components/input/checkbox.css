@@ -1,0 +1,25 @@
+input[type='checkbox'].fi-checkbox-input {
+    @apply rounded-(--sharp-theme-radius) checked:bg-primary-800 dark:checked:bg-primary-700 shadow-none disabled:checked:bg-gray-400 dark:disabled:checked:bg-gray-600;
+
+    &:checked {
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%23fff' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 6.207 6.5 11.914 3.793 9.207 5.207 7.793 6.5 9.086 10.793 4.793z'/%3E%3C/svg%3E");
+    }
+
+    &:indeterminate {
+        @apply bg-primary-800 dark:bg-primary-700;
+
+        background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg viewBox='0 0 16 16' fill='%23fff' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M3.25 6.75h9.5v2.5h-9.5z'/%3E%3C/svg%3E");
+
+        &:disabled {
+            @apply bg-gray-400 dark:bg-gray-600;
+        }
+    }
+
+    &.fi-invalid {
+        @apply checked:bg-danger-800 dark:checked:bg-danger-700;
+
+        &:indeterminate {
+            @apply bg-danger-800 dark:bg-danger-700;
+        }
+    }
+}

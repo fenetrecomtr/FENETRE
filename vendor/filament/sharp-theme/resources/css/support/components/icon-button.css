@@ -1,0 +1,6 @@
+.fi-icon-btn {
+    &.fi-force-enabled,
+    &:not(.fi-disabled):not([disabled]) {
+        @apply hover:bg-gray-400/10 dark:hover:bg-white/5;
+    }
+}

@@ -1,0 +1,33 @@
+.fi-sidebar-group-btn {
+    @apply sm:gap-x-2 sm:py-1.5;
+}
+
+.fi-sidebar-group-dropdown-trigger-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2 sm:py-1.5;
+}
+
+.fi-sidebar-nav {
+    /* lint-allow ladder: nav-group separation steps down 8px (`7` → `5`) */
+    @apply sm:gap-y-5 sm:py-6;
+}
+
+.fi-sidebar-nav-groups {
+    /* lint-allow ladder: nav-group separation steps down 8px (`7` → `5`) */
+    @apply sm:gap-y-5;
+}
+
+.fi-sidebar-item-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2 sm:py-1.5;
+}
+
+.fi-sidebar-header-controls {
+    @apply sm:after:mt-2;
+}
+
+.fi-sidebar-footer {
+    @apply sm:mb-2 sm:gap-y-2 sm:pt-2;
+}
+
+.fi-sidebar-database-notifications-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2 sm:py-1.5;
+}

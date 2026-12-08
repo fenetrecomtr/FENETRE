@@ -1,0 +1,5 @@
+.fi-sc {
+    &.fi-sc-has-gap:not(.fi-sc-dense) {
+        @apply sm:gap-4;
+    }
+}

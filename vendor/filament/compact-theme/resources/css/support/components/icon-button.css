@@ -1,0 +1,69 @@
+.fi-icon-btn {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:size-8;
+
+    &.fi-size-xs {
+        @apply sm:size-7;
+    }
+
+    &.fi-size-sm {
+        @apply sm:size-7;
+
+        &:has(.fi-icon.fi-size-sm) {
+            @apply sm:-m-1.5;
+        }
+
+        &:has(.fi-icon.fi-size-md) {
+            @apply sm:-m-1;
+        }
+
+        &:has(.fi-icon.fi-size-lg) {
+            @apply sm:-m-0.5;
+        }
+    }
+
+    &.fi-size-md {
+        &:has(.fi-icon.fi-size-sm) {
+            @apply sm:-m-2;
+        }
+
+        &:has(.fi-icon.fi-size-md) {
+            @apply sm:-m-1.5;
+        }
+
+        &:has(.fi-icon.fi-size-lg) {
+            @apply sm:-m-1;
+        }
+    }
+
+    &.fi-size-lg {
+        @apply sm:size-9;
+
+        &:has(.fi-icon.fi-size-sm) {
+            @apply sm:-m-2.5;
+        }
+
+        &:has(.fi-icon.fi-size-md) {
+            @apply sm:-m-2;
+        }
+
+        &:has(.fi-icon.fi-size-lg) {
+            @apply sm:-m-1.5;
+        }
+    }
+
+    &.fi-size-xl {
+        @apply sm:size-10;
+
+        &:has(.fi-icon.fi-size-sm) {
+            @apply sm:-m-3;
+        }
+
+        &:has(.fi-icon.fi-size-md) {
+            @apply sm:-m-2.5;
+        }
+
+        &:has(.fi-icon.fi-size-lg) {
+            @apply sm:-m-2;
+        }
+    }
+}

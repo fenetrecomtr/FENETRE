@@ -1,0 +1,49 @@
+.fi-sc-wizard {
+    & .fi-sc-wizard-header {
+        & .fi-sc-wizard-header-step {
+            & .fi-sc-wizard-header-step-btn {
+                @apply sm:px-(--compact-theme-card-p) sm:py-(--compact-theme-card-header-py) sm:gap-x-3;
+
+                & .fi-sc-wizard-header-step-icon-ctn {
+                    @apply sm:size-9;
+                }
+            }
+        }
+    }
+
+    &:not(.fi-sc-wizard-header-hidden) {
+        & .fi-sc-wizard-step {
+            &.fi-active {
+                @apply sm:mt-(--compact-theme-gap-sections);
+            }
+        }
+    }
+
+    & .fi-sc-wizard-footer {
+        @apply sm:gap-x-2;
+    }
+
+    &.fi-contained {
+        @apply sm:rounded-(--compact-theme-radius-card);
+
+        & .fi-sc-wizard-step {
+            &.fi-active {
+                @apply sm:p-(--compact-theme-card-p) sm:mt-0;
+            }
+        }
+
+        & .fi-sc-wizard-footer {
+            @apply sm:px-(--compact-theme-card-p) sm:pb-(--compact-theme-card-p);
+        }
+    }
+
+    &:not(.fi-contained) {
+        & .fi-sc-wizard-header {
+            @apply sm:rounded-(--compact-theme-radius-card);
+        }
+
+        & .fi-sc-wizard-footer {
+            @apply sm:mt-(--compact-theme-gap-sections);
+        }
+    }
+}

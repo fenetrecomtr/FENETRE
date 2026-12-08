@@ -1,0 +1,45 @@
+.fi-fo-color-picker {
+    & .fi-fo-color-picker-preview {
+        @apply rounded-(--sharp-theme-radius);
+    }
+
+    & .fi-fo-color-picker-panel {
+        /* lint-allow border-color: a new frame, on Filament's own border pair */
+        @apply shadow-md ring-1 ring-gray-950/5 dark:ring-white/10;
+    }
+
+    /* vanilla-colorful renders in shadow DOM, so its corners are only reachable
+       through the exported parts. */
+    &
+        :is(
+            hex-color-picker,
+            hsl-string-color-picker,
+            rgb-string-color-picker,
+            rgba-string-color-picker
+        )::part(saturation),
+    &
+        :is(
+            hex-color-picker,
+            hsl-string-color-picker,
+            rgb-string-color-picker,
+            rgba-string-color-picker
+        )::part(hue),
+    &
+        :is(
+            hex-color-picker,
+            hsl-string-color-picker,
+            rgb-string-color-picker,
+            rgba-string-color-picker
+        )::part(saturation-pointer),
+    &
+        :is(
+            hex-color-picker,
+            hsl-string-color-picker,
+            rgb-string-color-picker,
+            rgba-string-color-picker
+        )::part(hue-pointer),
+    & rgba-string-color-picker::part(alpha),
+    & rgba-string-color-picker::part(alpha-pointer) {
+        border-radius: var(--sharp-theme-radius);
+    }
+}

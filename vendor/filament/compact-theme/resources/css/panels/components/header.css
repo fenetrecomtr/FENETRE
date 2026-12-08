@@ -1,0 +1,15 @@
+.fi-header {
+    @apply sm:gap-3;
+}
+
+.fi-header-heading {
+    @apply sm:text-2xl;
+}
+
+.fi-header-subheading {
+    @apply sm:mt-1.5;
+}
+
+.fi-header-actions-ctn {
+    @apply sm:gap-2;
+}

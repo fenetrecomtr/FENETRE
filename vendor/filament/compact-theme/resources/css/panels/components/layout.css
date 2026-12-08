@@ -1,0 +1,9 @@
+.fi-body {
+    & > .fi-layout-sidebar-toggle-btn-ctn {
+        @apply sm:ps-4 sm:pt-4;
+    }
+}
+
+.fi-main {
+    @apply sm:px-3.5 sm:md:px-4 sm:lg:px-6;
+}

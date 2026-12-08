@@ -1,0 +1,3 @@
+.fi-sidebar .fi-user-menu-trigger {
+    @apply sm:rounded-(--compact-theme-radius-control) sm:gap-x-2 sm:py-1.5;
+}

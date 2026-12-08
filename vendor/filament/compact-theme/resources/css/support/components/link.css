@@ -1,0 +1,9 @@
+.fi-link {
+    @apply sm:gap-1;
+
+    &.fi-size-md,
+    &.fi-size-lg,
+    &.fi-size-xl {
+        @apply sm:gap-1;
+    }
+}

@@ -1,0 +1,46 @@
+.fi-modal {
+    &:not(.fi-modal-slide-over) {
+        & > .fi-modal-window-ctn > .fi-modal-window {
+            &.fi-transition-enter-start,
+            &.fi-transition-leave-end {
+                @apply scale-100;
+            }
+        }
+    }
+
+    & > .fi-modal-close-overlay {
+        @apply duration-150;
+    }
+
+    &:not(.fi-modal-slide-over):not(.fi-width-screen) {
+        &:not(.fi-modal-has-sticky-header):not(.fi-modal-has-sticky-footer) {
+            & > .fi-modal-window-ctn > .fi-modal-window {
+                @supports (mask-composite: intersect) {
+                    &::after {
+                        content: '';
+                        position: absolute;
+                        inset: 0;
+                        pointer-events: none;
+                        border: 1px solid var(--sharp-theme-corner-mark);
+                        border-radius: inherit;
+                        mask-image: var(--sharp-theme-corner-mark-mask);
+                        mask-composite: intersect;
+                    }
+                }
+            }
+        }
+    }
+
+    & > .fi-modal-window-ctn > .fi-modal-window {
+        @apply shadow-lg;
+
+        &.fi-transition-enter,
+        &.fi-transition-leave {
+            @apply duration-150;
+        }
+
+        & .fi-modal-icon-bg {
+            @apply rounded-(--sharp-theme-radius);
+        }
+    }
+}

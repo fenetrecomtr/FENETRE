@@ -1,0 +1,20 @@
+.fi-fo-tags-input {
+    &
+        .fi-async-component-loading
+        > .fi-loading-placeholder-content
+        > .fi-loading-placeholder {
+        @apply sm:pe-6 sm:ps-2.5;
+    }
+
+    & .fi-fo-tags-input-tags-ctn {
+        @apply sm:gap-1 sm:py-1.5;
+    }
+}
+
+.fi-fo-tags-input-wrp {
+    &.fi-fo-field-has-inline-label {
+        & .fi-fo-field-label-col {
+            @apply sm:pt-1;
+        }
+    }
+}

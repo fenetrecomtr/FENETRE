@@ -1,0 +1,10 @@
+/* Unlayered on purpose: Filament's runtime token `<style>` block is unlayered
+   too, and a layered rule would lose to it. */
+:root {
+    --sharp-theme-radius: 0px;
+
+    --radius-sm: var(--sharp-theme-radius);
+    --radius-md: var(--sharp-theme-radius);
+    --radius-lg: var(--sharp-theme-radius);
+    --radius-xl: var(--sharp-theme-radius);
+}

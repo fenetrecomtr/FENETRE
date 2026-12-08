@@ -1,0 +1,16 @@
+.fi-fo-color-picker {
+    &
+        .fi-async-component-loading
+        > .fi-loading-placeholder-content
+        > .fi-loading-placeholder {
+        @apply sm:pe-6 sm:ps-2.5;
+    }
+
+    & .fi-fo-color-picker-preview {
+        @apply sm:me-2.5;
+    }
+
+    & .fi-fo-color-picker-panel {
+        @apply sm:rounded-(--compact-theme-radius-control);
+    }
+}
