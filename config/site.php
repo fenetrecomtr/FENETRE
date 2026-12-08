@@ -95,6 +95,8 @@ return [
         'enabled' => (bool) env('PAGE_CACHE_ENABLED', true),
         'store' => env('PAGE_CACHE_STORE', 'page'),
         'ttl' => (int) env('PAGE_CACHE_TTL', 86400),
+        /* Önbellek nesli: artırılınca tüm eski girdiler geçersiz olur (yanlış üretilmiş sayfaları sunucuya dokunmadan atmak için). */
+        'generation' => 2,
     ],
 
     /* 404 sayacı: kayıt saklama süresi (gün) ve en çok satır sayısı (aşılınca yeni yol kaydedilmez). */

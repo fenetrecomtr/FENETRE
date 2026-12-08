@@ -125,6 +125,15 @@ it('builds keys from the counter, so a bump alone invalidates every entry', func
         ->and($cache->key('html', 'https://a.test', 'tr', 'x', 1))->toBe($cache->key('html', 'https://a.test', 'tr', 'x', 1));
 });
 
+it('builds keys from the cache generation, so raising it discards every earlier entry', function () {
+    $cache = app(PageCache::class);
+    $before = $cache->key('html', 'https://a.test', 'tr', 'x', 1);
+
+    config(['site.page_cache.generation' => config('site.page_cache.generation') + 1]);
+
+    expect($cache->key('html', 'https://a.test', 'tr', 'x', 1))->not->toBe($before);
+});
+
 it('warms the cache from the sitemap addresses and reports a clean run', function () {
     SiteFixtures::everywhere(PageKind::About, 'about');
     SiteFixtures::everywhere(PageKind::Home, '');
