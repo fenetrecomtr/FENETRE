@@ -12,6 +12,7 @@ return [
     'support' => 'Destek',
     'monitoring' => 'İzleme',
     'content' => 'İçerik',
+    'services' => 'Hizmetlerimiz',
     'communications' => 'İletişim',
     'developer' => 'Geliştirici',
     'system' => 'Sistem',

@@ -39,6 +39,7 @@ it('picks the dedicated handler for each content page kind and the core one for 
     [PageKind::Kvkk, 'App\\Site\\Rendering\\Handlers\\Content\\LegalPageHandler'],
     [PageKind::Impressum, 'App\\Site\\Rendering\\Handlers\\Content\\LegalPageHandler'],
     [PageKind::Feature, 'App\\Site\\Rendering\\Handlers\\Content\\FeaturePageHandler'],
+    [PageKind::Service, 'App\\Site\\Rendering\\Handlers\\Content\\ServicePageHandler'],
     [PageKind::Standard, 'App\\Site\\Rendering\\Handlers\\Content\\StandardPageHandler'],
 ]);
 
@@ -210,6 +211,22 @@ it('lists the published child pages on a standard page', function () {
     $html = $this->get('/rehber/')->assertOk()->getContent();
 
     expect($html)->toContain('Alt Sayfalar')->toContain('href="/rehber/baslangic/"')->not->toContain('/rehber/gizli/');
+});
+
+it('renders a service page on its own: parent eyebrow, published sub-services and the other services of the same parent', function () {
+    $root = CmsFixtures::page(PageKind::Service, ['tr' => 'hizmetlerimiz']);
+    $web = CmsFixtures::page(PageKind::Service, ['tr' => 'web-cozumleri'], parent: $root);
+    CmsFixtures::page(PageKind::Service, ['tr' => 'web-tasarim'], parent: $web);
+    CmsFixtures::page(PageKind::Service, ['tr' => 'web-gizli'], published: false, parent: $web);
+    CmsFixtures::page(PageKind::Service, ['tr' => 'seo-cozumleri'], parent: $root);
+
+    $html = $this->get('/hizmetlerimiz/web-cozumleri/')->assertOk()->getContent();
+
+    expect($html)->toContain('ui-page-header-eyebrow')->toContain('Hizmetlerimiz')
+        ->toContain('href="/hizmetlerimiz/web-cozumleri/web-tasarim/"')->not->toContain('web-gizli')
+        ->toContain('Diğer Hizmetler')->toContain('href="/hizmetlerimiz/seo-cozumleri/"')
+        ->and(SiteFixtures::h1Count($html))->toBe(1);
+    $this->get('/hizmetlerimiz/web-cozumleri/web-gizli/')->assertNotFound();
 });
 
 it('shows no child section on a standard page without children', function () {

@@ -30,6 +30,7 @@ return [
         'search' => 'Suche',
         'not_found' => 'Seite nicht gefunden',
         'feature' => 'Funktionsseite',
+        'service' => 'Leistungsseite',
         'page' => 'Seite',
     ],
     'menu_keys' => [

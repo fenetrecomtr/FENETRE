@@ -12,6 +12,8 @@ return [
     'print' => 'Print',
     'subpages' => 'Subpages',
     'related_features' => 'More Features',
+    'subservices' => 'Services',
+    'related_services' => 'More Services',
     'about_entity' => 'Company Details',
     'about_eyebrow' => 'Company',
     'contact_eyebrow' => 'Get in Touch',

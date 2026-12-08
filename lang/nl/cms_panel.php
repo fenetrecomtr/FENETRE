@@ -23,6 +23,10 @@ return [
         'system' => 'Systeempagina',
         'noindex_default' => 'Standaard verbergen voor zoekmachines',
     ],
+    'services' => [
+        'model' => 'Dienst',
+        'plural' => 'Diensten',
+    ],
     'posts' => [
         'model' => 'Bericht',
         'plural' => 'Blogberichten',

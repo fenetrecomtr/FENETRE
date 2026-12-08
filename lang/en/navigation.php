@@ -12,6 +12,7 @@ return [
     'support' => 'Support',
     'monitoring' => 'Monitoring',
     'content' => 'Content',
+    'services' => 'Our Services',
     'communications' => 'Communications',
     'developer' => 'Developer',
     'system' => 'System',

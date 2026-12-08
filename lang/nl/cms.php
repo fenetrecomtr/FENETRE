@@ -30,6 +30,7 @@ return [
         'search' => 'Zoeken',
         'not_found' => 'Pagina niet gevonden',
         'feature' => 'Functiepagina',
+        'service' => 'Dienstpagina',
         'page' => 'Pagina',
     ],
     'menu_keys' => [

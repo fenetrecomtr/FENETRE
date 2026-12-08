@@ -23,6 +23,10 @@ return [
         'system' => 'Sistem sayfası',
         'noindex_default' => 'Varsayılan Olarak Arama Motorlarından Gizle',
     ],
+    'services' => [
+        'model' => 'Hizmet',
+        'plural' => 'Hizmetler',
+    ],
     'posts' => [
         'model' => 'Yazı',
         'plural' => 'Blog Yazıları',

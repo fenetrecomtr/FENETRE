@@ -23,6 +23,10 @@ return [
         'system' => 'System page',
         'noindex_default' => 'Hide From Search Engines by Default',
     ],
+    'services' => [
+        'model' => 'Service',
+        'plural' => 'Services',
+    ],
     'posts' => [
         'model' => 'Post',
         'plural' => 'Blog Posts',

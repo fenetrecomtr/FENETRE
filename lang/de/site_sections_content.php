@@ -12,6 +12,8 @@ return [
     'print' => 'Drucken',
     'subpages' => 'Unterseiten',
     'related_features' => 'Weitere Funktionen',
+    'subservices' => 'Leistungen',
+    'related_services' => 'Weitere Leistungen',
     'about_entity' => 'Unternehmensangaben',
     'about_eyebrow' => 'Unternehmen',
     'contact_eyebrow' => 'Kontakt aufnehmen',

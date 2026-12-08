@@ -21,7 +21,8 @@ use Illuminate\Database\Eloquent\Builder;
 /** Sayfa listesi: başlık (varsayılan dil), tür, dil başına durum rozetleri, üst sayfa ve güncelleme zamanı. */
 class PagesTable
 {
-    public static function configure(Table $table): Table
+    /** @param  bool  $services  Hizmetler ekranı: tür sütunu ve süzgeci gösterilmez (hepsi hizmettir). */
+    public static function configure(Table $table, bool $services = false): Table
     {
         return $table
             // Liste blokları (büyük JSON) okumaz: yalnızca rozetler ve başlık için gereken sütunlar.
@@ -37,7 +38,7 @@ class PagesTable
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $inner) => $inner
                         ->whereHas('translations', fn (Builder $rows) => $rows->where('title', 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%"))
                         ->orWhere('key', 'like', "%{$search}%"))),
-                TextColumn::make('kind')->label(__('cms_panel.fields.kind'))->badge()->formatStateUsing(fn (PageKind $state): string => $state->label()),
+                TextColumn::make('kind')->label(__('cms_panel.fields.kind'))->badge()->formatStateUsing(fn (PageKind $state): string => $state->label())->visible(! $services),
                 ViewColumn::make('statuses')
                     ->label(__('cms_panel.fields.status'))
                     ->view('filament.cms.status-badges')
@@ -51,7 +52,9 @@ class PagesTable
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->filters([
-                SelectFilter::make('kind')->label(__('cms_panel.fields.kind'))->options(fn (): array => collect(PageKind::cases())->mapWithKeys(fn (PageKind $kind): array => [$kind->value => $kind->label()])->all()),
+                ...($services ? [] : [
+                    SelectFilter::make('kind')->label(__('cms_panel.fields.kind'))->options(fn (): array => collect(PageKind::cases())->reject(fn (PageKind $kind): bool => $kind === PageKind::Service)->mapWithKeys(fn (PageKind $kind): array => [$kind->value => $kind->label()])->all()),
+                ]),
                 self::localeStatusFilter(),
                 Filter::make('missing_translation')
                     ->label(__('cms_panel.filters.missing_translation'))
@@ -77,16 +80,18 @@ class PagesTable
 
     /**
      * Üst sayfa seçenekleri: kendisi ve altındakiler hariç, hiyerarşi sınırını aşmayacak sayfalar.
+     * Hizmetler ile genel sayfalar birbirinin altına girmez: `$services` seçeneklerin türünü belirler.
      *
      * @return array<int, string>
      */
-    public static function parentOptions(?Page $record): array
+    public static function parentOptions(?Page $record, bool $services = false): array
     {
         $excluded = $record === null ? [] : [$record->getKey(), ...$record->children->pluck('id')->all()];
         $maxParentDepth = (int) config('site.max_page_depth') - 1;
 
         return Page::query()
             ->with(['translations:id,page_id,locale,title', 'parent.parent'])
+            ->where('kind', $services ? '=' : '!=', PageKind::Service->value)
             ->whereNotIn('id', $excluded)
             ->get()
             ->filter(fn (Page $page): bool => $page->depth() <= $maxParentDepth)

@@ -12,6 +12,8 @@ return [
     'print' => 'Afdrukken',
     'subpages' => 'Subpagina’s',
     'related_features' => 'Meer functies',
+    'subservices' => 'Diensten',
+    'related_services' => 'Meer diensten',
     'about_entity' => 'Bedrijfsgegevens',
     'about_eyebrow' => 'Bedrijf',
     'contact_eyebrow' => 'Neem contact op',

@@ -32,7 +32,8 @@ class PageForm
     /** Elle oluşturulabilen türler; sistem sayfaları tohumlanır. */
     private const CREATABLE_KINDS = [PageKind::Standard, PageKind::Feature];
 
-    public static function configure(Schema $schema): Schema
+    /** @param  bool  $services  Hizmetler ekranı: tür sabit `service`, üst sayfa yalnız hizmet sayfalarından seçilir. */
+    public static function configure(Schema $schema, bool $services = false): Schema
     {
         return $schema->components([
             Grid::make(['default' => 1, 'lg' => 3])->columnSpanFull()->schema([
@@ -40,7 +41,7 @@ class PageForm
                     LocaleTabs::make('content', fn (string $locale): array => self::localeFields($locale), 'translations.{locale}.title'),
                     SeoSection::make(),
                 ])->columnSpan(['lg' => 2]),
-                Group::make([self::settingsSection(), self::statusSection()])->columnSpan(['lg' => 1]),
+                Group::make([self::settingsSection($services), self::statusSection()])->columnSpan(['lg' => 1]),
             ]),
         ]);
     }
@@ -72,24 +73,26 @@ class PageForm
         ];
     }
 
-    private static function settingsSection(): Section
+    private static function settingsSection(bool $services): Section
     {
         return Section::make(__('cms_panel.pages.settings'))
             ->icon(Heroicon::OutlinedCog6Tooth)
             ->schema([
-                Select::make('kind')
-                    ->label(__('cms_panel.fields.kind'))
-                    ->options(fn (?Page $record): array => $record?->is_system
-                        ? [$record->kind->value => $record->kind->label()]
-                        : collect(self::CREATABLE_KINDS)->mapWithKeys(fn (PageKind $kind): array => [$kind->value => $kind->label()])->all())
-                    ->default(PageKind::Standard->value)
-                    ->disabled(fn (?Page $record): bool => (bool) $record?->is_system)
-                    ->required()
-                    ->native(false),
+                $services
+                    ? Hidden::make('kind')->default(PageKind::Service->value)
+                    : Select::make('kind')
+                        ->label(__('cms_panel.fields.kind'))
+                        ->options(fn (?Page $record): array => $record?->is_system
+                            ? [$record->kind->value => $record->kind->label()]
+                            : collect(self::CREATABLE_KINDS)->mapWithKeys(fn (PageKind $kind): array => [$kind->value => $kind->label()])->all())
+                        ->default(PageKind::Standard->value)
+                        ->disabled(fn (?Page $record): bool => (bool) $record?->is_system)
+                        ->required()
+                        ->native(false),
                 Select::make('parent_id')
                     ->label(__('cms_panel.fields.parent'))
                     ->helperText(__('cms_panel.helpers.parent', ['max' => config('site.max_page_depth')]))
-                    ->options(fn (?Page $record): array => PagesTable::parentOptions($record))
+                    ->options(fn (?Page $record): array => PagesTable::parentOptions($record, $services))
                     ->searchable()
                     ->native(false)
                     ->disabled(fn (?Page $record): bool => (bool) $record?->is_system),

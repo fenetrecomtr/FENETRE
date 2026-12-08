@@ -29,13 +29,19 @@ enum PageKind: string
     /** Ürün özellik sayfası: ebeveyni ürün merkezi olan serbest sayfa. */
     case Feature = 'feature';
 
+    /**
+     * Hizmet sayfası: kendi yönetim ekranı, menü grubu ve yayın akışı olan sayfa ağacı (çatı > alt çatı > alt sayfa).
+     * Genel "Sayfalar" listesine girmez.
+     */
+    case Service = 'service';
+
     /** Serbest (sistem anahtarı olmayan) sayfa. */
     case Standard = 'page';
 
     /** Anahtarlı (silinemez) sistem türü mü? */
     public function isSystem(): bool
     {
-        return ! in_array($this, [self::Feature, self::Standard], true);
+        return ! in_array($this, [self::Feature, self::Service, self::Standard], true);
     }
 
     /** Yalnızca arama motorlarına kapalı, kullanıcıya hizmet eden türler (arama, 404). */
