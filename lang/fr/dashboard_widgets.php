@@ -25,6 +25,11 @@ return [
         'total' => 'Total des Clients',
         'new' => 'Nouveaux Clients',
     ],
+    'services' => [
+        'total' => 'Total des services',
+        'published' => 'Publiés',
+        'draft' => 'Brouillons',
+    ],
     'support' => [
         'open' => 'Tickets Ouverts',
         'urgent' => 'Tickets Urgents',
@@ -149,6 +154,7 @@ return [
         'security_alerts' => 'Conseiller de Sécurité',
         'monitoring_summary' => 'État des Installations',
         'customer_stats' => 'Résumé des Clients',
+        'services_summary' => 'Résumé des services',
         'license_overview' => 'Résumé des Licences',
         'revenue_stats' => 'Résumé des Revenus',
         'revenue_trend' => 'Graphique des Revenus',

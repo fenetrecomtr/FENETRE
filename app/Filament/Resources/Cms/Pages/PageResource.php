@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Cms\Pages;
 
+use App\Enums\Cms\PageKind;
 use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Pages\Pages\CreatePage;
 use App\Filament\Resources\Cms\Pages\Pages\EditPage;
@@ -32,6 +33,12 @@ class PageResource extends CmsResource
     protected static function recordTitle(Model $record): string
     {
         return $record instanceof Page ? PagesTable::titleOf($record) : '';
+    }
+
+    /** Hizmet sayfaları kendi ekranında (`ServiceResource`) yönetilir; genel listeye girmez. */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('kind', '!=', PageKind::Service->value);
     }
 
     public static function form(Schema $schema): Schema

@@ -23,6 +23,10 @@ return [
         'system' => 'Systemseite',
         'noindex_default' => 'Standardmäßig vor Suchmaschinen verbergen',
     ],
+    'services' => [
+        'model' => 'Leistung',
+        'plural' => 'Leistungen',
+    ],
     'posts' => [
         'model' => 'Beitrag',
         'plural' => 'Blogbeiträge',

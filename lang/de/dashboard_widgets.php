@@ -25,6 +25,11 @@ return [
         'total' => 'Kunden Gesamt',
         'new' => 'Neue Kunden',
     ],
+    'services' => [
+        'total' => 'Leistungen Gesamt',
+        'published' => 'Veröffentlicht',
+        'draft' => 'Entwürfe',
+    ],
     'support' => [
         'open' => 'Offene Tickets',
         'urgent' => 'Dringende Tickets',
@@ -149,6 +154,7 @@ return [
         'security_alerts' => 'Sicherheitsberater',
         'monitoring_summary' => 'Installationsstatus',
         'customer_stats' => 'Kundenübersicht',
+        'services_summary' => 'Leistungsübersicht',
         'license_overview' => 'Lizenzübersicht',
         'revenue_stats' => 'Umsatzübersicht',
         'revenue_trend' => 'Umsatzdiagramm',

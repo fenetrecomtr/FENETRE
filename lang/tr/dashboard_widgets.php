@@ -25,6 +25,11 @@ return [
         'total' => 'Toplam Müşteri',
         'new' => 'Yeni Müşteri',
     ],
+    'services' => [
+        'total' => 'Toplam Hizmet',
+        'published' => 'Yayında',
+        'draft' => 'Taslak',
+    ],
     'support' => [
         'open' => 'Açık Talepler',
         'urgent' => 'Acil Talepler',
@@ -149,6 +154,7 @@ return [
         'security_alerts' => 'Güvenlik Danışmanı',
         'monitoring_summary' => 'Kurulum Durumu',
         'customer_stats' => 'Müşteri Özeti',
+        'services_summary' => 'Hizmet Özeti',
         'license_overview' => 'Lisans Özeti',
         'revenue_stats' => 'Gelir Özeti',
         'revenue_trend' => 'Gelir Grafiği',

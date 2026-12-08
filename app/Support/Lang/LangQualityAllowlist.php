@@ -191,6 +191,7 @@ final class LangQualityAllowlist
             'favorable',
             'maintenance',
             'sections',
+            'service',
             'situation',
             'surface',
             'version :version',

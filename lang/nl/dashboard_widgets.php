@@ -25,6 +25,11 @@ return [
         'total' => 'Totaal Klanten',
         'new' => 'Nieuwe Klanten',
     ],
+    'services' => [
+        'total' => 'Totaal diensten',
+        'published' => 'Gepubliceerd',
+        'draft' => 'Concepten',
+    ],
     'support' => [
         'open' => 'Open tickets',
         'urgent' => 'Urgente Tickets',
@@ -149,6 +154,7 @@ return [
         'security_alerts' => 'Beveiligingsadviseur',
         'monitoring_summary' => 'Installatiestatus',
         'customer_stats' => 'Klantenoverzicht',
+        'services_summary' => 'Dienstenoverzicht',
         'license_overview' => 'Licentieoverzicht',
         'revenue_stats' => 'Omzetoverzicht',
         'revenue_trend' => 'Omzetgrafiek',

@@ -13,6 +13,7 @@ use App\Filament\Widgets\Dashboard\RecentActivity;
 use App\Filament\Widgets\Dashboard\RevenueSummary;
 use App\Filament\Widgets\Dashboard\RevenueTrend;
 use App\Filament\Widgets\Dashboard\SecurityAdvisorWidget;
+use App\Filament\Widgets\Dashboard\ServicesSummary;
 use App\Filament\Widgets\Dashboard\SupportSummary;
 use App\Filament\Widgets\Dashboard\UpcomingRenewals;
 use App\Filament\Widgets\Licensing\LicenseOverviewWidget;
@@ -92,6 +93,7 @@ final class DashboardWidgetRegistry
             new WidgetDefinition('revenue_stats', [RevenueSummary::class], [Permission::PaymentsView], 40),
             new WidgetDefinition('revenue_trend', [RevenueTrend::class], [Permission::PaymentsView], 45, defaultSpan: 8),
             new WidgetDefinition('support_queue', [SupportSummary::class], [Permission::TicketsView], 50, defaultSpan: 4),
+            new WidgetDefinition('services_summary', [ServicesSummary::class], [Permission::CmsPagesView], 55, defaultSpan: 6),
             new WidgetDefinition('upcoming_renewals', [UpcomingRenewals::class], [Permission::RenewalsView], 60, defaultSpan: 6),
             new WidgetDefinition('expiring_licenses', [ExpiringLicenses::class], [Permission::LicensesView], 70, defaultSpan: 6),
             new WidgetDefinition('payment_failures', [PaymentFailures::class], [Permission::PaymentsView], 80, defaultSpan: 6),

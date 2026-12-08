@@ -4,7 +4,7 @@
 #
 # cPanel → Git Version Control, `deploy` dalını çeker (depo yolu: public_html). `deploy` dalı:
 #   main'in birebir kopyası + üretim bağımlılıkları (vendor, --no-dev) + yüklenmiş site görselleri
-#   (storage/app/public) + public/storage bağlantısı.
+#   (storage/app/public) + public/storage bağlantısı + Filament varlıkları (public/{js,css,fonts}/filament).
 # `vendor/` ve görseller `main`'de değildir (.gitignore); yalnız bu dalda `git add -f` ile tutulur.
 #
 # Kural: `deploy` dalı HİÇBİR ZAMAN yeniden yazılmaz (force-push yok). Her çalıştırma, uzak `deploy`
@@ -41,7 +41,12 @@ cd "$WORK/tree"
 cp -R "$WORK/build/vendor" ./vendor
 ln -s ../storage/app/public public/storage
 rsync -a --exclude .gitignore "$ROOT/storage/app/public/" storage/app/public/
-git add -f vendor public/storage storage/app/public 2>/dev/null
+# Filament'in yayımlanmış varlıkları (js/css/yazı tipi) .gitignore'dadır; canlıda SSH olmadığı için bu dalda taşınır.
+php "$ROOT/artisan" filament:assets --quiet
+for dir in js/filament css/filament fonts/filament; do
+  mkdir -p "public/$dir" && rsync -a "$ROOT/public/$dir/" "public/$dir/"
+done
+git add -f vendor public/storage storage/app/public public/js/filament public/css/filament public/fonts/filament 2>/dev/null
 TREE="$(git write-tree)"
 
 PARENT=""

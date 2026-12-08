@@ -30,6 +30,7 @@ return [
         'search' => 'Arama',
         'not_found' => 'Sayfa Bulunamadı',
         'feature' => 'Özellik Sayfası',
+        'service' => 'Hizmet Sayfası',
         'page' => 'Sayfa',
     ],
     'menu_keys' => [

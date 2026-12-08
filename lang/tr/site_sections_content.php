@@ -12,6 +12,8 @@ return [
     'print' => 'Yazdır',
     'subpages' => 'Alt Sayfalar',
     'related_features' => 'Diğer Özellikler',
+    'subservices' => 'Hizmetler',
+    'related_services' => 'Diğer Hizmetler',
     'about_entity' => 'Şirket Bilgileri',
     'about_eyebrow' => 'Kurumsal',
     'contact_eyebrow' => 'Bize Ulaşın',

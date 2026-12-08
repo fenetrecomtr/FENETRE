@@ -25,6 +25,11 @@ return [
         'total' => 'Total Customers',
         'new' => 'New Customers',
     ],
+    'services' => [
+        'total' => 'Total Services',
+        'published' => 'Published',
+        'draft' => 'Drafts',
+    ],
     'support' => [
         'open' => 'Open Tickets',
         'urgent' => 'Urgent Tickets',
@@ -149,6 +154,7 @@ return [
         'security_alerts' => 'Security Advisor',
         'monitoring_summary' => 'Installation Status',
         'customer_stats' => 'Customer Summary',
+        'services_summary' => 'Services Summary',
         'license_overview' => 'License Summary',
         'revenue_stats' => 'Revenue Summary',
         'revenue_trend' => 'Revenue Chart',

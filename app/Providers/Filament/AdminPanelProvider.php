@@ -63,6 +63,7 @@ class AdminPanelProvider extends PanelProvider
         'support',
         'monitoring',
         'content',
+        'services',
         'communications',
         'developer',
         'system',
