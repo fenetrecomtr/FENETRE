@@ -19,6 +19,9 @@ const FORM_SELECTOR = 'form[data-checkout-form]';
 /** Ardışık değişikliklerin tek istekte toplanma gecikmesi (ms). */
 const DEBOUNCE_MS = 250;
 
+/** Önizleme isteği bu sürede yanıtlanmazsa başarısız sayılır; özet sonsuza dek "meşgul" kalmaz (ms). */
+const REQUEST_TIMEOUT_MS = 15000;
+
 /** Oturum belirteci geçersiz: arka plan isteği artık başarılı olamaz. */
 const STATUS_EXPIRED = 419;
 
@@ -104,6 +107,12 @@ function initCheckout(form) {
 
         const body = new FormData(form);
         body.set('action', 'preview');
+        // Zaman aşımı da isteği iptal eder; yerine yenisi gönderilen iptalden `timedOut` ile ayrılır.
+        let timedOut = false;
+        const timer = window.setTimeout(() => {
+            timedOut = true;
+            mine.abort();
+        }, REQUEST_TIMEOUT_MS);
 
         try {
             const response = await fetch(url, {
@@ -136,12 +145,13 @@ function initCheckout(form) {
             if (retried || placeFocused) form.ownerDocument.querySelector('[data-checkout-place]')?.focus();
         } catch (error) {
             // Yerine yenisi gönderilen istek hata değildir; ağ hatası ya da bozuk yanıt tutarı eskitir.
-            if (error.name !== 'AbortError') {
+            if (error.name !== 'AbortError' || timedOut) {
                 inflight = [];
                 failure = 0;
                 syncState();
             }
         } finally {
+            window.clearTimeout(timer);
             // Daha yeni bir istek başladıysa meşgul işareti onundur.
             if (controller === mine) summary?.removeAttribute('aria-busy');
         }
@@ -154,9 +164,13 @@ function initCheckout(form) {
         queued.clear();
 
         if (batch.length > 0) {
-            pending = refresh(batch).finally(() => {
-                pending = null;
+            const run = refresh(batch).finally(() => {
+                // Yalnız hâlâ en yeni söz bizimsek temizle; iptal edilen eski isteğin sonu yenisini silmesin.
+                if (pending === run) {
+                    pending = null;
+                }
             });
+            pending = run;
         }
 
         return pending;

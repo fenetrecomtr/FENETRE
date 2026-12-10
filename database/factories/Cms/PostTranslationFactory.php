@@ -15,7 +15,7 @@ class PostTranslationFactory extends Factory
 
     public function definition(): array
     {
-        $title = fake()->unique()->words(4, true);
+        $title = rtrim(fake()->unique()->sentence(4, false), '.');
 
         return [
             'post_id' => Post::factory(),

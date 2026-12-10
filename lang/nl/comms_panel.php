@@ -41,7 +41,7 @@ return [
             'hint' => 'Klik op een variabele om die te kopiëren en plak haar in de tekst. Variabelen die niet in deze lijst staan, kunnen niet worden opgeslagen.',
             'copy' => 'Kopiëren',
         ],
-        'sms_counter' => ':length tekens · :segments sms-segment(en) · :encoding-codering',
+        'sms_counter' => ':length tekens · sms-segmenten: :segments · :encoding-codering',
         'validation' => [
             'unknown_variables' => 'Deze variabelen worden voor deze gebeurtenis niet ondersteund: :variables',
             'version_conflict' => 'Het sjabloon is tijdens het bewerken door iemand anders gewijzigd. Laad de pagina opnieuw en breng uw wijzigingen opnieuw aan.',
@@ -56,17 +56,18 @@ return [
             'inactive' => 'Dit sjabloon is inactief; dit kanaal wordt pas verzonden zodra het is geactiveerd.',
             'empty' => 'Er is geen inhoud om te tonen voor de gekozen taal.',
             'plain_text' => 'Platte tekst',
-            'sms_info' => ':segments sms-segment(en) · :encoding-codering',
+            'sms_info' => 'Sms-segmenten: :segments · :encoding-codering',
         ],
         'test' => [
             'heading' => 'Testverzending',
             'description_mail' => 'Een testmail met voorbeeldgegevens wordt naar :email verzonden. Het bericht wordt in het berichtenlogboek als test gemarkeerd.',
             'description_sms' => 'Een test-sms met voorbeeldgegevens wordt naar het ingevoerde nummer verzonden. Het bericht wordt in het berichtenlogboek als test gemarkeerd.',
             'phone' => 'Telefoonnummer',
+            'phone_placeholder' => '+31612345678',
             'sent' => 'Het testbericht is in de wachtrij geplaatst',
             'sent_hint' => 'U kunt de status volgen in het berichtenlogboek.',
             'inactive' => 'Er is geen testbericht verzonden omdat het sjabloon inactief is.',
-            'invalid_phone' => 'Voer een geldig telefoonnummer in (bijvoorbeeld +905000000000).',
+            'invalid_phone' => 'Voer een geldig telefoonnummer in (bijvoorbeeld +31612345678).',
             'rate_limited' => 'U kunt per uur maximaal :count tests verzenden. Probeer het later opnieuw.',
         ],
         'reset' => [
@@ -139,6 +140,8 @@ return [
             'sensitive' => 'Berichten met een eenmalige link kunnen om veiligheidsredenen niet opnieuw worden verzonden; start de bijbehorende actie opnieuw.',
             'suppressed' => 'Het adres van de ontvanger staat momenteel op de onderdrukkingslijst; het bericht is niet verzonden.',
             'unsubscribed' => 'De ontvanger heeft zich voor deze categorie afgemeld; het bericht is niet opnieuw verstuurd.',
+            'already_resent' => 'Dit bericht is al opnieuw verstuurd; hetzelfde bericht wordt niet een tweede keer verstuurd.',
+            'recipient_unavailable' => 'Het account van de ontvanger is niet meer actief of mag deze melding niet meer ontvangen; het bericht is niet opnieuw verstuurd.',
         ],
         'reveal' => [
             'heading' => 'Ontvanger tonen',
@@ -243,7 +246,7 @@ return [
         'navigation' => 'Communicatie-instellingen',
         'title' => 'Communicatie-instellingen',
         'secret_hint' => 'Het opgeslagen wachtwoord wordt nooit getoond. Typ een nieuw wachtwoord om het te wijzigen; laat het veld leeg om het huidige te behouden. Wijzigen server, poort, gebruikersnaam of versleuteling, dan wordt het opgeslagen wachtwoord niet overgenomen: het moet opnieuw worden ingevoerd.',
-        'sms_driver_hint' => 'Bij „Omgevingsstandaard” komt het sms-stuurprogramma uit de serverconfiguratie (.env).',
+        'sms_driver_hint' => 'Bij “Omgevingsstandaard” komt het sms-stuurprogramma uit de serverconfiguratie (.env).',
         'sms_drivers' => [
             'fake' => 'Omgevingsstandaard',
             'netgsm' => 'NetGSM',
@@ -255,6 +258,12 @@ return [
             'ssl' => 'SSL (impliciete TLS)',
             'none' => 'Geen',
         ],
+        'imap_encryptions' => [
+            'ssl' => 'SSL (impliciete TLS)',
+            'tls' => 'TLS',
+            'starttls' => 'STARTTLS',
+            'none' => 'Geen',
+        ],
         'sections' => [
             'sender' => 'Afzender',
             'primary' => 'Primaire SMTP',
@@ -262,6 +271,9 @@ return [
             'imap' => 'Postvak IN (IMAP)',
             'sms' => 'Sms-aanbieders',
             'dns' => 'DNS-status van e-mail',
+        ],
+        'units' => [
+            'seconds' => 'sec',
         ],
         'fields' => [
             'from_address' => 'Afzenderadres',
@@ -286,7 +298,7 @@ return [
         'dns' => [
             'hint' => 'SPF-, DKIM- en DMARC-records voorkomen dat uw e-mails in de spam belanden. De controle wordt alleen uitgevoerd wanneer u op de knop drukt.',
             'check' => 'Opnieuw controleren',
-            'not_checked' => 'Nog niet gecontroleerd. Druk op „Opnieuw controleren” om de DNS-records te inspecteren.',
+            'not_checked' => 'Nog niet gecontroleerd. Druk op “Opnieuw controleren” om de DNS-records te inspecteren.',
             'status' => [
                 'ok' => 'In orde',
                 'warning' => 'Waarschuwing',

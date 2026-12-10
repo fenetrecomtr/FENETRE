@@ -8,6 +8,7 @@ use App\Models\License;
 use App\Models\LicenseSigningKey;
 use App\Services\Licensing\Exceptions\SigningKeyException;
 use App\Services\Licensing\Exceptions\SigningUnavailable;
+use App\Services\Licensing\Release\ReleaseVersion;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +78,7 @@ final class SigningKeyManager
 
         $hasActive = $this->activeKey() !== null;
 
-        if ($next && ($minClientVersion === null || preg_match('/^\d+\.\d+\.\d+$/D', $minClientVersion) !== 1)) {
+        if ($next && ! ReleaseVersion::isValid($minClientVersion)) {
             throw SigningKeyException::because('min_client_version_required');
         }
 
@@ -225,7 +226,8 @@ final class SigningKeyManager
 
     /**
      * İstemci, yeni genel anahtarı taşıyan sürüme geçtiğini bildirdiyse lisansı `next` anahtara bağlar.
-     * Çağıran, bu isteğin cevabını eski anahtarla imzaladıktan SONRA çağırmalıdır; sonraki cevaplar yeni anahtarla gelir.
+     * Çağıran, cevabı imzalamadan ÖNCE çağırmalıdır: istemci yeni genel anahtarı taşıyan sürümü bildirdiği için bu
+     * isteğin cevabı da yeni anahtarla imzalanmalıdır (eski anahtarla imzalanan cevabı istemci artık doğrulamayabilir).
      */
     public function promoteToNextKey(License $license, string $clientVersion): bool
     {

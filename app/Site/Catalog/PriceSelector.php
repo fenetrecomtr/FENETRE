@@ -28,7 +28,7 @@ final class PriceSelector
     public function for(SiteContext $context): PriceSelection
     {
         return $this->memo->remember($context, 'price-selection', function () use ($context): PriceSelection {
-            $default = $this->defaultFor($context->locale);
+            $default = $this->defaultSelection($context);
 
             return new PriceSelection(
                 currency: $default->currencySwitcher ? $this->queried($context->query['currency'] ?? null, $default->currencies) ?? $default->currency : $default->currency,
@@ -39,6 +39,12 @@ final class PriceSelector
                 periodSwitcher: $default->periodSwitcher,
             );
         });
+    }
+
+    /** Sorgudan bağımsız varsayılan seçim; sayfa başına bir kez hesaplanır (yapısal veri ve SEO değişkenleri paylaşır). */
+    public function defaultSelection(SiteContext $context): PriceSelection
+    {
+        return $this->memo->remember($context, 'default-selection', fn (): PriceSelection => $this->defaultFor($context->locale));
     }
 
     /** Sorgudan bağımsız varsayılan seçim (yapısal veri ve ayar önizlemeleri için sabit kalır). */

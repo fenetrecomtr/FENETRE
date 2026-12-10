@@ -1,9 +1,9 @@
 {{-- Günlük görüntüleyici: yalnız izinli kanallar, son satırlar, maskelenmiş; indirme yok. --}}
 <x-filament-panels::page>
     <div class="space-y-4">
-        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="{{ __('ops_panel.logs.channel') }}">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ __('ops_panel.logs.channel') }}">
             @foreach ($this->channels() as $name)
-                <button type="button" wire:click="$set('channel', '{{ $name }}')" role="tab" aria-selected="{{ $name === $channel ? 'true' : 'false' }}"
+                <button type="button" wire:click="$set('channel', '{{ $name }}')" aria-pressed="{{ $name === $channel ? 'true' : 'false' }}"
                     class="border px-3 py-1.5 text-sm {{ $name === $channel ? 'border-primary-600 bg-primary-50 text-primary-700 dark:bg-primary-950' : 'border-gray-200 text-gray-600 dark:border-white/10 dark:text-gray-300' }}">
                     {{ $name }}
                 </button>

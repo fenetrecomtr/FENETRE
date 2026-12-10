@@ -86,8 +86,11 @@ final class CheckoutFormBuilder
         return $values;
     }
 
-    /** Girdiyi kırpılmış metne çevirir; dizi/nesne gibi metin olmayan değerler boş sayılır. */
-    /** @param  array<string, mixed>  $input */
+    /**
+     * Girdiyi kırpılmış metne çevirir; dizi/nesne gibi metin olmayan değerler boş sayılır.
+     *
+     * @param  array<string, mixed>  $input
+     */
     private function text(array $input, string $key, int $limit): string
     {
         $value = $input[$key] ?? null;

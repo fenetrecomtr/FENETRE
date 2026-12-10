@@ -24,16 +24,17 @@
                 @foreach ($cells as $cell)
                     <div class="flex items-center gap-3 border border-gray-200 px-4 py-3 dark:border-white/10" data-status="{{ $cell['key'] }}">
                         <span class="size-2.5 shrink-0 rounded-full {{ $cell['dot'] }}" aria-hidden="true"></span>
-                        <div>
-                            <dd class="text-2xl font-semibold text-gray-950 dark:text-white">{{ $cell['value'] ?? '—' }}</dd>
+                        {{-- Kaynak sırası terim -> değer (tanım listesi anlamı); görsel sıra değer üstte, etiket altta kalır. --}}
+                        <div class="flex flex-col-reverse">
                             <dt class="text-sm text-gray-500 dark:text-gray-400">{{ $cell['label'] }}</dt>
+                            <dd class="text-2xl font-semibold text-gray-950 dark:text-white">{{ $cell['value'] ?? '—' }}</dd>
                         </div>
                     </div>
                 @endforeach
             </dl>
 
             @if ($staleHeartbeats !== null && $staleHeartbeats > 0)
-                <p class="mt-3 text-xs text-warning-600 dark:text-warning-400">{{ __('dashboard_widgets.installations.stale_heartbeats', ['count' => $staleHeartbeats]) }}</p>
+                <p class="mt-3 text-xs text-warning-600 dark:text-warning-400">{{ trans_choice('dashboard_widgets.installations.stale_heartbeats', $staleHeartbeats) }}</p>
             @endif
         @endif
     </x-filament::section>

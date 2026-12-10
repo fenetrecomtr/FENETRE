@@ -38,14 +38,32 @@ export default function register(Alpine) {
         },
     }));
 
-    /* Gönderim beklemesi: düğme meşgul görünür ve ikinci tıklama yeni istek açmaz; geri/ileri dönüşte kilit kalkar. */
+    /*
+     * Gönderim beklemesi: düğme meşgul görünür ve ikinci tıklama yeni istek açmaz. Kilit üç yoldan kalkar: geri/ileri dönüşte
+     * (`pageshow`), iptal edilen gezinmede süre dolunca (kullanıcı durdur'a bastıysa form kilitli kalmaz) ve bileşen yıkılınca.
+     */
     Alpine.data('uiSubmitLock', () => ({
+        /** Gezinme bu süre içinde sayfayı değiştirmediyse gönderim iptal edilmiş sayılır ve kilit kalkar (ms). */
+        releaseAfter: 10000,
+        timer: null,
+        controller: null,
+
         init() {
             const form = this.$el;
             const button = form.querySelector('button[type="submit"]');
             let sending = false;
 
             if (!button) return;
+
+            this.controller = new AbortController();
+            const { signal } = this.controller;
+
+            const release = () => {
+                window.clearTimeout(this.timer);
+                sending = false;
+                button.classList.remove('is-busy');
+                button.removeAttribute('aria-busy');
+            };
 
             form.addEventListener('submit', (event) => {
                 if (sending) {
@@ -57,15 +75,17 @@ export default function register(Alpine) {
                 sending = true;
                 button.classList.add('is-busy');
                 button.setAttribute('aria-busy', 'true');
-            });
+                this.timer = window.setTimeout(release, this.releaseAfter);
+            }, { signal });
 
             window.addEventListener('pageshow', (event) => {
-                if (!event.persisted) return;
+                if (event.persisted) release();
+            }, { signal });
+        },
 
-                sending = false;
-                button.classList.remove('is-busy');
-                button.removeAttribute('aria-busy');
-            });
+        destroy() {
+            window.clearTimeout(this.timer);
+            this.controller?.abort();
         },
     }));
 }

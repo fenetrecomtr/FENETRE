@@ -53,7 +53,13 @@ final class SnapshotRestorer
                 try {
                     $translation->blocks = $this->blocks->validateBlocks($translation->blocks ?? [], $content->blockSet());
                 } catch (ValidationException $exception) {
-                    throw new PublishingException(collect($exception->errors())->flatten()->all());
+                    $reasons = [];
+
+                    foreach ($exception->errors() as $messages) {
+                        array_push($reasons, ...$messages);
+                    }
+
+                    throw new PublishingException($reasons);
                 }
             }
 

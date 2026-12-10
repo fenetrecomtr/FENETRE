@@ -31,7 +31,7 @@ class EnforceIdleTimeout
 
         $lastActivity = $request->session()->get(self::SESSION_KEY);
 
-        if (is_int($lastActivity) && now()->timestamp - $lastActivity > $timeout) {
+        if (is_int($lastActivity) && now()->getTimestamp() - $lastActivity > $timeout) {
             Filament::auth()->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -40,7 +40,7 @@ class EnforceIdleTimeout
         }
 
         if (! $this->isBackgroundPoll($request)) {
-            $request->session()->put(self::SESSION_KEY, now()->timestamp);
+            $request->session()->put(self::SESSION_KEY, now()->getTimestamp());
         }
 
         return $next($request);

@@ -6,6 +6,7 @@ use App\Models\PwaAsset;
 use App\Settings\GeneralSettings;
 use App\Settings\PwaSettings;
 use GdImage;
+use RuntimeException;
 use Transliterator;
 
 /**
@@ -28,6 +29,9 @@ final class IconRenderer
         'Ğ' => ['G', 'breve'],
         'Ş' => ['S', 'cedilla'],
     ];
+
+    /** @var array<string, GdImage|null> Koleksiyon => çözülmüş kaynak görsel; her tuval için diskten yeniden açılmaz (yalnızca okunur). */
+    private array $sources = [];
 
     public function __construct(
         private readonly PwaSettings $settings,
@@ -136,8 +140,11 @@ final class IconRenderer
         imagecopyresampled($image, $logo, intdiv($size - $width, 2), intdiv($size - $height, 2), 0, 0, $width, $height, imagesx($logo), imagesy($logo));
     }
 
-    /** Monogram harflerini zemin parlaklığına göre okunur renkte, kutuya sığacak büyüklükte ortalar. */
-    /** @param  list<int>  $background */
+    /**
+     * Monogram harflerini zemin parlaklığına göre okunur renkte, kutuya sığacak büyüklükte ortalar.
+     *
+     * @param  list<int>  $background
+     */
     private function drawMonogram(GdImage $image, int $size, array $background, float $ratio): void
     {
         $text = $this->monogram();
@@ -149,17 +156,17 @@ final class IconRenderer
         // Ölçü ve çizim taban harflerle yapılır; bileşik harflerin işaretleri ayrıca çizilir.
         $base = strtr($text, array_map(fn (array $glyph): string => $glyph[0], self::COMPOSED_GLYPHS));
 
-        $reference = imagettfbbox(100, 0, $font, $base);
+        $reference = $this->textBounds($font, 100, $base);
         $width = $reference[2] - $reference[0];
         $height = $reference[1] - $reference[7];
         $fontSize = 100 * min($box / max(1, $width), $box / max(1, $height));
 
-        $bounds = imagettfbbox($fontSize, 0, $font, $base);
+        $bounds = $this->textBounds($font, $fontSize, $base);
         $x = (int) round(($size - ($bounds[2] - $bounds[0])) / 2 - $bounds[0]);
         $y = (int) round(($size - ($bounds[1] - $bounds[7])) / 2 - $bounds[7]);
 
         imagealphablending($image, true);
-        $ink = imagecolorallocate($image, ...$color);
+        $ink = $this->allocate($image, $color);
         imagettftext($image, $fontSize, 0, $x, $y, $ink, $font, $base);
 
         $this->drawMarks($image, $text, $base, $font, $fontSize, $x, $y, $ink);
@@ -179,8 +186,8 @@ final class IconRenderer
                 continue;
             }
 
-            $before = $index === 0 ? 0 : imagettfbbox($fontSize, 0, $font, implode('', array_slice($letters, 0, $index)))[2];
-            $through = imagettfbbox($fontSize, 0, $font, implode('', array_slice($letters, 0, $index + 1)))[2];
+            $before = $index === 0 ? 0 : $this->textBounds($font, $fontSize, implode('', array_slice($letters, 0, $index)))[2];
+            $through = $this->textBounds($font, $fontSize, implode('', array_slice($letters, 0, $index + 1)))[2];
             $centerX = (int) round($x + ($before + $through) / 2);
 
             match ($mark) {
@@ -217,9 +224,42 @@ final class IconRenderer
     /** Büyük harf yüksekliği (taban çizgisinden üste, piksel). */
     private function capHeight(string $font, float $fontSize): float
     {
-        $bounds = imagettfbbox($fontSize, 0, $font, 'I');
+        $bounds = $this->textBounds($font, $fontSize, 'I');
 
         return (float) ($bounds[1] - $bounds[7]);
+    }
+
+    /**
+     * Metnin sınır kutusu (GD `imagettfbbox` düzeni: 0-1 sol alt, 2-3 sağ alt, 4-5 sağ üst, 6-7 sol üst); yazı tipi okunamazsa istisna.
+     *
+     * @return array<int, int>
+     */
+    private function textBounds(string $font, float $fontSize, string $text): array
+    {
+        $bounds = imagettfbbox($fontSize, 0, $font, $text);
+
+        if ($bounds === false) {
+            throw new RuntimeException("Monogram yazı tipi ölçülemedi: {$font}");
+        }
+
+        return $bounds;
+    }
+
+    /**
+     * Tuvalde renk ayırır (kanallar 0-255, alfa 0-127 aralığına sıkıştırılır); GD renk ayıramazsa istisna.
+     *
+     * @param  list<int>  $rgb  Kırmızı, yeşil, mavi.
+     */
+    private function allocate(GdImage $image, array $rgb, int $alpha = 0): int
+    {
+        [$red, $green, $blue] = $rgb;
+        $color = imagecolorallocatealpha($image, max(0, min(255, $red)), max(0, min(255, $green)), max(0, min(255, $blue)), max(0, min(127, $alpha)));
+
+        if ($color === false) {
+            throw new RuntimeException('Tuvalde renk ayrılamadı.');
+        }
+
+        return $color;
     }
 
     /** Monogram metni: ayardan ya da marka adının baş harfinden; gömülü yazı tipinde olmayan harfler bileşik çizilir ya da sadeleştirilir. */
@@ -261,6 +301,15 @@ final class IconRenderer
 
     /** Medya kütüphanesindeki kaynak görseli GD'ye yükler; yoksa, bozuksa ya da aşırı büyükse null (monograma düşer). */
     private function loadSource(string $collection): ?GdImage
+    {
+        if (! array_key_exists($collection, $this->sources)) {
+            $this->sources[$collection] = $this->decodeSource($collection);
+        }
+
+        return $this->sources[$collection];
+    }
+
+    private function decodeSource(string $collection): ?GdImage
     {
         $asset = PwaAsset::query()->where('key', PwaAsset::KEY)->first();
         $media = $asset?->getFirstMedia($collection);
@@ -319,10 +368,10 @@ final class IconRenderer
     /** Şeffaf, alfa kanallı boş tuval. */
     private function blank(int $width, int $height): GdImage
     {
-        $image = imagecreatetruecolor($width, $height);
+        $image = imagecreatetruecolor(max(1, $width), max(1, $height));
         imagealphablending($image, false);
         imagesavealpha($image, true);
-        imagefill($image, 0, 0, imagecolorallocatealpha($image, 0, 0, 0, 127));
+        imagefill($image, 0, 0, $this->allocate($image, [0, 0, 0], 127));
 
         return $image;
     }
@@ -330,14 +379,17 @@ final class IconRenderer
     /** @param  list<int>  $rgb */
     private function fill(GdImage $image, array $rgb, int $width, int $height): void
     {
-        imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, imagecolorallocate($image, ...$rgb));
+        imagefilledrectangle($image, 0, 0, $width - 1, $height - 1, $this->allocate($image, $rgb));
     }
 
-    /** Yuvarlatılmış köşeli dolu kare (köşeler şeffaf kalır). */
-    /** @param  list<int>  $rgb */
+    /**
+     * Yuvarlatılmış köşeli dolu kare (köşeler şeffaf kalır).
+     *
+     * @param  list<int>  $rgb
+     */
     private function roundedRect(GdImage $image, array $rgb, int $size, int $radius): void
     {
-        $color = imagecolorallocate($image, ...$rgb);
+        $color = $this->allocate($image, $rgb);
         $edge = $size - 1;
         $diameter = $radius * 2;
 

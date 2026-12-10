@@ -9,6 +9,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -36,11 +37,27 @@ class DeliverWebhookJob implements ShouldQueue
 
     public function __construct(public readonly int $deliveryId) {}
 
+    /**
+     * Aynı teslimat için aynı anda tek iş çalışır: kurtarma taraması kuyruk birikmişken ikinci bir iş açsa da yinelenen iş
+     * beklemeden düşer (çift POST, kayıp `attempt` güncellemesi ve yeniden deneme zincirinin ikiye ayrılması olmaz).
+     *
+     * @return list<object>
+     */
+    public function middleware(): array
+    {
+        return [(new WithoutOverlapping((string) $this->deliveryId))->dontRelease()->expireAfter(180)];
+    }
+
     public function handle(WebhookUrlGuard $guard, WebhookSigner $signer, EndpointDisabledNotifier $notifier): void
     {
         $delivery = WebhookDelivery::query()->with('endpoint')->find($this->deliveryId);
 
         if (! $delivery instanceof WebhookDelivery || $delivery->isTerminal()) {
+            return;
+        }
+
+        // Zamanı gelmemiş yeniden deneme (kurtarma işi gecikmeli asıl işi geçtiyse): asıl iş zamanında çalışır.
+        if ($delivery->next_attempt_at !== null && $delivery->next_attempt_at->isFuture()) {
             return;
         }
 
@@ -57,6 +74,13 @@ class DeliverWebhookJob implements ShouldQueue
         try {
             $target = $guard->resolve($endpoint->url);
         } catch (UnsafeWebhookUrl $exception) {
+            // Çözülemeyen ad geçici bir DNS sorunu olabilir: uç kapatılmaz, normal yeniden deneme ve devre kesici yolu işler.
+            if ($exception->reason === 'unresolvable') {
+                $this->fail($delivery, $endpoint, $notifier, null, null, 'blocked_destination:unresolvable', 0);
+
+                return;
+            }
+
             $endpoint->disable(WebhookEndpoint::DISABLED_SSRF);
             $this->finish($delivery, WebhookDelivery::STATUS_ABANDONED, error: 'blocked_destination:'.$exception->reason);
             $notifier->notify($endpoint);
@@ -71,7 +95,7 @@ class DeliverWebhookJob implements ShouldQueue
             return;
         }
 
-        $timestamp = now()->timestamp;
+        $timestamp = now()->getTimestamp();
         $started = microtime(true);
 
         try {

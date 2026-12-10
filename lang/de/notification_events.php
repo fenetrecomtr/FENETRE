@@ -23,7 +23,7 @@ return [
         'invited' => [
             'label' => 'Einladung zum Verwaltungsbereich',
             'subject' => 'Einladung zum Verwaltungsbereich von {{ brand.name }}',
-            'body' => "Für Sie wurde ein Konto mit der Rolle „{{ role }}“ im Verwaltungsbereich von {{ brand.name }} angelegt. Legen Sie Ihr Passwort fest, um es zu nutzen.\n\nDieser Link ist {{ expires_hours }} Stunden gültig und kann nur einmal verwendet werden. Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.",
+            'body' => "Für Sie wurde ein Konto mit der Rolle „{{ role }}“ im Verwaltungsbereich von {{ brand.name }} angelegt. Legen Sie Ihr Passwort fest, um Ihr Konto zu nutzen.\n\nDieser Link ist {{ expires_hours }} Stunden gültig und kann nur einmal verwendet werden. Wenn Sie diese Einladung nicht erwartet haben, können Sie diese E-Mail ignorieren.",
         ],
         'password_reset_by_admin' => [
             'label' => 'Passwortzurücksetzung durch Administrator',
@@ -87,9 +87,9 @@ return [
         ],
         'expiring' => [
             'label' => 'Lizenz läuft ab',
-            'subject' => 'Ihre Lizenz läuft in {{ license.days_left }} Tagen ab',
-            'body' => "Die Lizenz für {{ plan.name }} ({{ license.hint }}) von {{ customer.name }} läuft am {{ date:license.expires_at }} ab, also in {{ license.days_left }} Tagen.\n\nVerlängern Sie die Lizenz vor Ablauf, um Unterbrechungen zu vermeiden.",
-            'short' => 'Die Lizenz ({{ license.hint }}) von {{ customer.name }} läuft in {{ license.days_left }} Tagen ab.',
+            'subject' => 'Ihre Lizenz läuft in {{ days:license.days_left }} ab',
+            'body' => "Die Lizenz für {{ plan.name }} ({{ license.hint }}) von {{ customer.name }} läuft am {{ date:license.expires_at }} ab, also in {{ days:license.days_left }}.\n\nVerlängern Sie die Lizenz vor Ablauf, um Unterbrechungen zu vermeiden.",
+            'short' => 'Die Lizenz ({{ license.hint }}) von {{ customer.name }} läuft in {{ days:license.days_left }} ab.',
         ],
         'expired' => [
             'label' => 'Lizenz abgelaufen',
@@ -110,10 +110,10 @@ return [
             'short' => 'Die Lizenz ({{ license.hint }}) von {{ customer.name }} wurde widerrufen: {{ reason }}',
         ],
         'domain_conflict' => [
-            'label' => 'Domänenkonflikt bei Lizenz',
-            'subject' => 'Domänenkonflikt bei einer Lizenz',
+            'label' => 'Domainkonflikt bei Lizenz',
+            'subject' => 'Domainkonflikt bei einer Lizenz',
             'body' => 'Die Lizenz ({{ license.hint }}) von {{ customer.name }} scheint an mehreren Stellen genutzt zu werden; kollidierende Domain: {{ domain }}. Prüfen Sie die Aktivierungen und schränken Sie die Lizenz bei Bedarf ein.',
-            'short' => 'Domänenkonflikt bei der Lizenz ({{ license.hint }}) von {{ customer.name }}: {{ domain }}',
+            'short' => 'Domainkonflikt bei der Lizenz ({{ license.hint }}) von {{ customer.name }}: {{ domain }}',
         ],
         'activation_limit_reached' => [
             'label' => 'Aktivierungslimit erreicht',
@@ -165,8 +165,8 @@ return [
         'rotation_due' => [
             'label' => 'Rotation des Signaturschlüssels fällig',
             'subject' => 'Der Signaturschlüssel muss rotiert werden',
-            'body' => 'Bis zur planmäßigen Rotation des Signaturschlüssels ({{ key.fingerprint }}) sind es noch {{ days_left }} Tage. Rotieren Sie den Schlüssel rechtzeitig, um Störungen zu vermeiden.',
-            'short' => 'Noch {{ days_left }} Tage bis zur Rotation des Signaturschlüssels ({{ key.fingerprint }}).',
+            'body' => 'Der Signaturschlüssel ({{ key.fingerprint }}) ist seit {{ days:key_age_days }} im Einsatz, die planmäßige Rotation ist daher fällig. Rotieren Sie den Schlüssel rechtzeitig, um Störungen zu vermeiden.',
+            'short' => 'Der Signaturschlüssel ({{ key.fingerprint }}) ist seit {{ days:key_age_days }} im Einsatz; Rotation fällig.',
         ],
     ],
 
@@ -200,6 +200,12 @@ return [
             'body' => 'Die Zahlung von {{ provider }} passt nicht zur Bestellung {{ order.number }}. Erwartet: {{ expected_amount }}, eingegangen: {{ received_amount }}. Die Bestellung wurde nicht automatisch erfüllt; prüfen Sie die Zahlung manuell.',
             'short' => 'Kritisch: Betragsabweichung bei Bestellung {{ order.number }} (erwartet {{ expected_amount }}, eingegangen {{ received_amount }}).',
         ],
+        'ledger_drift' => [
+            'label' => 'Abweichung des Kontosaldos',
+            'subject' => 'Kritisch: Kundensaldo im Hauptbuch stimmt nicht mit den Belegen überein',
+            'body' => 'Der {{ currency }}-Saldo von {{ customer.name }} im Hauptbuch stimmt nicht mit der aus den Belegen berechneten Forderung überein. Erwartet: {{ expected_amount }}, im Hauptbuch: {{ actual_amount }}, Abweichung: {{ drift }}. Es wurde keine automatische Korrektur vorgenommen; prüfen Sie die Buchungen und die zugehörigen Belege.',
+            'short' => 'Kritisch: Saldoabweichung bei {{ customer.name }} (erwartet {{ expected_amount }}, im Hauptbuch {{ actual_amount }}, Abweichung {{ drift }}).',
+        ],
     ],
 
     'subscription' => [
@@ -207,6 +213,11 @@ return [
             'label' => 'Verlängerung steht an',
             'subject' => 'Ihr Abonnement verlängert sich in Kürze',
             'body' => "Das Abonnement {{ plan.name }} für {{ customer.name }} verlängert sich am {{ date:subscription.renews_at }} zum Preis von {{ money:payment.amount }}.\n\nStellen Sie sicher, dass Ihre Zahlungsmethode aktuell ist; das Abonnement können Sie in Ihrem Konto verwalten.",
+        ],
+        'trial_ending' => [
+            'label' => 'Testphase endet',
+            'subject' => 'Ihre Testphase endet bald',
+            'body' => "Die Testphase für {{ plan.name }} von {{ customer.name }} endet am {{ date:subscription.trial_ends_at }}. Danach verlängert sich das Abonnement nicht automatisch und Ihr Zugang zum Dienst wird beendet.\n\nUm ohne Unterbrechung fortzufahren, erwerben Sie vor dem Enddatum in Ihrem Konto einen Tarif.",
         ],
         'renewal_failed' => [
             'label' => 'Verlängerung fehlgeschlagen',
@@ -246,6 +257,11 @@ return [
             'label' => 'Anfrage eingegangen',
             'subject' => 'Ihre Supportanfrage ist eingegangen (#{{ ticket.number }})',
             'body' => "Wir haben Ihre Supportanfrage „{{ ticket.subject }}“ erhalten. Ihre Ticketnummer lautet {{ ticket.number }}.\n\nUnser Team meldet sich in Kürze bei Ihnen. Sie können auf diese E-Mail antworten, um weitere Informationen zu Ihrer Anfrage nachzureichen.",
+        ],
+        'ticket_lookup' => [
+            'label' => 'Link zu Support-Anfragen',
+            'subject' => 'Ihr Link zu Ihren Support-Anfragen',
+            'body' => "Über den folgenden Link sehen Sie Ihre Support-Anfragen ein. Der Link ist nur begrenzt gültig und wurde ausschließlich an Ihre Adresse gesendet.\n\nFalls Sie diese Anfrage nicht gestellt haben, können Sie diese E-Mail ignorieren.",
         ],
         'ticket_created' => [
             'label' => 'Neues Support-Ticket',
@@ -338,8 +354,8 @@ return [
         'security_txt_expiring' => [
             'label' => 'security.txt läuft ab',
             'subject' => 'Die Datei security.txt läuft bald ab',
-            'body' => 'Die Datei security.txt läuft am {{ date:expires_at }} ab, also in {{ days_left }} Tagen. Erneuern Sie die Datei, damit Sicherheitsforscher weiterhin aktuelle Kontaktdaten finden.',
-            'short' => 'Die Datei security.txt läuft in {{ days_left }} Tagen ab ({{ date:expires_at }}).',
+            'body' => 'Die Datei security.txt läuft am {{ date:expires_at }} ab, also in {{ days:days_left }}. Erneuern Sie die Datei, damit Sicherheitsforscher weiterhin aktuelle Kontaktdaten finden.',
+            'short' => 'Die Datei security.txt läuft in {{ days:days_left }} ab ({{ date:expires_at }}).',
         ],
         'audit_regression' => [
             'label' => 'SEO-Audit verschlechtert',
@@ -431,13 +447,13 @@ return [
         'token_expiring' => [
             'label' => 'API-Token läuft ab',
             'subject' => 'Ihr API-Token läuft bald ab: {{ token.name }}',
-            'body' => 'Der API-Token „{{ token.name }}“ läuft am {{ date:token.expires_at }} ab, also in {{ days_left }} Tagen. Erstellen Sie einen neuen Token, damit Integrationen, die diesen verwenden, nicht unterbrochen werden.',
-            'short' => 'Der API-Token „{{ token.name }}“ läuft in {{ days_left }} Tagen ab.',
+            'body' => 'Der API-Token „{{ token.name }}“ läuft am {{ date:token.expires_at }} ab, also in {{ days:days_left }}. Erstellen Sie einen neuen Token, damit Integrationen, die diesen verwenden, nicht unterbrochen werden.',
+            'short' => 'Der API-Token „{{ token.name }}“ läuft in {{ days:days_left }} ab.',
         ],
         'token_abuse_suspected' => [
             'label' => 'Missbrauch eines API-Tokens',
             'subject' => 'Verdächtige Nutzung eines API-Tokens: {{ token.name }}',
-            'body' => 'Mit dem Token „{{ token.name }}“ wurden von {{ ip }} aus {{ attempts }} aufeinanderfolgende abgelehnte oder drosselnde Anfragen gestellt. Der Token könnte kompromittiert sein; widerrufen Sie ihn bei Bedarf.',
+            'body' => 'Mit dem Token „{{ token.name }}“ wurden von {{ ip }} aus {{ attempts }} aufeinanderfolgende abgelehnte oder gedrosselte Anfragen gestellt. Der Token könnte kompromittiert sein; widerrufen Sie ihn bei Bedarf.',
             'short' => 'Verdächtige Nutzung des Tokens „{{ token.name }}“: {{ attempts }} abgelehnte Anfragen von {{ ip }}.',
         ],
     ],

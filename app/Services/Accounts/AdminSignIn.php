@@ -81,7 +81,7 @@ final class AdminSignIn
             return null;
         }
 
-        $user = User::query()->find($pending['user']);
+        $user = User::query()->find((int) $pending['user']);
 
         if ($user === null || ! hash_equals($this->fingerprint($user), (string) $pending['password']) || ! $this->allowed($user, $request->ip())) {
             $this->forget($request);

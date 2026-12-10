@@ -3,12 +3,16 @@
 namespace App\Filament\Imports;
 
 use App\Enums\CustomerType;
+use App\Filament\Resources\Customers\Schemas\CustomerForm;
 use App\Models\Customer;
 use App\Support\Activity\TransferAudit;
+use App\Support\Countries;
+use Filament\Actions\Imports\Exceptions\RowImportFailedException;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
 use Filament\Actions\Imports\Models\Import;
 use Illuminate\Support\Number;
+use Illuminate\Validation\Rule;
 
 /** Müşterileri CSV'den içe aktarır; e-posta eşleşirse mevcut kaydı günceller. */
 class CustomerImporter extends Importer
@@ -34,11 +38,11 @@ class CustomerImporter extends Importer
                 ->rules(['nullable', 'email', 'max:255']),
             ImportColumn::make('phone')
                 ->label(__('customers.fields.phone'))
-                ->rules(['nullable', 'max:30']),
+                ->rules(['nullable', 'max:30', 'regex:'.CustomerForm::PHONE_PATTERN]),
             ImportColumn::make('country_code')
                 ->label(__('customers.fields.country'))
                 ->castStateUsing(fn (?string $state): ?string => filled($state) ? strtoupper(trim($state)) : null)
-                ->rules(['nullable', 'size:2']),
+                ->rules(['nullable', 'size:2', Rule::in(array_keys(Countries::options(config('locales.default'))))]),
             ImportColumn::make('city')
                 ->label(__('customers.fields.city'))
                 ->rules(['nullable', 'max:100']),
@@ -48,8 +52,13 @@ class CustomerImporter extends Importer
     public function resolveRecord(): Customer
     {
         $customer = filled($this->data['email'] ?? null)
-            ? Customer::firstOrNew(['email' => $this->data['email']])
+            ? Customer::withTrashed()->firstOrNew(['email' => $this->data['email']])
             : new Customer;
+
+        // Silinmiş müşteri sessizce yeniden yaratılmaz ya da canlandırılmaz; satır gerekçeyle reddedilir.
+        if ($customer->trashed()) {
+            throw new RowImportFailedException(__('transfers.import_trashed_customer'));
+        }
 
         $customer->locale ??= config('locales.default');
         $customer->type ??= CustomerType::Individual;
@@ -68,10 +77,10 @@ class CustomerImporter extends Importer
         // Filament bu yöntemi iş tamamlandığında bir kez çağırır; denetim kaydı için tek güvenilir kanca budur.
         TransferAudit::imported('customers', $import);
 
-        $body = __('transfers.import_done', ['count' => Number::format($import->successful_rows)]);
+        $body = trans_choice('transfers.import_done', $import->successful_rows, ['count' => Number::format($import->successful_rows)]);
 
         if ($failed = $import->getFailedRowsCount()) {
-            $body .= ' '.__('transfers.import_failed', ['count' => Number::format($failed)]);
+            $body .= ' '.trans_choice('transfers.import_failed', $failed, ['count' => Number::format($failed)]);
         }
 
         return $body;

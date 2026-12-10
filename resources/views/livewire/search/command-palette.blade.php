@@ -27,8 +27,9 @@
                 aria-expanded="true"
                 aria-controls="cmdk-listbox"
                 x-bind:aria-activedescendant="activeId"
+                aria-label="{{ __('search_panel.title') }}"
                 placeholder="{{ __('search_panel.placeholder') }}"
-                wire:model.live.debounce.150ms="query"
+                wire:model.live.debounce.{{ (int) config('panel.search.debounce_ms') }}ms="query"
             />
             <kbd class="cmdk-kbd" x-on:click="hide()">Esc</kbd>
         </div>
@@ -38,7 +39,7 @@
                 @php($section = $sections[$name])
 
                 @if ($section['error'])
-                    <p role="alert" class="cmdk-error">{{ __('search_panel.sections.'.$name) }}: {{ __('search_panel.notices.section_error') }}</p>
+                    <p role="alert" class="cmdk-error">{{ __('search_panel.notices.section_error_in', ['section' => __('search_panel.sections.'.$name), 'message' => __('search_panel.notices.section_error')]) }}</p>
                 @elseif ($section['items'] !== [])
                     <div role="group" aria-labelledby="cmdk-group-{{ $name }}" class="cmdk-group">
                         <p id="cmdk-group-{{ $name }}" class="cmdk-group-title">{{ __('search_panel.sections.'.$name) }}</p>
@@ -78,7 +79,7 @@
             @php($records = $sections['records'])
 
             @if ($records['error'])
-                <p role="alert" class="cmdk-error">{{ __('search_panel.sections.records') }}: {{ __('search_panel.notices.section_error') }}</p>
+                <p role="alert" class="cmdk-error">{{ __('search_panel.notices.section_error_in', ['section' => __('search_panel.sections.records'), 'message' => __('search_panel.notices.section_error')]) }}</p>
             @endif
 
             @if ($records['notice'])

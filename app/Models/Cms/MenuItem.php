@@ -10,17 +10,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use InvalidArgumentException;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
 /**
- * Menü öğesi; en çok iki seviye (üst öğe + alt öğe). Etiket boşsa hedef sayfanın başlığı kullanılır.
+ * Menü öğesi; en çok iki seviye (üst öğe + alt öğe). İsteğe bağlı tek görseli medya koleksiyonundadır. Etiket boşsa hedef sayfanın başlığı kullanılır.
  * `url` alanı `url` türünde adres, `route` türünde rota adı taşır.
  *
  * @property MenuItemType $type
  */
 #[Fillable(['menu_id', 'parent_id', 'sort_order', 'type', 'target_id', 'url', 'label', 'description', 'icon', 'is_cta', 'open_new_tab', 'is_active'])]
-class MenuItem extends Model
+class MenuItem extends Model implements HasMedia
 {
-    use BumpsSeoEpoch, HasCleanTranslations;
+    use BumpsSeoEpoch, HasCleanTranslations, InteractsWithMedia;
+
+    /** Öne çıkan kart görselinin medya koleksiyonu adı (geniş menüde görselli öğe kart olur). */
+    public const MEDIA_COLLECTION = 'cms-menu-items';
 
     protected $table = 'cms_menu_items';
 
@@ -40,7 +45,17 @@ class MenuItem extends Model
     protected static function booted(): void
     {
         static::saving(function (MenuItem $item): void {
-            if ($item->parent_id !== null && self::query()->whereKey($item->parent_id)->whereNotNull('parent_id')->exists()) {
+            if ($item->parent_id === null) {
+                return;
+            }
+
+            // En çok iki seviye: öğe kendi altına bağlanamaz, alt öğesi olan öğe başka öğenin altına taşınamaz ve
+            // kendisi alt öğe olan bir öğenin altına eklenemez.
+            $selfParent = $item->exists && (int) $item->parent_id === $item->getKey();
+            $parentIsChild = self::query()->whereKey($item->parent_id)->whereNotNull('parent_id')->exists();
+            $hasChildren = $item->exists && self::query()->where('parent_id', $item->getKey())->exists();
+
+            if ($selfParent || $parentIsChild || $hasChildren) {
                 throw new InvalidArgumentException(__('cms.errors.menu_depth'));
             }
         });

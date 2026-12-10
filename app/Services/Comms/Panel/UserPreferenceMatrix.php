@@ -151,7 +151,7 @@ class UserPreferenceMatrix
 
     /**
      * Olay yönetici kitlesine açık mı ve kullanıcının rolü/izni onu alabiliyor mu?
-     * Kural `PreferenceEvaluator`'ın yönetici uygunluk denetimiyle aynıdır (rol sınırı + izin); sorgusuz olduğundan
+     * Uygunluk kuralı `EventSpec::staffEligible()` ile tek kaynaktır (rol sınırı + izin); sorgusuz olduğundan
      * yaklaşık 70 olayın listesi tek sayfada ucuz kalır.
      */
     private function isEligible(NotificationEvent $event, User $user): bool
@@ -162,11 +162,7 @@ class UserPreferenceMatrix
             return false;
         }
 
-        if ($spec->roles !== [] && ! in_array($user->role, $spec->roles, true)) {
-            return false;
-        }
-
-        return $spec->permission === null || $user->hasPermission($spec->permission);
+        return $spec->staffEligible($user);
     }
 
     /** @return array<string, NotificationRule> "olay|kanal" => kural (kullanıcının rolü için) */

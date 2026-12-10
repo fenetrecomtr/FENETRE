@@ -62,7 +62,8 @@ class AssignmentEngine
             ->where('is_available', true)
             ->with('user')
             ->get()
-            ->filter(fn (SupportQueueMember $member): bool => $member->user->is_active
+            ->filter(fn (SupportQueueMember $member): bool => $member->user !== null
+                && $member->user->is_active
                 && ! $member->user->trashed()
                 && $member->user->hasPermission(Permission::TicketsUpdate));
 

@@ -16,7 +16,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Destek raporlarının tek okuma servisi. Hacim, SLA ve memnuniyet günlük özet tablosundan okunur; özeti henüz
- * yazılmamış günler (ve bugün) aynı tanımla anlık hesaplanır, böylece zamanlayıcı geride kalsa da sayılar doğru olur.
+ * yazılmamış geçmiş günler ilk okumada hesaplanıp tabloya yazılır, bugün ise her seferinde aynı tanımla anlık
+ * hesaplanır; böylece zamanlayıcı geride kalsa da sayılar doğru olur ve aynı gün tekrar tekrar hesaplanmaz.
  * Süre yüzdelikleri ve kırılımlar doğrudan talep satırlarından hesaplanır (spam ve silinmiş talepler hariç).
  *
  * Yüzde değerleri tam sayı bölmesidir (`met * 100 / total`); para içermediği için ondalık kayması yoktur.
@@ -80,11 +81,11 @@ class SupportReportService
      */
     public function volumeSeries(ReportFilter $filter): array
     {
-        return $this->dailySeries($filter)->map(fn (array $day, string $date): array => [
+        return array_values($this->dailySeries($filter)->map(fn (array $day, string $date): array => [
             'date' => $date,
             'created' => (int) $day['created'],
             'resolved' => (int) $day['resolved'],
-        ])->values()->all();
+        ])->all());
     }
 
     /**
@@ -119,9 +120,9 @@ class SupportReportService
 
         return match ($dimension) {
             'queue' => $this->labelled($base->selectRaw('queue_id as ref, COUNT(*) as total')->groupBy('queue_id')->pluck('total', 'ref'), fn (Collection $ids): array => SupportQueue::query()->withTrashed()->whereIn('id', $ids)->get()->mapWithKeys(fn (SupportQueue $queue): array => [$queue->getKey() => (string) $queue->name])->all()),
-            'category' => $this->labelled($base->selectRaw('COALESCE(category_id, 0) as ref, COUNT(*) as total')->groupBy('category_id')->pluck('total', 'ref'), fn (Collection $ids): array => [0 => __('support_portal.reports.charts.uncategorized')] + SupportCategory::query()->whereIn('id', $ids)->get()->mapWithKeys(fn (SupportCategory $category): array => [$category->getKey() => (string) $category->name])->all()),
+            'category' => $this->labelled($base->selectRaw('COALESCE(category_id, 0) as ref, COUNT(*) as total')->groupBy('category_id')->pluck('total', 'ref'), fn (Collection $ids): array => [0 => __('support_portal.reports.charts.uncategorized')] + SupportCategory::query()->withTrashed()->whereIn('id', $ids)->get()->mapWithKeys(fn (SupportCategory $category): array => [$category->getKey() => (string) $category->name])->all()),
             'channel' => $this->labelled($base->selectRaw('channel as ref, COUNT(*) as total')->groupBy('channel')->pluck('total', 'ref'), fn (Collection $ids): array => $ids->mapWithKeys(fn ($channel): array => [$channel => TicketChannel::from($channel)->getLabel()])->all()),
-            'tag' => $this->labelled($base->join('support_ticket_tag', 'support_ticket_tag.ticket_id', '=', 'support_tickets.id')->selectRaw('support_ticket_tag.tag_id as ref, COUNT(*) as total')->groupBy('support_ticket_tag.tag_id')->pluck('total', 'ref'), fn (Collection $ids): array => SupportTag::query()->whereIn('id', $ids)->pluck('name', 'id')->map(fn ($name): string => (string) $name)->all()),
+            'tag' => $this->labelled($base->join('support_ticket_tag', 'support_ticket_tag.ticket_id', '=', 'support_tickets.id')->select('support_ticket_tag.tag_id as ref')->selectRaw('COUNT(*) as total')->groupBy('support_ticket_tag.tag_id')->pluck('total', 'ref'), fn (Collection $ids): array => SupportTag::query()->whereIn('id', $ids)->pluck('name', 'id')->map(fn ($name): string => (string) $name)->all()),
         };
     }
 
@@ -152,7 +153,7 @@ class SupportReportService
         $agentIds = $resolved->keys()->merge($load->keys())->unique();
         $names = User::query()->whereIn('id', $agentIds)->pluck('name', 'id');
 
-        return $agentIds->map(function (int $id) use ($resolved, $csat, $load, $names): array {
+        return array_values($agentIds->map(function (int $id) use ($resolved, $csat, $load, $names): array {
             $row = $resolved->get($id);
             $count = (int) ($row->resolved ?? 0);
 
@@ -164,7 +165,7 @@ class SupportReportService
                 'csat_average' => isset($csat[$id]) ? round((float) $csat[$id], 2) : null,
                 'open_load' => (int) ($load[$id] ?? 0),
             ];
-        })->sortByDesc('resolved')->values()->all();
+        })->sortByDesc('resolved')->all());
     }
 
     /**
@@ -178,34 +179,56 @@ class SupportReportService
         return $this->series[$filter->from->toDateString().'|'.$filter->until->toDateString().'|'.($filter->queueId ?? 0)] ??= $this->buildDailySeries($filter);
     }
 
-    /** @return Collection<string, array<string, mixed>> */
+    /**
+     * Özeti saklanmamış GEÇMİŞ günler (toplayıcı devreye girmeden önceki günler, kapalı kalan zamanlayıcı) bir kez
+     * hesaplanıp `daily_stats`'e yazılır; sonraki her rapor/widget yalnız tablodan okur. Anlık hesap yalnız bugün içindir
+     * (bugün zamanlayıcıda da sürekli güncellenir).
+     *
+     * @return Collection<string, array<string, mixed>>
+     */
     private function buildDailySeries(ReportFilter $filter): Collection
     {
+        $from = $filter->from->toDateString();
+        $until = $filter->until->toDateString();
+        $today = now()->toDateString();
+
+        $storedDates = $this->storedDates($from, $until);
+
+        foreach ($filter->days() as $day) {
+            if ($day->toDateString() < $today && ! $storedDates->has($day->toDateString())) {
+                $this->aggregator->aggregate($day, $day);
+            }
+        }
+
         $stored = DailyStat::query()
-            ->whereBetween('date', [$filter->from->toDateString(), $filter->until->toDateString()])
+            ->whereBetween('date', [$from, $until])
             ->when($filter->queueId === null, fn ($query) => $query->whereNull('queue_id'), fn ($query) => $query->where('queue_id', $filter->queueId))
             ->get()
             ->mapWithKeys(fn (DailyStat $row): array => [Carbon::parse($row->date)->toDateString() => $row->attributesToArray()]);
 
-        $storedDates = DailyStat::query()
-            ->whereBetween('date', [$filter->from->toDateString(), $filter->until->toDateString()])
+        $key = $filter->queueId ?? DailyStatsAggregator::ALL;
+
+        return collect($filter->days())->mapWithKeys(function (CarbonImmutable $day) use ($stored, $today, $key): array {
+            $date = $day->toDateString();
+
+            // Geçmiş gün artık tablodadır (kuyruk satırı yoksa o kuyruk o gün etkinliksizdir); bugün anlık hesaplanır.
+            return [$date => $date < $today ? ($stored[$date] ?? $this->empty()) : ($this->aggregator->compute($day)[$key] ?? $this->empty())];
+        });
+    }
+
+    /**
+     * Özet satırı (tüm kuyruklar) bulunan günler.
+     *
+     * @return Collection<string, int>
+     */
+    private function storedDates(string $from, string $until): Collection
+    {
+        return DailyStat::query()
+            ->whereBetween('date', [$from, $until])
             ->whereNull('queue_id')
             ->pluck('date')
             ->map(fn ($date): string => CarbonImmutable::parse($date)->toDateString())
             ->flip();
-
-        $today = now()->toDateString();
-        $key = $filter->queueId ?? DailyStatsAggregator::ALL;
-
-        return collect($filter->days())->mapWithKeys(function (CarbonImmutable $day) use ($stored, $storedDates, $today, $key): array {
-            $date = $day->toDateString();
-
-            if ($date < $today && $storedDates->has($date)) {
-                return [$date => $stored[$date] ?? $this->empty()];
-            }
-
-            return [$date => $this->aggregator->compute($day)[$key] ?? $this->empty()];
-        });
     }
 
     /** @return array<string, mixed> */
@@ -221,14 +244,14 @@ class SupportReportService
      */
     private function durations(ReportFilter $filter, string $from, string $to, string $window = 'created_at'): array
     {
-        return Ticket::query()->notSpam()->whereNotNull($to)
+        return array_values(Ticket::query()->notSpam()->whereNotNull($to)
             ->whereBetween($window, [$filter->from, $filter->until])
             ->when($filter->queueId !== null, fn ($query) => $query->where('queue_id', $filter->queueId))
-            ->selectRaw("GREATEST(TIMESTAMPDIFF(SECOND, {$from}, {$to}), 0) as seconds")
             ->limit(self::PERCENTILE_SAMPLE)
-            ->pluck('seconds')
-            ->map(fn ($seconds): int => (int) $seconds)
-            ->all();
+            ->get([$from, $to])
+            // Süre negatif olamaz (saat kayması): sıfıra kırpılır.
+            ->map(fn (Ticket $ticket): int => max(0, $ticket->getAttribute($to)->getTimestamp() - $ticket->getAttribute($from)->getTimestamp()))
+            ->all());
     }
 
     private function openNow(ReportFilter $filter): int
@@ -254,7 +277,7 @@ class SupportReportService
     {
         $names = $labels($counts->keys());
 
-        return $counts->map(fn ($total, $ref): array => ['label' => (string) ($names[$ref] ?? '#'.$ref), 'count' => (int) $total])
-            ->sortByDesc('count')->values()->all();
+        return array_values($counts->map(fn ($total, $ref): array => ['label' => (string) ($names[$ref] ?? '#'.$ref), 'count' => (int) $total])
+            ->sortByDesc('count')->all());
     }
 }

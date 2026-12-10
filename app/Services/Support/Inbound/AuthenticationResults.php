@@ -7,7 +7,7 @@ namespace App\Services\Support\Inbound;
  *
  * Yalnız ilk başlık (kendi sunucumuzun eklediği) okunur. Başlıktaki `authserv-id` yapılandırmadaki güvenilir listede
  * değilse (liste doluysa) başlık yok sayılır; sahte bir sunucunun yazdığı "pass" kimlik kanıtı olmaz.
- * "Hizalı geçiş": DMARC geçti, ya da SPF/DKIM geçti VE doğruladığı alan adı `From` alan adıyla aynı kuruma ait.
+ * "Hizalı geçiş": DMARC geçti (ve `header.from` verildiyse `From` alan adıyla aynı kuruma ait), ya da SPF/DKIM geçti VE doğruladığı alan adı `From` alan adıyla aynı kuruma ait.
  * Hizalanmamış bir `spf=pass` (saldırganın kendi alan adı) kimlik sayılmaz.
  */
 final readonly class AuthenticationResults
@@ -15,6 +15,7 @@ final readonly class AuthenticationResults
     /**
      * @param  list<string>  $spfPassDomains  SPF'nin geçtiği `smtp.mailfrom` alan adları
      * @param  list<string>  $dkimPassDomains  DKIM'in geçtiği `header.d` alan adları
+     * @param  list<string>  $dmarcPassDomains  DMARC'ın geçtiği `header.from` alan adları (başlık alan adı vermediyse boş)
      */
     private function __construct(
         public bool $present,
@@ -24,20 +25,21 @@ final readonly class AuthenticationResults
         public bool $dkimFail,
         public array $spfPassDomains,
         public array $dkimPassDomains,
+        public array $dmarcPassDomains = [],
     ) {}
 
     /** @param  list<string>  $trustedServerIds  Boşsa her `authserv-id` kabul edilir. */
     public static function parse(?string $header, array $trustedServerIds = []): self
     {
         $segments = array_map('trim', explode(';', strtolower((string) $header)));
-        $serverId = (string) preg_split('/\s+/', array_shift($segments))[0];
+        $serverId = (preg_split('/\s+/', array_shift($segments)) ?: [''])[0];
 
         if ($header === null || trim($header) === '' || ($trustedServerIds !== [] && ! in_array($serverId, array_map('strtolower', $trustedServerIds), true))) {
             return new self(false, false, false, false, false, [], []);
         }
 
         $dmarcPass = $dmarcFail = $spfFail = $dkimFail = false;
-        $spfDomains = $dkimDomains = [];
+        $spfDomains = $dkimDomains = $dmarcDomains = [];
 
         foreach ($segments as $segment) {
             if (preg_match('/^(spf|dkim|dmarc)\s*=\s*([a-z]+)/', $segment, $method) !== 1) {
@@ -50,6 +52,7 @@ final readonly class AuthenticationResults
             if ($method[1] === 'dmarc') {
                 $dmarcPass = $dmarcPass || $passed;
                 $dmarcFail = $dmarcFail || $failed;
+                $dmarcDomains[] = $passed ? self::domain($segment, 'header\.from') : null;
             } elseif ($method[1] === 'spf') {
                 $spfFail = $spfFail || $failed;
                 $spfDomains[] = $passed ? self::domain($segment, 'smtp\.mailfrom') : null;
@@ -59,7 +62,7 @@ final readonly class AuthenticationResults
             }
         }
 
-        return new self(true, $dmarcPass, $dmarcFail, $spfFail, $dkimFail, array_values(array_filter($spfDomains)), array_values(array_filter($dkimDomains)));
+        return new self(true, $dmarcPass, $dmarcFail, $spfFail, $dkimFail, array_values(array_filter($spfDomains)), array_values(array_filter($dkimDomains)), array_values(array_filter($dmarcDomains)));
     }
 
     /** Gönderici sahte: DMARC başarısız ya da SPF/DKIM'den biri başarısız olup hiçbiri geçmedi. */
@@ -79,13 +82,20 @@ final readonly class AuthenticationResults
             return false;
         }
 
-        if ($this->dmarcPass) {
+        $fromDomain = strtolower((string) substr((string) strrchr($fromEmail, '@'), 1));
+
+        // DMARC, `header.from` alan adını doğrular: başka bir alan adı için verilen geçiş bu `From` adresini kanıtlamaz.
+        if ($this->dmarcPass && ($this->dmarcPassDomains === [] || $this->anyAligned($this->dmarcPassDomains, $fromDomain))) {
             return true;
         }
 
-        $fromDomain = strtolower((string) substr((string) strrchr($fromEmail, '@'), 1));
+        return $this->anyAligned([...$this->spfPassDomains, ...$this->dkimPassDomains], $fromDomain);
+    }
 
-        foreach ([...$this->spfPassDomains, ...$this->dkimPassDomains] as $domain) {
+    /** @param  list<string>  $domains */
+    private function anyAligned(array $domains, string $fromDomain): bool
+    {
+        foreach ($domains as $domain) {
             if ($fromDomain !== '' && self::sameOrganisation($domain, $fromDomain)) {
                 return true;
             }

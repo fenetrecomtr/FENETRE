@@ -107,7 +107,7 @@ final class LicenseSignals
     {
         $this->sender->send(NotificationEvent::LicenseCheckFailureSpike, [
             'dedupe' => 'check-failure-spike-'.$dedupe,
-            'data' => ['failure_rate' => $failurePercent.'%', 'window_minutes' => (string) $windowMinutes],
+            'data' => ['failure_rate' => (string) $failurePercent, 'window_minutes' => (string) $windowMinutes],
         ]);
     }
 

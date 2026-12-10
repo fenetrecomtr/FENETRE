@@ -201,3 +201,5 @@ function localizeKeyCaps() {
 
 document.addEventListener('keydown', handleKeydown);
 document.addEventListener('DOMContentLoaded', localizeKeyCaps);
+// `wire:navigate` gezintisi gövdeyi yeniden çizer: tuş başlıkları her gezintide platforma göre yeniden yazılır.
+document.addEventListener('livewire:navigated', localizeKeyCaps);

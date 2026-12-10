@@ -10,6 +10,7 @@ use App\Site\Rendering\SitePage;
 use App\Site\Rendering\SiteRenderer;
 use App\Support\DesignSystem\ErrorSummary;
 use App\Support\Seo\Data\PageSeoInput;
+use App\Support\Seo\SiteIdentity;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -26,6 +27,7 @@ final class PortalPageRenderer
     public function __construct(
         private readonly SiteRenderer $renderer,
         private readonly Breadcrumbs $breadcrumbs,
+        private readonly SiteIdentity $identity,
     ) {}
 
     public function render(Request $request, PortalPage $page): Response
@@ -47,8 +49,8 @@ final class PortalPageRenderer
                 locale: $locale,
                 title: $page->title,
                 description: $page->description,
-                // Kanonik adres sorgusuzdur: jeton (`?token=`) ve dil parametresi adrese girmez.
-                canonicalUrl: $page->canonicalUrl ?? $request->url(),
+                // Kanonik adres sorgusuzdur (jeton ve dil parametresi girmez) ve istek host'undan değil yapılandırılmış site adresinden üretilir.
+                canonicalUrl: $page->canonicalUrl ?? $this->identity->url('/'.$path),
                 noindex: true,
                 nofollow: true,
             ),

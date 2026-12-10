@@ -6,6 +6,8 @@ use App\Models\Billing\Payment;
 use App\Models\Billing\Refund;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionItem;
+use App\Models\Cms\Page;
+use App\Models\Cms\PageTranslation;
 use App\Models\Customer;
 use App\Models\CustomerContact;
 use App\Models\Installation;
@@ -22,7 +24,6 @@ use App\Models\Support\Ticket;
 use App\Models\User;
 use App\Support\Dashboard\DashboardDomain;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Spatie\Activitylog\Models\Activity;
 
@@ -32,9 +33,6 @@ use Spatie\Activitylog\Models\Activity;
  */
 final class DashboardInvalidation
 {
-    /** Yüksek hacimli etkinlik günlüğü için aynı alana art arda artışları birleştirme penceresi (saniye). */
-    private const ACTIVITY_COALESCE_SECONDS = 2;
-
     /** Model olayları: oluşturma, güncelleme, silme, geri yükleme. */
     private const EVENTS = ['created', 'updated', 'deleted', 'restored'];
 
@@ -49,6 +47,8 @@ final class DashboardInvalidation
     {
         return [
             Customer::class => ['domains' => [DashboardDomain::Customers]],
+            Page::class => ['domains' => [DashboardDomain::Content]],
+            PageTranslation::class => ['domains' => [DashboardDomain::Content]],
             CustomerContact::class => ['domains' => [DashboardDomain::Customers]],
             Installation::class => ['domains' => [DashboardDomain::Customers]],
             License::class => ['domains' => [DashboardDomain::Licenses, DashboardDomain::Renewals], 'ignore' => ['last_check_at', 'last_check_verdict', 'reported_version', 'updated_at']],
@@ -86,10 +86,10 @@ final class DashboardInvalidation
             }
         }
 
+        // Etkinlik kaydı sık yazılır: çağ her kayıtta artar (ucuz), canlı sinyali ise `DashboardEpoch` pencere ve
+        // izleyen yayınla birleştirir; böylece pencere içindeki son etkinlik asla yutulmaz.
         Event::listen('eloquent.created: '.Activity::class, function (): void {
-            if (Cache::add('dashboard:coalesce:activity', 1, self::ACTIVITY_COALESCE_SECONDS)) {
-                DashboardEpoch::bump(DashboardDomain::Activity);
-            }
+            DashboardEpoch::bump(DashboardDomain::Activity);
         });
     }
 

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
  * Güncelleme paketi sürümleri (`releases.*`). Yayımlanmış sürüm değişmez; yalnızca taslak/başarısız sürüm
  * düzenlenir ve silinir. Yayımlama ve geri çekme kritik izinlerdir.
  */
-class LicenseReleasePolicy extends PermissionPolicy
+class LicenseReleasePolicy extends PermissionPolicy implements GuardsRecordState
 {
     protected array $actions = [
         'publish' => 'publish',
@@ -57,6 +57,7 @@ class LicenseReleasePolicy extends PermissionPolicy
     public function publish(User $user, LicenseRelease $release): bool
     {
         return $release->status === ReleaseStatus::Draft
+            && ! $release->trashed()
             && $this->allows($user, 'publish')
             && ! app(ReleaseApproval::class)->forbidsSelfApproval($user, $release);
     }
@@ -66,9 +67,11 @@ class LicenseReleasePolicy extends PermissionPolicy
         return $release->status === ReleaseStatus::Published && $this->allows($user, 'withdraw');
     }
 
+    /** Yalnız atılmamış taslak ya da başarısız sürüm değiştirilebilir; atılan kayıt salt görüntülenir. */
     private function isEditable(Model $record): bool
     {
         return $record instanceof LicenseRelease
+            && ! $record->trashed()
             && in_array($record->status, [ReleaseStatus::Draft, ReleaseStatus::Failed], true);
     }
 }

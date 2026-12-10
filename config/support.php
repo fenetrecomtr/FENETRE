@@ -20,9 +20,16 @@ return [
         'tolerance_seconds' => (int) env('SUPPORT_WEBHOOK_TOLERANCE', 300),
     ],
 
+    /*
+     * Günlük özetlerin SLA uyumu, vadesi sonradan dolan talepleri de saymak için bu kadar gün geriye yeniden hesaplanır
+     * (`support:aggregate-stats --settle`, günlük). En uzun çözüm hedefinin takvim günü karşılığından büyük olmalıdır.
+     */
+    'reports' => [
+        'settle_days' => 21,
+    ],
+
     /* Oran sınırları (istek/dakika). */
     'rate_limits' => [
-        'public_form_per_minute' => 5,
         'portal_per_minute' => 30,
         'inbound_webhook_per_minute' => 120,
     ],
@@ -48,9 +55,8 @@ return [
         'max_body_length' => 100000,
     ],
 
-    /* Kuyruk dışı varsayılan SLA uyarı yüzdesi (politikada belirtilmemişse). */
+    /* SLA hesap sınırları; uyarı yüzdesi politika kaydında tutulur (`SupportSlaPolicy`). */
     'sla' => [
-        'default_warning_percent' => 80,
         /* Bir aramada en çok bakılacak gün sayısı; hiç açık gün yoksa hesap takvim dakikasına düşer. */
         'max_lookahead_days' => 400,
     ],
@@ -83,9 +89,6 @@ return [
     ],
 
     'erp' => [
-        /* ERP içinden gelen talepler yalnızca etkin aktivasyonu olan lisansa bağlanır. */
-        'require_active_activation' => true,
-
         /* Üretimde istekler yalnız HTTPS ile kabul edilir (yerelde http://localhost çalışır). */
         'require_https' => (bool) env('SUPPORT_ERP_REQUIRE_HTTPS', env('APP_ENV') === 'production'),
 
@@ -158,6 +161,8 @@ return [
         /* Kutu başına bir yoklamada okunacak en çok ileti; ardışık hata eşiğinde kutu pasifleşir. */
         'poll' => [
             'batch_size' => 50,
+            /* Bir yoklamada indirilen ham iletilerin toplam bayt bütçesi; dolunca parti biter, kalanlar sonraki yoklamaya kalır. */
+            'batch_max_bytes' => 104857600,
             'max_failures' => 5,
             'lock_seconds' => 120,
             'connect_timeout' => 15,

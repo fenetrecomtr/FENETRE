@@ -26,6 +26,12 @@ final class LangQualityAudit
     /** Çevirilerin İngilizce kalıp kalmadığını anlamak için karşılaştırılan referans dil. */
     private const ENGLISH = 'en';
 
+    /**
+     * Tohum metin grupları: içerik parmak izi (`SeedFingerprint`) ile mühürlüdür; boşluk karakterini değiştirmek `site:seed-refresh`
+     * eşleşmesini bozar. Bu gruplarda U+00A0/U+202F karışık kullanımı kabul edilir (ayrım yalnız diğer gruplarda zorunludur).
+     */
+    private const SEALED_GROUPS = ['cms_seed', 'cms_seed_blog', 'cms_seed_catalog', 'cms_seed_modules', 'cms_seed_system', 'site_defaults'];
+
     /** Dil içinde asla görünmemesi gereken İngilizce işlev sözcükleri (diğer dillerde anlamı olmayanlar). */
     private const ENGLISH_STOPWORDS = '/\b(the|and|your|with|this|that|have|been|will|are|please|click|from|you|could|should|would)\b/iu';
 
@@ -77,6 +83,7 @@ final class LangQualityAudit
         'site_ui.forms.fields.message' => 'Doğrulama iletilerinde :attribute olarak cümle içinde kullanılır',
         'billing_panel.subscriptions.actions.now' => 'Parantez içi açıklamalı seçenek',
         'ops_guide.env.iyzico.title' => 'Sağlayıcının marka yazımı küçük harfledir',
+        'support_panel.actions.anonymize_all' => 'Onay kutusu etiketi; cümledir',
     ];
 
     /** Cümle imi veya yer tutucu ile başlayan/biten değerler başlık değil iletidir. */
@@ -173,7 +180,7 @@ final class LangQualityAudit
             $issues[] = $this->issue(self::TERMINOLOGY, $locale, $group, $key, self::TERMINOLOGY_RULES[$locale]['detail']);
         }
 
-        foreach ($this->typographyProblems($locale, $masked) as $problem) {
+        foreach ($this->typographyProblems($locale, $group, $masked) as $problem) {
             $issues[] = $this->issue(self::TYPOGRAPHY, $locale, $group, $key, $problem);
         }
 
@@ -187,7 +194,7 @@ final class LangQualityAudit
     }
 
     /** @return list<string> */
-    private function typographyProblems(string $locale, string $masked): array
+    private function typographyProblems(string $locale, string $group, string $masked): array
     {
         $problems = [];
 
@@ -198,14 +205,21 @@ final class LangQualityAudit
         // HTML/kod içeren değerlerde düz tırnak öznitelik sınırlayıcısı olabilir.
         $isMarkup = (bool) preg_match('/[<`\\\\]/', $masked);
 
-        if (! $isMarkup && str_contains($masked, '"')) {
+        // Düzyazı içinde geçen kod öznitelik değerleri (alt="", live="off") düz ASCII tırnakla yazılır; tipografik tırnak koda aykırıdır.
+        $withoutAttributes = (string) preg_replace('/[\w-]+="[^"]*"/u', '', $masked);
+
+        if (! $isMarkup && str_contains($withoutAttributes, '"')) {
             $problems[] = 'Düz çift tırnak yerine dile uygun tırnak (“ ”, „ “, « ») kullanılmalı';
         }
 
-        // Fransızca: ; ? ! öncesinde ince, : öncesinde ve « » içinde bölünemeyen boşluk gerekir.
+        // Fransızca: ; ? ! öncesinde ince (U+202F), : öncesinde ve « » içinde tam bölünemeyen boşluk (U+00A0) gerekir.
         if ($locale === 'fr' && ! str_contains($masked, ' @ ')) {
             if (preg_match('/ [:;?!](?=\s|$|»|\x{00A0})/u', $masked)) {
                 $problems[] = 'Fransızca: ; : ? ! öncesinde bölünemeyen boşluk (U+00A0/U+202F) kullanılmalı';
+            }
+
+            if (! in_array($group, self::SEALED_GROUPS, true) && preg_match('/\x{00A0}[;?!]|\x{202F}:/u', $masked)) {
+                $problems[] = 'Fransızca: ; ? ! öncesinde ince (U+202F), : öncesinde tam bölünemeyen boşluk (U+00A0) kullanılmalı';
             }
 
             if (preg_match('/«(?!\x{00A0})|(?<!\x{00A0})»/u', $masked)) {
@@ -228,13 +242,13 @@ final class LangQualityAudit
             || isset(self::TITLE_CASE_EXEMPT_KEYS[$fullKey])
             || array_intersect(explode('.', $key), self::TITLE_CASE_EXEMPT_SEGMENTS) !== []
             || preg_match(self::SENTENCE_LIKE, $masked)
-            || str_word_count($masked) > 7) {
+            || count(preg_split('/\s+/u', trim($masked), -1, PREG_SPLIT_NO_EMPTY) ?: []) > 7) {
             return null;
         }
 
         $offending = [];
 
-        foreach (preg_split('/[\s\/]+/u', preg_replace('/\([^)]*\)/u', '', $masked), -1, PREG_SPLIT_NO_EMPTY) as $position => $word) {
+        foreach (preg_split('/[\s\/]+/u', (string) preg_replace('/\([^)]*\)/u', '', $masked), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $position => $word) {
             $isSmall = $position > 0 && in_array(mb_strtolower($word), self::TITLE_CASE_SMALL_WORDS, true);
 
             if (preg_match('/^\p{Ll}/u', $word) && ! $isSmall && ! str_contains($word, '.')) {

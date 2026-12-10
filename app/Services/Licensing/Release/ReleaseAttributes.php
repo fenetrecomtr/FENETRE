@@ -6,7 +6,7 @@ use App\Models\LicenseRelease;
 
 /**
  * Yayın hattının `license_releases` üzerine eklediği sütunların (kanal, değişiklik günlüğü, paket imzası)
- * tipli okuma/yazma noktası. Model sınıfı bu sütunları henüz bildirmediği için dönüşümler burada yapılır.
+ * tipli okuma/yazma noktası (kanal geçersizse kararlı, günlük yalnız metin değerli). JSON dönüşümü model cast'indedir.
  */
 final class ReleaseAttributes
 {
@@ -18,10 +18,9 @@ final class ReleaseAttributes
     /** @return array<string, string> Dil kodu => metin. */
     public static function changelog(LicenseRelease $release): array
     {
-        $raw = $release->getAttribute('changelog');
-        $decoded = is_array($raw) ? $raw : json_decode((string) $raw, true);
+        $entries = $release->getAttribute('changelog');
 
-        return is_array($decoded) ? array_filter($decoded, 'is_string') : [];
+        return is_array($entries) ? array_filter($entries, 'is_string') : [];
     }
 
     /** İstenen dildeki günlük; yoksa kaynak dil, o da yoksa herhangi biri; hiç yoksa null. */
@@ -54,7 +53,7 @@ final class ReleaseAttributes
     {
         return [
             'channel' => $channel->value,
-            'changelog' => $changelog === [] ? null : json_encode($changelog, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            'changelog' => $changelog === [] ? null : $changelog,
         ];
     }
 }

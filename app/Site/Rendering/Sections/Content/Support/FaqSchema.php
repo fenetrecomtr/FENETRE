@@ -72,7 +72,15 @@ final class FaqSchema
         $questions = [];
 
         foreach ($faq as $node) {
-            foreach ((array) ($node['mainEntity'] ?? []) as $question) {
+            // schema.org tek soruyu liste olmadan, doğrudan nesne olarak da kabul eder.
+            $entities = (array) ($node['mainEntity'] ?? []);
+            $entities = array_is_list($entities) ? $entities : [$entities];
+
+            foreach ($entities as $question) {
+                if (! is_array($question)) {
+                    continue;
+                }
+
                 $name = mb_strtolower(trim((string) ($question['name'] ?? '')));
 
                 if ($name !== '' && ! isset($questions[$name])) {

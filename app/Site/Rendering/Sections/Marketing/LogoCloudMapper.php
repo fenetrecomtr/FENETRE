@@ -8,7 +8,7 @@ use App\Site\Rendering\SiteContext;
 use App\Site\Rendering\SiteLinks;
 
 /**
- * `logo_cloud` bloğu -> `logo-wall-marquee`. Logo yüksekliği tasarım sisteminde sabittir; genişlik, kütüphanedeki
+ * `logo_cloud` bloğu -> `logo-wall-marquee` (kayan şerit ya da `layout = grid` ile çizgili hücre ızgarası). Logo yüksekliği tasarım sisteminde sabittir; genişlik, kütüphanedeki
  * boyut oranından hesaplanıp `width` olarak yazılır (yerleşim kayması olmaz). Görseli çözülemeyen logo, adıyla
  * yazı işareti olarak çizilir. On ve üzeri logoda şerit iki satıra bölünür.
  */
@@ -63,6 +63,7 @@ final class LogoCloudMapper extends MarketingMapper
             'heading' => $this->text($data, 'title') ?: $this->line('logos_heading', $context),
             'items' => $items,
             'rows' => count($items) >= self::TWO_ROWS_FROM ? 2 : 1,
+            'grid' => $this->text($data, 'layout') === 'grid',
         ];
     }
 

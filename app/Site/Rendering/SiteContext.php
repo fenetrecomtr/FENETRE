@@ -35,11 +35,11 @@ final readonly class SiteContext
         return is_string($page) && preg_match('/^[1-9][0-9]{0,8}$/D', $page) === 1 ? (int) $page : 1;
     }
 
-    /** `?page` sayı olarak verilmiş ama hiçbir listede bulunamayacak mı (sıfır, negatif, aşırı büyük)? */
+    /** `?page` sayı olarak verilmiş ama hiçbir listede bulunamayacak mı (sıfır, negatif, aşırı büyük, baştaki sıfırlı `02`)? */
     public function pageIsOutOfRange(): bool
     {
         $page = $this->query['page'] ?? null;
 
-        return is_string($page) && preg_match('/^-?[0-9]+$/D', $page) === 1 && preg_match('/^0*[1-9][0-9]{0,8}$/D', $page) !== 1;
+        return is_string($page) && preg_match('/^-?[0-9]+$/D', $page) === 1 && preg_match('/^[1-9][0-9]{0,8}$/D', $page) !== 1;
     }
 }

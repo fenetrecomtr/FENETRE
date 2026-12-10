@@ -2,6 +2,7 @@
 
 namespace App\Services\Licensing;
 
+use App\Services\Licensing\Release\ReleaseVersion;
 use Illuminate\Http\Request;
 
 /** Bir lisans API çağrısının servislere taşınan bağlamı (istek kimliği, istemci IP'si, isteğe bağlı alanlar). */
@@ -28,7 +29,7 @@ final readonly class RequestContext
             ip: $request->ip() ?? '0.0.0.0',
             userAgent: LogText::clean($request->userAgent(), 255),
             nonce: is_string($nonce) && $nonce !== '' ? $nonce : null,
-            clientVersion: is_string($version) && preg_match('/^\d+\.\d+\.\d+$/D', $version) === 1 ? $version : null,
+            clientVersion: is_string($version) && ReleaseVersion::isValid($version) ? $version : null,
         );
     }
 }

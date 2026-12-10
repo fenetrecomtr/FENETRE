@@ -162,11 +162,7 @@ return [
     | Özel doğrulama iletileri: "öznitelik.kural" biçiminde tanımlanır.
     */
 
-    'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
-    ],
+    'custom' => [],
 
     /*
     | Özel öznitelik adları: alan adlarını okunabilir karşılıklarıyla değiştirir.

@@ -43,7 +43,7 @@
 @endif
 
 @if ($kind !== 'confirm')
-<x-mail::button :url="$statusUrl" color="secondary">
+<x-mail::button :url="$statusUrl" color="primary">
 {{ __('monitoring_status.mail.view_status') }}
 </x-mail::button>
 

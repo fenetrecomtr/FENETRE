@@ -26,7 +26,7 @@ return [
     'boolean' => 'Das Feld :attribute muss entweder wahr oder falsch sein.',
     'can' => 'Das Feld :attribute enthält einen nicht autorisierten Wert.',
     'confirmed' => 'Das Feld :attribute stimmt nicht mit der Bestätigung überein.',
-    'contains' => 'Das Feld :attribute fehlt ein erforderlicher Wert.',
+    'contains' => 'Dem Feld :attribute fehlt ein erforderlicher Wert.',
     'current_password' => 'Das Passwort ist falsch.',
     'date' => 'Das Feld :attribute muss ein gültiges Datum sein.',
     'date_equals' => 'Das Feld :attribute muss ein Datum gleich dem :date sein.',
@@ -34,7 +34,7 @@ return [
     'decimal' => 'Das Feld :attribute muss :decimal Dezimalstellen haben.',
     'declined' => 'Das Feld :attribute muss abgelehnt werden.',
     'declined_if' => 'Das Feld :attribute muss abgelehnt werden, wenn :other :value ist.',
-    'different' => 'Das Feld :attribute und :other müssen sich unterscheiden.',
+    'different' => 'Die Felder :attribute und :other müssen sich unterscheiden.',
     'digits' => 'Das Feld :attribute muss aus :digits Ziffern bestehen.',
     'digits_between' => 'Das Feld :attribute muss zwischen :min und :max Ziffern lang sein.',
     'dimensions' => 'Das Feld :attribute hat ungültige Bildabmessungen.',
@@ -141,7 +141,7 @@ return [
     'required_with_all' => 'Das Feld :attribute ist ein Pflichtfeld, wenn :values vorhanden sind.',
     'required_without' => 'Das Feld :attribute ist ein Pflichtfeld, wenn :values nicht vorhanden ist.',
     'required_without_all' => 'Das Feld :attribute ist ein Pflichtfeld, wenn keines von :values vorhanden ist.',
-    'same' => 'Das Feld :attribute und :other müssen übereinstimmen.',
+    'same' => 'Die Felder :attribute und :other müssen übereinstimmen.',
     'size' => [
         'array' => 'Das Feld :attribute muss :size Elemente enthalten.',
         'file' => 'Das Feld :attribute muss :size Kilobytes groß sein.',
@@ -162,11 +162,7 @@ return [
     | Eigene Validierungsmeldungen: Definition im Format "attribut.regel".
     */
 
-    'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
-    ],
+    'custom' => [],
 
     /*
     | Eigene Attributnamen: ersetzt Feldnamen durch lesbare Bezeichnungen.

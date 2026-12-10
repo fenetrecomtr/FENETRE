@@ -32,16 +32,10 @@ trait SearchesTranslatedAttributes
             parent::applyGlobalSearchAttributeConstraint($query, $search, $plain, $isFirst);
         }
 
-        $pattern = '%'.addcslashes(mb_strtolower($search), '%_\\').'%';
-
         foreach (array_intersect($searchAttributes, $translatable) as $attribute) {
-            foreach (array_keys(config('locales.supported')) as $locale) {
-                $column = $query->getGrammar()->wrap($query->qualifyColumn($attribute).'->'.$locale);
+            TranslatedColumnSearch::apply($query, $attribute, $search, ! $isFirst);
 
-                $query->{$isFirst ? 'whereRaw' : 'orWhereRaw'}("LOWER({$column}) LIKE ?", [$pattern]);
-
-                $isFirst = false;
-            }
+            $isFirst = false;
         }
 
         return $query;

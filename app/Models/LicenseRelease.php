@@ -21,6 +21,7 @@ use LogicException;
  * @property ReleaseStatus $status
  * @property Carbon|null $published_at
  * @property Carbon|null $withdrawn_at
+ * @property Carbon|null $offline_signature_verified_at
  */
 #[Fillable(['version', 'status', 'min_from_version', 'release_notes', 'package_path', 'package_size', 'sha256', 'inspection', 'failure_reason', 'published_at', 'withdrawn_at', 'withdrawn_reason', 'rollout_percent'])]
 class LicenseRelease extends Model
@@ -39,8 +40,9 @@ class LicenseRelease extends Model
     protected static function booted(): void
     {
         static::updating(function (self $release): void {
-            // Orijinal durum `published` ise paket kimliğini belirleyen alanlar kilitlidir.
-            if ($release->getOriginal('status') !== ReleaseStatus::Published) {
+            // Orijinal durum `published` ya da `withdrawn` ise (geri çekilmiş sürüm de bir kez yayımlanmıştır) paket kimliğini
+            // belirleyen alanlar kilitlidir.
+            if (! in_array($release->getOriginal('status'), [ReleaseStatus::Published, ReleaseStatus::Withdrawn], true)) {
                 return;
             }
 
@@ -55,9 +57,11 @@ class LicenseRelease extends Model
         return [
             'status' => ReleaseStatus::class,
             'inspection' => 'array',
+            'changelog' => 'array',
             'package_size' => 'integer',
             'published_at' => 'datetime',
             'withdrawn_at' => 'datetime',
+            'offline_signature_verified_at' => 'datetime',
         ];
     }
 

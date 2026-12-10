@@ -19,6 +19,9 @@ use Filament\Schemas\Schema;
  */
 class CustomerForm
 {
+    /** Telefon biçimi: form ve CSV içe aktarma aynı kuralı kullanır. */
+    public const PHONE_PATTERN = '/^\+?[0-9 ()\-.]{6,30}$/';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -79,7 +82,7 @@ class CustomerForm
             TextInput::make('phone')
                 ->label(__('customers.fields.phone'))
                 ->tel()
-                ->regex('/^\+?[0-9 ()\-.]{6,30}$/')
+                ->regex(self::PHONE_PATTERN)
                 ->maxLength(30),
             TextInput::make('website')
                 ->label(__('customers.fields.website'))
@@ -108,10 +111,12 @@ class CustomerForm
             Textarea::make('address')
                 ->label(__('customers.fields.address'))
                 ->rows(3)
+                ->maxLength(5000)
                 ->columnSpanFull(),
             Textarea::make('notes')
                 ->label(__('customers.fields.notes'))
                 ->rows(3)
+                ->maxLength(5000)
                 ->columnSpanFull(),
         ];
     }

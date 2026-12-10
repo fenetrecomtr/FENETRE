@@ -147,7 +147,7 @@
         @forelse ($examples as $example)
             {!! $example['html'] !!}
         @empty
-            <x-ui.text tone="muted">{{ __('ds_catalog.page.examples_none') }}</x-ui.text>
+            <x-ui.text tone="muted">{{ __($snippet !== null ? 'ds_catalog.page.examples_snippet' : 'ds_catalog.page.examples_none') }}</x-ui.text>
         @endforelse
     </div>
 

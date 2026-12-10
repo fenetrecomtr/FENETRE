@@ -28,22 +28,22 @@ class LangCheck extends Command
         }
 
         if ($this->option('json')) {
-            $this->line(json_encode(['ok' => $issues === [], 'count' => count($issues), 'issues' => $issues], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+            $this->line(json_encode(['ok' => $issues === [], 'count' => count($issues), 'issues' => $issues], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR));
 
             return $issues === [] ? self::SUCCESS : self::FAILURE;
         }
 
         if ($issues === []) {
-            $this->info('Dil dosyaları tutarlı.');
+            $this->info(__('console.lang_check.consistent'));
 
             return self::SUCCESS;
         }
 
         $this->table(
-            ['Tür', 'Dil', 'Dosya', 'Anahtar', 'Ayrıntı'],
+            __('console.lang_check.columns'),
             array_map(fn (array $issue): array => array_values($issue), $issues),
         );
-        $this->error(count($issues).' sorun bulundu.');
+        $this->error(trans_choice('console.lang_check.issues_found', count($issues)));
 
         return self::FAILURE;
     }

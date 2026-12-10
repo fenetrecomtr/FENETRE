@@ -45,7 +45,7 @@ final class SeedCompareRows
             });
         }
 
-        return $modules->pluck('key')->map(fn (mixed $key): string => (string) $key)->values()->all();
+        return array_values($modules->pluck('key')->map(fn (mixed $key): string => (string) $key)->all());
     }
 
     /** @return array<string, string> Dil => grup adı. */

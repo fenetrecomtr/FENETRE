@@ -3,7 +3,6 @@
 return [
     'title' => 'Keyboard Shortcuts',
     'open' => 'Keyboard Shortcuts',
-    'close' => 'Close',
     'then' => 'then',
     'hint' => 'Shortcuts are disabled while a form field is focused; press Esc to leave the field first.',
     'sequence_hint' => 'For two-key shortcuts, press the keys one after the other, not together.',

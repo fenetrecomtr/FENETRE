@@ -162,11 +162,7 @@ return [
     | Messages de validation personnalisés : définis au format « attribut.règle ».
     */
 
-    'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
-    ],
+    'custom' => [],
 
     /*
     | Noms d’attributs personnalisés : remplace les noms de champs par des libellés lisibles.

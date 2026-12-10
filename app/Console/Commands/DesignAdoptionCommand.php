@@ -20,13 +20,13 @@ class DesignAdoptionCommand extends Command
         foreach ($rows as $directory => $row) {
             $raw += $row['raw'] + $row['styles'];
             $this->components->twoColumnDetail(
-                "{$directory} ({$row['files']} görünüm)",
-                "bileşen {$row['components']} · ham etiket {$row['raw']} · satır içi stil {$row['styles']}",
+                __('console.design.adoption_directory', ['directory' => $directory, 'files' => $row['files']]),
+                __('console.design.adoption_row', ['components' => $row['components'], 'raw' => $row['raw'], 'styles' => $row['styles']]),
             );
         }
 
         $this->newLine();
-        $this->components->info('Ham etiket ve satır içi stil toplamı: '.$raw.' (hedef 0; kalanlar test istisna tablosundadır).');
+        $this->components->info(__('console.design.adoption_total', ['count' => $raw]));
 
         return $this->option('fail-on-raw') && $raw > 0 ? self::FAILURE : self::SUCCESS;
     }

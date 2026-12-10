@@ -12,6 +12,7 @@ use App\Filament\Resources\Billing\Ledger\LedgerEntryResource;
 use App\Filament\Resources\Billing\Support\BillingAudit;
 use App\Filament\Resources\Billing\Support\CriticalAction;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
+use App\Filament\Support\PanelUser;
 use App\Models\Billing\LedgerEntry;
 use App\Models\Customer;
 use App\Services\Billing\Ledger\LedgerService;
@@ -82,11 +83,11 @@ class ListLedgerEntries extends ListRecords
             ->schema(fn (): array => [
                 Select::make('customer_id')->label(__('billing_panel.fields.customer'))->required()->searchable()
                     ->getSearchResultsUsing(fn (string $search): array => Customer::query()->where('name', 'like', '%'.$search.'%')->orderBy('name')->limit(25)->pluck('name', 'id')->all())
-                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->name),
+                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name),
                 Select::make('currency')->label(__('billing_panel.fields.currency'))->options(Currency::class)->required(),
                 Select::make('account')->label(__('billing_panel.fields.account'))->options(LedgerAccount::class)->required()->default(LedgerAccount::Receivable->value),
                 Select::make('direction')->label(__('billing_panel.fields.direction'))->options(LedgerDirection::class)->required(),
-                TextInput::make('amount')->label(__('billing_panel.fields.amount'))->required()->numeric()->minValue(0.0001)->rule('decimal:0,4'),
+                TextInput::make('amount')->label(__('billing_panel.fields.amount'))->required()->numeric()->minValue(0.0001)->maxValue(999999999999999)->rule('decimal:0,4'),
                 Textarea::make('memo')->label(__('billing_panel.fields.memo'))->required()->rows(2)->maxLength(250),
                 ...CriticalAction::sudoFields(),
             ]);
@@ -103,13 +104,13 @@ class ListLedgerEntries extends ListRecords
 
             try {
                 $entry = app(LedgerService::class)->adjust(
-                    Customer::query()->findOrFail($data['customer_id']),
+                    Customer::query()->findOrFail((int) $data['customer_id']),
                     $data['currency']->value,
                     $data['account'],
                     $data['direction'],
                     (string) $data['amount'],
                     $data['memo'],
-                    auth()->id(),
+                    PanelUser::id(),
                 );
             } catch (InvalidArgumentException $exception) {
                 Notification::make()->danger()->title(__('billing_panel.common.action_failed'))->body($exception->getMessage())->send();

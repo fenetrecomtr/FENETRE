@@ -25,11 +25,12 @@ class IncidentsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['monitor.installation.customer', 'acknowledger']))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['monitor.installation.customer', 'component', 'acknowledger']))
             ->columns([
                 TextColumn::make('started_at')->label(__('monitoring_panel.fields.started_at'))->since()->dateTimeTooltip()->sortable(),
-                TextColumn::make('monitor.installation.label')->label(__('monitoring_panel.fields.installation'))->searchable()->weight('medium'),
-                TextColumn::make('monitor.installation.customer.name')->label(__('monitoring_panel.fields.customer'))->searchable(),
+                TextColumn::make('monitor.installation.label')->label(__('monitoring_panel.fields.installation'))->searchable()->weight('medium')->placeholder('—'),
+                TextColumn::make('component.name')->label(__('monitoring_panel.fields.component'))->placeholder('—')->toggleable(),
+                TextColumn::make('monitor.installation.customer.name')->label(__('monitoring_panel.fields.customer'))->searchable()->placeholder('—'),
                 TextColumn::make('type')->label(__('monitoring_panel.fields.type'))->badge()->color('gray'),
                 TextColumn::make('peak_state')->label(__('monitoring_panel.fields.peak_state'))->badge()->sortable(),
                 TextColumn::make('status')->label(__('monitoring_panel.fields.status'))->badge()->sortable(),

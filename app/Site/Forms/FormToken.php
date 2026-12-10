@@ -8,16 +8,12 @@ use Illuminate\Support\Str;
 
 /**
  * Oturumsuz form belirteci. Genel site çerez ve oturum kullanmadığı için (tam sayfa önbelleği, CDN) CSRF
- * jetonu yerine imzalı belirteç taşınır: form türü + dil + üretim anı HMAC ile mühürlenir.
+ * jetonu yerine imzalı belirteç taşınır: form türü + dil + üretim anı + rastgele nonce HMAC ile mühürlenir.
  *
- * Belirteç yalnız bu forma ve dile aittir (başka forma/dile yeniden kullanılamaz), eskiyince geçersizdir ve
- * çok hızlı gönderimler (insan olamayacak kadar çabuk) reddedilir. Önbellekteki sayfa eski belirteç
- * taşıyabileceğinden sayfaya gömülen SABİT belirtecin geçerlilik süresi sayfa önbelleğinden uzundur.
- *
- * Sabit belirteç sayfa önbelleğinde tüm ziyaretçilerle paylaşıldığı için tek kullanımlık olamaz; bu yüzden
- * betik, form odaklanınca `FormTokenController` uç noktasından TAZE bir belirteç alır. Taze belirteç rastgele
- * bir nonce taşır, kısa ömürlüdür ve ilk başarılı denetimde tüketilir (yeniden kullanım `Replayed` olur).
- * Bot koruması (Turnstile) açıkken yalnız taze belirteç kabul edilir.
+ * Belirteç yalnız bu forma ve dile aittir (başka forma/dile yeniden kullanılamaz), kısa ömürlüdür, çok hızlı
+ * gönderimler (insan olamayacak kadar çabuk) reddedilir ve ilk başarılı denetimde tüketilir (yeniden kullanım
+ * `Replayed` olur). Sayfa önbelleğinde tüm ziyaretçilerle paylaşılacak sabit belirteç YOKTUR: sayfa belirteç alanını
+ * boş basar, betik form odaklanınca `FormTokenController` uç noktasından belirteci alır.
  */
 final class FormToken
 {
@@ -27,28 +23,16 @@ final class FormToken
     /** Formun çizildiği andan itibaren en az beklenen süre (saniye). */
     private const MIN_AGE_SECONDS = 2;
 
-    /** Sabit belirteç geçerlilik süresi (saniye): 7 gün. */
-    private const MAX_AGE_SECONDS = 604800;
+    /** Belirteç geçerlilik süresi (saniye): 30 dakika. */
+    private const MAX_AGE_SECONDS = 1800;
 
-    /** Taze (tek kullanımlık) belirteç geçerlilik süresi (saniye): 30 dakika. */
-    private const FRESH_MAX_AGE_SECONDS = 1800;
-
-    /** Sabit belirteç: sayfaya gömülür, önbellekle paylaşılır, süre dolana dek yeniden kullanılabilir. */
+    /** Belirteç üretir: rastgele nonce taşır; ilk başarılı `check` ile tüketilir. */
     public function issue(FormKey $form, string $locale): string
     {
-        return $this->seal($form->value.'|'.$locale.'|'.now()->timestamp);
+        return $this->seal($form->value.'|'.$locale.'|'.now()->getTimestamp().'|'.Str::random(24));
     }
 
-    /** Taze belirteç: rastgele nonce taşır; ilk başarılı `check` ile tüketilir. */
-    public function issueFresh(FormKey $form, string $locale): string
-    {
-        return $this->seal($form->value.'|'.$locale.'|'.now()->timestamp.'|'.Str::random(24));
-    }
-
-    /**
-     * @param  bool  $requireFresh  Yalnız taze (tek kullanımlık) belirteç kabul edilir.
-     */
-    public function check(?string $token, FormKey $form, string $locale, bool $requireFresh = false): TokenVerdict
+    public function check(?string $token, FormKey $form, string $locale): TokenVerdict
     {
         [$encoded, $signature] = array_pad(explode('.', (string) $token, 2), 2, '');
         $payload = $this->decode($encoded);
@@ -59,19 +43,13 @@ final class FormToken
 
         [$tokenForm, $tokenLocale, $issuedAt, $nonce] = array_pad(explode('|', $payload), 4, '');
 
-        if ($tokenForm !== $form->value || $tokenLocale !== $locale || ! ctype_digit($issuedAt)) {
+        if ($tokenForm !== $form->value || $tokenLocale !== $locale || ! ctype_digit($issuedAt) || $nonce === '') {
             return TokenVerdict::Invalid;
         }
 
-        $fresh = $nonce !== '';
+        $age = now()->getTimestamp() - (int) $issuedAt;
 
-        if ($requireFresh && ! $fresh) {
-            return TokenVerdict::Invalid;
-        }
-
-        $age = now()->timestamp - (int) $issuedAt;
-
-        if ($age > ($fresh ? self::FRESH_MAX_AGE_SECONDS : self::MAX_AGE_SECONDS)) {
+        if ($age > self::MAX_AGE_SECONDS) {
             return TokenVerdict::Expired;
         }
 
@@ -80,7 +58,7 @@ final class FormToken
         }
 
         // Nonce yalnız bir kez tüketilebilir; `add` atomiktir, ikinci kullanım başarısız olur.
-        if ($fresh && ! Cache::add('site-form-nonce:'.sha1($nonce), true, self::FRESH_MAX_AGE_SECONDS)) {
+        if (! Cache::add('site-form-nonce:'.sha1($nonce), true, self::MAX_AGE_SECONDS)) {
             return TokenVerdict::Replayed;
         }
 

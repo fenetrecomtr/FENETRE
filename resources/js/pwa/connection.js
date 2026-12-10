@@ -16,6 +16,12 @@ export function watchConnection(config) {
         bar.hidden = navigator.onLine;
     };
 
+    // `wire:navigate` gezintisi gövdeyi değiştirir ve çubuğu söker: her gezintide yeniden eklenir.
+    document.addEventListener('livewire:navigated', () => {
+        if (!bar.isConnected) document.body.append(bar);
+        sync();
+    });
+
     window.addEventListener('online', sync);
     window.addEventListener('offline', sync);
     sync();

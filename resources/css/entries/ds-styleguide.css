@@ -17,4 +17,5 @@
 @source inline("h-control-{sm,md,lg} size-icon-{sm,md,lg} animate-{spin,pulse}");
 
 @import "../ds/components/styleguide.css" layer(components);
+@import "../ds/components/system-map.css" layer(components);
 @import "../ds/components/auth.css" layer(components);

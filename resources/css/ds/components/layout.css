@@ -53,6 +53,7 @@
     .ui-section-pull-quote-inner,
     .ui-section-changelog-inner,
     .ui-section-hero-product,
+    .ui-section-hero-system,
     .ui-section-pricing-compare,
     .ui-section-case-study-strip,
     .ui-section-faq-split,
@@ -163,6 +164,11 @@
     flex-wrap: wrap;
     align-items: center;
     gap: calc(var(--spacing) * 3);
+}
+
+/* Eylem satırındaki rozet ve çip uzun metinde satırı taşırmaz. */
+.ui-actions > :is(.ui-badge, .ui-chip) {
+    max-width: 100%;
 }
 
 .ui-split {
@@ -309,6 +315,7 @@
 */
 :is(
     .ui-actions,
+    .ui-empty-actions,
     .ui-sb-actions,
     .ui-page-header-actions,
     .ui-section-hero-manifesto-actions,
@@ -378,12 +385,13 @@
         pointer-events: none;
     }
 
+    /* Ray çizgisi iç gölgeyle çizilir (kenarlık değil): kenar sütunu sıfır genişliğe düştüğünde (kap sayfa genişliğine eşit) çizgi sayfayı taşırmaz. */
     .ui-page-frame-rail:first-child {
-        border-inline-end: var(--border-width) solid var(--color-frame-line);
+        box-shadow: inset calc(var(--border-width) * -1) 0 0 var(--color-frame-line);
     }
 
     .ui-page-frame-rail:last-child {
-        border-inline-start: var(--border-width) solid var(--color-frame-line);
+        box-shadow: inset var(--border-width) 0 0 var(--color-frame-line);
     }
 }
 

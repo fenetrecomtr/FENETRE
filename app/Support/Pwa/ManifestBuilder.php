@@ -108,7 +108,7 @@ final class ManifestBuilder
             'name' => ShortcutCatalog::label($shortcut['key'], $locale),
             'url' => $shortcut['url'].(str_contains($shortcut['url'], '?') ? '&' : '?').'source=shortcut',
             'icons' => $icon,
-        ], ShortcutCatalog::resolve($this->settings->shortcuts));
+        ], ShortcutCatalog::resolve(array_values(array_filter($this->settings->shortcuts, is_string(...)))));
     }
 
     /** @return list<array<string, string>> */
@@ -120,11 +120,10 @@ final class ManifestBuilder
             return [];
         }
 
-        return $asset->getMedia(PwaAsset::COLLECTION_SCREENSHOTS)
+        return array_values($asset->getMedia(PwaAsset::COLLECTION_SCREENSHOTS)
             ->map(fn (Media $media): ?array => $this->screenshot($media))
             ->filter()
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** @return array<string, string>|null */

@@ -19,7 +19,7 @@ final class SecurityTxtValidator
         if ($filled === []) {
             $errors[] = __('seo.validation.security.contact_required');
         } elseif (array_filter($filled, fn (string $contact): bool => ! SecurityContactRule::isValid($contact)) !== []) {
-            $errors[] = __('seo_alerts.validation.contact_invalid');
+            $errors[] = __('seo.validation.security.contact_invalid');
         }
 
         if (blank($expires)) {

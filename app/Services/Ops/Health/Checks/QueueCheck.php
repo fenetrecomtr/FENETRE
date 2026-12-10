@@ -43,9 +43,7 @@ final class QueueCheck implements HealthCheck
         $oldest = DB::table($table)->whereNull('reserved_at')->where('available_at', '<=', $now)->min('available_at');
         $age = $oldest === null ? 0 : max(0, $now - (int) $oldest);
         $pending = DB::table($table)->whereNull('reserved_at')->where('available_at', '<=', $now)->count();
-        $failed = Schema::hasTable('failed_jobs')
-            ? DB::table('failed_jobs')->where('failed_at', '>=', now()->subDay())->count()
-            : 0;
+        $failed = $this->failedLastDay();
 
         $metrics = ['pending' => $pending, 'oldest_age_seconds' => $age, 'failed_24h' => $failed];
 
@@ -56,5 +54,22 @@ final class QueueCheck implements HealthCheck
             $failed >= self::WARNING_FAILED => HealthResult::warning('failed_jobs', $metrics),
             default => HealthResult::ok('ok', $metrics),
         };
+    }
+
+    /** Son 24 saatteki başarısız iş sayısı; tablo ve bağlantı `queue.failed` yapılandırmasından okunur (veritabanı dışı sürücüde 0). */
+    private function failedLastDay(): int
+    {
+        if (! in_array(config('queue.failed.driver'), ['database', 'database-uuids'], true)) {
+            return 0;
+        }
+
+        $connection = config('queue.failed.database');
+        $table = (string) config('queue.failed.table', 'failed_jobs');
+
+        if (! Schema::connection($connection)->hasTable($table)) {
+            return 0;
+        }
+
+        return DB::connection($connection)->table($table)->where('failed_at', '>=', now()->subDay())->count();
     }
 }

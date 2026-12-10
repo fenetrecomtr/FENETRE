@@ -3,6 +3,7 @@
 namespace App\Site\Rendering\Sections\Forms;
 
 use App\Enums\Cms\FormKey;
+use App\Site\Catalog\ReadsBlockData;
 use App\Site\Forms\FormAssets;
 use App\Site\Forms\FormPresenter;
 use App\Site\Rendering\Sections\SectionMapper;
@@ -17,6 +18,8 @@ use Illuminate\Support\HtmlString;
  */
 final class ContactFormMapper implements SectionMapper
 {
+    use ReadsBlockData;
+
     public function __construct(
         private readonly FormPresenter $presenter,
         private readonly FormAssets $assets,
@@ -37,24 +40,16 @@ final class ContactFormMapper implements SectionMapper
 
         return new HtmlString(view('site.forms.section', [
             'assets' => $this->assets->tags($context),
-            'title' => $this->text($data, 'title'),
-            'intro' => $this->text($data, 'intro'),
+            'title' => $this->text($data, 'title') ?? '',
+            'intro' => $this->text($data, 'intro') ?? '',
             'form' => $this->presenter->make(
                 $form,
                 $context->locale,
                 $context->path,
                 showPhone: (bool) ($data['show_phone'] ?? true),
                 showCompany: (bool) ($data['show_company'] ?? true),
-                consentVersion: $this->text($data, 'consent_version') ?: 'v1',
+                consentVersion: $this->text($data, 'consent_version') ?? FormPresenter::DEFAULT_CONSENT_VERSION,
             ),
         ])->render());
-    }
-
-    /** @param  array<string, mixed>  $data */
-    private function text(array $data, string $field): string
-    {
-        $value = $data[$field] ?? null;
-
-        return is_scalar($value) ? trim((string) $value) : '';
     }
 }

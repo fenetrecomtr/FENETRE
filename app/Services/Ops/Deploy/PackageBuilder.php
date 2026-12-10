@@ -18,7 +18,12 @@ class PackageBuilder
 {
     public const MANIFEST = '.release-manifest.json';
 
-    public function __construct(private readonly PackageFilter $filter) {}
+    /**
+     * @param  list<string>|null  $runtimeRoots  Pakete girebilecek üst düzey girdiler (izin listesi). Verilmezse
+     *                                           `ops.deploy.package_roots`; boş liste = kısıt yok (yalnız derleme
+     *                                           girdisi kopyalayan staging seçicisi için).
+     */
+    public function __construct(private readonly PackageFilter $filter, private readonly ?array $runtimeRoots = null) {}
 
     /**
      * Kaynak ağaçta bulunan geliştirme bağımlılıkları: Composer'ın `dev-package-names` listesi ve yasak paket
@@ -61,14 +66,17 @@ class PackageBuilder
         $source = rtrim($source, '/');
 
         if (! is_dir($source)) {
-            throw new DeployException("Kaynak dizin bulunamadı: {$source}");
+            throw DeployException::because('source_missing', ['path' => $source]);
         }
 
         $directory = new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS | FilesystemIterator::UNIX_PATHS);
+        $roots = $this->runtimeRoots ?? array_values(array_filter((array) config('ops.deploy.package_roots'), 'is_string'));
 
         $files = new RecursiveIteratorIterator(new RecursiveCallbackFilterIterator(
             $directory,
-            fn (\SplFileInfo $item): bool => ! $item->isLink() && ! $this->filter->excludes(substr($item->getPathname(), strlen($source) + 1)),
+            fn (\SplFileInfo $item): bool => ! $item->isLink()
+                && $this->isAllowedRoot($roots, substr($item->getPathname(), strlen($source) + 1))
+                && ! $this->filter->excludes(substr($item->getPathname(), strlen($source) + 1)),
         ));
 
         $selected = [];
@@ -83,6 +91,17 @@ class PackageBuilder
     }
 
     /**
+     * Üst düzey girdi izin listesinde mi? Kök dizindeki tanımsız bir dosya (ör. yanlışlıkla bırakılmış çöp) süzgeç
+     * kuralları ne olursa olsun pakete giremez; alt yollar üst düzey girdinin kararına uyar.
+     *
+     * @param  list<string>  $roots
+     */
+    private function isAllowedRoot(array $roots, string $relativePath): bool
+    {
+        return $roots === [] || str_contains($relativePath, '/') || in_array($relativePath, $roots, true);
+    }
+
+    /**
      * Paketi üretir ve SHA-256 özet dosyasını yanına yazar.
      *
      * @return array{archive: string, checksum_file: string, sha256: string, files: int}
@@ -93,13 +112,13 @@ class PackageBuilder
         $development = $this->developmentPackages($source);
 
         if ($development !== []) {
-            throw new DeployException('Kaynakta geliştirme bağımlılıkları var ('.implode(', ', array_slice($development, 0, 5)).'); paketi --staging ile ya da `composer install --no-dev` yapılmış temiz bir kopyadan üretin.');
+            throw DeployException::because('dev_dependencies', ['packages' => implode(', ', array_slice($development, 0, 5))]);
         }
 
         $files = $this->select($source);
 
         if (! is_dir($outputDirectory) && ! mkdir($outputDirectory, 0o755, true) && ! is_dir($outputDirectory)) {
-            throw new DeployException('Çıktı dizini oluşturulamadı.');
+            throw DeployException::because('output_directory_failed');
         }
 
         $base = rtrim($outputDirectory, '/').'/release-'.now()->format('YmdHis');
@@ -115,7 +134,7 @@ class PackageBuilder
         if ($violations !== []) {
             @unlink($archive);
 
-            throw new DeployException('Pakette yasak dosya bulundu: '.implode(', ', array_slice($violations, 0, 5)));
+            throw DeployException::because('forbidden_files', ['files' => implode(', ', array_slice($violations, 0, 5))]);
         }
 
         $sha256 = hash_file('sha256', $archive);

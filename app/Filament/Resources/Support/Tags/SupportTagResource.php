@@ -54,7 +54,7 @@ class SupportTagResource extends Resource
     {
         return $schema->components([
             TextInput::make('name')->label(__('support_panel.fields.name'))->required()->maxLength(50)->unique(ignoreRecord: true),
-            ColorPicker::make('color')->label(__('support_panel.tags.color')),
+            ColorPicker::make('color')->label(__('support_panel.tags.color'))->regex('/^#[0-9a-fA-F]{6}\z/D'),
         ]);
     }
 

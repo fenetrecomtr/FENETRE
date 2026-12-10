@@ -13,7 +13,7 @@ use App\Support\Dashboard\MonitoringSnapshot;
 use Filament\Widgets\Widget;
 
 /**
- * Kurulum durumu: izlenen kurulumların anlık dağılımı (Tümü, Çalışıyor, Yavaşlayan, Kapalı, Bayat, Dalgalı) ve
+ * Kurulum durumu: izlenen kurulumların anlık dağılımı (Tümü, Çalışıyor, Kısıtlı, Kapalı, Bayat, Dalgalı) ve
  * sinyali gecikmiş (bayat) kurulum sayısı. Her hücre rengin yanında sayı ve metin etiketi taşır.
  */
 class InstallationHealth extends Widget

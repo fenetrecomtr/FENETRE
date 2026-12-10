@@ -30,10 +30,13 @@ final class MailFormSubmissionNotifier implements FormSubmissionNotifier
             ->filter(static fn (User $user): bool => $user->hasPermission(Permission::CmsFormsView));
 
         foreach ($users as $user) {
+            // Bildirim, formu gönderen ziyaretçinin değil alıcının arayüz dilinde saklanır.
+            $locale = $user->preferredLocale();
+
             Notification::make()
                 ->info()
-                ->title(__('site_ops.panel.title', ['form' => $submission->form_key->label()]))
-                ->body(__('site_ops.panel.body', ['reference' => $submission->public_id]))
+                ->title(__('site_ops.panel.title', ['form' => $submission->form_key->label($locale)], $locale))
+                ->body(__('site_ops.panel.body', ['reference' => $submission->public_id], $locale))
                 ->sendToDatabase($user);
         }
     }

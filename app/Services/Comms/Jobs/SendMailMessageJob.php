@@ -5,7 +5,6 @@ namespace App\Services\Comms\Jobs;
 use App\Models\Comms\OutboundMessage;
 use App\Services\Comms\DeliveryOutcome;
 use App\Services\Comms\MessageDelivery;
-use DateTimeInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -22,7 +21,10 @@ class SendMailMessageJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /** Deneme sınırını iş değil mesaj kaydı (`attempts`) sayar; zaman sınırı işi sonsuza dek döndürmez. */
+    /**
+     * Deneme sınırını iş değil mesaj kaydı (`attempts`, `comms.delivery.tries`) sayar. İşe zaman sınırı (`retryUntil`) konmaz:
+     * işçi uzun süre durursa kuyruğa girişten sayılan süre dolar ve hiç denenmemiş mesajlar sessizce başarısız olurdu.
+     */
     public int $tries = 0;
 
     /** Taşıyıcı dışı beklenmeyen istisnada (örn. veritabanı) sonsuz sıkı döngüyü önler: 3 istisnadan sonra iş başarısız olur. */
@@ -43,11 +45,6 @@ class SendMailMessageJob implements ShouldQueue
     public function backoff(): array
     {
         return [30, 120];
-    }
-
-    public function retryUntil(): DateTimeInterface
-    {
-        return now()->addHours(12);
     }
 
     public function handle(MessageDelivery $delivery): void

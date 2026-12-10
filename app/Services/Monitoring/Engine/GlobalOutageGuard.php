@@ -52,16 +52,19 @@ class GlobalOutageGuard
      * @param  int  $round  Tur kimliği (gönderim zamanı)
      * @param  list<ProbeResultDto>  $batch  Bu grubun sonuçları
      * @param  int  $roundSize  Turdaki toplam izleyici sayısı
+     * @param  int  $deferred  Bu grupta bütçe nedeniyle sonraki tura bırakılan izleyici sayısı (tur tamamlanmışlığına sayılır)
      */
-    public function shouldIgnoreRound(int $round, array $batch, int $roundSize): bool
+    public function shouldIgnoreRound(int $round, array $batch, int $roundSize, int $deferred = 0): bool
     {
         $prefix = 'monitoring:outage:round:'.$round;
         $ttl = now()->addMinutes(self::ROUND_TTL_MINUTES);
 
         Cache::add($prefix.':total', 0, $ttl);
         Cache::add($prefix.':failed', 0, $ttl);
+        Cache::add($prefix.':deferred', 0, $ttl);
 
         $total = (int) Cache::increment($prefix.':total', count($batch));
+        $deferredTotal = $deferred > 0 ? (int) Cache::increment($prefix.':deferred', $deferred) : (int) Cache::get($prefix.':deferred', 0);
         $failed = (int) Cache::increment($prefix.':failed', count(array_filter($batch, fn (ProbeResultDto $result): bool => $result->outcome === ProbeOutcome::Fail)));
 
         $suspect = $total >= $this->settings->global_outage_min_monitors
@@ -72,8 +75,8 @@ class GlobalOutageGuard
                 return (bool) Cache::get($prefix.':ignored');
             }
 
-            // Tur temiz bitti: art arda sayacı sıfırlanır.
-            if ($total >= $roundSize) {
+            // Tur temiz bitti (ertelenenler de turun parçasıdır): art arda sayacı sıfırlanır.
+            if ($total + $deferredTotal >= $roundSize) {
                 Cache::forget(self::STREAK_KEY);
             }
 
@@ -96,7 +99,7 @@ class GlobalOutageGuard
     }
 
     /**
-     * Tek grup için eski davranış (tek parti = tek tur); yönetici komutları ve testler kullanır. Şüpheli turlarda
+     * Tek grup için eski davranış (tek parti = tek tur); üretim yolu `shouldIgnoreRound`'dur, bu yöntemi yalnız testler kullanır. Şüpheli turlarda
      * art arda sayacı tutar, ilk şüphede olay yayınlar ve sayaç `MAX_STREAK`'ı aşınca freni bırakır.
      *
      * @param  list<ProbeResultDto>  $cycle

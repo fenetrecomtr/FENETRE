@@ -34,7 +34,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            /* İmzalı geçici adres rotaları (`/storage/{path}`) kapalı: kök özel disklerin üst dizinidir, kullanılmayan rota yüzeyi açmasın. */
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

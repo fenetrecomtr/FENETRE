@@ -14,8 +14,8 @@ return [
     'refresh' => [
         'description' => 'Vernieuwt oude voorbeeldafbeeldingen en ongewijzigde voorbeeldpagina’s (standaard: proefrun)',
         'nothing' => 'Er is geen oude voorbeeldinhoud om te vernieuwen.',
-        'dry_run' => ':count wijzigingen gepland. Voeg --apply toe om ze toe te passen.',
-        'applied' => ':count wijzigingen toegepast.',
+        'dry_run' => ':count wijziging gepland. Voeg --apply toe om die toe te passen.|:count wijzigingen gepland. Voeg --apply toe om ze toe te passen.',
+        'applied' => ':count wijziging toegepast.|:count wijzigingen toegepast.',
         'kind' => 'Soort',
         'target' => 'Doel',
         'art' => 'Afbeelding',

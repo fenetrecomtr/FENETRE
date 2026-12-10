@@ -34,7 +34,12 @@ final class SubmitIndexNowUrls implements ShouldQueue
             return;
         }
 
-        foreach (array_chunk($pending, (int) config('seo.indexnow.batch_limit'), preserve_keys: true) as $chunk) {
+        $chunks = array_chunk($pending, max(1, (int) config('seo.indexnow.batch_limit')), preserve_keys: true);
+
+        foreach ($chunks as $index => $chunk) {
+            // Bu parça ve henüz işlenmemiş sonraki parçalar: hata halinde hepsi kuyruğa geri konur.
+            $remaining = array_merge(...array_slice($chunks, $index));
+
             try {
                 $response = Http::asJson()->timeout(10)->post((string) config('seo.indexnow.endpoint'), [
                     'host' => parse_url($site->baseUrl(), PHP_URL_HOST),
@@ -43,14 +48,14 @@ final class SubmitIndexNowUrls implements ShouldQueue
                     'urlList' => array_keys($chunk),
                 ]);
             } catch (Throwable $exception) {
-                $notifier->requeue($chunk);
+                $notifier->requeue($remaining);
 
                 throw $exception;
             }
 
             // 200/202: kabul edildi. Diğer yanıtlar: adresler kuyruğa geri konur ve iş yeniden denenir.
             if (! in_array($response->status(), [200, 202], true)) {
-                $notifier->requeue($chunk);
+                $notifier->requeue($remaining);
                 $this->release((int) ($this->backoff[$this->attempts() - 1] ?? 300));
 
                 return;

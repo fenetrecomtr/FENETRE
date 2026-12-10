@@ -40,7 +40,7 @@ class DigestBuilder
         $shown = array_slice($lines, 0, self::MAX_ITEMS);
 
         if ($total > self::MAX_ITEMS) {
-            $shown[] = __('comms_channels.commands.digest_more', ['count' => $total - self::MAX_ITEMS]);
+            $shown[] = trans_choice('comms_channels.commands.digest_more', $total - self::MAX_ITEMS);
         }
 
         return ['count' => $total, 'items' => implode("\n", $shown)];

@@ -21,13 +21,17 @@ final class PlanContentSource implements ContentSource
 
     public function items(string $locale, SiteIdentity $site): iterable
     {
-        foreach (Plan::query()->with(['prices', 'modules'])->where('is_active', true)->orderBy('sort_order')->get() as $plan) {
+        foreach (Plan::query()
+            ->with(['prices', 'modules' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->orderBy('id')])
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get() as $plan) {
             $name = (string) $plan->getTranslation('name', $locale, true);
             $description = (string) $plan->getTranslation('description', $locale, true);
             $lines = [];
 
             foreach ($plan->prices as $price) {
-                $lines[] = '- '.$price->billing_period->getLabel().': '.$price->money()->format($locale);
+                $lines[] = '- '.$price->billing_period->labelIn($locale).': '.$price->money()->format($locale);
             }
 
             $modules = $plan->modules->map(fn ($module): string => (string) $module->getTranslation('name', $locale, true))->filter()->all();

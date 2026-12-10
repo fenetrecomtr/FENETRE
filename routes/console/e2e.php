@@ -85,19 +85,25 @@ Artisan::command('e2e:status-page {state : on ya da off}', function (string $sta
 })->purpose('Halka açık durum sayfasını örnek kesintiyle açar ya da kapatır (yalnız test veritabanı)');
 
 Artisan::command('e2e:count {--connection= : Bağlantı adı (boşsa varsayılan)}', function (): int {
-    $this->line((string) json_encode(Harness::counts($this->option('connection') ?: null)));
+    $connection = $this->option('connection');
+    $this->line((string) json_encode(Harness::counts(is_string($connection) && $connection !== '' ? $connection : null)));
 
     return Command::SUCCESS;
 })->purpose('Tüm tabloların satır sayısını JSON olarak yazar');
 
 Artisan::command('e2e:query {sql} {--binding=* : Sıralı bağlama değerleri}', function (string $sql): int {
-    $this->line((string) json_encode(Harness::select($sql, (array) $this->option('binding')), JSON_UNESCAPED_UNICODE));
+    $this->line((string) json_encode(Harness::select($sql, array_values((array) $this->option('binding'))), JSON_UNESCAPED_UNICODE));
 
     return Command::SUCCESS;
 })->purpose('Test veritabanında tek bir SELECT sorgusu çalıştırıp JSON yazar');
 
 Artisan::command('e2e:users-fingerprint {--connection= : Bağlantı adı (boşsa varsayılan)} {--email= : Yalnız bu hesap}', function (): int {
-    $this->line((string) json_encode(Harness::usersFingerprint($this->option('connection') ?: null, $this->option('email') ?: null)));
+    $connection = $this->option('connection');
+    $email = $this->option('email');
+    $this->line((string) json_encode(Harness::usersFingerprint(
+        is_string($connection) && $connection !== '' ? $connection : null,
+        is_string($email) && $email !== '' ? $email : null,
+    )));
 
     return Command::SUCCESS;
 })->purpose('Hesap tablosunun parmak izini JSON olarak yazar (yönetim hesabı değişmedi kanıtı)');

@@ -14,9 +14,11 @@ use App\Support\Dashboard\DashboardDomain;
 use App\Support\Dashboard\DashboardFilter;
 use App\Support\Dashboard\MetricResult;
 use App\Support\Dashboard\Rows\SeriesPoint;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Filament\Widgets\ChartWidget;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Gelir grafiği: seçili dönemin tahsilatı (çubuk, para birimi başına ayrı seri) ve günlük MRR tarihçesi (çizgi).
@@ -61,9 +63,9 @@ class RevenueTrend extends ChartWidget
         $result = $this->series();
 
         return match (WidgetState::of($result)) {
-            WidgetState::Error => __('dashboard_widgets.state.error_description'),
-            WidgetState::Empty => __('dashboard_widgets.trend.empty'),
-            WidgetState::Stale => __('dashboard_widgets.state.stale', ['age' => $result->asOf->diffForHumans(syntax: CarbonInterface::DIFF_ABSOLUTE, parts: 1)]),
+            WidgetState::Error => Lang::string('dashboard_widgets.state.error_description'),
+            WidgetState::Empty => Lang::string('dashboard_widgets.trend.empty'),
+            WidgetState::Stale => Lang::string('dashboard_widgets.state.stale', ['age' => $result->asOf->diffForHumans(syntax: CarbonInterface::DIFF_ABSOLUTE, parts: 1)]),
             WidgetState::Ready => null,
         };
     }
@@ -84,7 +86,7 @@ class RevenueTrend extends ChartWidget
 
         /** @var array<string, list<SeriesPoint>> $series */
         $series = (array) $result->value;
-        $labels = collect($series)->flatten()->map(fn (SeriesPoint $point): string => $point->label)->unique()->sort()->values()->all();
+        $labels = self::axis($filter, self::grain($filter));
         $mrr = MrrHistory::between($filter->from, $filter->to);
         $datasets = [];
         $colorIndex = 0;
@@ -113,7 +115,10 @@ class RevenueTrend extends ChartWidget
             }
         }
 
-        return ['datasets' => $datasets, 'labels' => $labels];
+        return [
+            'datasets' => $datasets,
+            'labels' => array_map(fn (string $label): string => CarbonImmutable::parse($label)->isoFormat('D MMM'), $labels),
+        ];
     }
 
     /** @return MetricResult<array<string, list<SeriesPoint>>> */
@@ -122,6 +127,33 @@ class RevenueTrend extends ChartWidget
         $filter = $this->dashboardFilter();
 
         return app(RevenueMetrics::class)->series($filter, self::grain($filter));
+    }
+
+    /**
+     * Eksenin tüm dilimleri: ödeme olmayan günler/haftalar/aylar da `0` ile görünsün diye aralığın başından sonuna
+     * dilim başlangıçlarını (`Y-m-d`) sırayla üretir; kaynak (`EloquentRevenueMetrics`) ile aynı dilim sınırlarını kullanır.
+     *
+     * @return list<string>
+     */
+    private static function axis(DashboardFilter $filter, string $grain): array
+    {
+        $cursor = match ($grain) {
+            'week' => $filter->from->startOfWeek(),
+            'month' => $filter->from->startOfMonth(),
+            default => $filter->from->startOfDay(),
+        };
+        $labels = [];
+
+        while ($cursor->lessThan($filter->to)) {
+            $labels[] = $cursor->toDateString();
+            $cursor = match ($grain) {
+                'week' => $cursor->addWeek(),
+                'month' => $cursor->addMonth(),
+                default => $cursor->addDay(),
+            };
+        }
+
+        return $labels;
     }
 
     /** Aralık uzunluğuna göre çubuk kalınlığı. */

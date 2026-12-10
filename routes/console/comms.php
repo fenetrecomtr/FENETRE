@@ -35,7 +35,8 @@ Artisan::command('sms:poll-reports', function (SmsReportPoller $poller): int {
 })->purpose('Rapor çeken SMS sağlayıcılarının teslim durumlarını günceller');
 
 Artisan::command('mail:check-dns {domain? : Denetlenecek alan adı (varsayılan gönderen alan adı)}', function (MailDnsChecker $checker): int {
-    $items = $checker->check($this->argument('domain'));
+    $domain = $this->argument('domain');
+    $items = $checker->check(is_string($domain) ? $domain : null);
 
     $this->table(
         [__('comms_channels.commands.dns_check'), __('comms_channels.commands.dns_status'), __('comms_channels.commands.dns_host'), __('comms_channels.commands.dns_message')],
@@ -52,7 +53,7 @@ Artisan::command('comms:prune', function (MessagePruner $pruner): int {
 })->purpose('Gönderim günlüğünün saklama süresi dolan gövde ve kayıtlarını temizler');
 
 Artisan::command('notifications:send-digests', function (DigestSender $digests): int {
-    $this->components->info(__('comms_channels.commands.digests_done', ['count' => $digests->sendDue()]));
+    $this->components->info(trans_choice('comms_channels.commands.digests_done', $digests->sendDue()));
 
     return Command::SUCCESS;
 })->purpose('Günlük özet e-postasını, ayarlı saat geçtiyse bir kez gönderir');

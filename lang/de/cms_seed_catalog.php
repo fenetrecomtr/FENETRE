@@ -14,8 +14,8 @@ return [
     'refresh' => [
         'description' => 'Aktualisiert alte Beispielbilder und unveränderte Beispielseiten (Standard: Testlauf)',
         'nothing' => 'Es gibt keine alten Beispielinhalte zu aktualisieren.',
-        'dry_run' => ':count Änderungen geplant. Zum Anwenden --apply angeben.',
-        'applied' => ':count Änderungen angewendet.',
+        'dry_run' => ':count Änderung geplant. Zum Anwenden --apply angeben.|:count Änderungen geplant. Zum Anwenden --apply angeben.',
+        'applied' => ':count Änderung angewendet.|:count Änderungen angewendet.',
         'kind' => 'Art',
         'target' => 'Ziel',
         'art' => 'Bild',

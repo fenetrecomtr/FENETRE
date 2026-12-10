@@ -3,7 +3,6 @@
 return [
     'title' => 'Sneltoetsen',
     'open' => 'Sneltoetsen',
-    'close' => 'Sluiten',
     'then' => 'dan',
     'hint' => 'Sneltoetsen zijn uitgeschakeld zolang een formulierveld de focus heeft; verlaat het veld eerst met Esc.',
     'sequence_hint' => 'Druk bij sneltoetsen met twee toetsen de toetsen na elkaar in, niet tegelijk.',

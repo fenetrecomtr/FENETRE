@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Users\Actions;
 use App\Auth\Permission;
 use App\Enums\UserRole;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Support\PanelUser;
 use App\Models\User;
 use App\Services\Users\UserAdministration;
 use App\Support\Security\SudoMode;
@@ -64,7 +65,7 @@ final class UserActions
                 Permission::UsersUpdate,
                 $record,
                 $data,
-                fn () => app(UserAdministration::class)->changeEmail($record, $data['email'], auth()->user()),
+                fn () => app(UserAdministration::class)->changeEmail($record, $data['email'], PanelUser::find()),
                 __('users.notifications.email_changed'),
             ));
     }
@@ -125,7 +126,7 @@ final class UserActions
                 Permission::UsersCreate,
                 $record,
                 [],
-                fn () => app(UserAdministration::class)->resendInvitation($record, auth()->user()),
+                fn () => app(UserAdministration::class)->resendInvitation($record, PanelUser::find()),
                 __('users.notifications.invitation_sent'),
                 sudo: false,
             ));
@@ -144,7 +145,7 @@ final class UserActions
                 Permission::UsersResetPassword,
                 $record,
                 $data,
-                fn () => app(UserAdministration::class)->sendPasswordReset($record, auth()->user()),
+                fn () => app(UserAdministration::class)->sendPasswordReset($record, PanelUser::find()),
                 __('users.notifications.reset_sent'),
             ));
     }
@@ -163,7 +164,7 @@ final class UserActions
                 Permission::UsersResetMfa,
                 $record,
                 $data,
-                fn () => app(UserAdministration::class)->resetMfa($record, auth()->user()),
+                fn () => app(UserAdministration::class)->resetMfa($record, PanelUser::find()),
                 __('users.notifications.mfa_reset'),
             ));
     }
@@ -181,7 +182,7 @@ final class UserActions
                 Permission::UsersRevokeSessions,
                 $record,
                 $data,
-                fn () => app(UserAdministration::class)->revokeSessions($record, auth()->user()),
+                fn () => app(UserAdministration::class)->revokeSessions($record, PanelUser::find()),
                 __('users.notifications.sessions_revoked'),
             ));
     }
@@ -235,7 +236,7 @@ final class UserActions
      */
     private static function assignableRoles(User $record): array
     {
-        return collect(app(UserAdministration::class)->assignableRoles(auth()->user()))
+        return collect(app(UserAdministration::class)->assignableRoles(PanelUser::find()))
             ->reject(fn (UserRole $role): bool => $role === $record->role)
             ->mapWithKeys(fn (UserRole $role): array => [$role->value => $role->label()])
             ->all();

@@ -45,8 +45,8 @@ final class SearchDocumentSearcher
             $documents = SearchDocument::usingEngine('database', $run);
         }
 
-        // Aynı alaka düzeyinde ağırlığı yüksek (kesin eşleşme) belge önde; sıralama kararlıdır.
-        return $documents->sortByDesc('weight')->values();
+        // Sıra, arama motorunun alaka düzeyidir; `weight` alanı sıralamaya karıştırılmaz (motor sırasını ezerdi).
+        return $documents->values();
     }
 
     /** Son aramada `database` motoruna düşüldü mü? */

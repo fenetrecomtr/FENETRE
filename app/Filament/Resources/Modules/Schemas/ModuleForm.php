@@ -18,7 +18,7 @@ class ModuleForm
     {
         return $schema->components([
             Section::make(__('catalog.fields.translations'))
-                ->description(__('catalog.fields.translations_hint'))
+                ->description(__('catalog.fields.translations_hint', ['language' => config('locales.supported')[config('locales.default')]]))
                 ->schema([
                     TranslatableForm::tabs(
                         ['name' => 'text', 'description' => 'textarea'],

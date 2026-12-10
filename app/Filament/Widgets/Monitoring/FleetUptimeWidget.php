@@ -42,6 +42,7 @@ class FleetUptimeWidget extends Widget
             ->toBase()
             ->where('granularity', RollupGranularity::Hour)
             ->where('bucket_start', '>=', now()->subDays(30))
+            ->whereIn('monitor_id', InstallationMonitor::query()->select('id'))
             ->groupBy('monitor_id')
             ->selectRaw('monitor_id, SUM(ok_count + slow_count) AS good, SUM(ok_count + slow_count + failed_count) AS measured')
             ->havingRaw('SUM(ok_count + slow_count + failed_count) > 0')
@@ -59,11 +60,11 @@ class FleetUptimeWidget extends Widget
 
         return [
             'average' => MonitorMetrics::percentage((int) $rows->sum('good'), (int) $rows->sum('measured')),
-            'worst' => $worst->map(fn (object $row): array => [
+            'worst' => array_values($worst->map(fn (object $row): array => [
                 'label' => $monitors[$row->monitor_id]->installation->label,
                 'url' => MonitorResource::getUrl('view', ['record' => $monitors[$row->monitor_id]]),
                 'uptime' => MonitorMetrics::percentage((int) $row->good, (int) $row->measured),
-            ])->values()->all(),
+            ])->all()),
         ];
     }
 }

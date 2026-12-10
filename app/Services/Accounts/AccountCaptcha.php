@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 
 /**
  * Hesap formlarının bot doğrulaması (sitedeki Turnstile anahtarları). Kayıt, parola ve yeniden gönderim formlarında
- * anahtar tanımlıysa her zaman, zorunlu olup eksikse form kapalı. Giriş formunda yalnız aynı IP'den hatalı denemeler
- * biriktikten sonra istenir; böylece giriş betiksiz çalışır ve yapılandırma hatası kimseyi dışarıda bırakmaz.
+ * anahtar tanımlıysa her zaman, zorunlu olup eksikse form kapalı. Giriş formunda yalnız aynı IP'den ya da aynı e-postaya yönelik
+ * hatalı denemeler biriktikten sonra istenir; böylece giriş betiksiz çalışır ve yapılandırma hatası kimseyi dışarıda bırakmaz.
  */
 final class AccountCaptcha
 {
@@ -49,7 +49,10 @@ final class AccountCaptcha
 
     private function requiredAtLogin(Request $request): bool
     {
-        return $this->verifier->enabled() && $this->throttle->suspicious($request->ip());
+        // Hatalı denemeden dönen sayfada e-posta `old()` ile gelir; böylece bileşen, doğrulamayı isteyen kayda göre çizilir.
+        $email = $request->input('email') ?? $request->old('email');
+
+        return $this->verifier->enabled() && $this->throttle->suspicious($request->ip(), is_string($email) ? $email : null);
     }
 
     private function token(Request $request): ?string

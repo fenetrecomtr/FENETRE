@@ -49,6 +49,8 @@ return [
             'tar' => env('BACKUP_TAR_BINARY', 'tar'),
         ],
         'timeout_seconds' => (int) env('BACKUP_TIMEOUT_SECONDS', 3600),
+        /* Dosya yedeğinin kaynak kökü (içinde `private` ve `public` dizinleri aranır); boşsa `storage/app`. */
+        'files_root' => env('BACKUP_FILES_ROOT'),
         /*
         | Panelden istenen yedek/doğrulama işlerinin kuyruğu. Uzun işler, `retry_after` değeri işçi zaman aşımından
         | büyük ayrı bir bağlantıda (`config/queue.php` -> `ops_long`) çalışır; ana kuyrukları meşgul etmez.
@@ -101,10 +103,6 @@ return [
         /* Form gönderimi ve yönlendirme hedefleri: ödeme sağlayıcısının 3D Secure/ödeme sayfası kökenleri. */
         'extra_form_action_sources' => array_filter(array_map('trim', explode(',', (string) env('CSP_EXTRA_FORM_ACTION_SOURCES', '')))),
         'extra_connect_sources' => array_filter(array_map('trim', explode(',', (string) env('CSP_EXTRA_CONNECT_SOURCES', '')))),
-        /* Gerçek zamanlı kanalın tarayıcı kökeni (Reverb); panel yalnız gerçek zamanlı açıksa bağlanır. */
-        'realtime_origin' => env('PANEL_REALTIME_ENABLED', false)
-            ? sprintf('%s://%s:%s', env('REVERB_SCHEME', 'http') === 'https' ? 'wss' : 'ws', env('REVERB_HOST', 'localhost'), env('REVERB_PORT', 8113))
-            : null,
         /* HSTS: 0 kapalı. Canlıda bir yıl; yalnız güvenli (HTTPS) isteklere yazılır. */
         'hsts_max_age' => (int) env('HSTS_MAX_AGE', env('APP_ENV') === 'production' ? 31536000 : 0),
         'hsts_preload' => (bool) env('HSTS_PRELOAD', false),
@@ -125,9 +123,6 @@ return [
         /* Budamadan sonra saklanacak sürüm sayısı. */
         'keep_releases' => (int) env('OPS_KEEP_RELEASES', 5),
 
-        /* Dağıtımdan önce gereken en az boş disk alanı (GB). */
-        'min_free_disk_gb' => (int) env('OPS_MIN_FREE_DISK_GB', 2),
-
         /* Paket çıktı dizini (proje köküne göre; sürüm denetimi dışıdır). */
         'package_directory' => 'dist',
 
@@ -140,6 +135,15 @@ return [
             'storage', 'bootstrap/cache', 'public/hot', 'public/storage', 'test-results', 'playwright-report',
             '.run', '*.log', '*.sql', '*.sql.gz', '*.sql.zst', '*.tar.gz', '*.tar.zst', '*.pem', '*.key',
             'vendor/*/*/docs', 'vendor/*/*/doc',
+        ],
+
+        /*
+        | Pakete girebilecek üst düzey girdiler (izin listesi): kökteki listede olmayan her şey, süzgeç kuralları ne
+        | olursa olsun pakete girmez. `project:hygiene` kökte bunların dışında tanımsız girdi bulursa bildirir.
+        */
+        'package_roots' => [
+            'app', 'bootstrap', 'config', 'database', 'lang', 'public', 'resources', 'routes', 'storage', 'vendor',
+            'artisan', 'composer.json', 'composer.lock', '.env.example', 'VERSION', '.htaccess',
         ],
 
         /*
@@ -164,6 +168,12 @@ return [
 
         /* Zamanlayıcı dışında kuyruk işçilerinin çalıştırdığı kuyruklar (öncelik sırasıyla). */
         'queues' => ['critical', 'messages', 'webhooks', 'default', 'low', 'monitoring', 'monitoring-notify', 'ops'],
+
+        /*
+        | Zamanlayıcı kuyruk işçisi: süreç yöneticisi (Supervisor) olmayan, yalnız cron çalıştırılabilen barındırmada
+        | (örn. cPanel) kuyruğu `schedule:run` her dakika boşaltır. Supervisor kurulu ortamda KAPALI kalır (çift işçi olmaz).
+        */
+        'scheduled_queue_worker' => (bool) env('OPS_SCHEDULED_QUEUE_WORKER', false),
 
         /* Sürüm geçişinden sonra çalıştırılan sunucu komutları (`--with-hooks`); boş girdi atlanır. */
         'hooks' => array_values(array_filter([

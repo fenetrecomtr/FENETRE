@@ -8,6 +8,7 @@ use App\Support\DesignSystem\ComponentStatus;
 use App\Support\DesignSystem\DataVariants;
 use App\Support\DesignSystem\DeclaresProps;
 use App\Support\DesignSystem\ProvidesComponentContracts;
+use App\Support\DesignSystem\SectionHeading;
 
 /**
  * Veri ve içerik bileşenlerinin sözleşmeleri (kart, tablo, istatistik, listeler, açılır alanlar, sekme, ilerleme, sayfalama,
@@ -89,7 +90,7 @@ final class Data implements ProvidesComponentContracts
             self::stable('x-ui.contact-list.item', props: [self::required('icon'), self::required('label')], slots: ['default']),
             self::stable('x-ui.tag-list',
                 props: [self::array('items'), self::variant('tag-list'), self::size('tag-list'), self::string('label')], slots: ['default']),
-            self::stable('x-ui.tag-list.item', props: [self::string('href'), new ComponentProp('count', 'int')], slots: ['default']),
+            self::stable('x-ui.tag-list.item', props: [self::string('href'), new ComponentProp('count', 'int'), self::variant('tag-list'), self::size('tag-list')], slots: ['default']),
             self::stable('x-ui.pagination',
                 props: [
                     new ComponentProp('paginator', 'object'), new ComponentProp('current', 'int', default: 1), new ComponentProp('last', 'int', default: 1),
@@ -126,7 +127,7 @@ final class Data implements ProvidesComponentContracts
             self::reserve('x-ui.tabs.trigger', props: [self::required('tab'), self::string('icon'), new ComponentProp('count', 'int'), self::bool('disabled', false)], slots: ['default']),
             self::reserve('x-ui.tabs.panel', props: [self::required('tab')], slots: ['default']),
             self::stable('x-ui.progress',
-                props: [new ComponentProp('value', 'int'), new ComponentProp('max', 'int', default: 100), self::string('label'), self::bool('showValue', false), self::string('valueText'), self::variant('progress'), self::size('progress')]),
+                props: [new ComponentProp('value', 'int'), new ComponentProp('max', 'int', default: 100), self::string('label'), self::string('id'), self::bool('showValue', false), self::string('valueText'), self::variant('progress'), self::size('progress')]),
             self::stable('x-ui.table-of-contents',
                 props: [self::array('items'), self::string('title'), self::bool('collapsible', false), self::bool('sticky', false), self::variant('table-of-contents')],
                 keyboard: ['Enter / Space' => 'toggle-summary']),
@@ -150,11 +151,12 @@ final class Data implements ProvidesComponentContracts
             self::stable('x-ui.breadcrumb', props: [self::array('items'), self::option('separator', 'breadcrumb.separator'), self::string('label')]),
             self::stable('x-ui.page-header',
                 props: [
-                    self::required('title'), self::string('description'), self::string('eyebrow'), self::string('eyebrowNote'), self::array('breadcrumbs'), self::variant('page-header'),
+                    self::required('title'), self::string('description'), self::string('eyebrow'), self::string('eyebrowNote'), self::array('breadcrumbs'), self::string('breadcrumbLabel'), self::variant('page-header'),
                     self::option('align', 'page-header.align'), self::option('as', 'page-header.as'),
                 ],
                 slots: ['meta', 'actions', 'media']),
             self::stable('x-ui.iso-scene', props: [self::option('layout', 'iso-scene.layout'), self::string('core'), new ComponentProp('nodes', 'array', default: [])]),
+            self::stable('x-ui.system-map', props: [self::string('core'), new ComponentProp('nodes', 'array', default: []), new ComponentProp('labels', 'array', default: []), self::string('label')]),
             self::stable('x-ui.section-head',
                 props: [
                     self::required('title'), self::string('description'), new ComponentProp('level', 'int', default: 2), new ComponentProp('size', 'enum', DataVariants::for('heading')->sizes),
@@ -183,7 +185,7 @@ final class Data implements ProvidesComponentContracts
             self::stable('x-ui.plan',
                 props: [
                     self::required('name'), self::string('description'), self::option('layout', 'plan.layout'), self::bool('featured', false), self::string('featuredLabel'),
-                    new ComponentProp('headingTag', 'enum', ['h2', 'h3'], 'h3'),
+                    new ComponentProp('headingTag', 'enum', SectionHeading::TAGS, 'h3'),
                 ],
                 slots: ['default', 'price', 'actions']),
             self::stable('x-ui.plan.group',

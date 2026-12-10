@@ -8,6 +8,7 @@ use App\Site\Catalog\ModuleCatalog;
 use App\Site\Catalog\ModuleIcons;
 use App\Site\Catalog\ReadsBlockData;
 use App\Site\Catalog\SectionKit;
+use App\Site\Rendering\Sections\Content\Support\HeadingOutline;
 use App\Site\Rendering\Sections\SectionMapper;
 use App\Site\Rendering\SiteContext;
 use Illuminate\Contracts\Support\Htmlable;
@@ -25,6 +26,7 @@ final class ModuleGridMapper implements SectionMapper
     public function __construct(
         private readonly SectionKit $kit,
         private readonly ModuleCatalog $modules,
+        private readonly HeadingOutline $outline,
     ) {}
 
     public function key(): string
@@ -46,7 +48,7 @@ final class ModuleGridMapper implements SectionMapper
 
         return view('site.catalog.sections.module-grid', [
             ...$this->kit->shared($context, withControls: false),
-            'uid' => 'modules-'.substr(md5(implode('|', array_map(fn (ModuleOffer $module): string => $module->key, $modules))), 0, 8),
+            'uid' => $this->outline->for($context)->claim('modules-'.substr(md5(implode('|', array_map(fn (ModuleOffer $module): string => $module->key, $modules))), 0, 8)),
             'title' => $title,
             'titleHidden' => $this->repeatsPageTitle($title, $context),
             'intro' => $this->text($data, 'intro'),

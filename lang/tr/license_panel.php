@@ -319,14 +319,14 @@ return [
             'protection' => 'Koruma ve Günlük',
         ],
         'fields' => [
-            'default_grace_days' => 'Varsayılan Tolerans Süresi (Gün)',
+            'default_grace_days' => 'Varsayılan Ek Süre (Gün)',
             'default_max_activations' => 'Varsayılan Azami Alan Adı Bağı',
             'renewal_courtesy_days' => 'Yenileme Toleransı (Gün)',
             'purchase_url' => 'Modül Satın Alma Adresi',
             'sharing_alert_threshold' => 'Paylaşım Şüphesi Eşiği',
             'auto_suspend_on_sharing' => 'Paylaşım Şüphesinde Otomatik Askıya Al',
             'download_link_ttl_minutes' => 'İndirme Bağlantısı Ömrü (Dakika)',
-            'check_log_retention_days' => 'İstek Günlüğü Saklama Süresi (Gün)',
+            'check_log_retention_days' => 'Kontrol Günlüğü Saklama Süresi (Gün)',
         ],
         'help' => [
             'range' => ':min ile :max arasında. Boşsa sistem varsayılanı: :default.',

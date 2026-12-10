@@ -22,6 +22,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Sayfa formu: solda dil sekmeleri (başlık, adres, özet, bloklar) ve SEO bölümü; sağda sayfa ayarları ile
@@ -68,7 +69,8 @@ class PageForm
                 ->rows(2)
                 ->maxLength(500)
                 ->columnSpanFull(),
-            BlockBuilder::for($prefix.'blocks', BlockSet::Page)
+            // Editör, yayın kapısının doğruladığı kümeyi sunar: sayfa türüne göre (fiyat, hukuki, karşılaştırma ...) değişir.
+            BlockBuilder::for($prefix.'blocks', fn (?Model $record): BlockSet => $record instanceof Page ? $record->blockSet() : BlockSet::Page)
                 ->label(__('cms_panel.fields.blocks')),
         ];
     }
@@ -79,7 +81,8 @@ class PageForm
             ->icon(Heroicon::OutlinedCog6Tooth)
             ->schema([
                 $services
-                    ? Hidden::make('kind')->default(PageKind::Service->value)
+                    // Tür istemciden alınmaz: hizmet ekranında her zaman sunucuda `service` olarak yazılır.
+                    ? Hidden::make('kind')->default(PageKind::Service->value)->dehydrateStateUsing(fn (): string => PageKind::Service->value)
                     : Select::make('kind')
                         ->label(__('cms_panel.fields.kind'))
                         ->options(fn (?Page $record): array => $record?->is_system

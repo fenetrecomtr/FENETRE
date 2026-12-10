@@ -33,24 +33,40 @@ class LicenseCheckLogExporter extends Exporter
         ];
     }
 
-    /** IPv4'ün son sekizlisi, IPv6'nın son dört grubu `x` ile gizlenir. */
+    /**
+     * IPv4'ün son sekizlisi, IPv6'nın son dört grubu `x` ile gizlenir. Kısaltılmış (`::`) IPv6 önce tam sekiz gruba
+     * açılır; IPv4-mapped adres (`::ffff:a.b.c.d`) gömülü IPv4 kuralıyla maskelenir. Tanınmayan değer tümüyle `x` olur.
+     */
     public static function maskIp(string $ip): string
     {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false) {
-            return preg_replace('/\.\d+$/', '.x', $ip);
+        $packed = filter_var($ip, FILTER_VALIDATE_IP) === false ? false : inet_pton($ip);
+
+        if ($packed === false) {
+            return 'x';
         }
 
-        return preg_replace('/(:[0-9a-f]*){4}$/i', ':x:x:x:x', $ip) ?? 'x';
+        if (strlen($packed) === 4) {
+            return preg_replace('/\.\d+$/', '.x', $ip) ?? 'x';
+        }
+
+        $groups = str_split(bin2hex($packed), 4);
+
+        // ::ffff:0:0/96 aralığı: son 32 bit gömülü IPv4 adresidir.
+        if (str_starts_with(bin2hex($packed), '00000000000000000000ffff')) {
+            return preg_replace('/\.\d+$/', '.x', inet_ntop(substr($packed, 12)) ?: '') ?: 'x';
+        }
+
+        return implode(':', [...array_map(fn (string $group): string => ltrim($group, '0') ?: '0', array_slice($groups, 0, 4)), 'x', 'x', 'x', 'x']);
     }
 
     public static function getCompletedNotificationBody(Export $export): string
     {
         TransferAudit::exported('license_check_log', $export);
 
-        $body = __('transfers.export_done', ['count' => Number::format($export->successful_rows)]);
+        $body = trans_choice('transfers.export_done', $export->successful_rows, ['count' => Number::format($export->successful_rows)]);
 
         if ($failed = $export->getFailedRowsCount()) {
-            $body .= ' '.__('transfers.export_failed', ['count' => Number::format($failed)]);
+            $body .= ' '.trans_choice('transfers.export_failed', $failed, ['count' => Number::format($failed)]);
         }
 
         return $body;

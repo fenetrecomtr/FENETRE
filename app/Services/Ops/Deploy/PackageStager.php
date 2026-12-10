@@ -4,6 +4,7 @@ namespace App\Services\Ops\Deploy;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Throwable;
 
 /**
  * Paket için temiz bir derleme dizini hazırlar: çalışma ağacından yalnız paketlenecek kaynak dosyaları kopyalar,
@@ -37,13 +38,14 @@ class PackageStager
         $staging = sys_get_temp_dir().'/package-stage-'.bin2hex(random_bytes(6));
 
         if (! mkdir($staging, 0o700, true) && ! is_dir($staging)) {
-            throw new DeployException('Staging dizini oluşturulamadı.');
+            throw DeployException::because('staging_directory_failed');
         }
 
         try {
             $this->copySources($source, $staging);
             $this->install($source, $staging);
-        } catch (DeployException $exception) {
+        } catch (Throwable $exception) {
+            // Zaman aşımı (ProcessTimedOutException) ve dosya hataları da DeployException olmadığından burada yakalanır.
             $this->cleanup($staging);
 
             throw $exception;
@@ -62,16 +64,18 @@ class PackageStager
     /** Derleme girdisi olan kaynak dosyaları kopyalar (bağımlılık, sır ve çalışma zamanı dosyaları hariç). */
     private function copySources(string $source, string $staging): void
     {
-        $selector = new PackageBuilder(new PackageFilter(self::NOT_COPIED, ['.env.example']));
+        $selector = new PackageBuilder(new PackageFilter(self::NOT_COPIED, ['.env.example']), []);
 
         foreach ($selector->select($source) as $path) {
             $target = $staging.'/'.$path;
 
-            if (! is_dir(dirname($target))) {
-                mkdir(dirname($target), 0o755, true);
+            if (! is_dir(dirname($target)) && ! mkdir(dirname($target), 0o755, true) && ! is_dir(dirname($target))) {
+                throw DeployException::because('staging_path_failed', ['path' => $path]);
             }
 
-            copy($source.'/'.$path, $target);
+            if (! copy($source.'/'.$path, $target)) {
+                throw DeployException::because('staging_copy_failed', ['path' => $path]);
+            }
         }
     }
 
@@ -107,7 +111,7 @@ class PackageStager
         $result = Process::path($directory)->timeout(1800)->run($command);
 
         if (! $result->successful()) {
-            throw new DeployException("Staging adımı başarısız: {$label}.");
+            throw DeployException::because('staging_step_failed', ['step' => $label]);
         }
     }
 }

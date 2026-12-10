@@ -30,6 +30,17 @@ final class BlockRenderer
         private readonly BlockWindow $window,
     ) {}
 
+    /**
+     * Görünen blok akışının ilk bloğu çizilebilen bir `hero` mu? Öyleyse sayfanın tek H1'ini o üretir; değilse sayfa
+     * başlığı basılır. Kural tek yerdedir: sayfa, blog dizini ve katalog işleyicileri bunu çağırır.
+     *
+     * @param  array<int, array<string, mixed>>  $blocks
+     */
+    public function startsWithEntry(array $blocks): bool
+    {
+        return ($blocks[0]['type'] ?? null) === 'hero' && $this->canRender('hero');
+    }
+
     /** Bu blok türünü basacak eşleyici var mı? (Sayfa başlığı kararı için: giriş bloğu çizilemiyorsa sayfa başlığı gerekir.) */
     public function canRender(string $type): bool
     {

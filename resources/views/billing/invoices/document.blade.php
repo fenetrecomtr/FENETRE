@@ -4,7 +4,7 @@
     tasarım sistemiyle aynı değerlerdir, yazı tipi Geist'tir ve yüklenemezse sistem yazı tipine düşer.
     Belge dili faturanın kendi dilidir; tutarlar yalnızca biçimlenir (`Money`), hesap yapılmaz.
 
-    Veri: $invoice (`Invoice`, satırları yüklü). Tarayıcıda gösterildiğinde site İçerik Güvenliği Politikası nonce'unu kullanır.
+    Veri: $invoice (`Invoice`, satırları yüklü), $preview (isteğe bağlı: panel önizlemesinde yazdır düğmesi basılmaz). Tarayıcıda gösterildiğinde site İçerik Güvenliği Politikası nonce'unu kullanır.
 --}}
 @php
     /** @var \App\Models\Billing\Invoice $invoice */
@@ -13,11 +13,15 @@
     $money = fn (string $amount): string => (new \App\Support\Money($amount, $currency))->format($locale);
     $date = fn (?\Carbon\CarbonInterface $at): ?string => $at?->copy()->locale($locale)->isoFormat('LL');
     $t = fn (string $key): string => __('billing_panel.invoice_doc.'.$key, [], $locale);
+    // "Etiket: değer" çifti belge dilinin tipografisiyle birleştirilir (örn. Fransızcada iki nokta öncesi boşluk).
+    $billCountry = filled($invoice->bill_country) ? \App\Support\Countries::name($invoice->bill_country, $locale) : '';
+    $pair = fn (string $labelKey, ?string $value): string => __('billing_panel.invoice_doc.field', ['label' => $t($labelKey), 'value' => $value], $locale);
     $isCreditNote = $invoice->series === \App\Enums\Billing\InvoiceSeries::CreditNote;
     $title = $isCreditNote ? $t('credit_note') : $t('invoice');
     $taxNote = $invoice->tax_note_key !== null ? __($invoice->tax_note_key, [], $locale) : null;
     $nonce = \App\Support\Ops\CspNonce::for(request());
     $discount = \Brick\Math\BigDecimal::of($invoice->discount_total)->isPositive();
+    $preview ??= false;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $locale }}">
@@ -82,7 +86,9 @@
 </head>
 <body>
 <main>
-    <p class="print"><button type="button" id="print-document">{{ __('site_customer_area.invoice.print', [], $locale) }}</button></p>
+    @unless ($preview)
+        <p class="print"><button type="button" id="print-document">{{ __('site_customer_area.invoice.print', [], $locale) }}</button></p>
+    @endunless
 
     <header class="bar">
         <p class="seller-name">{{ $invoice->seller_name }}</p>
@@ -93,9 +99,9 @@
                 @if ($invoice->issued_at) &middot; {{ $date($invoice->issued_at) }} @endif
             </p>
             @if ($invoice->originalInvoice)
-                <p class="doc-meta muted">{{ $t('original') }}: {{ $invoice->originalInvoice->number }}</p>
+                <p class="doc-meta muted">{{ $pair('original', $invoice->originalInvoice->number) }}</p>
             @endif
-            <p class="doc-meta"><span class="badge" data-status="{{ $invoice->status->value }}">{{ $invoice->status->getLabel() }}</span></p>
+            <p class="doc-meta"><span class="badge" data-status="{{ $invoice->status->value }}">{{ $invoice->status->getLabel($locale) }}</span></p>
         </div>
     </header>
 
@@ -104,17 +110,17 @@
             <p class="party-label">{{ $t('seller') }}</p>
             <p class="name">{{ $invoice->seller_name }}</p>
             @if ($invoice->seller_address) <p>{!! nl2br(e($invoice->seller_address)) !!}</p> @endif
-            @if ($invoice->seller_tax_office) <p class="muted">{{ $t('tax_office') }}: {{ $invoice->seller_tax_office }}</p> @endif
-            @if ($invoice->seller_tax_id) <p class="muted">{{ $t('tax_id') }}: {{ $invoice->seller_tax_id }}</p> @endif
+            @if ($invoice->seller_tax_office) <p class="muted">{{ $pair('tax_office', $invoice->seller_tax_office) }}</p> @endif
+            @if ($invoice->seller_tax_id) <p class="muted">{{ $pair('tax_id', $invoice->seller_tax_id) }}</p> @endif
             @if ($invoice->seller_email) <p class="muted">{{ $invoice->seller_email }}</p> @endif
         </section>
         <section class="party">
             <p class="party-label">{{ $t('buyer') }}</p>
             <p class="name">{{ $invoice->bill_name }}</p>
             @if ($invoice->bill_address) <p>{!! nl2br(e($invoice->bill_address)) !!}</p> @endif
-            <p>{{ trim(($invoice->bill_postal_code ?? '').' '.($invoice->bill_city ?? '').' '.($invoice->bill_country ?? '')) }}</p>
-            @if ($invoice->bill_tax_office) <p class="muted">{{ $t('tax_office') }}: {{ $invoice->bill_tax_office }}</p> @endif
-            @if ($invoice->bill_tax_id) <p class="muted">{{ $t('tax_id') }}: {{ $invoice->bill_tax_id }}</p> @endif
+            <p>{{ trim(($invoice->bill_postal_code ?? '').' '.($invoice->bill_city ?? '').' '.$billCountry) }}</p>
+            @if ($invoice->bill_tax_office) <p class="muted">{{ $pair('tax_office', $invoice->bill_tax_office) }}</p> @endif
+            @if ($invoice->bill_tax_id) <p class="muted">{{ $pair('tax_id', $invoice->bill_tax_id) }}</p> @endif
         </section>
     </div>
 
@@ -138,7 +144,7 @@
                         @endif
                     </td>
                     <td class="num">{{ $money($line->net_amount) }}</td>
-                    <td class="num">{{ rtrim(rtrim($line->tax_rate, '0'), '.') ?: '0' }} %</td>
+                    <td class="num">{{ \App\Support\Money::percent($line->tax_rate, $locale) }}</td>
                     <td class="num">{{ $money($line->tax_amount) }}</td>
                     <td class="num">{{ $money($line->total) }}</td>
                 </tr>
@@ -162,12 +168,14 @@
         <p class="notice">{{ $t('informational') }}</p>
     @endif
     @if ($invoice->e_document_no)
-        <p class="notice">{{ $t('legal_document') }}: {{ $invoice->e_document_no }}</p>
+        <p class="notice">{{ $pair('legal_document', $invoice->e_document_no) }}</p>
     @endif
 </main>
 
-<script @if ($nonce) nonce="{{ $nonce }}" @endif>
-    document.getElementById('print-document').addEventListener('click', function () { window.print(); });
-</script>
+@unless ($preview)
+    <script @if ($nonce) nonce="{{ $nonce }}" @endif>
+        document.getElementById('print-document').addEventListener('click', function () { window.print(); });
+    </script>
+@endunless
 </body>
 </html>

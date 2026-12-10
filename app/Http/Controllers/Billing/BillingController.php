@@ -18,10 +18,4 @@ abstract class BillingController extends Controller
 
         return app()->getLocale();
     }
-
-    /** İstek başlığından (`Accept-Language`) desteklenen en uygun dil; yoksa uygulama varsayılanı. */
-    protected function preferredLocale(): string
-    {
-        return request()->getPreferredLanguage(array_keys((array) config('locales.supported'))) ?? (string) config('locales.default');
-    }
 }

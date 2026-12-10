@@ -4,6 +4,7 @@ namespace App\Services\Support\Portal;
 
 use App\Models\Cms\PostTranslation;
 use App\Site\Routing\SiteUrlGenerator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
@@ -32,6 +33,8 @@ class PostArticleSuggester implements ArticleSuggester
             return [];
         }
 
+        [$relevance, $bindings] = $this->relevanceSql($terms);
+
         $candidates = PostTranslation::query()
             ->published()
             ->where('locale', $locale)
@@ -43,13 +46,21 @@ class PostArticleSuggester implements ArticleSuggester
                 }
             })
             ->with('post')
+            // Sınır uygulanmadan önce en alakalı adaylar öne alınır; sırasız LIMIT iyi eşleşmeleri düşürebilirdi.
+            ->orderByRaw($relevance.' DESC', $bindings)
+            ->orderByDesc('id')
             ->limit(self::CANDIDATES)
             ->get();
 
-        return $candidates
+        $top = $candidates
             ->map(fn (PostTranslation $translation): array => ['translation' => $translation, 'score' => $this->score($translation, $terms)])
             ->sortByDesc('score')
-            ->take($this->config->suggestionLimit())
+            ->take($this->config->suggestionLimit());
+
+        // Gösterilecek yazıların adresleri tek sorguda hazırlanır (öneri başına ayrı sorgu yok).
+        $this->urls->prime($top->map(fn (array $row): Model => $row['translation']->post));
+
+        return array_values($top
             ->map(function (array $row) use ($locale): ?ArticleSuggestion {
                 $translation = $row['translation'];
                 $url = $this->urls->path($translation->post, $locale);
@@ -57,8 +68,7 @@ class PostArticleSuggester implements ArticleSuggester
                 return $url === null ? null : new ArticleSuggestion((int) $translation->post_id, $translation->title, $url, $translation->excerpt);
             })
             ->filter()
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** @return list<string> */
@@ -67,6 +77,29 @@ class PostArticleSuggester implements ArticleSuggester
         $words = preg_split('/[^\p{L}\p{N}]+/u', Str::lower($query), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         return array_slice(array_values(array_unique(array_filter($words, fn (string $word): bool => mb_strlen($word) >= self::MIN_TERM_LENGTH))), 0, self::MAX_TERMS);
+    }
+
+    /**
+     * `score()` ile aynı ağırlıkları (başlık 5, özet 3, gövde 1) SQL'de hesaplayan sıralama ifadesi.
+     *
+     * @param  list<string>  $terms
+     * @return array{0: string, 1: list<string>}
+     */
+    private function relevanceSql(array $terms): array
+    {
+        $parts = [];
+        $bindings = [];
+
+        foreach ($terms as $term) {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+
+            foreach (['title' => 5, 'excerpt' => 3, 'search_text' => 1] as $column => $weight) {
+                $parts[] = "(CASE WHEN {$column} LIKE ? THEN {$weight} ELSE 0 END)";
+                $bindings[] = $like;
+            }
+        }
+
+        return [implode(' + ', $parts), $bindings];
     }
 
     /** @param  list<string>  $terms */

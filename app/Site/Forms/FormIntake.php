@@ -79,7 +79,7 @@ final class FormIntake
     {
         $version = trim((string) $request->input('consent_version', ''));
 
-        return preg_match('/^[A-Za-z0-9._-]{1,20}$/', $version) === 1 ? $version : 'v1';
+        return preg_match('/^[A-Za-z0-9._-]{1,20}$/', $version) === 1 ? $version : FormPresenter::DEFAULT_CONSENT_VERSION;
     }
 
     private function notify(FormSubmission $submission): void

@@ -37,11 +37,17 @@ final class LinkedCatalogContentSource implements ContentSource
         $urls = [];
         $twins = [];
 
-        foreach ($this->subject->modelClass()::query()->where('is_active', true)->get() as $model) {
-            $profile = CatalogProfile::query()
-                ->where('profilable_type', $this->subject->value)
-                ->where('profilable_id', $model->getKey())
-                ->first();
+        $models = $this->subject->modelClass()::query()->where('is_active', true)->get();
+
+        // Profiller tek sorguda alınır (öğe başına sorgu yok).
+        $profiles = CatalogProfile::query()
+            ->where('profilable_type', $this->subject->value)
+            ->whereIn('profilable_id', $models->modelKeys())
+            ->get()
+            ->keyBy('profilable_id');
+
+        foreach ($models as $model) {
+            $profile = $profiles->get($model->getKey());
 
             $name = (string) $model->getTranslation('name', $locale, true);
             $urls[$name] = $profile === null ? null : $this->urls->url($profile, $locale);

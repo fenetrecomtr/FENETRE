@@ -19,6 +19,7 @@ use App\Models\Plan;
 use App\Services\Billing\Checkout\CheckoutLinks;
 use App\Services\Billing\Coupons\CouponRejected;
 use App\Services\Billing\Fulfillment\FulfillmentService;
+use App\Services\Billing\Fulfillment\ManualPaymentRejected;
 use App\Services\Billing\Fulfillment\ManualPaymentService;
 use App\Services\Billing\Orders\InvalidTransition;
 use App\Services\Billing\Orders\OrderService;
@@ -36,7 +37,6 @@ use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
-use RuntimeException;
 
 /** Sipariş eylemleri; liste ve ayrıntı sayfası aynı tanımları kullanır. Tüm iş kuralları servislerdedir. */
 final class OrderActions
@@ -55,7 +55,7 @@ final class OrderActions
                     ->searchable()
                     ->required()
                     ->getSearchResultsUsing(fn (string $search): array => Customer::query()->where('name', 'like', '%'.$search.'%')->orderBy('name')->limit(25)->pluck('name', 'id')->all())
-                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->name),
+                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name),
                 Select::make('currency')->label(__('billing_panel.fields.currency'))->options(Currency::class)->required()->default(Currency::TRY->value),
                 Select::make('billing_period')->label(__('billing_panel.fields.period'))->options(BillingPeriod::class)->required()->default(BillingPeriod::Monthly->value),
                 Select::make('plan_id')
@@ -75,12 +75,12 @@ final class OrderActions
 
             try {
                 $order = app(OrderService::class)->place(new PlaceOrderRequest(
-                    Customer::query()->findOrFail($data['customer_id']),
+                    Customer::query()->findOrFail((int) $data['customer_id']),
                     $data['currency']->value,
                     $data['billing_period'],
                     [
                         QuoteItem::plan((int) $data['plan_id']),
-                        ...array_map(fn ($id): QuoteItem => QuoteItem::module((int) $id), $data['module_ids'] ?? []),
+                        ...array_values(array_map(fn ($id): QuoteItem => QuoteItem::module((int) $id), $data['module_ids'] ?? [])),
                     ],
                     $data['billing_period'] === BillingPeriod::OneTime ? OrderType::OneTime : OrderType::NewSubscription,
                     OrderSource::Admin,
@@ -139,7 +139,7 @@ final class OrderActions
             }
 
             Notification::make()->success()->title(__('billing_panel.orders.notifications.manual_paid'))->send();
-        }, expected: [RuntimeException::class]);
+        }, expected: [ManualPaymentRejected::class]);
     }
 
     /** Bekleyen siparişi iptal eder; kupon hakkı serbest kalır. */

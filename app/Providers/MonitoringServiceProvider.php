@@ -28,19 +28,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * İzleme: servis bağları, olay dinleyicileri (`InstallationSeen` vb.) ve kuyruk yapılandırması.
+ * İzleme: politika eşlemeleri, canlı akış aboneleri, durum sayfası zamanlaması, oran sınırlayıcıları ve komutlar.
  *
- * Bu sınıf ortak bir kayıt noktasıdır: ilgili alanın görevi servis bağlarını `register()`, oran sınırlayıcı ve
- * dinleyicilerini `boot()` içine ekler. Böylece `AppServiceProvider` ve `bootstrap/app.php` ortak dosya olarak kalır.
+ * Bu sınıf ortak bir kayıt noktasıdır: ilgili alanın kayıtları `boot()` içine eklenir (servis bağı gerekirse
+ * `register()` eklenir). Böylece `AppServiceProvider` ve `bootstrap/app.php` ortak dosya olarak kalır.
  */
 class MonitoringServiceProvider extends ServiceProvider
 {
-    /** Servis bağlarını kaydeder. */
-    public function register(): void
-    {
-        //
-    }
-
     /** Dinleyici, oran sınırlayıcı ve ara katman kayıtlarını başlatır. */
     public function boot(): void
     {
@@ -91,6 +85,13 @@ class MonitoringServiceProvider extends ServiceProvider
         RateLimiter::for('status-subscribe', fn (Request $request): array => [
             Limit::perMinute(5)->by($request->ip()),
             Limit::perHour(3)->by('email:'.hash('sha256', mb_strtolower(trim((string) $request->input('email'))))),
+        ]);
+
+        // Heartbeat ucu: token başına dakikada 6 çağrı; token tahminini sınırlamak için IP başına genel sınır.
+        // Rota önbelleğinde rota dosyası çalışmadığından sınırlayıcı burada kaydedilir.
+        RateLimiter::for('monitoring-heartbeat', fn (Request $request): array => [
+            Limit::perMinute(6)->by('token:'.$request->route('token')),
+            Limit::perMinute(60)->by('ip:'.$request->ip()),
         ]);
     }
 }

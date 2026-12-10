@@ -3,7 +3,9 @@
 namespace App\Services\Licensing;
 
 use App\Enums\Licensing\ActivationStatus;
+use App\Enums\Licensing\LicenseEndpoint;
 use App\Enums\Licensing\LicenseStatus;
+use App\Events\Monitoring\InstallationSeen;
 use App\Models\License;
 use App\Models\LicenseActivation;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -62,26 +64,36 @@ final class ActivationService
         return $released;
     }
 
-    /** Aktif bağın son görülme bilgisini (en çok dakikada bir) günceller. */
-    public function touchSeen(LicenseActivation $activation, RequestContext $context, ?string $reportedVersion = null): void
+    /**
+     * Aktif bağın son görülme bilgisini (en çok dakikada bir) günceller ve kurulumun çağrı yaptığını izlemeye bildirir
+     * (`InstallationSeen`). Olay her çağrıda fırlar; sıklık sınırı izleme tarafında (`PassiveSignalRecorder`) uygulanır.
+     */
+    public function touchSeen(LicenseActivation $activation, RequestContext $context, LicenseEndpoint $endpoint, ?string $reportedVersion = null): void
     {
         $stale = $activation->last_seen_at->diffInSeconds(now(), true) >= self::SEEN_THROTTLE_SECONDS;
 
-        if (! $stale && $reportedVersion === null) {
-            return;
+        if ($stale || $reportedVersion !== null) {
+            LicenseActivation::withoutTimestamps(fn () => $activation->forceFill(array_filter([
+                'last_seen_at' => now(),
+                'last_ip' => $context->ip,
+                'reported_version' => $reportedVersion,
+            ], fn ($value) => $value !== null))->saveQuietly());
         }
 
-        LicenseActivation::withoutTimestamps(fn () => $activation->forceFill(array_filter([
-            'last_seen_at' => now(),
-            'last_ip' => $context->ip,
-            'reported_version' => $reportedVersion,
-        ], fn ($value) => $value !== null))->saveQuietly());
+        if ($activation->isActive() && $activation->installation_id !== null) {
+            InstallationSeen::dispatch($activation->installation, $endpoint->value, $activation->reported_version, $activation->status->value, now());
+        }
     }
 
     private function bindLocked(License $license, string $domain, RequestContext $context): ?LicenseActivation
     {
         // Aynı lisans için eşzamanlı bağlamaları sıraya sokar.
-        License::query()->whereKey($license->getKey())->lockForUpdate()->first();
+        // Kilitli okumanın sonucu kullanılır: kilit beklerken lisans değişmiş (kapasite, silinme) olabilir.
+        $license = License::query()->whereKey($license->getKey())->lockForUpdate()->first();
+
+        if ($license === null) {
+            return null;
+        }
 
         // Kilitli okuma: çağıran işlem daha önce okuma yaptıysa (REPEATABLE READ anlık görüntüsü) düz bir okuma
         // sıra bekleyen eşzamanlı bağlamayı görmez ve `max_activations` aşılırdı; kilitli okuma son işlenen veriyi okur.
@@ -134,7 +146,7 @@ final class ActivationService
     }
 
     /** Bağı `released` yapar; kayıt izlenebilirlik için kalır. */
-    private function release(LicenseActivation $activation, string $reason): void
+    public function release(LicenseActivation $activation, string $reason): void
     {
         $activation->forceFill([
             'status' => ActivationStatus::Released,

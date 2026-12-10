@@ -3,6 +3,7 @@
 namespace App\Site\Blocks;
 
 use App\Enums\Cms\BlockSet;
+use App\Site\Forms\FormPresenter;
 use App\Site\Rendering\SiteContext;
 use App\Site\Seo\Markdown\ContactDetailsMarkdown;
 use App\Site\Seo\Markdown\MarkdownText;
@@ -33,16 +34,16 @@ final class ContactFormBlock extends Block
         return [BlockSet::Contact, BlockSet::Page];
     }
 
-    /** Rıza metni sürümü boş bırakılırsa ilk sürüm varsayılır. */
+    /** Rıza metni sürümü anahtar hiç verilmezse (tohum, içe aktarma) ilk sürüm varsayılır; panelden boş gelen değer varsayılanı ezer ve zorunlu alan hatası verir. */
     public function defaults(): array
     {
-        return [...parent::defaults(), 'consent_version' => 'v1'];
+        return [...parent::defaults(), 'consent_version' => FormPresenter::DEFAULT_CONSENT_VERSION];
     }
 
     /** Form alanları ve iç değerler (form anahtarı, rıza metni sürümü) metne girmez: yalnız başlık ve giriş. */
     protected function textSchema(): array
     {
-        return array_values(array_filter($this->schema(), fn (BlockField $field): bool => in_array($field->name, ['title', 'intro'], true)));
+        return array_values(array_filter($this->fields(), fn (BlockField $field): bool => in_array($field->name, ['title', 'intro'], true)));
     }
 
     /** Başlık, giriş ve ayarlardaki iletişim bilgileri. */

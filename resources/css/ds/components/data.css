@@ -358,7 +358,7 @@ th.ui-table-cell {
     }
 }
 
-/* Sıralanabilir ama etkin olmayan sütunun oku başlıkla aynı sönük renktedir (opaklık değil renk: başlık zemininde 3:1 kontrast korunur). */
+/* Etkin sıralama sütunu (asc/desc) ön plan renginde ve kalın yazılır; etkin olmayan sütun başlığın sönük rengini kalıtır (opaklık değil renk: başlık zemininde 3:1 kontrast korunur). */
 .ui-table-head[data-sort="asc"] .ui-table-sort,
 .ui-table-head[data-sort="desc"] .ui-table-sort {
     color: var(--color-foreground);
@@ -832,18 +832,6 @@ a.ui-list-row {
     margin-top: calc(var(--spacing) * 2);
 }
 
-/* Boş durum düğmeleri aynı basamakta kalır ve satır kırar (yükseklik yerine en az yükseklik). */
-.ui-empty-actions .ui-button {
-    height: auto;
-    min-width: 0;
-    max-width: 100%;
-    min-height: var(--button-h);
-    padding-block: var(--spacing);
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-align: center;
-}
-
 /* ==========================================================================
    Akordeon / SSS (details tabanlı; JS'siz çalışır)
    ========================================================================== */
@@ -1268,10 +1256,6 @@ a.ui-list-row {
 
     .ui-pagination[data-variant="default"][data-size="sm"] .ui-pagination-link {
         min-width: var(--control-sm);
-    }
-
-    .ui-pagination[data-variant="default"] .ui-pagination-list > .ui-pagination-gap {
-        flex: 0 1 var(--control-sm);
     }
 
     /* Eşik 22rem: ok + 5 numara + 2 boşluk dokunmatik hücrelerle bu genişliğin altında sığmaz. */
@@ -1986,7 +1970,7 @@ details.ui-toc-inner[open] .ui-toc-chevron {
     );
 }
 
-/* Klavye ya da işaretçiyle seçilen gün renk dışı bir ipucu da taşır: çubuk uzar. */
+/* Klavye ya da işaretçiyle seçilen gün renk dışı bir ipucu da taşır: ön plan renginde ince çerçeve. */
 .ui-tracker-day[data-active] {
     box-shadow: 0 0 0 var(--border-width) var(--color-foreground);
 }
@@ -2045,13 +2029,6 @@ details.ui-toc-inner[open] .ui-toc-chevron {
     .ui-list-row[aria-current="true"] {
         outline: var(--border-width) solid Highlight;
         outline-offset: calc(var(--border-width) * -1);
-    }
-}
-
-@media print {
-    .ui-tracker-swatch,
-    .ui-timeline-marker {
-        print-color-adjust: exact;
     }
 }
 

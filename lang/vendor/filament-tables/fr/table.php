@@ -9,10 +9,10 @@ return [
     'column_manager' => [
         'position' => 'Position :position sur :count.',
         'position_in_group' => 'Position :position sur :count dans :group.',
-        'reordered' => ':column déplacée à la position :position sur :count.',
-        'reordered_deferred' => ':column déplacée à la position :position sur :count. Appliquez les colonnes pour enregistrer vos modifications.',
-        'reordered_in_group' => ':column déplacée à la position :position sur :count dans :group.',
-        'reordered_in_group_deferred' => ':column déplacée à la position :position sur :count dans :group. Appliquez les colonnes pour enregistrer vos modifications.',
+        'reordered' => 'Colonne :column déplacée à la position :position sur :count.',
+        'reordered_deferred' => 'Colonne :column déplacée à la position :position sur :count. Appliquez les colonnes pour enregistrer vos modifications.',
+        'reordered_in_group' => 'Colonne :column déplacée à la position :position sur :count dans :group.',
+        'reordered_in_group_deferred' => 'Colonne :column déplacée à la position :position sur :count dans :group. Appliquez les colonnes pour enregistrer vos modifications.',
         'actions' => [
             'move_up' => [
                 'label' => 'Monter :column',
@@ -64,7 +64,7 @@ return [
     'loading' => 'Chargement...',
     'reordering' => [
         'position' => ':label, position :position sur :count.',
-        'moved' => ':label déplacé à la position :position sur :count.',
+        'moved' => 'Élément :label déplacé à la position :position sur :count.',
     ],
     'result_count' => '{0} Aucun résultat|{1} :count résultat|[2,*] :count résultats',
 ];

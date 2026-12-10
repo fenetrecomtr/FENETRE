@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Billing\Subscriptions\Pages;
 
 use App\Filament\Actions\SavedFilterActions;
+use App\Filament\Resources\Billing\Subscriptions\Actions\SubscriptionActions;
 use App\Filament\Resources\Billing\Subscriptions\SubscriptionResource;
 use Filament\Resources\Pages\ListRecords;
 
@@ -12,6 +13,6 @@ class ListSubscriptions extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [SavedFilterActions::make('billing.subscriptions')];
+        return [SubscriptionActions::startTrial(), SavedFilterActions::make('billing.subscriptions')];
     }
 }

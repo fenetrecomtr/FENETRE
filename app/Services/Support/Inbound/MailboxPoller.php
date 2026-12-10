@@ -62,7 +62,9 @@ class MailboxPoller
         }
 
         foreach ($messages as $message) {
-            $this->processor->process($mailbox, $message->raw, $message->uid);
+            $message->oversizedBytes === null
+                ? $this->processor->process($mailbox, $message->raw, $message->uid)
+                : $this->processor->rejectOversized($mailbox, $message->uid, $message->oversizedBytes);
 
             // İlerleme her iletiden sonra kalıcıdır; tek bozuk ileti kutuyu tıkamaz ve yeniden okunmaz.
             $mailbox->forceFill(['last_uid' => (string) $message->uid])->save();

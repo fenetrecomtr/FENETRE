@@ -7,10 +7,12 @@ use App\Auth\Permission;
 use App\Services\Api\ApiOptions;
 use App\Settings\ApiSettings;
 use BackedEnum;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Exposed;
 use Filament\Support\Icons\Heroicon;
@@ -22,7 +24,7 @@ use UnitEnum;
 /**
  * Geliştirici: API işletme ayarları (açık/kapalı, jeton ömrü, IP izin listesi zorunluluğu, istek sınırı, webhook).
  * Her alan bir geçersiz kılmadır: boş = ortam (`config/api.php`) değeri geçerli. Anahtar/SSRF gibi güvenlik değerleri
- * bilerek panelde yoktur. Tüm jetonları iptal edebilen (yönetici) izni gerekir; okuma jeton listesi iznine bağlıdır.
+ * bilerek panelde yoktur. Tüm jetonları iptal edebilen (yönetici) izni gerekir; sayfayı görmek ve kaydetmek aynı izne bağlıdır.
  */
 class ManageApiSettings extends SettingsPage
 {
@@ -84,7 +86,7 @@ class ManageApiSettings extends SettingsPage
                 $choice('enabled'),
                 $choice('require_ip_allowlist'),
                 $number('token_default_days', 1, 3650),
-                $number('token_max_days', 1, 3650)->gte('token_default_days'),
+                $number('token_max_days', 1, 3650)->rules([$this->maxDaysNotBelowDefault(...)]),
                 $number('rate_limit_per_minute', 1, 100000),
             ])->columns(2),
             Section::make(__('api.settings.sections.webhooks'))->schema([
@@ -92,6 +94,21 @@ class ManageApiSettings extends SettingsPage
                 $number('webhooks_max_endpoints', 1, 1000),
             ])->columns(2),
         ]);
+    }
+
+    /**
+     * Azami jeton süresi, varsayılan süreden küçük olamaz. Varsayılan süre boşsa (ortam değeri geçerli) karşılaştırılacak
+     * bir alan değeri yoktur; kural yalnız iki alan da doluyken uygulanır. Etkin değerlerin tutarlılığını `ApiOptions` sağlar.
+     */
+    private function maxDaysNotBelowDefault(Get $get): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+            $default = $get('token_default_days');
+
+            if (filled($value) && filled($default) && (int) $value < (int) $default) {
+                $fail(__('validation.gte.numeric', ['attribute' => __('api.settings.fields.token_max_days'), 'value' => $default]));
+            }
+        };
     }
 
     /** @param  array<string, mixed>  $data */

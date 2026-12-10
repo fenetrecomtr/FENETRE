@@ -41,14 +41,10 @@ class TicketLookupService
 
         $raw = $this->tokens->issueLookup($email);
 
-        $this->dispatcher->dispatch(NotificationEvent::SupportTicketReceived, [
+        $this->dispatcher->dispatch(NotificationEvent::SupportTicketLookup, [
             'subject' => $latest,
             'recipients' => [Recipient::raw($email, $locale, $latest->requester_name)],
-            'data' => [
-                'ticket.number' => $latest->ticket_no,
-                'ticket.subject' => $latest->subject,
-                'action_url' => $this->links->lookup($raw),
-            ],
+            'data' => ['action_url' => $this->links->lookup($raw)],
             'dedupe' => $dedupe,
         ]);
     }

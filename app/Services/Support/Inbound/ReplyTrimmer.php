@@ -31,12 +31,6 @@ class ReplyTrimmer
         return $kept === '' ? trim($text) : $kept;
     }
 
-    /** Kesilip kesilmediği (HTML gövdenin alıntı içerip içermediğine karar vermek için). */
-    public function wouldTrim(string $text): bool
-    {
-        return $this->trim($text) !== trim(str_replace(["\r\n", "\r"], "\n", $text));
-    }
-
     /** @param list<string> $lines */
     private function cutIndex(array $lines): ?int
     {

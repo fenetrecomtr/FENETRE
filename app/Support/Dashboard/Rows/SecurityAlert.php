@@ -43,6 +43,10 @@ final readonly class SecurityAlert
     /** Uyarının açıklaması. */
     public function message(): string
     {
-        return __("dashboard_data.security.checks.{$this->key}.{$this->detail}", $this->params);
+        $line = "dashboard_data.security.checks.{$this->key}.{$this->detail}";
+        $number = $this->params['count'] ?? $this->params['days'] ?? null;
+
+        // Sayıya bağlı iletilerde tekil/çoğul biçim seçilir; sayısız iletiler olduğu gibi çevrilir.
+        return $number === null ? __($line, $this->params) : trans_choice($line, (int) $number, $this->params);
     }
 }

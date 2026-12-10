@@ -19,7 +19,7 @@ final readonly class ApiOperation
      * @param  class-string<ApiResource>|null  $response  Başarılı yanıtın kaynak sınıfı.
      * @param  bool  $list  Yanıt imleç sayfalı liste mi?
      * @param  class-string|null  $request  Girdi doğrulayan FormRequest.
-     * @param  list<string>  $errors  Olası ek hata kodları (belgeleme amaçlı).
+     * @param  array<string, int>  $errors  Olası ek hata kodları ve döndürüldükleri HTTP durumu (kod => durum; belgeleme amaçlı).
      */
     public function __construct(
         public string $summary,
@@ -28,6 +28,7 @@ final readonly class ApiOperation
         public ?string $response = null,
         public bool $list = false,
         public ?string $request = null,
+        /** @var array<string, int> */
         public array $errors = [],
     ) {}
 }

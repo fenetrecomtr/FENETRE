@@ -20,9 +20,9 @@
                         default => 'gray',
                     }">{{ $row->status->label() }}</x-filament::badge>
                     @if ($row->scheduled_at)
-                        <span class="block text-xs text-gray-500">{{ $row->scheduled_at->translatedFormat('d.m.Y H:i') }}</span>
+                        <span class="block text-xs text-gray-500">{{ $row->scheduled_at->isoFormat('L LT') }}</span>
                     @elseif ($row->published_at)
-                        <span class="block text-xs text-gray-500">{{ $row->published_at->translatedFormat('d.m.Y H:i') }}</span>
+                        <span class="block text-xs text-gray-500">{{ $row->published_at->isoFormat('L LT') }}</span>
                     @endif
                     @if (isset($row->reading_minutes))
                         <span class="block text-xs text-gray-500">{{ __('cms_panel.posts.reading_minutes', ['minutes' => $row->reading_minutes]) }}</span>

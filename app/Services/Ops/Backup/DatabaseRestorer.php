@@ -65,11 +65,34 @@ final class DatabaseRestorer
     {
         $quoted = '`'.str_replace('`', '``', $database).'`';
 
-        $this->tools->withDefaultsFile(fn (string $defaults) => $this->tools->process()->run([...$this->tools->clientCommand($defaults), '--execute=DROP DATABASE IF EXISTS '.$quoted]));
+        $result = $this->tools->withDefaultsFile(fn (string $defaults) => $this->tools->process()->run([...$this->tools->clientCommand($defaults), '--execute=DROP DATABASE IF EXISTS '.$quoted]));
+
+        // Temizlik hatası doğrulama sonucunu bozmamalı (çağıran finally içinde); yalnız günlüğe yazılır.
+        if (! $result->successful()) {
+            Log::warning('ops.restore_cleanup_failed', ['stderr' => mb_substr(trim($result->errorOutput()), 0, 500)]);
+        }
     }
 
     /** Dökümü (var olan, boş) hedef veritabanına yükler. */
     public function load(BackupRun $run, string $database): void
+    {
+        $this->withPreparedDump($run, fn (string $sql) => $this->feed($sql, $database));
+    }
+
+    /**
+     * Hedef veritabanını yeniden oluşturup yedeği yükler. Şifre çözme ve açma işlemi hedef silinmeden ÖNCE bitirilir:
+     * yedek açılamıyorsa (anahtar eksik, bozuk dosya) mevcut veritabanına dokunulmaz.
+     */
+    public function restore(BackupRun $run, string $database): void
+    {
+        $this->withPreparedDump($run, function (string $sql) use ($database): void {
+            $this->recreate($database);
+            $this->feed($sql, $database);
+        });
+    }
+
+    /** @param  callable(string): void  $use  Açılmış SQL dosyasının yolunu alır; iş bitince geçici dosyalar silinir. */
+    private function withPreparedDump(BackupRun $run, callable $use): void
     {
         $temporary = $this->storage->temporaryDirectory();
         $token = Str::lower(Str::random(12));
@@ -86,7 +109,7 @@ final class DatabaseRestorer
             }
 
             $this->gunzip($plainGzip, $sql);
-            $this->feed($sql, $database);
+            $use($sql);
         } finally {
             foreach ([$decrypted, $sql] as $path) {
                 if ($path !== null && is_file($path)) {

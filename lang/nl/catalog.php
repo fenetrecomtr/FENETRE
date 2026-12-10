@@ -35,7 +35,7 @@ return [
         'period' => 'Periode',
         'amount' => 'Bedrag',
         'translations' => 'Vertalingen',
-        'translations_hint' => 'Turks is verplicht; lege talen tonen de Turkse tekst.',
+        'translations_hint' => 'De standaardtaal (:language) is verplicht; lege talen tonen de tekst in :language.',
         'price_row' => 'Prijsregel',
     ],
     'validation' => [

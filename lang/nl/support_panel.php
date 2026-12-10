@@ -22,7 +22,7 @@ return [
         'edit_tags' => 'Labels bewerken',
         'hold' => 'In de wacht zetten',
         'link_customer' => 'Klant koppelen',
-        'markPending' => 'Op klant wachten',
+        'mark_pending' => 'Op klant wachten',
         'mark_spam' => 'Als spam markeren',
         'merge' => 'Samenvoegen',
         'more' => 'Meer',
@@ -40,6 +40,7 @@ return [
     'blocked' => [
         'expires_at' => 'Verloopt op',
         'expires_help' => 'Laat leeg voor een permanente blokkade.',
+        'invalid_value' => 'Voer een waarde in die past bij het gekozen type (e-mailadres, domein of IP-adres).',
         'model' => 'Geblokkeerde afzender',
         'permanent' => 'Permanent',
         'plural' => 'Geblokkeerde afzenders',
@@ -47,7 +48,8 @@ return [
         'value' => 'Waarde',
     ],
     'bulk' => [
-        'result' => ':done tickets bijgewerkt, :skipped overgeslagen.',
+        'result' => 'Tickets bijgewerkt: :done; overgeslagen: :skipped.',
+        'target_missing' => 'Het gekozen doel (gebruiker of wachtrij) is niet gevonden; er is niets gewijzigd.',
         'too_many' => 'U kunt maximaal :max tickets tegelijk verwerken.',
     ],
     'canned' => [
@@ -270,7 +272,7 @@ return [
         'conditions_help' => 'De regel wordt toegepast als aan alle voorwaarden is voldaan. Zonder voorwaarden geldt hij voor elk ticket.',
         'dry_run' => 'Regels testen',
         'dry_run_help' => 'De regels draaien op voorbeeldgegevens; er wordt niets aangemaakt of gewijzigd.',
-        'dry_run_matched' => ':count regels kwamen overeen',
+        'dry_run_matched' => ':count regel kwam overeen|:count regels kwamen overeen',
         'dry_run_none' => 'Geen enkele regel kwam overeen',
         'dry_run_submit' => 'Testen',
         'event' => 'Gebeurtenis',
@@ -299,7 +301,7 @@ return [
         'sla' => 'SLA',
     ],
     'sla' => [
-        'at_risk' => 'Risico',
+        'at_risk' => 'In gevaar',
         'breached' => 'Overschreden',
         'first_response' => 'Eerste reactie',
         'on_track' => 'Op schema',
@@ -312,7 +314,7 @@ return [
         'business_hours' => 'Alleen kantooruren',
         'business_hours_help' => 'Indien aan, loopt de klok alleen tijdens werkuren op niet-feestdagen.',
         'model' => 'SLA-beleid',
-        'plural' => 'SLA-beleid',
+        'plural' => 'SLA-beleidsregels',
         'targets' => 'Doelen',
         'targets_help' => 'Voer per prioriteit de tijd tot eerste reactie en oplossing in minuten in.',
         'warning_percent' => 'Waarschuwingsdrempel',
@@ -341,6 +343,8 @@ return [
     ],
     'timeline' => [
         'assigned' => 'Toegewezen aan :name',
+        'category_changed' => 'Categorie gewijzigd: :to',
+        'category_cleared' => 'Categorie verwijderd',
         'customer_linked' => 'Klantkoppeling bijgewerkt',
         'deleted' => 'Naar prullenbak verplaatst',
         'erp_opened' => 'Ticket geopend vanuit de ERP-toepassing',

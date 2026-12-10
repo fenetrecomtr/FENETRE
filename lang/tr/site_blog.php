@@ -30,7 +30,7 @@ return [
     ],
     'author' => [
         'heading' => 'Yazar Hakkında',
-        'all_posts' => 'Tüm yazıları: :name',
+        'all_posts' => ':name Adlı Yazarın Tüm Yazıları',
     ],
     'post_nav' => [
         'label' => 'Yazı Gezintisi',
@@ -42,7 +42,7 @@ return [
     ],
     'share' => [
         'label' => 'Paylaş',
-        'on_network' => 'Şurada paylaş: :network',
+        'on_network' => ':network ile Paylaş',
         'email' => 'E-posta',
         'by_email' => 'E-posta ile Paylaş',
     ],

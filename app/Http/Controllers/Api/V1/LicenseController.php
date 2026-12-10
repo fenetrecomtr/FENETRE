@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\License;
 use App\Services\Api\ApiOperation;
 use App\Services\Api\ApiScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /** Lisanslar (salt okunur). Lisans anahtarı hiçbir yanıtta yer almaz. */
@@ -21,7 +22,7 @@ class LicenseController extends Controller
             ->with(['customer:id,public_id', 'plan:id,code'])
             ->when($request->validated('status'), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->validated('customer'), fn ($query, string $customer) => $query->whereIn('customer_id', Customer::query()->where('public_id', $customer)->select('id')))
-            ->when($request->validated('updated_since'), fn ($query, string $since) => $query->where('updated_at', '>=', $since))
+            ->when($request->updatedSince(), fn ($query, CarbonImmutable $since) => $query->where('updated_at', '>=', $since))
             ->orderBy('id');
 
         return LicenseResource::collection($query->cursorPaginate($request->perPage())->withQueryString());

@@ -129,7 +129,7 @@ return [
         'reprocess' => 'Yeniden İşle',
         'void' => 'Geçersiz Kıl',
         'credit_note' => 'Alacak Dekontu Oluştur',
-        'heartbeat_token' => 'Heartbeat Anahtarını Yönet',
+        'heartbeat_token' => 'Yaşam Sinyali Anahtarını Yönet',
         'assign' => 'Ata',
         'merge' => 'Birleştir',
         'anonymize' => 'Anonimleştir',

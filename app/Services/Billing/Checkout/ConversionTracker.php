@@ -3,11 +3,12 @@
 namespace App\Services\Billing\Checkout;
 
 use App\Models\Billing\Order;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Dönüşüm hunisinin tarayıcı tarafındaki adımlarını etkinlik günlüğüne yazar (`billing_conversion` günlüğü).
  * Kişisel veri yazılmaz: yalnız tohumlanmış akış özeti, para birimi, dönem ve plan kodu. Sipariş ve ödeme adımları
- * zaten kendi tablolarında kayıtlıdır; huni onları oradan okur (`ConversionFunnel`).
+ * zaten kendi tablolarında kayıtlıdır; huni raporu bu iki kaynağın birleşiminden türetilir.
  */
 final class ConversionTracker
 {
@@ -19,9 +20,13 @@ final class ConversionTracker
 
     public const PLACED = 'checkout_placed';
 
-    /** Fiyat/özet gösterildi. */
+    /** Fiyat/özet gösterildi. Aynı akış belirteci için yalnız bir kez yazılır (yeniden yükleme günlüğü şişirmez). */
     public function quoted(string $flowToken, CheckoutSelection $selection, string $planCode): void
     {
+        if (! Cache::add('billing:conversion:quoted:'.hash('sha256', $flowToken), true, 172800)) {
+            return;
+        }
+
         $this->log(self::QUOTED, $flowToken, [
             'plan' => $planCode,
             'currency' => $selection->currency,

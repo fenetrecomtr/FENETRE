@@ -29,7 +29,7 @@ final class ScheduledPublisher
         $failed = 0;
 
         foreach (self::TRANSLATIONS as $class) {
-            foreach ($class::query()->due()->orderBy('scheduled_at')->lazyById() as $translation) {
+            foreach ($class::query()->due()->lazyById() as $translation) {
                 try {
                     $published += $this->publishing->publishDue($translation) === null ? 0 : 1;
                 } catch (Throwable $exception) {

@@ -34,7 +34,7 @@ class LookupForm extends Component
 
     public function mount(): void
     {
-        $this->renderedAt = now()->timestamp;
+        $this->renderedAt = now()->getTimestamp();
         $result = PlainFormResult::take(PlainFormResult::LOOKUP);
         $this->restorePlainResult($result);
         $this->sent = $result['sent'] ?? false;

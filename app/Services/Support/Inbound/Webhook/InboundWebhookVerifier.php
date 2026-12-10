@@ -76,7 +76,7 @@ class InboundWebhookVerifier
     /** Zaman damgası, izin verilen sapma içinde mi? */
     private function fresh(string $timestamp): bool
     {
-        return ctype_digit($timestamp) && abs(now()->timestamp - (int) $timestamp) <= (int) config('support.webhook.tolerance_seconds');
+        return ctype_digit($timestamp) && abs(now()->getTimestamp() - (int) $timestamp) <= (int) config('support.webhook.tolerance_seconds');
     }
 
     /** Aynı imza/token ikinci kez kabul edilmez (tekrar saldırısı). */

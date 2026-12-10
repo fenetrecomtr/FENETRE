@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Licensing\LicenseReleases\Schemas;
 
 use App\Services\Licensing\Release\ReleaseChannel;
+use App\Services\Licensing\Release\ReleasePublisher;
 use App\Services\Licensing\Release\ReleaseVersion;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -17,11 +18,6 @@ use Filament\Schemas\Schema;
  */
 class LicenseReleaseForm
 {
-    /** Yönetici notunun ve değişiklik günlüğü metninin en uzun hâli (`ReleasePublisher` ile aynı sınırlar). */
-    private const MAX_NOTES = 2000;
-
-    private const MAX_CHANGELOG = 20000;
-
     public static function configure(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
@@ -57,13 +53,15 @@ class LicenseReleaseForm
                     ->default(100)
                     ->required()
                     ->suffix('%'),
-                Textarea::make('release_notes')->label(__('license_panel.fields.release_notes'))->maxLength(self::MAX_NOTES)->rows(3),
+                Textarea::make('release_notes')->label(__('license_panel.fields.release_notes'))->maxLength(ReleasePublisher::MAX_NOTES_LENGTH)->rows(3),
                 FileUpload::make('package')
                     ->label(__('license_panel.fields.package'))
                     ->helperText(__('license_panel.help.package'))
                     ->acceptedFileTypes(['application/zip', 'application/x-zip-compressed'])
                     ->maxSize((int) (config('licensing.download.max_bytes') / 1024))
                     ->storeFiles(false)
+                    // Durumdaki bir yol, geçici yüklemeye izlenemiyorsa reddedilir: istemci özel diskteki başka bir dosyayı gösteremez.
+                    ->preventFilePathTampering()
                     ->required()
                     ->visibleOn('create'),
             ]),
@@ -83,7 +81,7 @@ class LicenseReleaseForm
         foreach ((array) config('locales.supported') as $locale => $name) {
             $fields[] = Textarea::make('changelog.'.$locale)
                 ->label($name.' ('.strtoupper((string) $locale).')')
-                ->maxLength(self::MAX_CHANGELOG)
+                ->maxLength(ReleasePublisher::MAX_CHANGELOG_LENGTH)
                 ->rows(4);
         }
 

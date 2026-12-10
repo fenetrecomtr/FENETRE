@@ -55,7 +55,7 @@ final readonly class InboundMessage
     /** Alıcı sunucunun kimlik doğrulama sonucu (güvenilir `authserv-id` listesi `config/support.php`'den). */
     public function authentication(): AuthenticationResults
     {
-        return AuthenticationResults::parse($this->header('authentication-results'), (array) config('support.inbound.trusted_authserv_ids', []));
+        return AuthenticationResults::parse($this->header('authentication-results'), array_values(array_filter((array) config('support.inbound.trusted_authserv_ids', []), 'is_string')));
     }
 
     /** `From` adresi, alıcı sunucunun hizalı geçişiyle kanıtlandı mı? Kanıtlanmamış gönderen "doğrulanmamış" sayılır. */

@@ -68,6 +68,11 @@ class TicketMergeService
                 throw TicketOperationRejected::because('support.errors.merge_target_terminal');
             }
 
+            // Çöpteki talep ne kaynak ne hedef olarak birleştirilebilir.
+            if ($lockedSource->trashed() || $lockedTarget->trashed()) {
+                throw TicketOperationRejected::because('support.errors.ticket_locked');
+            }
+
             $moved = $this->moveMessages($lockedSource, $lockedTarget);
 
             $this->message($lockedTarget, __('support.merged_notice', ['number' => $lockedSource->ticket_no]));
@@ -132,6 +137,18 @@ class TicketMergeService
         return DB::transaction(function () use ($ticket, $message, $actor): Ticket {
             $source = Ticket::query()->lockForUpdate()->findOrFail($ticket->getKey());
 
+            // Ön denetimler kilitsiz modelle yapıldı; kilit altında durum ve ileti sahipliği yeniden doğrulanır
+            // (eşzamanlı birleştirme iletiyi başka talebe taşımış ya da talebi kapatmış olabilir).
+            if ($source->status->isTerminal()) {
+                throw TicketOperationRejected::because('support.errors.ticket_locked');
+            }
+
+            $stillOwned = SupportMessage::query()->whereKey($message->getKey())->where('ticket_id', $source->getKey())->lockForUpdate()->exists();
+
+            if (! $stillOwned) {
+                throw TicketOperationRejected::because('support.errors.split_message_invalid');
+            }
+
             $isFirst = ! SupportMessage::query()->where('ticket_id', $source->getKey())->where('id', '<', $message->getKey())->exists();
 
             if ($isFirst) {
@@ -156,6 +173,8 @@ class TicketMergeService
                 'requester_name' => $message->author_name,
                 'requester_email' => mb_strtolower((string) ($message->author_email ?? $source->requester_email)),
                 'requester_locale' => $source->requester_locale,
+                // Bölünen talep, kaynağın doğrulama durumunu miras alır (doğrulanmamış gönderen doğrulanmış sayılmaz).
+                'sender_verified' => $source->sender_verified,
                 'split_from_id' => $source->getKey(),
                 'message_count' => 1,
                 'last_customer_message_at' => $message->created_at,
@@ -211,7 +230,10 @@ class TicketMergeService
     /** Hedefin SLA vadelerinde en erken olan kazanır; kaynağın SLA'sı temizlenir. */
     private function mergeSla(Ticket $source, Ticket $target): void
     {
-        $target->first_response_due_at = $this->earliest($target->first_response_due_at, $source->first_responded_at === null ? $source->first_response_due_at : null);
+        // Hedef ilk yanıtını zaten vermişse vadesi geriye dönük öne çekilmez (SLA istatistiği bozulurdu).
+        if ($target->first_responded_at === null) {
+            $target->first_response_due_at = $this->earliest($target->first_response_due_at, $source->first_responded_at === null ? $source->first_response_due_at : null);
+        }
         $target->resolution_due_at = $this->earliest($target->resolution_due_at, $source->resolution_due_at);
 
         foreach (['first_response_due_at', 'resolution_due_at', 'sla_paused_at'] as $column) {

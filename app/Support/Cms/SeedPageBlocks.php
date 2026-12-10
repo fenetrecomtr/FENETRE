@@ -4,6 +4,7 @@ namespace App\Support\Cms;
 
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\FaqGroup;
+use App\Support\Lang\Locales;
 use App\Support\Media\MediaFolders;
 
 /**
@@ -89,7 +90,6 @@ final class SeedPageBlocks
                 'image' => $heroImage,
                 'image_alt' => $t('hero.image_alt'),
             ]],
-            ['type' => 'stats', 'data' => ['title' => $t('stats.title'), 'items' => $list('stats.items')]],
             ['type' => 'feature_grid', 'data' => [
                 'title' => $t('features.title'),
                 'intro' => $t('features.intro'),
@@ -275,7 +275,7 @@ final class SeedPageBlocks
     {
         $alt = [];
 
-        foreach (array_keys(config('locales.supported')) as $code) {
+        foreach (Locales::codes() as $code) {
             $alt[$code] = $this->text->get('cms_seed.images.'.$altKey, $code);
         }
 

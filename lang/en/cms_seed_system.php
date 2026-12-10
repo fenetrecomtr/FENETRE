@@ -1,8 +1,8 @@
 <?php
 
 /*
-| System page search metadata seed: the search result title and description for the pricing, comparison, module, blog,
-| contact, FAQ and legal pages. `CmsSystemPagesSeoSeeder` writes it on first install; afterwards it is edited in the panel.
+| Sistem sayfası arama üstverisi tohumu: fiyatlar, karşılaştırma, modül, blog, iletişim, SSS ve yasal sayfalar için arama sonucu
+| başlığı ve açıklaması. `CmsSystemPagesSeoSeeder` ilk kurulumda yazar; sonrasında panelden düzenlenir.
 */
 
 return [
@@ -17,7 +17,7 @@ return [
         ],
         'modules_index' => [
             'title' => 'ERP and CRM Modules',
-            'description' => 'Explore the manufacturing, service and field, human resources, accounting, automation and project modules, and add only what you need to your license.',
+            'description' => 'Explore the manufacturing, field service, human resources, accounting, automation and project management modules, and add only what you need to your license.',
         ],
         'blog_index' => [
             'title' => 'Blog: ERP and CRM Guides',

@@ -5,9 +5,16 @@ return [
     'commands' => [
         'renewed' => 'Renewal run complete: :invoiced invoiced, :charged charges started, :past_due subscriptions marked past due, :ended subscriptions ended, :trials trials expired.',
         'dunning' => 'Dunning run complete: :retried retries, :notices final notices, :suspended suspensions, :cancelled cancellations.',
-        'reminders' => ':count reminders sent.',
+        'reminders' => ':count reminder sent.|:count reminders sent.',
         'reconciled' => 'Reconciliation complete: :synced payments checked with the provider, :fulfilled orders queued for fulfillment again, :refunds pending refunds resent.',
-        'pruned' => 'Cleared the payload of :count payment events.',
+        'ledger_reconciled' => 'Ledger reconciliation complete: :checked customer/currency pairs checked, :drifted with a drift.',
+        'pruned' => 'Cleared the payload of :count payment event.|Cleared the payload of :count payment events.',
+        'invoice_pdfs' => 'Invoice PDFs generated: :generated; failed: :failed.',
+    ],
+
+    'checkout' => [
+        /* Ödeme sayfasında kalem adı bulunamadığında gösterilen satır adı. */
+        'fallback_item' => 'Order',
     ],
 
     'config' => [

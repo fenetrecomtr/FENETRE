@@ -9,6 +9,7 @@ use App\Models\Cms\Post;
 use App\Models\Cms\SiteSearchDocument;
 use App\Site\Search\Data\SearchDocumentData;
 use App\Site\Search\Engines\SearchEngine;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Throwable;
@@ -43,7 +44,7 @@ final class SearchIndexer
     /** İçeriği desteklenen tüm dillerde eşitler. */
     public function syncAll(Model $content): void
     {
-        foreach (array_keys(config('locales.supported')) as $locale) {
+        foreach (Locales::codes() as $locale) {
             $this->sync($content, $locale);
         }
     }
@@ -58,7 +59,7 @@ final class SearchIndexer
             ->get();
 
         foreach ($rows as $row) {
-            $key = implode('-', [$row->locale, $row->doc_type, $row->source_type, $row->source_id]);
+            $key = SearchDocumentData::keyFor($row->locale, $row->doc_type, $row->source_type, $row->source_id);
             $row->delete();
             $this->safely(fn () => $this->engine->remove($key));
         }
@@ -67,7 +68,7 @@ final class SearchIndexer
     /** İçeriğin tüm dillerdeki belgelerini siler. */
     public function forgetAll(Model $content): void
     {
-        foreach (array_keys(config('locales.supported')) as $locale) {
+        foreach (Locales::codes() as $locale) {
             $this->forget($content, $locale);
         }
     }
@@ -96,7 +97,7 @@ final class SearchIndexer
     /** @return iterable<SearchDocumentData> */
     private function documents(): iterable
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
         $sources = [
             Page::query()->cursor(),
             Post::query()->with(['tags', 'category'])->cursor(),

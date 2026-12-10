@@ -16,16 +16,13 @@ return [
     ],
     'common' => [
         'back_home' => 'Zurück zur Startseite',
-        'show_password' => 'Passwort anzeigen',
-        'caps_lock' => 'Die Feststelltaste ist aktiviert.',
-        'submitting' => 'Wird gesendet',
         'trap' => 'Dieses Feld leer lassen',
         'password_hint' => 'Mindestens 12 Zeichen mit Groß- und Kleinbuchstaben und einer Zahl.',
         'captcha_noscript' => 'Der Bot-Schutz benötigt JavaScript. Aktivieren Sie JavaScript, um das Formular zu senden.',
         'closed' => 'Die Sicherheitsprüfung ist derzeit nicht möglich, daher kann das Formular nicht gesendet werden. Bitte versuchen Sie es später erneut.',
     ],
     'errors' => [
-        'throttled' => 'Zu viele Versuche. Bitte versuchen Sie es in :seconds Sekunden erneut.',
+        'throttled' => '{1} Zu viele Versuche. Bitte versuchen Sie es in :seconds Sekunde erneut.|[2,*] Zu viele Versuche. Bitte versuchen Sie es in :seconds Sekunden erneut.',
         'verification_failed' => 'Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.',
         'stale' => 'Die Seite war zu lange geöffnet, daher wurde nichts gespeichert. Bitte senden Sie das Formular erneut.',
         'area_closed' => 'Ihr Kundenkonto ist gesperrt. Bitte kontaktieren Sie uns.',
@@ -95,7 +92,6 @@ return [
     'visual' => [
         'title' => 'Ein Konto für Ihr ganzes Geschäft',
         'text' => 'Abonnement, Lizenzen und Rechnungen an einem Ort.',
-        'modules' => 'Module',
         'secure' => 'Sichere Sitzung',
         'license' => 'Lizenz',
         'invoice' => 'Rechnung',
@@ -116,6 +112,13 @@ return [
             'button' => 'Passwort festlegen',
             'expires' => 'Der Link ist :minutes Minuten gültig und kann nur einmal verwendet werden.',
             'ignore' => 'Wenn Sie das nicht angefordert haben, ignorieren Sie diese Nachricht; Ihr Passwort bleibt unverändert.',
+        ],
+        'locked' => [
+            'subject' => 'Ihr Konto ist vorübergehend gesperrt',
+            'heading' => 'Ihr Konto ist vorübergehend gesperrt',
+            'body' => 'Bei Ihrem Konto gab es in kurzer Zeit zu viele fehlgeschlagene Anmeldeversuche. Zu Ihrer Sicherheit ist Ihr :brand-Konto für :minutes Minuten gesperrt.',
+            'button' => 'Passwort zurücksetzen',
+            'ignore' => 'Falls diese Versuche nicht von Ihnen stammen, empfehlen wir, Ihr Passwort zurückzusetzen; weitere Schritte sind für diese Nachricht nicht nötig.',
         ],
         'exists' => [
             'subject' => 'Sie haben bereits ein Konto bei :brand',

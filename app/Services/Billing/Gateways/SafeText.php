@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 /**
  * Sağlayıcıdan gelen serbest metni saklamaya/günlüğe yazmaya uygun hâle getirir: 12-19 haneli sayı dizileri
- * (olası kart numarası) maskelenir, metin kırpılır. Kart verisi hiçbir kayda girmez (PCI SAQ A).
+ * (boşluk ya da tireyle gruplanmış olanlar dahil; olası kart numarası) maskelenir, metin kırpılır. Kart verisi hiçbir kayda girmez (PCI SAQ A).
  */
 final class SafeText
 {
@@ -16,7 +16,7 @@ final class SafeText
             return null;
         }
 
-        $masked = preg_replace('/\b\d{12,19}\b/', '[masked]', $text) ?? '';
+        $masked = preg_replace('/\b\d(?:[ -]?\d){11,18}\b/', '[masked]', $text) ?? '';
 
         return Str::limit(trim($masked), $limit, '');
     }

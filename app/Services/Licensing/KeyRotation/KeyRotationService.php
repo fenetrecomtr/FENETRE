@@ -97,9 +97,12 @@ final class KeyRotationService
      */
     public function overview(): Collection
     {
+        // Güvenilir küme tek sorguyla bir kez alınır (anahtar başına yeniden sorgulanmaz).
+        $trustedIds = $this->trusted->keys()->map(fn (LicenseSigningKey $key): mixed => $key->getKey())->all();
+
         return LicenseSigningKey::query()->orderBy('id')->get()->map(fn (LicenseSigningKey $key): array => [
             'key' => $key,
-            'trusted' => $this->trusted->trusts($key),
+            'trusted' => in_array($key->getKey(), $trustedIds, true),
             'transition_ends_at' => $key->status === SigningKeyStatus::Retired ? $key->retired_at?->copy()->addDays($this->policy->transitionDays()) : null,
             'remaining_licenses' => $key->status === SigningKeyStatus::Next ? $this->keys->remainingLicenseCount($key) : null,
             'idle_licenses' => $key->status === SigningKeyStatus::Next ? $this->keys->idleLicenseCount($key) : null,

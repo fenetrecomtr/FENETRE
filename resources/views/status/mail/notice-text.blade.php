@@ -1,10 +1,10 @@
-{{-- Durum sayfası aboneliği iletisi (düz metin). Değişkenler `notice.blade.php` ile aynıdır. --}}
+{{-- Durum sayfası aboneliği iletisi (düz metin). Değişkenler `notice.blade.php` ile aynıdır. Düz metinde HTML bağlamı yoktur: imzalı bağlantılardaki `&` kaçışlanmaz. --}}
 {!! __('monitoring_status.mail.heading.'.$kind, ['site' => $site]) !!}
 
 @if ($kind === 'confirm')
 {!! __('monitoring_status.mail.confirm_body', ['site' => $site]) !!}
 
-{{ $confirmUrl }}
+{!! $confirmUrl !!}
 
 {!! __('monitoring_status.mail.confirm_ignore') !!}
 @elseif ($incident)
@@ -14,7 +14,7 @@
 {!! $incident->updates[0]->body !!}
 @endif
 
-{{ $incidentUrl }}
+{!! $incidentUrl !!}
 @elseif ($maintenance)
 {!! $maintenance->message !!}
 
@@ -22,8 +22,8 @@
 @endif
 @if ($kind !== 'confirm')
 
-{{ $statusUrl }}
+{!! $statusUrl !!}
 
 {!! __('monitoring_status.mail.footer', ['site' => $site]) !!}
-{!! __('monitoring_status.mail.unsubscribe') !!}: {{ $unsubscribeUrl }}
+{!! __('monitoring_status.mail.unsubscribe') !!}: {!! $unsubscribeUrl !!}
 @endif

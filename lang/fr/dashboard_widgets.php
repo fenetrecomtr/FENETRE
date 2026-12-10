@@ -103,7 +103,7 @@ return [
         'down' => 'Hors ligne',
         'stale' => 'Obsolète',
         'flapping' => 'Instable',
-        'stale_heartbeats' => ':count installations n’ont pas envoyé le signal attendu.',
+        'stale_heartbeats' => ':count installation n’a pas envoyé le signal attendu.|:count installations n’ont pas envoyé le signal attendu.',
     ],
     'filters' => [
         'range' => 'Période',

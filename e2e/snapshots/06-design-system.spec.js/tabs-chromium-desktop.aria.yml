@@ -1,6 +1,0 @@
-- tablist "Tabs":
-  - tab "Planning" [selected]
-  - tab "Design"
-  - tab "Development"
-- tabpanel "Planning":
-  - paragraph: Needs are clarified; scope and schedule are set together.

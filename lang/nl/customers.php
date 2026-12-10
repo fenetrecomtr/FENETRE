@@ -40,6 +40,7 @@ return [
         'name' => 'Volledige naam',
         'job_title' => 'Functie',
         'is_primary' => 'Primaire contactpersoon',
+        'receives_billing' => 'Ontvangt factuurmails',
         'singular' => 'Contactpersoon',
     ],
     'installations' => [

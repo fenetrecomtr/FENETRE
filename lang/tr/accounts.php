@@ -16,9 +16,6 @@ return [
     ],
     'common' => [
         'back_home' => 'Ana Sayfaya Dön',
-        'show_password' => 'Parolayı Göster',
-        'caps_lock' => 'Büyük harf kilidi açık.',
-        'submitting' => 'Gönderiliyor',
         'trap' => 'Bu alanı boş bırakın',
         'password_hint' => 'En az 12 karakter; büyük harf, küçük harf ve rakam içermeli.',
         'captcha_noscript' => 'Bot koruması JavaScript gerektirir. Bu formu göndermek için JavaScript’i etkinleştirin.',
@@ -95,7 +92,6 @@ return [
     'visual' => [
         'title' => 'Tek Hesap, Bütün İşiniz',
         'text' => 'Aboneliğiniz, lisanslarınız ve faturalarınız aynı yerde durur.',
-        'modules' => 'Modüller',
         'secure' => 'Güvenli Oturum',
         'license' => 'Lisans',
         'invoice' => 'Fatura',
@@ -116,6 +112,13 @@ return [
             'button' => 'Parola Belirle',
             'expires' => 'Bağlantı :minutes dakika geçerlidir ve yalnızca bir kez kullanılabilir.',
             'ignore' => 'Bu isteği siz yapmadıysanız bu iletiyi yok sayabilirsiniz; parolanız değişmez.',
+        ],
+        'locked' => [
+            'subject' => 'Hesabınız geçici olarak kilitlendi',
+            'heading' => 'Hesabınız Geçici Olarak Kilitlendi',
+            'body' => 'Hesabınıza kısa sürede çok sayıda hatalı giriş denemesi yapıldı. Güvenliğiniz için :brand hesabınız :minutes dakika boyunca kilitlendi.',
+            'button' => 'Parolamı Sıfırla',
+            'ignore' => 'Bu denemeler size ait değilse parolanızı sıfırlamanız önerilir; ayrıca bu ileti için başka bir işlem gerekmez.',
         ],
         'exists' => [
             'subject' => ':brand hesabınız zaten var',

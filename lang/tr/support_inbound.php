@@ -51,7 +51,7 @@ return [
             'body' => ':mailbox klasörünün UIDVALIDITY değeri değişti; kutu baştan okunuyor, daha önce işlenen iletiler yinelenen olarak atlanır.',
         ],
         'inbound_flood' => [
-            'title' => 'Gelen e-posta sel sınırı aşıldı',
+            'title' => 'Gelen E-posta Sel Sınırı Aşıldı',
             'body' => ':sender adresinden :mailbox kutusuna gelen iletiler sel sınırı nedeniyle yok sayılıyor. Adres sahte olarak kullanılıyor olabilir.',
         ],
     ],

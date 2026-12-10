@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Monitoring\MaintenanceWindows\Tables;
 
 use App\Enums\Monitoring\MaintenanceRecurrence;
 use App\Filament\Resources\Monitoring\MaintenanceWindows\MaintenanceWindowResource;
+use App\Filament\Support\PanelUser;
 use App\Models\Monitoring\MaintenanceWindow;
 use App\Services\Monitoring\Core\MaintenanceCalendar;
 use App\Services\Monitoring\Maintenance\MaintenanceWindowService;
@@ -18,12 +19,16 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use WeakMap;
 
 /** Bakım penceresi listesi: kapsam, sonraki gerçekleşme, süre, tekrar ve durum. */
 class MaintenanceWindowsTable
 {
     /** Sonraki gerçekleşme aranırken ileriye bakılan gün sayısı. */
     private const LOOKAHEAD_DAYS = 400;
+
+    /** @var WeakMap<MaintenanceWindow, array{fingerprint: string, next: ?MaintenanceOccurrence}>|null Kayıt başına sonraki gerçekleşme önbelleği. */
+    private static ?WeakMap $occurrences = null;
 
     public static function configure(Table $table): Table
     {
@@ -35,7 +40,7 @@ class MaintenanceWindowsTable
                     ->label(__('monitoring_panel.fields.scope'))
                     ->state(fn (MaintenanceWindow $record): string => $record->applies_to_all
                         ? __('monitoring_panel.scope.all')
-                        : __('monitoring_panel.scope.selected', ['count' => $record->monitors_count])),
+                        : trans_choice('monitoring_panel.scope.selected', (int) $record->monitors_count)),
                 TextColumn::make('next')
                     ->label(__('monitoring_panel.fields.next_occurrence'))
                     ->state(fn (MaintenanceWindow $record): ?string => self::nextOccurrence($record)?->start->setTimezone($record->timezone)->isoFormat('LLL'))
@@ -45,9 +50,11 @@ class MaintenanceWindowsTable
                 TextColumn::make('status')
                     ->label(__('monitoring_panel.fields.status'))
                     ->badge()
-                    ->state(fn (MaintenanceWindow $record): string => self::statusOf($record)['label'])
-                    ->color(fn (MaintenanceWindow $record): string => self::statusOf($record)['color'])
-                    ->icon(fn (MaintenanceWindow $record): Heroicon => self::statusOf($record)['icon']),
+                    // Takvim hesabı pahalı olduğundan durum kayıt başına bir kez (anahtar olarak) hesaplanır; etiket, renk ve ikon ondan türer.
+                    ->state(fn (MaintenanceWindow $record): string => self::statusKey($record))
+                    ->formatStateUsing(fn (string $state): string => self::status($state)['label'])
+                    ->color(fn (string $state): string => self::status($state)['color'])
+                    ->icon(fn (string $state): Heroicon => self::status($state)['icon']),
             ])
             ->defaultSort('starts_at', 'desc')
             ->filters([
@@ -65,16 +72,32 @@ class MaintenanceWindowsTable
             ->emptyStateIcon(Heroicon::OutlinedWrenchScrewdriver);
     }
 
-    /** Pencerenin şu andan sonra biten ilk gerçekleşmesi (devam eden dahil); yoksa null. */
+    /**
+     * Pencerenin şu andan sonra biten ilk gerçekleşmesi (devam eden dahil); yoksa null.
+     *
+     * Takvim hesabı pahalıdır (400 günlük ileri bakış) ve aynı kayıt için "sonraki" sütunu, durum ve eylem görünürlüğünde
+     * tekrar sorulur; bu yüzden sonuç kayıt örneği başına bellekte tutulur. Kaydın alanları değişirse (örn. eylem sonrası)
+     * parmak izi uyuşmaz ve yeniden hesaplanır.
+     */
     public static function nextOccurrence(MaintenanceWindow $window): ?MaintenanceOccurrence
     {
         if (! $window->is_active || $window->cancelled_at !== null) {
             return null;
         }
 
-        $now = CarbonImmutable::now();
+        self::$occurrences ??= new WeakMap;
+        $fingerprint = md5(json_encode($window->getAttributes(), JSON_THROW_ON_ERROR));
 
-        return app(MaintenanceCalendar::class)->occurrencesBetween($window, $now, $now->addDays(self::LOOKAHEAD_DAYS))[0] ?? null;
+        if ((self::$occurrences[$window]['fingerprint'] ?? null) !== $fingerprint) {
+            $now = CarbonImmutable::now();
+
+            self::$occurrences[$window] = [
+                'fingerprint' => $fingerprint,
+                'next' => app(MaintenanceCalendar::class)->occurrencesBetween($window, $now, $now->addDays(self::LOOKAHEAD_DAYS))[0] ?? null,
+            ];
+        }
+
+        return self::$occurrences[$window]['next'];
     }
 
     /**
@@ -84,22 +107,35 @@ class MaintenanceWindowsTable
      */
     public static function statusOf(MaintenanceWindow $window): array
     {
+        return self::status(self::statusKey($window));
+    }
+
+    /** Durum anahtarı (`cancelled`, `ended`, `ongoing`, `planned`); sonraki gerçekleşme tek seferde hesaplanır. */
+    public static function statusKey(MaintenanceWindow $window): string
+    {
         if (! $window->is_active || $window->cancelled_at !== null) {
-            return self::status('cancelled', 'gray', Heroicon::OutlinedXCircle);
+            return 'cancelled';
         }
 
         $next = self::nextOccurrence($window);
 
         return match (true) {
-            $next === null => self::status('ended', 'gray', Heroicon::OutlinedCheckCircle),
-            $next->isActiveAt(CarbonImmutable::now()) => self::status('ongoing', 'primary', Heroicon::OutlinedWrenchScrewdriver),
-            default => self::status('planned', 'info', Heroicon::OutlinedCalendarDays),
+            $next === null => 'ended',
+            $next->isActiveAt(CarbonImmutable::now()) => 'ongoing',
+            default => 'planned',
         };
     }
 
     /** @return array{key: string, label: string, color: string, icon: Heroicon} */
-    private static function status(string $key, string $color, Heroicon $icon): array
+    private static function status(string $key): array
     {
+        [$color, $icon] = match ($key) {
+            'ongoing' => ['primary', Heroicon::OutlinedWrenchScrewdriver],
+            'planned' => ['info', Heroicon::OutlinedCalendarDays],
+            'ended' => ['gray', Heroicon::OutlinedCheckCircle],
+            default => ['gray', Heroicon::OutlinedXCircle],
+        };
+
         return ['key' => $key, 'label' => __('monitoring_panel.maintenance.statuses.'.$key), 'color' => $color, 'icon' => $icon];
     }
 
@@ -110,10 +146,10 @@ class MaintenanceWindowsTable
             ->label(__('monitoring_panel.actions.end_now'))
             ->icon(Heroicon::OutlinedStopCircle)
             ->authorize('update')
-            ->visible(fn (MaintenanceWindow $record): bool => $record->recurrence === MaintenanceRecurrence::None && self::statusOf($record)['key'] === 'ongoing')
+            ->visible(fn (MaintenanceWindow $record): bool => $record->recurrence === MaintenanceRecurrence::None && self::statusKey($record) === 'ongoing')
             ->requiresConfirmation()
             ->action(function (MaintenanceWindow $record): void {
-                $record->update(['duration_minutes' => max(1, (int) ceil($record->starts_at->diffInSeconds(now()) / 60))]);
+                app(MaintenanceWindowService::class)->endNow($record, PanelUser::find());
 
                 Notification::make()->success()->title(__('monitoring_panel.notifications.window_ended'))->send();
             });
@@ -129,13 +165,13 @@ class MaintenanceWindowsTable
             ->visible(fn (MaintenanceWindow $record): bool => $record->is_active && $record->cancelled_at === null)
             ->requiresConfirmation()
             ->action(function (MaintenanceWindow $record): void {
-                app(MaintenanceWindowService::class)->cancel($record, auth()->user());
+                app(MaintenanceWindowService::class)->cancel($record, PanelUser::find());
 
                 Notification::make()->success()->title(__('monitoring_panel.notifications.window_cancelled'))->send();
             });
     }
 
-    /** Pencerenin kopyasını (aynı kapsam ve ayar) yeni bir kayıt olarak oluşturur; tarih sonradan düzenlenir. */
+    /** Pencerenin kopyasını yeni bir kayıt olarak oluşturur (iş mantığı serviste); tarih sonradan düzenlenir. */
     private static function duplicate(): Action
     {
         return Action::make('duplicateWindow')
@@ -143,12 +179,11 @@ class MaintenanceWindowsTable
             ->icon(Heroicon::OutlinedDocumentDuplicate)
             ->authorize('create')
             ->action(function (MaintenanceWindow $record) {
-                $copy = $record->replicate(['public_id', 'cancelled_at', 'created_by', 'updated_by']);
-                $copy->title = __('monitoring_panel.maintenance.copy_title', ['title' => $record->title]);
-                $copy->is_active = true;
-                $copy->starts_at = CarbonImmutable::now()->addDay();
-                $copy->save();
-                $copy->monitors()->sync($record->monitors->modelKeys());
+                $copy = app(MaintenanceWindowService::class)->duplicate(
+                    $record,
+                    __('monitoring_panel.maintenance.copy_title', ['title' => $record->title]),
+                    PanelUser::find(),
+                );
 
                 Notification::make()->success()->title(__('monitoring_panel.notifications.window_duplicated'))->send();
 

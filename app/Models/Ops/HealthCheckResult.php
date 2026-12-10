@@ -2,6 +2,7 @@
 
 namespace App\Models\Ops;
 
+use App\Services\Ops\Health\Checks\SchedulerCheck;
 use App\Services\Ops\Health\HealthCheckKey;
 use App\Services\Ops\Health\HealthStatus;
 use Illuminate\Database\Eloquent\Builder;
@@ -57,7 +58,11 @@ class HealthCheckResult extends Model
     {
         $specific = 'ops_panel.health.messages.'.$this->check_key->value.'.'.$this->message_code;
 
-        return Lang::has($specific) ? __($specific) : __('ops_panel.health.messages.common.'.$this->message_code);
+        $replace = $this->check_key === HealthCheckKey::Scheduler
+            ? ['minutes' => intdiv(SchedulerCheck::CRITICAL_AGE, 60)]
+            : [];
+
+        return Lang::has($specific) ? __($specific, $replace) : __('ops_panel.health.messages.common.'.$this->message_code);
     }
 
     /** @return Builder<static> */

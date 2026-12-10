@@ -46,7 +46,7 @@ return [
     'actions' => [
         'new_customer' => 'Nieuwe Klant',
         'new_license' => 'Nieuwe Licentie',
-        'new_plan' => 'Nieuw Abonnement',
+        'new_plan' => 'Nieuw pakket',
         'new_module' => 'Nieuwe Module',
         'new_page' => 'Nieuwe Pagina',
         'new_post' => 'Nieuw Bericht',
@@ -69,6 +69,7 @@ return [
         'rate_limited' => 'U hebt te vaak gezocht. Probeer het zo meteen opnieuw.',
         'degraded' => 'Geavanceerd zoeken is tijdelijk niet beschikbaar; de resultaten komen uit de basiszoekfunctie.',
         'section_error' => 'Dit onderdeel kon nu niet worden geladen.',
+        'section_error_in' => ':section: :message',
     ],
     'empty' => [
         'title' => 'Geen resultaten gevonden',
@@ -88,8 +89,8 @@ return [
     'notifications_marked' => 'Alle meldingen zijn als gelezen gemarkeerd.',
     'command' => [
         'unknown_entity' => ':entity is geen geldig entiteitstype.',
-        'reindexed' => ':entity opnieuw geïndexeerd: :count records.',
-        'done' => 'Zoekindex opnieuw opgebouwd (:count records).',
+        'reindexed' => ':entity opnieuw geïndexeerd: :count record.|:entity opnieuw geïndexeerd: :count records.',
+        'done' => 'Zoekindex opnieuw opgebouwd (:count record).|Zoekindex opnieuw opgebouwd (:count records).',
         'failed' => 'Het record met ID :id kon niet worden geïndexeerd.',
     ],
 ];

@@ -45,10 +45,18 @@ class OrderItem extends Model
         });
 
         static::updating(function (self $item): void {
-            if ($item->order()->first()?->status->isDraftingItems()) {
+            $original = Order::query()->whereKey($item->getOriginal('order_id'))->first();
+
+            if ($original?->status->isDraftingItems()) {
+                // Kalem başka siparişe taşınıyorsa hedef de sepet aşamasında olmalı: kilitli siparişe kalem eklenemez.
+                if ($item->isDirty('order_id') && ! $item->order()->first()?->status->isDraftingItems()) {
+                    throw ImmutableRecord::columns($item, ['order_id']);
+                }
+
                 return;
             }
 
+            // Sepet dışındaki siparişin kalemi hiçbir siparişe taşınamaz (`order_id` izinli alanlarda yok).
             $violations = array_values(array_diff(array_keys($item->getDirty()), self::POST_CART_WRITABLE));
 
             if ($violations !== []) {
@@ -89,7 +97,8 @@ class OrderItem extends Model
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(Plan::class);
+        // Sipariş kalemi geçmiş kayıttır; plan sonradan çöp kutusuna taşınsa da okunabilir kalır.
+        return $this->belongsTo(Plan::class)->withTrashed();
     }
 
     /** @return BelongsTo<Module, $this> */

@@ -13,7 +13,7 @@ return [
             'description' => 'Choose your plan, enter your billing details and complete your order on the secure payment page.',
         ],
         'pay' => [
-            'title' => 'Pay Your Order',
+            'title' => 'Pay for Your Order',
             'description' => 'Review your order summary and continue to the secure payment page.',
         ],
     ],
@@ -137,8 +137,8 @@ return [
             'description' => 'You left the payment page before finishing. Your order is saved; you can retry the payment with the same order.',
         ],
         'abandoned' => [
-            'title' => 'Payment Canceled',
-            'badge' => 'Canceled',
+            'title' => 'Payment Abandoned',
+            'badge' => 'Abandoned',
             'description' => 'No payment was made. Your order is saved, and you can continue the payment whenever you are ready.',
         ],
         'expired' => [

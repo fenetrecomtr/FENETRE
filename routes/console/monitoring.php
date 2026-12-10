@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Schedule;
 
 /*
 | Zamanlanmış görevler: izleme motoru.
-| Sıra önemlidir: önce nabız yazılır, sonra bayatlık/bakım taraması çalışır; her görev kendi içinde çakışmaz.
+| Görevler arka planda ve birbirinden bağımsız çalışır (sıra garantisi yoktur); her görev kendi içinde çakışmaz.
 */
 
 // Motor nabzı: zamanlayıcının yaşadığının kanıtı; kesilirse bayatlık hesaplanmaz.

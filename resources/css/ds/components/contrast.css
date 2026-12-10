@@ -155,6 +155,7 @@
     .ui-nav-disclosure[data-active] > .ui-nav-link,
     .ui-nav-menu-link[aria-current="page"],
     .ui-mega-link[aria-current="page"],
+    .ui-mega-card[aria-current="page"],
     .ui-mobile-link[aria-current="page"],
     .ui-mobile-sub-link[aria-current="page"],
     .ui-tabbar-item[data-active],

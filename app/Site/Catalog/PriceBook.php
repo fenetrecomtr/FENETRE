@@ -32,6 +32,9 @@ final class PriceBook
     /** Önbellek ömrü (saniye); yalnız depo temizliği içindir, geçerlilik sayaçtan gelir. */
     private const TTL = 86400;
 
+    /** @var array<string, array<string, string>> Aynı istekte yinelenen okumalar için sayaç anahtarlı kopya. */
+    private array $memo = [];
+
     public function __construct(private readonly PriceQuoter $quoter) {}
 
     /**
@@ -46,10 +49,10 @@ final class PriceBook
         }
 
         $key = sprintf('site:catalog:prices:%d:%s:%s', SeoEpoch::current(), $currency, $period->value);
-        $cached = Cache::get($key);
+        $cached = $this->memo[$key] ?? Cache::get($key);
 
         if (is_array($cached)) {
-            return $cached;
+            return $this->memo[$key] = $cached;
         }
 
         try {
@@ -61,7 +64,7 @@ final class PriceBook
 
         Cache::put($key, $prices, self::TTL);
 
-        return $prices;
+        return $this->memo[$key] = $prices;
     }
 
     /** Anahtar üretici: `plan:3`. */
@@ -86,8 +89,8 @@ final class PriceBook
             ->pluck('module_id');
 
         $items = [
-            ...$planIds->map(fn (mixed $id): QuoteItem => QuoteItem::plan((int) $id))->all(),
-            ...$moduleIds->map(fn (mixed $id): QuoteItem => QuoteItem::module((int) $id))->all(),
+            ...array_values($planIds->map(fn (mixed $id): QuoteItem => QuoteItem::plan((int) $id))->all()),
+            ...array_values($moduleIds->map(fn (mixed $id): QuoteItem => QuoteItem::module((int) $id))->all()),
         ];
 
         if ($items === []) {

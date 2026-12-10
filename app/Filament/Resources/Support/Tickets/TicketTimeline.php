@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Support\Tickets;
 
 use App\Enums\Support\TicketPriority;
 use App\Enums\Support\TicketStatus;
+use App\Models\Support\SupportCategory;
 use App\Models\Support\SupportMessage;
 use App\Models\Support\SupportQueue;
 use App\Models\Support\Ticket;
@@ -26,7 +27,7 @@ final class TicketTimeline
      * değişikliği içeriyorsa gösterilir.
      */
     private const EXPLICIT_EVENTS = [
-        'opened', 'erp_opened', 'status_changed', 'priority_changed', 'queue_changed', 'customer_linked', 'tags_changed',
+        'opened', 'erp_opened', 'status_changed', 'priority_changed', 'queue_changed', 'category_changed', 'customer_linked', 'tags_changed',
         'marked_spam', 'unmarked_spam', 'merged', 'merged_in', 'split', 'split_from', 'deleted', 'restored',
         'sla_warning', 'sla_breached',
     ];
@@ -71,20 +72,28 @@ final class TicketTimeline
     }
 
     /**
-     * Olay metinlerinde geçen kullanıcı ve kuyruk adlarını önceden yükler.
+     * Olay metinlerinde geçen kullanıcı, kuyruk ve kategori adlarını önceden yükler.
      *
      * @param  Collection<int, Activity>  $activities
-     * @return array{users: Collection<int, string>, queues: Collection<int, string>}
+     * @return array{users: Collection<int, string>, queues: Collection<int, string>, categories: Collection<int, string>}
      */
     private static function names(Collection $activities): array
     {
         $userIds = [];
         $queueIds = [];
+        $categoryIds = [];
 
         foreach ($activities as $activity) {
             $changes = collect($activity->attribute_changes)->toArray();
             $userIds[] = $changes['attributes']['assignee_id'] ?? null;
             $userIds[] = $changes['old']['assignee_id'] ?? null;
+
+            if ($activity->event === 'category_changed') {
+                $categoryIds[] = $activity->properties->get('to');
+
+                continue;
+            }
+
             $queueIds[] = $activity->properties->get('from');
             $queueIds[] = $activity->properties->get('to');
         }
@@ -92,10 +101,12 @@ final class TicketTimeline
         return [
             'users' => User::query()->whereKey(array_filter($userIds))->pluck('name', 'id'),
             'queues' => SupportQueue::query()->whereKey(array_filter($queueIds, 'is_numeric'))->get()->mapWithKeys(fn ($model): array => [$model->getKey() => $model->name]),
+            // Silinmiş kategori de geçmiş kayıtta adıyla görünür.
+            'categories' => SupportCategory::query()->withTrashed()->whereKey(array_filter($categoryIds, 'is_numeric'))->get()->mapWithKeys(fn ($model): array => [$model->getKey() => (string) $model->name]),
         ];
     }
 
-    /** @param  array{users: Collection<int, string>, queues: Collection<int, string>}  $names */
+    /** @param  array{users: Collection<int, string>, queues: Collection<int, string>, categories: Collection<int, string>}  $names */
     private static function describe(Activity $activity, array $names): ?string
     {
         $event = (string) $activity->event;
@@ -134,6 +145,9 @@ final class TicketTimeline
                 'to' => TicketPriority::tryFrom((string) ($properties['to'] ?? ''))?->getLabel() ?? '—',
             ]),
             'queue_changed' => __('support_panel.timeline.queue_changed', ['to' => $names['queues'][$properties['to'] ?? 0] ?? '—']),
+            'category_changed' => isset($properties['to'])
+                ? __('support_panel.timeline.category_changed', ['to' => $names['categories'][$properties['to']] ?? '—'])
+                : __('support_panel.timeline.category_cleared'),
             'merged' => __('support_panel.timeline.merged', ['number' => $properties['into'] ?? '—']),
             'merged_in' => __('support_panel.timeline.merged_in', ['number' => $properties['from'] ?? '—']),
             'split' => __('support_panel.timeline.split', ['number' => $properties['into'] ?? '—']),

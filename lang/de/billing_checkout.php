@@ -42,28 +42,4 @@ return [
         'conflict' => 'Diese E-Mail-Adresse ist bereits registriert. Gehört sie Ihnen, legen Sie über den gesendeten Link Ihr Passwort fest und melden Sie sich an.',
     ],
 
-    'mail' => [
-        'profile_changed_subject' => 'Ihre Rechnungsdaten wurden geändert',
-        'profile_changed_title' => 'Rechnungsdaten geändert',
-        'profile_changed_intro' => 'Die Rechnungs-E-Mail oder die Steuernummer Ihres :brand-Rechnungskontos wurde soeben geändert.',
-        'profile_changed_notice' => 'Wenn Sie die Änderung vorgenommen haben, können Sie diese E-Mail ignorieren. Andernfalls kontaktieren Sie uns bitte umgehend, damit wir Ihr Konto sichern können.',
-    ],
-
-    'portal' => [
-        'cancel' => 'Abonnement Kündigen',
-        'cancel_note' => 'Grund für die Kündigung (optional)',
-        'print' => 'Drucken / Als PDF Speichern',
-        'flash' => [
-            'cancelled' => 'Ihr Abonnement wird zum Ende des laufenden Zeitraums gekündigt.',
-            'resumed' => 'Die Kündigung wurde zurückgenommen; Ihr Abonnement verlängert sich weiter.',
-            'plan_scheduled' => 'Der Tarifwechsel wird zum Ende des laufenden Zeitraums wirksam.',
-            'method_submitted' => 'Ihre Zahlungsmethode wurde übermittelt. Sie erscheint in der Liste, sobald der Anbieter sie bestätigt hat.',
-            'profile_saved' => 'Ihre Rechnungsdaten wurden aktualisiert.',
-        ],
-        'errors' => [
-            'cannot_resume' => 'Die Kündigung kann für dieses Abonnement nicht zurückgenommen werden.',
-            'plan_unavailable' => 'Ein Wechsel auf den gewählten Tarif ist nicht möglich.',
-        ],
-    ],
-
 ];

@@ -9,6 +9,7 @@ use App\Auth\RolePermissions;
 use App\Enums\UserRole;
 use App\Policies\PermissionPolicy;
 use Filament\Facades\Filament;
+use Filament\Widgets\WidgetConfiguration;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -31,15 +32,15 @@ class PermissionsCheck extends Command
 
         $issues = [
             ...$this->resourcesWithoutPolicy(),
-            ...$this->ungated(Filament::getCurrentPanel()->getPages(), AuthorizesByPermission::class, 'sayfa'),
-            ...$this->ungated(Filament::getCurrentPanel()->getWidgets(), AuthorizesWidgetByPermission::class, 'bileşen'),
+            ...$this->ungated(Filament::getCurrentPanel()->getPages(), AuthorizesByPermission::class, 'console.permissions.ungated_page'),
+            ...$this->ungated($this->widgetClasses(), AuthorizesWidgetByPermission::class, 'console.permissions.ungated_widget'),
             ...$this->malformedValues(),
             ...$this->unassignedPermissions(),
             ...$this->deadPermissions(),
         ];
 
         if ($issues === []) {
-            $this->info('Yetki kataloğu tutarlı.');
+            $this->info(__('console.permissions.consistent'));
 
             return self::SUCCESS;
         }
@@ -58,7 +59,7 @@ class PermissionsCheck extends Command
 
         foreach (Filament::getCurrentPanel()->getResources() as $resource) {
             if (Gate::getPolicyFor($resource::getModel()) === null) {
-                $issues[] = "Resource politikasız: {$resource}";
+                $issues[] = __('console.permissions.no_policy', ['resource' => $resource]);
             }
         }
 
@@ -66,17 +67,30 @@ class PermissionsCheck extends Command
     }
 
     /**
+     * Panele kayıtlı bileşenlerin sınıf adları; yapılandırmalı kayıtlar (`WidgetConfiguration`) sınıfına indirgenir.
+     *
+     * @return list<class-string>
+     */
+    private function widgetClasses(): array
+    {
+        return array_values(array_map(
+            fn (string|WidgetConfiguration $widget): string => $widget instanceof WidgetConfiguration ? $widget->widget : $widget,
+            Filament::getCurrentPanel()->getWidgets(),
+        ));
+    }
+
+    /**
      * @param  array<int, class-string>  $classes
      * @param  class-string  $trait
+     * @param  string  $messageKey  Her bulgu için kullanılan `console.permissions.*` çeviri anahtarı.
      * @return list<string>
      */
-    private function ungated(array $classes, string $trait, string $kind): array
+    private function ungated(array $classes, string $trait, string $messageKey): array
     {
-        return collect($classes)
+        return array_values(collect($classes)
             ->reject(fn (string $class): bool => in_array($trait, class_uses_recursive($class), true))
-            ->map(fn (string $class): string => "İzin kapısı olmayan {$kind}: {$class}")
-            ->values()
-            ->all();
+            ->map(fn (string $class): string => __($messageKey, ['class' => $class]))
+            ->all());
     }
 
     /** @return list<string> */
@@ -84,13 +98,12 @@ class PermissionsCheck extends Command
     {
         $values = array_map(fn (Permission $permission): string => $permission->value, Permission::cases());
 
-        $issues = collect($values)
+        $issues = array_values(collect($values)
             ->reject(fn (string $value): bool => preg_match('/^[a-z_]+\.[a-z_]+$/', $value) === 1)
-            ->map(fn (string $value): string => "Biçimi bozuk izin: {$value}")
-            ->values()
-            ->all();
+            ->map(fn (string $value): string => __('console.permissions.malformed', ['value' => $value]))
+            ->all());
 
-        return count(array_unique($values)) === count($values) ? $issues : [...$issues, 'Yinelenen izin değeri var.'];
+        return count(array_unique($values)) === count($values) ? $issues : [...$issues, __('console.permissions.duplicate')];
     }
 
     /**
@@ -100,11 +113,10 @@ class PermissionsCheck extends Command
      */
     private function unassignedPermissions(): array
     {
-        return collect(Permission::cases())
+        return array_values(collect(Permission::cases())
             ->reject(fn (Permission $permission): bool => RolePermissions::allows(UserRole::Owner, $permission))
-            ->map(fn (Permission $permission): string => "Sahip'te bulunmayan izin: {$permission->value}")
-            ->values()
-            ->all();
+            ->map(fn (Permission $permission): string => __('console.permissions.not_owner', ['value' => $permission->value]))
+            ->all());
     }
 
     /** @return list<string> */
@@ -115,12 +127,11 @@ class PermissionsCheck extends Command
             ->map(fn ($file): string => $file->getContents())
             ->implode("\n");
 
-        return collect(Permission::cases())
-            ->reject(fn (Permission $permission): bool => str_contains($sources, 'Permission::'.$permission->name)
+        return array_values(collect(Permission::cases())
+            ->reject(fn (Permission $permission): bool => preg_match('/Permission::'.preg_quote($permission->name, '/').'\b/', $sources) === 1
                 || $this->coveredByPolicyGroup($permission))
-            ->map(fn (Permission $permission): string => "Ölü izin (hiçbir yerde uygulanmıyor): {$permission->value}")
-            ->values()
-            ->all();
+            ->map(fn (Permission $permission): string => __('console.permissions.dead', ['value' => $permission->value]))
+            ->all());
     }
 
     /**
@@ -148,6 +159,6 @@ class PermissionsCheck extends Command
 
         return in_array($permission->action(), ['view', 'create', 'update', 'delete', 'restore', 'force_delete'], true)
             || in_array($permission->action(), $mapped, true)
-            || str_contains((string) file_get_contents($reflection->getFileName()), $literal);
+            || str_contains((string) file_get_contents((string) $reflection->getFileName()), $literal);
     }
 }

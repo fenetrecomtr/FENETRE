@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Licentiepaneel: schermteksten voor licenties, activeringen, modulaanvragen, versies, ondertekeningssleutels en het controlelog.
+| Licentiepaneel: schermteksten voor licenties, activeringen, moduleaanvragen, versies, ondertekeningssleutels en het controlelog.
 */
 
 return [
@@ -14,8 +14,8 @@ return [
         'plural' => 'Activeringen',
     ],
     'module_requests' => [
-        'model' => 'Modulaanvraag',
-        'plural' => 'Modulaanvragen',
+        'model' => 'Moduleaanvraag',
+        'plural' => 'Moduleaanvragen',
     ],
     'releases' => [
         'model' => 'Versie',
@@ -52,7 +52,7 @@ return [
         'key' => 'Licentiesleutel',
         'key_hint' => 'Sleutelhint',
         'customer' => 'Klant',
-        'plan' => 'Abonnement',
+        'plan' => 'Pakket',
         'status' => 'Status',
         'status_reason' => 'Reden',
         'expires_at' => 'Vervaldatum',
@@ -131,7 +131,7 @@ return [
         'user_agent' => 'User-agent',
     ],
     'help' => [
-        'module_key' => 'Begint met een kleine letter; alleen kleine letters, cijfers en underscores (bijv. service_field). Moet exact overeenkomen met de sleutel die ERP kent; “core” is niet toegestaan. Een sleutel die aan een licentie, plan of aanvraag is gekoppeld, kan niet worden gewijzigd.',
+        'module_key' => 'Begint met een kleine letter; alleen kleine letters, cijfers en underscores (bijv. service_field). Moet exact overeenkomen met de sleutel die de ERP kent; “core” is niet toegestaan. Een sleutel die aan een licentie, pakket of aanvraag is gekoppeld, kan niet worden gewijzigd.',
         'rollout_percent' => 'De release wordt maar aan dit percentage van de licenties aangeboden (stabiele keuze per licentie). Verhoog het als alles goed gaat.',
         'plan_change' => 'Een abonnementswijziging bereikt de ERP bij de volgende controle.',
         'expires_at' => 'Laat leeg voor een licentie zonder einddatum.',
@@ -156,13 +156,13 @@ return [
     'tabs' => [
         'activations' => 'Domeinkoppelingen',
         'modules' => 'Module-uitzonderingen',
-        'module_requests' => 'Modulaanvragen',
+        'module_requests' => 'Moduleaanvragen',
         'check_logs' => 'Recente aanroepen',
     ],
     'empty' => [
         'activations' => 'Geen domeinkoppelingen',
         'modules' => 'Geen module-uitzonderingen',
-        'module_requests' => 'Geen modulerequests',
+        'module_requests' => 'Geen moduleaanvragen',
         'check_logs' => 'Geen controle-aanroepen',
         'licenses' => 'Geen licenties',
     ],
@@ -195,7 +195,7 @@ return [
             'description' => 'De licentie wordt opgeschort; ERP-installaties schakelen hun modules bij de volgende controle uit. De klant wordt op de hoogte gebracht.',
             'done' => 'Licentie opgeschort.',
             'bulk' => 'Selectie opschorten',
-            'bulk_done' => ':count licenties opgeschort.',
+            'bulk_done' => ':count licentie opgeschort.|:count licenties opgeschort.',
         ],
         'reactivate' => [
             'label' => 'Opnieuw activeren',
@@ -232,7 +232,7 @@ return [
             'label' => 'In behandeling nemen',
             'bulk' => 'Selectie in behandeling nemen',
             'done' => 'Aanvraag in behandeling genomen.',
-            'bulk_done' => ':count aanvragen in behandeling genomen.',
+            'bulk_done' => ':count aanvraag in behandeling genomen.|:count aanvragen in behandeling genomen.',
         ],
         'grant' => [
             'label' => 'Module toekennen',
@@ -249,7 +249,7 @@ return [
             'heading' => 'Aanvraag afwijzen',
             'done' => 'Aanvraag afgewezen.',
             'bulk' => 'Selectie afwijzen',
-            'bulk_done' => ':count aanvragen afgewezen.',
+            'bulk_done' => ':count aanvraag afgewezen.|:count aanvragen afgewezen.',
         ],
         'cancel_request' => [
             'label' => 'Aanvraag annuleren',
@@ -284,7 +284,7 @@ return [
             'label' => 'Activeren',
             'heading' => 'Sleutel :kid activeren?',
             'description' => 'De sleutel wordt actief, de oude sleutel wordt buiten gebruik gesteld en de handtekeningen van concept- en gepubliceerde pakketten worden vernieuwd.',
-            'force' => 'Activering forceren ondanks :count nog niet gemigreerde licenties',
+            'force' => 'Activering forceren ondanks :count nog niet gemigreerde licentie|Activering forceren ondanks :count nog niet gemigreerde licenties',
             'force_reason' => 'Reden voor forceren',
             'done' => 'Sleutel geactiveerd.',
         ],
@@ -308,7 +308,7 @@ return [
         'active' => 'Actieve licenties',
         'expiring' => 'Verlopen binnen :days dagen',
         'bindings' => 'Actieve domeinkoppelingen',
-        'released' => ':count koppelingen gereset',
+        'released' => ':count koppeling gereset|:count koppelingen gereset',
     ],
     'settings' => [
         'title' => 'Instellingen licentieserver',
@@ -319,14 +319,14 @@ return [
             'protection' => 'Bescherming en logboek',
         ],
         'fields' => [
-            'default_grace_days' => 'Standaard coulanceperiode (dagen)',
+            'default_grace_days' => 'Standaard respijtperiode (dagen)',
             'default_max_activations' => 'Standaard maximum aantal domeinkoppelingen',
             'renewal_courtesy_days' => 'Coulance bij verlenging (dagen)',
             'purchase_url' => 'Aankoop-URL voor modules',
             'sharing_alert_threshold' => 'Drempel voor vermoeden van delen',
             'auto_suspend_on_sharing' => 'Automatisch opschorten bij vermoeden van delen',
             'download_link_ttl_minutes' => 'Geldigheid van downloadlink (minuten)',
-            'check_log_retention_days' => 'Bewaartermijn aanvraaglogboek (dagen)',
+            'check_log_retention_days' => 'Bewaartermijn controlelog (dagen)',
         ],
         'help' => [
             'range' => 'Tussen :min en :max. Indien leeg geldt de systeemstandaard: :default.',

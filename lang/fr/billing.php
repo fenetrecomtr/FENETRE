@@ -22,7 +22,7 @@ return [
         'order_type' => [
             'new_subscription' => 'Nouvel abonnement',
             'add_module' => 'Ajout de module',
-            'plan_change' => 'Changement de forfait',
+            'plan_change' => 'Changement d’offre',
             'renewal' => 'Renouvellement',
             'one_time' => 'Unique',
             'manual' => 'Manuelle',
@@ -72,7 +72,7 @@ return [
             'send_invoice' => 'Envoi de facture',
         ],
         'item_kind' => [
-            'plan' => 'Forfait',
+            'plan' => 'Offre',
             'module' => 'Module',
         ],
         'item_status' => [
@@ -82,7 +82,7 @@ return [
         ],
         'invoice_series' => [
             'invoice' => 'Facture',
-            'credit_note' => 'Note de crédit',
+            'credit_note' => 'Avoir',
         ],
         'invoice_status' => [
             'draft' => 'Brouillon',
@@ -116,7 +116,7 @@ return [
             'unchecked' => 'Non vérifié',
             'valid' => 'Valide',
             'invalid' => 'Invalide',
-            'unavailable' => 'Indisponible',
+            'unavailable' => 'Vérification impossible',
         ],
         'tax_treatment' => [
             'domestic_vat' => 'TVA nationale',
@@ -144,9 +144,9 @@ return [
         ],
         'coupon_scope' => [
             'order' => 'Toute la commande',
-            'plans' => 'Forfaits uniquement',
+            'plans' => 'Offres uniquement',
             'modules' => 'Modules uniquement',
-            'specific' => 'Forfaits et modules sélectionnés',
+            'specific' => 'Offres et modules sélectionnés',
         ],
         'coupon_rejection' => [
             'not_found' => 'Ce code promo n’est pas valide.',
@@ -192,7 +192,7 @@ return [
             'invoice' => 'Facture',
             'payment' => 'Paiement',
             'refund' => 'Remboursement',
-            'credit_note' => 'Note de crédit',
+            'credit_note' => 'Avoir',
             'chargeback' => 'Contestation bancaire',
             'chargeback_reversal' => 'Annulation de la contestation',
             'credit_issued' => 'Crédit accordé',
@@ -231,11 +231,11 @@ return [
             'purchase' => 'Achat',
             'trial' => 'Essai',
             'goodwill' => 'Geste commercial',
-            'plan' => 'Inclus dans le forfait',
+            'plan' => 'Inclus dans l’offre',
         ],
         'billing_sequence_scope' => [
             'invoice' => 'Facture',
-            'credit_note' => 'Note de crédit',
+            'credit_note' => 'Avoir',
             'order' => 'Commande',
             'ledger_adjustment' => 'Ajustement comptable',
         ],

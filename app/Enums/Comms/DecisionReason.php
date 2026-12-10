@@ -18,9 +18,4 @@ enum DecisionReason: string
     case InactiveRecipient = 'inactive_recipient';
     case TemplateInactive = 'template_inactive';
     case ChannelUnsupported = 'channel_unsupported';
-
-    public function label(): string
-    {
-        return __('comms.decision_reasons.'.$this->value);
-    }
 }

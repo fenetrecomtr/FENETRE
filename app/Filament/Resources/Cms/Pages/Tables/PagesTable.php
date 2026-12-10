@@ -17,6 +17,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Lang;
 
 /** Sayfa listesi: başlık (varsayılan dil), tür, dil başına durum rozetleri, üst sayfa ve güncelleme zamanı. */
 class PagesTable
@@ -34,7 +35,7 @@ class PagesTable
                 TextColumn::make('title')
                     ->label(__('cms_panel.fields.title'))
                     ->state(fn (Page $record): string => self::titleOf($record))
-                    ->description(fn (Page $record): ?string => $record->is_system ? __('cms_panel.pages.system') : null)
+                    ->description(fn (Page $record): ?string => $record->is_system ? Lang::string('cms_panel.pages.system') : null)
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $inner) => $inner
                         ->whereHas('translations', fn (Builder $rows) => $rows->where('title', 'like', "%{$search}%")->orWhere('slug', 'like', "%{$search}%"))
                         ->orWhere('key', 'like', "%{$search}%"))),
@@ -79,7 +80,7 @@ class PagesTable
     }
 
     /**
-     * Üst sayfa seçenekleri: kendisi ve altındakiler hariç, hiyerarşi sınırını aşmayacak sayfalar.
+     * Üst sayfa seçenekleri: kendisi ve çocukları hariç, kendi alt ağacıyla birlikte hiyerarşi sınırını aşmayacak sayfalar.
      * Hizmetler ile genel sayfalar birbirinin altına girmez: `$services` seçeneklerin türünü belirler.
      *
      * @return array<int, string>
@@ -87,7 +88,10 @@ class PagesTable
     public static function parentOptions(?Page $record, bool $services = false): array
     {
         $excluded = $record === null ? [] : [$record->getKey(), ...$record->children->pluck('id')->all()];
-        $maxParentDepth = (int) config('site.max_page_depth') - 1;
+        $maxDepth = (int) config('site.max_page_depth');
+
+        // Taşınan sayfanın kendi alt ağacı da yeni konumda sınırı aşmamalı (`Page::guardHierarchy` ile aynı kural).
+        $maxParentDepth = $maxDepth - 1 - ($record?->exists ? $record->subtreeHeight($maxDepth) : 0);
 
         return Page::query()
             ->with(['translations:id,page_id,locale,title', 'parent.parent'])

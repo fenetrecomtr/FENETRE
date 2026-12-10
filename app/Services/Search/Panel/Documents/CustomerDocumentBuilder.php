@@ -43,7 +43,10 @@ final class CustomerDocumentBuilder extends BaseDocumentBuilder
     /** @param  Customer  $record */
     public function build(Model $record): array
     {
-        $contacts = $record->contacts()->limit(self::CONTACT_LIMIT)->get();
+        // Yeniden dizinlemede ilişki önceden yüklüdür (N+1 yok); tek kayıt eşzamanlamasında sınırlı sorgu atılır.
+        $contacts = $record->relationLoaded('contacts')
+            ? $record->contacts->take(self::CONTACT_LIMIT)
+            : $record->contacts()->limit(self::CONTACT_LIMIT)->get();
 
         return [new SearchDocumentData(
             type: SearchEntityType::Customer,

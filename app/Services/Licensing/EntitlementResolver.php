@@ -19,20 +19,27 @@ final class EntitlementResolver
     /** @return list<string> Sıralı ve benzersiz modül anahtarları. */
     public function keysFor(License $license): array
     {
-        $included = $license->plan->modules()->where('is_active', true)->pluck('key');
+        // İlişkiler çağıran tarafından yüklenmişse (`plan.modules`, `modules.module`) bellekten okunur: liste sayfalarında lisans başına sorgu çıkmaz.
+        $included = $license->relationLoaded('plan') && $license->plan->relationLoaded('modules')
+            ? $license->plan->modules->where('is_active', true)->pluck('key')
+            : $license->plan->modules()->where('is_active', true)->pluck('key');
 
-        $exceptions = $license->modules()->with('module')->get()
+        $rows = $license->relationLoaded('modules') && $license->modules->every(fn (LicenseModule $row): bool => $row->relationLoaded('module'))
+            ? $license->modules
+            : $license->modules()->with('module')->get();
+
+        $exceptions = $rows
             ->filter(fn (LicenseModule $row): bool => $row->isInEffect() && $row->module?->is_active === true);
 
         $granted = $exceptions->where('effect', ModuleGrantEffect::Grant)->map(fn (LicenseModule $row): string => $row->module->key);
         $denied = $exceptions->where('effect', ModuleGrantEffect::Deny)->map(fn (LicenseModule $row): string => $row->module->key);
 
-        return $included->merge($granted)
+        return array_values($included->merge($granted)
             ->diff($denied)
             ->reject(fn (string $key): bool => $key === self::CORE_KEY)
             ->unique()
             ->sort()
             ->values()
-            ->all();
+            ->all());
     }
 }

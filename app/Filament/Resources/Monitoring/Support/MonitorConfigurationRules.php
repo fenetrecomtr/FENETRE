@@ -7,7 +7,7 @@ use App\Settings\MonitoringSettings;
 use Closure;
 
 /**
- * İzleyici yapılandırma alanlarının paylaşılan doğrulama kuralları (form ve testler aynı sınıfı kullanır).
+ * İzleyici yapılandırma alanlarının paylaşılan doğrulama kuralları (izleyici formu kullanır).
  * Sınırlar `Thresholds` sınıfındaki sınırlarla aynıdır (denetim aralığı alt sınırı hariç); sınır dışı değer motorda istisna olurdu,
  * burada form hatasına çevrilir.
  */
@@ -19,7 +19,7 @@ final class MonitorConfigurationRules
     /** Zaman aşımı (saniye). */
     public const TIMEOUT = [1, 60];
 
-    /** Yavaşlayan eşiği (milisaniye). */
+    /** Kısıtlı eşiği (milisaniye). */
     public const DEGRADED_LATENCY = [100, 60000];
 
     /** Bayat eşiği (dakika). */

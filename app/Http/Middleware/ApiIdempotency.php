@@ -54,7 +54,9 @@ class ApiIdempotency
 
             $response = $next($request);
 
-            if ($response->getStatusCode() < 500) {
+            // İstisnadan doğan yanıt saklanmaz: gövdesi henüz RFC 9457 biçimine çevrilmemiştir (dış katman çevirir), tekrar
+            // çalıştırılınca doğru biçimle yeniden üretilir.
+            if ($response->getStatusCode() < 500 && ($response->exception ?? null) === null) {
                 Cache::put($cacheKey, [
                     'fingerprint' => $fingerprint,
                     'status' => $response->getStatusCode(),

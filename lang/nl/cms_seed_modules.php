@@ -76,7 +76,7 @@ return [
             'tagline' => 'Breng terugkerend werk onder regels.',
             'summary' => 'Automatiseer terugkerend werk met een regelmotor, workflows, geplande taken en webhooks.',
             'seo_title' => 'Automatiseringsmodule: regels, workflows, webhooks',
-            'body' => '<p>De automatiseringsmodule maakt van „als dit gebeurt, doe dan dat“ regels. Zonder code te schrijven laat u een melding, een taak of een wijziging van een record uitvoeren zodra de voorwaarden die u definieert zijn vervuld.</p><h2>Wat u kunt doen</h2><ul><li>Voorwaardelijke regels en workflows met meerdere stappen opzetten</li><li>Taken plannen op vaste tijden en dagen</li><li>Gebeurtenissen met webhooks doorgeven aan andere systemen</li></ul><p>Regelsjablonen helpen u snel op weg met de meest voorkomende scenario’s.</p>',
+            'body' => '<p>De automatiseringsmodule maakt van “als dit gebeurt, doe dan dat” regels. Zonder code te schrijven laat u een melding, een taak of een wijziging van een record uitvoeren zodra de voorwaarden die u definieert zijn vervuld.</p><h2>Wat u kunt doen</h2><ul><li>Voorwaardelijke regels en workflows met meerdere stappen opzetten</li><li>Taken plannen op vaste tijden en dagen</li><li>Gebeurtenissen met webhooks doorgeven aan andere systemen</li></ul><p>Regelsjablonen helpen u snel op weg met de meest voorkomende scenario’s.</p>',
             'features' => [
                 ['title' => 'Regelmotor', 'text' => 'Laat handelingen vanzelf verlopen met regels van voorwaarden en acties.'],
                 ['title' => 'Werkprocessen', 'text' => 'Leg processen met meerdere stappen vast, op volgorde en met goedkeuringsmomenten.'],

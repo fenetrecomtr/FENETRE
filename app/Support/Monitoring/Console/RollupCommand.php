@@ -38,6 +38,8 @@ class RollupCommand extends Command
                 }
             }
         } catch (Throwable $exception) {
+            // Zamanlanmış çalışmada yalnız konsol çıktısı kaybolur: hata günlüğe/izlemeye de raporlanır.
+            report($exception);
             $this->error($exception->getMessage());
 
             return self::FAILURE;

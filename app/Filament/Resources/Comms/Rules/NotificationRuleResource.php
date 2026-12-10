@@ -2,8 +2,8 @@
 
 namespace App\Filament\Resources\Comms\Rules;
 
+use App\Enums\Comms\Audience;
 use App\Enums\Comms\MessageChannel;
-use App\Enums\Comms\NotificationCategory;
 use App\Enums\Comms\NotificationEvent;
 use App\Enums\Comms\NotificationSeverity;
 use App\Enums\UserRole;
@@ -25,6 +25,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 use UnitEnum;
 
 /**
@@ -133,15 +134,15 @@ class NotificationRuleResource extends Resource
                 SelectFilter::make('category')->label(__('comms_panel.rules.fields.category'))
                     ->options(EventLookup::categoryOptions())
                     ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
-                        ? $query->whereIn('event', EventLookup::inCategory(NotificationCategory::from($data['value'])))
+                        ? $query->whereIn('event', EventLookup::inCategoryValue($data['value']))
                         : $query),
                 SelectFilter::make('channel')->label(__('comms_panel.rules.fields.channel'))
                     ->options(collect(MessageChannel::cases())->mapWithKeys(fn (MessageChannel $channel): array => [$channel->value => $channel->label()])->all()),
                 SelectFilter::make('audience_type')->label(__('comms_panel.rules.fields.audience'))
                     ->options([
-                        NotificationRule::TYPE_ROLE => __('comms.audiences.staff'),
-                        'customer' => __('comms.audiences.customer'),
-                        'contact' => __('comms.audiences.contact'),
+                        NotificationRule::TYPE_ROLE => Audience::Staff->label(),
+                        Audience::Customer->value => Audience::Customer->label(),
+                        Audience::Contact->value => Audience::Contact->label(),
                     ]),
                 TernaryFilter::make('is_enabled')->label(__('comms_panel.rules.fields.is_enabled')),
                 TernaryFilter::make('is_locked')->label(__('comms_panel.rules.fields.is_locked')),
@@ -167,8 +168,8 @@ class NotificationRuleResource extends Resource
     private static function lockReason(NotificationRule $record): ?string
     {
         return match (true) {
-            $record->is_locked => __('comms_panel.rules.locked_hint'),
-            $record->event->spec()->severity === NotificationSeverity::Critical => __('comms_panel.rules.critical_hint'),
+            $record->is_locked => Lang::string('comms_panel.rules.locked_hint'),
+            $record->event->spec()->severity === NotificationSeverity::Critical => Lang::string('comms_panel.rules.critical_hint'),
             default => null,
         };
     }
@@ -176,9 +177,9 @@ class NotificationRuleResource extends Resource
     private static function audienceLabel(NotificationRule $record): string
     {
         if ($record->audience_type === NotificationRule::TYPE_ROLE) {
-            return __('comms.audiences.staff').' · '.(UserRole::tryFrom($record->audience_role)?->label() ?? $record->audience_role);
+            return Audience::Staff->label().' · '.(UserRole::tryFrom($record->audience_role)?->label() ?? $record->audience_role);
         }
 
-        return __('comms.audiences.'.$record->audience_type);
+        return Audience::tryFrom($record->audience_type)?->label() ?? $record->audience_type;
     }
 }

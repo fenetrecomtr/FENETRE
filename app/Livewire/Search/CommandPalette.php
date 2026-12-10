@@ -14,6 +14,7 @@ use App\Services\Search\Panel\SearchResults;
 use App\Services\Search\SearchEntityType;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Lang;
 use Livewire\Component;
 use Throwable;
 
@@ -121,8 +122,11 @@ class CommandPalette extends Component
             ]);
         }
 
+        // Katalog (eylem/gezinme/ayar) tek çağrıda üretilir; her bölüm için baştan hesaplanmaz.
+        $catalog = $this->catalog($user, $query);
+
         foreach (['recent', 'actions', 'navigation', 'settings', 'records'] as $section) {
-            $sections[$section] = $this->section($section, $user, $query);
+            $sections[$section] = $catalog[$section] ?? $this->section($section, $user, $query);
         }
 
         return view('livewire.search.command-palette', [
@@ -143,13 +147,34 @@ class CommandPalette extends Component
         try {
             return match ($name) {
                 'recent' => ['items' => $query->term === '' && $query->operator === '' ? app(RecentRecordTracker::class)->recent($user) : [], 'error' => false, 'notice' => null],
-                'records' => $this->records($user, $query),
-                default => ['items' => app(PaletteCatalog::class)->sections($user, $query)[$name], 'error' => false, 'notice' => null],
+                default => $this->records($user, $query),
             };
         } catch (Throwable $exception) {
             report($exception);
 
             return ['items' => [], 'error' => true, 'notice' => null];
+        }
+    }
+
+    /**
+     * Eylemler, Gezinme ve Ayarlar bölümleri (bellekte süzülen katalog); hata üç bölümde birden gösterilir, Son Kayıtlar
+     * ve Kayıtlar etkilenmez.
+     *
+     * @return array<string, array{items: list<mixed>, error: bool, notice: ?string}>
+     */
+    private function catalog(User $user, SearchQuery $query): array
+    {
+        try {
+            return array_map(
+                fn (array $items): array => ['items' => $items, 'error' => false, 'notice' => null],
+                app(PaletteCatalog::class)->sections($user, $query),
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+
+            $failed = ['items' => [], 'error' => true, 'notice' => null];
+
+            return ['actions' => $failed, 'navigation' => $failed, 'settings' => $failed];
         }
     }
 
@@ -164,9 +189,9 @@ class CommandPalette extends Component
         $results = app(PanelSearch::class)->search($user, $query, (int) config('panel.search.limit_per_group', 6));
 
         return [
-            'items' => collect($results->groups)->map(fn (array $hits, string $type): array => ['type' => SearchEntityType::from($type), 'hits' => $hits])->values()->all(),
+            'items' => array_values(collect($results->groups)->map(fn (array $hits, string $type): array => ['type' => SearchEntityType::from($type), 'hits' => $hits])->all()),
             'error' => false,
-            'notice' => $results->rateLimited ? __('search_panel.notices.rate_limited') : ($results->degraded ? __('search_panel.notices.degraded') : null),
+            'notice' => $results->rateLimited ? Lang::string('search_panel.notices.rate_limited') : ($results->degraded ? Lang::string('search_panel.notices.degraded') : null),
         ];
     }
 }

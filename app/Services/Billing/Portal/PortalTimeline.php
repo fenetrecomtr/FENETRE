@@ -5,6 +5,7 @@ namespace App\Services\Billing\Portal;
 use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\OrderType;
 use App\Enums\Billing\PaymentStatus;
+use App\Enums\Billing\RefundStatus;
 use App\Models\Billing\Order;
 use App\Models\Billing\Payment;
 use App\Models\Billing\Refund;
@@ -13,6 +14,7 @@ use App\Services\Accounts\CustomerAreaUrls;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Geçmiş sekmesinin zaman çizelgesi: müşterinin siparişleri, ödemeleri, iadeleri ve plan değişiklikleri tek akışta, en yeni
@@ -89,7 +91,7 @@ final class PortalTimeline
     /** @return list<TimelineEntry> */
     private function orders(Customer $customer, int $limit): array
     {
-        return $this->orderQuery($customer)
+        return array_values($this->orderQuery($customer)
             ->orderByDesc('placed_at')
             ->orderByDesc('id')
             ->limit($limit)
@@ -97,30 +99,30 @@ final class PortalTimeline
             ->map(fn (Order $order): array => [
                 'kind' => $order->type === OrderType::PlanChange ? 'plan_change' : 'order',
                 'title' => $order->type->getLabel(),
-                'description' => __('site_customer_area.history.order_line', [
+                'description' => Lang::string('site_customer_area.history.order_line', [
                     'number' => (string) $order->number,
                     'amount' => PortalFormat::money($order->total, $order->currency->value),
                     'status' => $order->status->getLabel(),
                 ]),
-                'at' => $order->placed_at,
+                'at' => $this->moment($order->placed_at, $order->created_at),
                 'status' => $order->status->isPaidOrBeyond() ? 'complete' : 'default',
                 'icon' => $order->type === OrderType::PlanChange ? 'arrows-right-left' : 'shopping-bag',
             ])
-            ->all();
+            ->all());
     }
 
     /** @return list<TimelineEntry> */
     private function payments(Customer $customer, int $limit): array
     {
-        return $this->paymentQuery($customer)
+        return array_values($this->paymentQuery($customer)
             ->orderByRaw('COALESCE(paid_at, created_at) DESC')
             ->orderByDesc('id')
             ->limit($limit)
             ->get()
             ->map(fn (Payment $payment): array => [
                 'kind' => 'payment',
-                'title' => __('site_customer_area.history.payment'),
-                'description' => __('site_customer_area.history.payment_line', [
+                'title' => Lang::string('site_customer_area.history.payment'),
+                'description' => Lang::string('site_customer_area.history.payment_line', [
                     'amount' => PortalFormat::money($payment->amount, $payment->currency->value),
                     'status' => $payment->status->getLabel(),
                 ]),
@@ -128,29 +130,29 @@ final class PortalTimeline
                 'status' => $payment->status === PaymentStatus::Succeeded ? 'complete' : 'default',
                 'icon' => $payment->status === PaymentStatus::Failed ? 'x-circle' : 'credit-card',
             ])
-            ->all();
+            ->all());
     }
 
     /** @return list<TimelineEntry> */
     private function refunds(Customer $customer, int $limit): array
     {
-        return $this->refundQuery($customer)
+        return array_values($this->refundQuery($customer)
             ->orderByRaw('COALESCE(processed_at, created_at) DESC')
             ->orderByDesc('id')
             ->limit($limit)
             ->get()
             ->map(fn (Refund $refund): array => [
                 'kind' => 'refund',
-                'title' => __('site_customer_area.history.refund'),
-                'description' => __('site_customer_area.history.refund_line', [
+                'title' => Lang::string('site_customer_area.history.refund'),
+                'description' => Lang::string('site_customer_area.history.refund_line', [
                     'amount' => PortalFormat::money($refund->amount, $refund->currency->value),
                     'status' => $refund->status->getLabel(),
                 ]),
                 'at' => $this->moment($refund->processed_at, $refund->created_at),
-                'status' => $refund->status->value === 'succeeded' ? 'complete' : 'default',
+                'status' => $refund->status === RefundStatus::Succeeded ? 'complete' : 'default',
                 'icon' => 'receipt-refund',
             ])
-            ->all();
+            ->all());
     }
 
     /** İşlem zamanı yoksa kayıt zamanı (bekleyen/başarısız kayıtlar). */

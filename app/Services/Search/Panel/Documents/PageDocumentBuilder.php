@@ -35,7 +35,7 @@ final class PageDocumentBuilder extends BaseDocumentBuilder
     /** @param  Page  $record */
     public function build(Model $record): array
     {
-        return $record->translations->map(fn ($translation): SearchDocumentData => new SearchDocumentData(
+        return array_values($record->translations->map(fn ($translation): SearchDocumentData => new SearchDocumentData(
             type: SearchEntityType::Page,
             publicId: $record->public_id,
             title: $translation->title,
@@ -44,6 +44,6 @@ final class PageDocumentBuilder extends BaseDocumentBuilder
             requiredPermission: Permission::CmsPagesView->value,
             sourceUpdatedAt: $translation->updated_at,
             locale: $translation->locale,
-        ))->values()->all();
+        ))->all());
     }
 }

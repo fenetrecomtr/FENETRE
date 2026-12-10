@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Widget;
 
 /**
- * İzleyici listesinin üstündeki durum şeridi: Tümü, Çalışıyor, Yavaşlayan, Kapalı, Bayat, Dalgalı sayıları.
+ * İzleyici listesinin üstündeki durum şeridi: Tümü, Çalışıyor, Kısıtlı, Kapalı, Bayat, Dalgalı sayıları.
  * Her hücre ilgili liste sekmesine bağlanır. Kontrol paneline kaydı ayrı bir görevdir (otomatik keşif kapalı).
  */
 class MonitoringStatusStrip extends Widget

@@ -138,7 +138,7 @@ class LicensesTable
         }
 
         return match (true) {
-            $record->last_check_at->lte(now()->subDays(self::STALE_DAYS * 2 + 2)) => 'danger',
+            $record->last_check_at->lte(now()->subDays(self::STALE_DAYS * 2)) => 'danger',
             $record->last_check_at->lte(now()->subDays(self::STALE_DAYS)) => 'warning',
             default => null,
         };

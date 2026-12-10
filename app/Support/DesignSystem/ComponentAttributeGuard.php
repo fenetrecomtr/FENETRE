@@ -18,8 +18,16 @@ use Illuminate\View\ComponentAttributeBag;
  */
 final class ComponentAttributeGuard
 {
-    /** Yazım hatası sayılacak en büyük düzenleme uzaklığı (Levenshtein). */
+    /** Yazım hatası sayılacak en büyük düzenleme uzaklığı (Levenshtein); kısa adlarda `SHORT_NAME_DISTANCE` uygulanır. */
     private const MAX_DISTANCE = 2;
+
+    /** Bu uzunluk ve altındaki adlarda izinli uzaklık 1'dir: iki harf farkla başka bir kısa sözcüğe dönüşmek yazım hatası değildir. */
+    private const SHORT_NAME_LENGTH = 5;
+
+    private const SHORT_NAME_DISTANCE = 1;
+
+    /** Geçerli genel HTML nitelikleri: bir özelliğe benzeseler de yazım hatası sayılmazlar. */
+    private const HTML_ATTRIBUTES = ['role', 'type', 'title', 'name', 'label', 'form', 'lang', 'dir', 'hidden', 'tabindex', 'value', 'href', 'rows', 'cols', 'wrap', 'open', 'list'];
 
     /** Bundan kısa adlarda ("id", "for") benzerlik anlamsızdır. */
     private const MIN_LENGTH = 4;
@@ -85,12 +93,14 @@ final class ComponentAttributeGuard
     {
         $name = Str::camel($attribute);
 
-        if (preg_match(self::PASS_THROUGH, $attribute) === 1 || in_array($name, $props, true) || strlen($name) < self::MIN_LENGTH) {
+        if (preg_match(self::PASS_THROUGH, $attribute) === 1 || in_array($name, $props, true) || in_array($name, self::HTML_ATTRIBUTES, true) || strlen($name) < self::MIN_LENGTH) {
             return null;
         }
 
+        $maxDistance = strlen($name) <= self::SHORT_NAME_LENGTH ? self::SHORT_NAME_DISTANCE : self::MAX_DISTANCE;
+
         foreach ($props as $prop) {
-            if (strlen($prop) >= self::MIN_LENGTH && levenshtein($name, $prop) <= self::MAX_DISTANCE) {
+            if (strlen($prop) >= self::MIN_LENGTH && levenshtein($name, $prop) <= $maxDistance) {
                 return $prop;
             }
         }

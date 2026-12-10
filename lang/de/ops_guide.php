@@ -13,6 +13,8 @@ return [
         'command_hint' => 'Derselbe Inhalt im Terminal: :command',
     ],
     'command' => [
+        'invalid_locale' => 'Nicht unterstützte Sprache: :locale',
+        'invalid_format' => 'Nicht unterstütztes Format: :format (verwenden Sie markdown oder text)',
         'written' => 'Anleitung geschrieben: :path',
         'unwritable' => 'Die Anleitungsdatei konnte nicht geschrieben werden: :path',
     ],
@@ -103,7 +105,7 @@ return [
         'status' => 'Listet aktive und ausgemusterte Schlüssel auf',
         'rotate' => 'Wechselt zu einem neuen Schlüssel; der alte bleibt während des Übergangs gültig',
         'retire' => 'Mustert den angegebenen Schlüssel aus',
-        'reencrypt' => 'Verschlüsselt die privaten Schlüssel nach einem Passphrasenwechsel neu (zuerst als Testlauf)',
+        'reencrypt' => 'Verschlüsselt nach einer APP_KEY-Rotation alle verschlüsselten Daten neu (zuerst als Testlauf)',
     ],
 
     'processes_notes' => [
@@ -126,7 +128,7 @@ return [
     'keys_notes' => [
         'heading' => 'Hinweise zu Schlüsseln',
         'steps' => [
-            'Beim Rotieren von APP_KEY wird der alte Wert zu APP_PREVIOUS_KEYS hinzugefügt, damit verschlüsselte Daten lesbar bleiben.',
+            'Beim Rotieren von APP_KEY wird der alte Wert zu APP_PREVIOUS_KEYS hinzugefügt, damit verschlüsselte Daten lesbar bleiben. Entfernen Sie ihn erst, wenn licensing:keys:reencrypt fehlerfrei durchgelaufen ist.',
             'Die privaten Lizenzsignaturschlüssel liegen in einem dauerhaften Verzeichnis außerhalb des Release-Verzeichnisses (deploy/scripts/keys-setup.sh). Geben Sie den öffentlichen Schlüssel nur im Release-Prozess an die Produktseite weiter.',
             'Legen Sie Schlüssel niemals im Repository, in Chat-Tools oder per E-Mail ab; rotieren Sie jeden Schlüssel, bei dem Sie ein Leck vermuten, sofort.',
             'Geheimnisse von Zahlungs-, SMS- und E-Mail-Anbietern stehen nur in der .env-Datei auf dem Server; halten Sie ihre Berechtigungen in den Anbieter-Dashboards so eng wie möglich.',

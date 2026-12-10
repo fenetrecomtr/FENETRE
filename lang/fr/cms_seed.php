@@ -30,14 +30,6 @@ return [
             'secondary' => 'Nous contacter',
             'image_alt' => 'Représentation schématique de l’écran du tableau de bord',
         ],
-        'stats' => [
-            'title' => 'La plateforme en chiffres',
-            'items' => [
-                ['value' => '5', 'label' => 'Portails distincts'],
-                ['value' => '5', 'label' => 'Langues d’interface'],
-                ['value' => '4', 'label' => 'Devises'],
-            ],
-        ],
         'features' => [
             'title' => 'Tout ce dont votre entreprise a besoin',
             'intro' => 'L’essentiel du travail quotidien s’appuie sur le même socle ; vous n’avez pas à transférer des données d’un outil à l’autre.',

@@ -1,12 +1,12 @@
 {{-- Canlı durum panosu. `monitoringLive` Alpine bileşeni Reverb sinyalinde ve bağlantı kopukken yoklamayla yeniler. --}}
-<div x-data="monitoringLive" class="space-y-6" data-live-board>
+<div x-data="monitoringLive" class="space-y-6" data-live-board data-poll-fallback-ms="{{ $pollSeconds * 1000 }}">
     <div class="flex items-center justify-between gap-4">
         <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('monitoring_status.panel.live.description') }}</p>
 
         <span class="inline-flex items-center gap-2 text-sm" role="status" aria-live="polite" data-live-connection x-bind:data-state="state">
             <span class="size-2.5 rounded-full" x-bind:class="state === 'connected' ? 'bg-success-500' : 'bg-gray-400'"></span>
             <span x-show="state === 'connected'">{{ __('monitoring_status.panel.live.connected') }}</span>
-            <span x-show="state !== 'connected'" x-cloak>{{ __('monitoring_status.panel.live.polling', ['seconds' => 20]) }}</span>
+            <span x-show="state !== 'connected'" x-cloak>{{ __('monitoring_status.panel.live.polling', ['seconds' => $pollSeconds]) }}</span>
         </span>
     </div>
 

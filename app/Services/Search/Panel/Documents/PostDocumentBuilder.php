@@ -35,7 +35,7 @@ final class PostDocumentBuilder extends BaseDocumentBuilder
     /** @param  Post  $record */
     public function build(Model $record): array
     {
-        return $record->translations->map(fn ($translation): SearchDocumentData => new SearchDocumentData(
+        return array_values($record->translations->map(fn ($translation): SearchDocumentData => new SearchDocumentData(
             type: SearchEntityType::Post,
             publicId: $record->public_id,
             title: $translation->title,
@@ -45,6 +45,6 @@ final class PostDocumentBuilder extends BaseDocumentBuilder
             sourceUpdatedAt: $translation->updated_at,
             locale: $translation->locale,
             body: $this->text($translation->search_text),
-        ))->values()->all();
+        ))->all());
     }
 }

@@ -126,7 +126,7 @@ class Page extends Model implements PublishableContent
         $depth = 1;
         $seen = [$this->getKey()];
 
-        for ($parent = $this->parent; $parent !== null && ! in_array($parent->getKey(), $seen, true); $parent = $parent->parent) {
+        for ($parent = $this->loadMissing('parent')->parent; $parent !== null && ! in_array($parent->getKey(), $seen, true); $parent = $parent->loadMissing('parent')->parent) {
             $seen[] = $parent->getKey();
             $depth++;
         }
@@ -144,7 +144,7 @@ class Page extends Model implements PublishableContent
         $chain = [$this];
         $seen = [$this->getKey()];
 
-        for ($parent = $this->parent; $parent !== null && ! in_array($parent->getKey(), $seen, true); $parent = $parent->parent) {
+        for ($parent = $this->loadMissing('parent')->parent; $parent !== null && ! in_array($parent->getKey(), $seen, true); $parent = $parent->loadMissing('parent')->parent) {
             array_unshift($chain, $parent);
             $seen[] = $parent->getKey();
         }
@@ -182,9 +182,32 @@ class Page extends Model implements PublishableContent
             throw new InvalidArgumentException(__('cms.errors.page_parent_cycle'));
         }
 
-        if (count($ancestorIds) + 1 > (int) config('site.max_page_depth')) {
+        // Taşınan sayfanın kendi alt ağacı da yeni konumda sınırı aşmamalı: sayfanın seviyesi + alt ağaç yüksekliği.
+        $maxDepth = (int) config('site.max_page_depth');
+        $subtreeHeight = $this->exists ? $this->subtreeHeight($maxDepth) : 0;
+
+        if (count($ancestorIds) + 1 + $subtreeHeight > $maxDepth) {
             throw new InvalidArgumentException(__('cms.errors.page_depth', ['max' => config('site.max_page_depth')]));
         }
+    }
+
+    /** Sayfanın altındaki seviye sayısı (çocuksuz 0); `$limit` seviyeden öteye bakılmaz. */
+    public function subtreeHeight(int $limit): int
+    {
+        $height = 0;
+        $levelIds = [$this->getKey()];
+
+        while ($height < $limit) {
+            $levelIds = self::query()->whereIn('parent_id', $levelIds)->pluck('id')->all();
+
+            if ($levelIds === []) {
+                break;
+            }
+
+            $height++;
+        }
+
+        return $height;
     }
 
     public function blockSet(): BlockSet

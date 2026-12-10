@@ -52,7 +52,7 @@ final class CustomerTickets
         $total = $this->query($customer, $account)->count();
         $page = PortalPages::clamp($requested, $total);
 
-        $rows = $this->query($customer, $account)
+        $rows = array_values($this->query($customer, $account)
             ->forPage($page, PortalPages::PER_PAGE)
             ->get()
             ->map(fn (Ticket $ticket): array => [
@@ -64,8 +64,7 @@ final class CustomerTickets
                 'iso' => PortalDate::iso($ticket->last_activity_at ?? $ticket->created_at),
                 'href' => $this->area->url('support-ticket', params: ['ticket' => $ticket->public_id]),
             ])
-            ->values()
-            ->all();
+            ->all());
 
         return PortalPages::paginate($rows, $total, $page, $this->area->url('support'));
     }

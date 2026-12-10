@@ -15,7 +15,7 @@ trait GuardsColumns
 
     protected static function bootGuardsColumns(): void
     {
-        static::updating(function ($model): void {
+        static::updating(function (self $model): void {
             $violations = array_values(array_intersect(array_keys($model->getDirty()), $model->lockedColumns()));
 
             if ($violations !== []) {

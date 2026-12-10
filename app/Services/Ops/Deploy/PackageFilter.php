@@ -31,7 +31,7 @@ final class PackageFilter
             ...(array) config('ops.hygiene.export_ignore'),
             ...(array) config('ops.deploy.package_exclude'),
         ]));
-        $this->keep = $keep ?? (array) config('ops.deploy.package_keep');
+        $this->keep = $keep ?? array_values(array_filter((array) config('ops.deploy.package_keep'), 'is_string'));
     }
 
     /** @param  string  $relativePath  Proje köküne göre, `/` ayraçlı yol */

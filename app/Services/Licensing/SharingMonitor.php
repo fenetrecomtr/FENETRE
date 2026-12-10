@@ -46,7 +46,7 @@ final class SharingMonitor
 
         $suspended = $this->options->autoSuspendOnSharing() && $this->suspend($license);
 
-        event(new LicenseSharingSuspected($license, $domains->all(), $suspended));
+        event(new LicenseSharingSuspected($license, array_values($domains->all()), $suspended));
     }
 
     private function suspend(License $license): bool
@@ -57,7 +57,7 @@ final class SharingMonitor
 
         $license->forceFill([
             'status' => LicenseStatus::Suspended,
-            'status_reason' => __('license.reasons.sharing_detected'),
+            'status_reason' => License::SYSTEM_REASON_PREFIX.'sharing_detected',
             'status_changed_at' => now(),
         ])->save();
 

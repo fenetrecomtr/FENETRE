@@ -1,6 +1,0 @@
-# Çalışma sırasında üretilen kimlik, oturum, sunucu kaydı ve rapor dosyaları depoya girmez.
-.auth/
-.run/
-report/
-results/
-.scratch/

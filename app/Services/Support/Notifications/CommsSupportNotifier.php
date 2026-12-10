@@ -110,11 +110,10 @@ class CommsSupportNotifier implements SupportNotifier
     /** @return list<Recipient> */
     private function followerRecipients(Ticket $ticket): array
     {
-        return $ticket->followers()->whereNotNull('email')->get()
+        return array_values($ticket->followers()->whereNotNull('email')->get()
             ->reject(fn ($follower): bool => strcasecmp((string) $follower->email, $ticket->requester_email) === 0)
             ->map(fn ($follower): Recipient => Recipient::raw((string) $follower->email, $ticket->requester_locale, $follower->name))
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** Aynı bildirim anahtarı için tek hak: ilk çağrı `true`, tekrarlar `false`. */
@@ -155,7 +154,7 @@ class CommsSupportNotifier implements SupportNotifier
     /** @param  array<string, mixed>  $context */
     private function assigned(Ticket $ticket, array $context): void
     {
-        $assignee = User::query()->find($context['assignee_id'] ?? $ticket->assignee_id);
+        $assignee = User::query()->whereKey($context['assignee_id'] ?? $ticket->assignee_id)->first();
         $actor = auth()->user();
 
         // Kendine atama bildirim üretmez.
@@ -213,7 +212,7 @@ class CommsSupportNotifier implements SupportNotifier
      */
     private function queueStaff(Ticket $ticket): array
     {
-        $members = $ticket->queue?->members()->wherePivot('is_available', true)->where('users.is_active', true)->get()->all() ?? [];
+        $members = array_values($ticket->queue?->members()->wherePivot('is_available', true)->where('users.is_active', true)->get()->all() ?? []);
 
         if ($members === [] && $ticket->queue?->manager !== null) {
             return [$ticket->queue->manager];
@@ -236,6 +235,6 @@ class CommsSupportNotifier implements SupportNotifier
     /** @param  array<string, mixed>  $context */
     private function message(array $context): ?SupportMessage
     {
-        return isset($context['message_id']) ? SupportMessage::query()->find($context['message_id']) : null;
+        return isset($context['message_id']) ? SupportMessage::query()->whereKey($context['message_id'])->first() : null;
     }
 }

@@ -6,6 +6,7 @@ use App\Filament\Resources\Support\AssignmentRules\RuleFormMapper;
 use App\Services\Support\Exceptions\InvalidRuleDefinition;
 use App\Services\Support\Rules\RuleDefinitionValidator;
 use Filament\Notifications\Notification;
+use Illuminate\Support\HtmlString;
 
 /**
  * Kural oluşturma/düzenleme sayfalarının ortak davranışı: form satırlarını `conditions`/`actions` JSON'una çevirir
@@ -26,7 +27,7 @@ trait HandlesRuleDefinition
         try {
             app(RuleDefinitionValidator::class)->validate($data['conditions'], $data['actions']);
         } catch (InvalidRuleDefinition $exception) {
-            Notification::make()->danger()->title(__('support_panel.rules.invalid'))->body(implode("\n", $exception->problems))->persistent()->send();
+            Notification::make()->danger()->title(__('support_panel.rules.invalid'))->body(new HtmlString(implode('<br>', array_map(e(...), $exception->problems))))->persistent()->send();
             $this->halt();
         }
 

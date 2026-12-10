@@ -6,7 +6,7 @@ use App\Enums\Cms\BlockSet;
 use App\Site\Catalog\CatalogMarkdown;
 use App\Site\Rendering\SiteContext;
 
-/** CANLI: aktif modüller (katalogdan). Veri bağlama fiyat/katalog dalgasında tamamlanır. */
+/** CANLI: aktif modüller (katalogdan). */
 final class ModuleGridBlock extends Block
 {
     public function icon(): string

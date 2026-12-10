@@ -27,6 +27,11 @@ class RestoreVerifier
     /** Satırları sürekli değişen tablolar: yedek anıyla sayım karşılaştırması anlamsızdır, yalnız varlık sınanır. */
     private const VOLATILE_TABLES = ['sessions', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'health_check_results', 'api_request_logs', 'backup_runs'];
 
+    /** Eşzamanlı doğrulamayı engelleyen kilit: iki doğrulama aynı `*_restore_check` veritabanını silip kurardı. */
+    public const LOCK = 'ops-backup-verify';
+
+    public const LOCK_SECONDS = 7200;
+
     /** Özette tutulan en çok uyuşmazlık sayısı. */
     private const MAX_MISMATCHES = 20;
 
@@ -41,18 +46,19 @@ class RestoreVerifier
         private readonly TableSnapshot $snapshot,
         private readonly MysqlTools $tools,
         private readonly BackupNotifier $notifier,
+        private readonly BackupCipher $cipher,
     ) {}
 
-    /** Eşzamanlı doğrulamayı engelleyen kilit: iki doğrulama aynı `*_restore_check` veritabanını silip kurardı. */
-    private const LOCK = 'ops-backup-verify';
-
-    private const LOCK_SECONDS = 7200;
-
     /**
-     * @throws BackupException `verify_in_progress` — başka bir doğrulama sürüyorsa (kayıt değiştirilmez)
+     * @throws BackupException `verify_in_progress` — başka bir doğrulama sürüyorsa; `file_missing` — dosya yoksa
+     *                         (ör. kuyrukta beklerken budandı). İkisinde de kayıt değiştirilmez.
      */
     public function verify(BackupRun $run): BackupRun
     {
+        if (! $run->hasFile()) {
+            throw BackupException::because('file_missing');
+        }
+
         $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
 
         if (! $lock->get()) {
@@ -73,10 +79,6 @@ class RestoreVerifier
         $failure = null;
 
         try {
-            if (! $run->hasFile()) {
-                throw BackupException::because('file_missing');
-            }
-
             $this->checksum($run, $summary);
             $run->type === BackupType::Database ? $this->verifyDatabase($run, $summary) : $this->verifyArchive($run, $summary);
         } catch (BackupException $exception) {
@@ -182,7 +184,7 @@ class RestoreVerifier
             if ($run->is_encrypted) {
                 $key = $this->settings->encryptionKey() ?? throw BackupException::because('encryption_key_missing');
                 $decrypted = $this->storage->temporaryDirectory().'/verify-'.Str::lower(Str::random(12)).'.tar.gz';
-                app(BackupCipher::class)->decrypt($path, $decrypted, $key);
+                $this->cipher->decrypt($path, $decrypted, $key);
                 $path = $decrypted;
             }
 
@@ -209,6 +211,10 @@ class RestoreVerifier
         $tables = [];
         $rows = [];
 
+        // Gerçek tablo adları bağlantı önekini taşır; değişken tablo listesi de aynı önekle karşılaştırılır.
+        $prefix = DB::connection($this->settings->connection())->getTablePrefix();
+        $volatile = array_map(fn (string $table): string => $prefix.$table, self::VOLATILE_TABLES);
+
         foreach (array_diff(array_keys($expected), array_keys($restored)) as $missing) {
             $tables[] = 'missing:'.$missing;
         }
@@ -218,7 +224,7 @@ class RestoreVerifier
         }
 
         foreach ($expected as $table => $range) {
-            if (! isset($restored[$table]) || in_array($table, self::VOLATILE_TABLES, true)) {
+            if (! isset($restored[$table]) || in_array($table, $volatile, true)) {
                 continue;
             }
 
@@ -232,6 +238,6 @@ class RestoreVerifier
 
     private function restoredBatch(string $connection): int
     {
-        return (int) DB::connection($connection)->selectOne('SELECT COALESCE(MAX(batch), 0) AS batch FROM `migrations`')->batch;
+        return (int) DB::connection($connection)->table((string) config('database.migrations.table', 'migrations'))->max('batch');
     }
 }

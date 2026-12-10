@@ -4,6 +4,7 @@ namespace App\Services\Ops\Backup;
 
 use App\Models\Ops\BackupRun;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Saklama ve rotasyon (günlük / haftalık / aylık kademeli): her tür için ayrı ayrı,
@@ -25,9 +26,35 @@ class BackupRetentionService
     /**
      * Saklama süresini aşan yedekleri temizler.
      *
+     * Gerçek silme, doğrulama kilidini (`RestoreVerifier::LOCK`) tutarak yapılır: süren bir doğrulamanın dosyası
+     * altından silinmez ve kuyrukta bekleyen doğrulama işi budanmış kaydı `verify_failed`'a çeviremez. Dry-run
+     * hiçbir şeyi değiştirmediği için kilit istemez.
+     *
      * @return Collection<int, BackupRun> Silinen (dry-run'da silinecek) kayıtlar
+     *
+     * @throws BackupException `verify_in_progress` — doğrulama sürüyorsa (budama bir sonraki çalıştırmaya kalır)
      */
     public function prune(bool $dryRun = false): Collection
+    {
+        if ($dryRun) {
+            return $this->collect(true);
+        }
+
+        $lock = Cache::lock(RestoreVerifier::LOCK, RestoreVerifier::LOCK_SECONDS);
+
+        if (! $lock->get()) {
+            throw BackupException::because('verify_in_progress');
+        }
+
+        try {
+            return $this->collect(false);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /** @return Collection<int, BackupRun> */
+    private function collect(bool $dryRun): Collection
     {
         $pruned = new Collection;
 
@@ -69,7 +96,8 @@ class BackupRetentionService
     }
 
     /**
-     * Her kovanın (gün/hafta/ay) en yeni kaydı; en yeni `$limit` kova korunur.
+     * Her kovanın (gün/hafta/ay) doğrulaması başarısız olmayan en yeni kaydı (hepsi başarısızsa en yenisi); en yeni
+     * `$limit` kova korunur.
      *
      * @param  Collection<int, BackupRun>  $runs  En yeniden eskiye sıralı
      * @param  callable(BackupRun): string  $bucket
@@ -77,7 +105,10 @@ class BackupRetentionService
      */
     private function newestPerBucket(Collection $runs, int $limit, callable $bucket): array
     {
-        return $runs->groupBy($bucket)->take($limit)->map(fn (Collection $group): int => $group->first()->id)->values()->all();
+        // Kova temsilcisi doğrulaması başarısız olmayan en yeni yedektir: bozuk yedek, sağlam olanın yerini tutmaz.
+        return array_values($runs->groupBy($bucket)->take($limit)
+            ->map(fn (Collection $group): int => ($group->first(fn (BackupRun $run): bool => $run->status !== BackupStatus::VerifyFailed) ?? $group->first())->id)
+            ->all());
     }
 
     /**

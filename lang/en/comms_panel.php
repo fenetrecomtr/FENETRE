@@ -41,7 +41,7 @@ return [
             'hint' => 'Click a variable to copy it, then paste it into the text. Variables not on this list cannot be saved.',
             'copy' => 'Copy',
         ],
-        'sms_counter' => ':length characters · :segments SMS segment(s) · :encoding encoding',
+        'sms_counter' => ':length characters · SMS segments: :segments · :encoding encoding',
         'validation' => [
             'unknown_variables' => 'This event does not support these variables: :variables',
             'version_conflict' => 'The template was changed by someone else while you were editing it. Reload the page and apply your changes again.',
@@ -56,17 +56,18 @@ return [
             'inactive' => 'This template is inactive; this channel is not sent until it is activated.',
             'empty' => 'There is no content to show for the selected language.',
             'plain_text' => 'Plain Text',
-            'sms_info' => ':segments SMS segment(s) · :encoding encoding',
+            'sms_info' => 'SMS segments: :segments · :encoding encoding',
         ],
         'test' => [
             'heading' => 'Test Send',
             'description_mail' => 'A test email filled with sample data is sent to :email. The message is marked as a test in the message log.',
             'description_sms' => 'A test SMS filled with sample data is sent to the number you enter. The message is marked as a test in the message log.',
             'phone' => 'Phone Number',
+            'phone_placeholder' => '+12025550123',
             'sent' => 'The test message has been queued',
             'sent_hint' => 'You can follow its status in the message log.',
             'inactive' => 'No test message was sent because the template is inactive.',
-            'invalid_phone' => 'Enter a valid phone number (for example +905000000000).',
+            'invalid_phone' => 'Enter a valid phone number (for example +15551234567).',
             'rate_limited' => 'You can send at most :count tests per hour. Please try again later.',
         ],
         'reset' => [
@@ -139,6 +140,8 @@ return [
             'sensitive' => 'Messages that contain a single-use link cannot be resent for security reasons; start the related action again.',
             'suppressed' => 'The recipient address is currently on the suppression list; the message was not sent.',
             'unsubscribed' => 'The recipient has unsubscribed from this category; the message was not resent.',
+            'already_resent' => 'This message was already resent; the same message is not sent a second time.',
+            'recipient_unavailable' => 'The recipient account is no longer active or no longer permitted to receive this notification; the message was not resent.',
         ],
         'reveal' => [
             'heading' => 'Show Recipient',
@@ -255,6 +258,12 @@ return [
             'ssl' => 'SSL (Implicit TLS)',
             'none' => 'None',
         ],
+        'imap_encryptions' => [
+            'ssl' => 'SSL (Implicit TLS)',
+            'tls' => 'TLS',
+            'starttls' => 'STARTTLS',
+            'none' => 'None',
+        ],
         'sections' => [
             'sender' => 'Sender',
             'primary' => 'Primary SMTP',
@@ -262,6 +271,9 @@ return [
             'imap' => 'Inbox (IMAP)',
             'sms' => 'SMS Providers',
             'dns' => 'Email DNS Health',
+        ],
+        'units' => [
+            'seconds' => 'sec',
         ],
         'fields' => [
             'from_address' => 'Sender Address',

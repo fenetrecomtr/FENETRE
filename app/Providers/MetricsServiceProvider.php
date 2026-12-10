@@ -9,6 +9,7 @@ use App\Contracts\Dashboard\MonitoringMetrics;
 use App\Contracts\Dashboard\RenewalMetrics;
 use App\Contracts\Dashboard\RevenueMetrics;
 use App\Contracts\Dashboard\SecurityMetrics;
+use App\Contracts\Dashboard\ServiceMetrics;
 use App\Contracts\Dashboard\SupportMetrics;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,6 +31,7 @@ class MetricsServiceProvider extends ServiceProvider
         MonitoringMetrics::class,
         ModuleRequestMetrics::class,
         SecurityMetrics::class,
+        ServiceMetrics::class,
     ];
 
     public function register(): void

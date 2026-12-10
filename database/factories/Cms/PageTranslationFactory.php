@@ -16,7 +16,7 @@ class PageTranslationFactory extends Factory
 
     public function definition(): array
     {
-        $title = fake()->unique()->words(3, true);
+        $title = rtrim(fake()->unique()->sentence(3, false), '.');
 
         return [
             'page_id' => Page::factory(),

@@ -3,7 +3,6 @@
 return [
     'title' => 'Klavye Kısayolları',
     'open' => 'Klavye Kısayolları',
-    'close' => 'Kapat',
     'then' => 'sonra',
     'hint' => 'Kısayollar bir form alanındayken devre dışıdır; önce Esc tuşuyla alandan çıkın.',
     'sequence_hint' => 'İki tuşlu kısayollarda tuşlara art arda basın, birini bırakıp diğerine geçmeyin.',

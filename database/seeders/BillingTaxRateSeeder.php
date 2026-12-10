@@ -6,7 +6,7 @@ use App\Models\Billing\TaxRate;
 use Illuminate\Database\Seeder;
 
 /**
- * Yurt içi varsayılan KDV oranı. Tekrar çalıştırılabilir (kod ile eşleşir). Geçerlilik başlangıcı ve oran, canlıya
+ * Yurt içi varsayılan KDV oranı. Tekrar çalıştırılabilir: kod ile eşleşen kayıt varsa dokunulmaz. Geçerlilik başlangıcı ve oran, canlıya
  * çıkmadan önce mali müşavirle doğrulanmalıdır; geçmiş belgeler oranı kopyaladığından sonradan değişiklik onları etkilemez.
  */
 class BillingTaxRateSeeder extends Seeder
@@ -14,6 +14,11 @@ class BillingTaxRateSeeder extends Seeder
     public function run(): void
     {
         $rate = TaxRate::query()->firstOrNew(['code' => 'tr_kdv_standard']);
+
+        // Panelden düzenlenmiş kayıt ezilmez: yalnız eksik olan oluşturulur.
+        if ($rate->exists) {
+            return;
+        }
 
         $rate->forceFill([
             'country_code' => 'TR',

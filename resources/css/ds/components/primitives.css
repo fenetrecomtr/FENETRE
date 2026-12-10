@@ -856,7 +856,7 @@ a.ui-button[aria-disabled="true"] {
 .ui-select-control:-webkit-autofill {
     -webkit-text-fill-color: var(--color-foreground);
     box-shadow: inset 0 0 0 var(--autofill-cover) var(--color-background);
-    transition: background-color 9999s ease-out;
+    transition: background-color var(--autofill-hold) var(--ease-out);
 }
 
 /* Yerel kaydırıcı, renk seçici ve ilerleme sistem mavisi yerine ürün vurgusunu kullanır. */
@@ -1501,14 +1501,20 @@ a.ui-button[aria-disabled="true"] {
 .ui-spinner[data-size="lg"] { width: var(--icon-lg); height: var(--icon-lg); }
 
 /*
-| Azaltılmış hareket: dönme kapanır ama bekleme durumu algılanır kalmalı; döndürücü yavaş opaklık nabzına geçer (hareket yok).
-| `!important`: taban katmanındaki genel azaltma kuralını (katmansız `!important`) yalnız bu gösterge için aşar.
+| Azaltılmış hareket: dönme kapanır ama bekleme durumu algılanır kalmalı; döndürücü ve meşgul düğme halkası yavaş opaklık nabzına geçer (hareket yok).
+| Düğme halkası nabza `--busy-delay` kadar geç başlar: çok kısa eylemlerde halka hiç görünmez (dönen halkadaki gecikmeyle aynı).
+| `!important`: taban katmanındaki genel azaltma kuralını (katmansız `!important`) yalnız bu göstergeler için aşar.
 */
 @media (prefers-reduced-motion: reduce) {
-    .ui-spinner {
+    .ui-spinner,
+    .ui-button:is(.is-busy, [data-loading])::before {
         animation: var(--animate-pulse);
         animation-duration: var(--duration-pulse) !important;
         animation-iteration-count: infinite !important;
+    }
+
+    .ui-button:is(.is-busy, [data-loading])::before {
+        animation-delay: var(--busy-delay);
     }
 }
 
@@ -1924,7 +1930,7 @@ a.ui-button[aria-disabled="true"] {
 }
 
 /* =========================================================================================================
-   BÖLÜMLÜ SEÇİM (`x-ui.segmented`) · SAYI ADIMLAYICI (`x-ui.number-stepper`) · FORM NOTU
+   BÖLÜMLÜ SEÇİM (`x-ui.segmented`) · SAYI ADIMLAYICI (`x-ui.number-stepper`)
    ========================================================================================================= */
 
 /* Bölümlü seçim: yerel radyolar görünmez üst katmandır (odak, ok tuşları ve tıklama tarayıcıdan); görünümü etiket çizer. */
@@ -2022,25 +2028,18 @@ a.ui-button[aria-disabled="true"] {
     margin: 0;
 }
 
-/* Görsel (`x-ui.image`): kapsayıcıdan taşmaz, oranını korur; boyut nitelikleri düzen kaymasını önler. */
-.ui-image {
-    display: block;
-    max-width: 100%;
-    height: auto;
-}
-
 /* Düğmesiz (JS'siz) uçta boş ek dolgu bırakmaz. */
 .ui-number-stepper .ui-input-group-addon:has(> .ui-button[hidden]) {
     display: none;
 }
 
 /* =========================================================================================================
-   YAZDIRMA: yalnız zemin rengiyle çizilen denetimler ("arka plan grafikleri" kapalıyken) kâğıtta kaybolmaz
+   GÖRSEL (`x-ui.image`)
    ========================================================================================================= */
 
-@media print {
-    :is(.ui-checkbox, .ui-radio, .ui-switch, .ui-badge, .ui-avatar, .ui-chip, .ui-progress-bar) {
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
+/* Görsel (`x-ui.image`): kapsayıcıdan taşmaz, oranını korur; boyut nitelikleri düzen kaymasını önler. */
+.ui-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
 }

@@ -99,6 +99,9 @@ final class LedgerService
     public function applyCredit(Customer $customer, string $currency, string $amount, string $sourceType, int $sourceId, ?string $memo = null): void
     {
         DB::transaction(function () use ($customer, $currency, $amount, $sourceType, $sourceId, $memo): void {
+            // Müşteri satırı kilitlenir: eşzamanlı iki mahsup aynı bakiyeyi görüp krediyi iki kez harcayamasın.
+            Customer::query()->whereKey($customer->id)->lockForUpdate()->first();
+
             if ($this->money->compare($this->balance($customer, $currency, LedgerAccount::CustomerCredit), $amount) < 0) {
                 throw new InvalidArgumentException('Müşteri kredisi bakiyesi yetersiz.');
             }

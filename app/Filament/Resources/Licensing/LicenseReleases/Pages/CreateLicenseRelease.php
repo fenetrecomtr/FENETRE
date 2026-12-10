@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Licensing\LicenseReleases\Pages;
 
+use App\Enums\Licensing\ReleaseStatus;
 use App\Filament\Actions\Licensing\ChannelInput;
 use App\Filament\Resources\Licensing\LicenseReleases\LicenseReleaseResource;
 use App\Models\LicenseRelease;
@@ -53,9 +54,9 @@ class CreateLicenseRelease extends CreateRecord
         /** @var LicenseRelease $release */
         $release = $this->getRecord();
 
-        return match ($release->status->value) {
-            'processing' => Notification::make()->info()->title(__('license_panel.created_release.processing')),
-            'failed' => Notification::make()->warning()->title(__('license_panel.created_release.failed'))->body(__('license_releases.errors.'.$release->failure_reason)),
+        return match ($release->status) {
+            ReleaseStatus::Processing => Notification::make()->info()->title(__('license_panel.created_release.processing')),
+            ReleaseStatus::Failed => Notification::make()->warning()->title(__('license_panel.created_release.failed'))->body(__('license_releases.errors.'.$release->failure_reason)),
             default => Notification::make()->success()->title(__('license_panel.created_release.draft')),
         };
     }

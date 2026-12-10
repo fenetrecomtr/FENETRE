@@ -4,6 +4,7 @@ namespace App\Services\Billing\Gateways\Processing;
 
 use App\Enums\Billing\CancelReason;
 use App\Enums\Billing\DisputeStatus;
+use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\PaymentStatus;
 use App\Models\Billing\Payment;
 use App\Models\Billing\PaymentDispute;
@@ -30,7 +31,7 @@ final class DisputeSettler
     public function settle(Payment $payment, array $data): ApplyResult
     {
         return DB::transaction(function () use ($payment, $data): ApplyResult {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            [$locked] = PaymentLock::acquire($payment);
             $status = $this->status((string) ($data['status'] ?? ''));
             $dispute = PaymentDispute::query()->where('gateway', $locked->gateway->value)->where('provider_dispute_ref', $data['ref'])->lockForUpdate()->first();
 
@@ -71,10 +72,11 @@ final class DisputeSettler
     private function status(string $provider): DisputeStatus
     {
         return match (true) {
-            str_contains($provider, 'won') => DisputeStatus::Won,
-            str_contains($provider, 'lost') => DisputeStatus::Lost,
-            str_contains($provider, 'review') => DisputeStatus::UnderReview,
-            str_contains($provider, 'closed'), str_contains($provider, 'refunded') => DisputeStatus::Closed,
+            // Soruşturma chargeback'e dönüşmeden kapandı: para çekilmedi, lehe sonuç sayılır.
+            in_array($provider, ['won', 'warning_closed'], true) => DisputeStatus::Won,
+            $provider === 'lost' => DisputeStatus::Lost,
+            in_array($provider, ['under_review', 'warning_under_review'], true) => DisputeStatus::UnderReview,
+            in_array($provider, ['charge_refunded', 'closed'], true) => DisputeStatus::Closed,
             default => DisputeStatus::NeedsResponse,
         };
     }
@@ -90,11 +92,21 @@ final class DisputeSettler
 
     private function won(Payment $payment): void
     {
+        $order = $payment->order()->firstOrFail();
+
+        // İtiraz öncesi iade durumu korunur: kısmen/tamamen iade almış ödeme "başarılı"ya geri dönmez.
         if ($payment->status === PaymentStatus::Disputed) {
-            $this->states->transition($payment, PaymentStatus::Succeeded);
+            $this->states->transition($payment, match ($order->status) {
+                OrderStatus::Refunded => PaymentStatus::Refunded,
+                OrderStatus::PartiallyRefunded => PaymentStatus::PartiallyRefunded,
+                default => PaymentStatus::Succeeded,
+            });
         }
 
-        $this->entitlements->restoreForOrder($payment->order()->firstOrFail());
+        // İade edilmiş siparişin yetkileri itiraz kazanılsa da geri açılmaz.
+        if (! in_array($order->status, [OrderStatus::Refunded, OrderStatus::PartiallyRefunded, OrderStatus::Cancelled], true)) {
+            $this->entitlements->restoreForOrder($order);
+        }
     }
 
     private function lost(Payment $payment, PaymentDispute $dispute): void

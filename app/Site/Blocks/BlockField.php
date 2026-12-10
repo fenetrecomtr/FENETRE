@@ -3,10 +3,13 @@
 namespace App\Site\Blocks;
 
 use App\Site\Blocks\Rules\SafeUrl;
+use App\Support\Media\MediaFolders;
+use Illuminate\Validation\Rule;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Bir blok alanının veri şeması. Editör formu, doğrulama ve metin çıkarımı aynı tanımdan türer.
- * Alan etiketleri yönetim dalgasında `lang/*` altında `cms.block_fields.{ad}` anahtarlarından okunur.
+ * Alan etiketleri `lang/*` altında `cms_panel.block_fields.{ad}` anahtarlarından okunur.
  */
 final readonly class BlockField
 {
@@ -76,6 +79,12 @@ final readonly class BlockField
     public static function media(string $name, bool $required = false): self
     {
         return new self($name, FieldType::Media, $required);
+    }
+
+    /** İndirilebilir belge: yalnız belge koleksiyonundaki medya kütüphanesi kaydı seçilebilir. */
+    public static function document(string $name, bool $required = false): self
+    {
+        return new self($name, FieldType::Document, $required);
     }
 
     /** @param  string  $exists  Laravel `exists` kuralı gövdesi (`tablo,kolon`). */
@@ -148,7 +157,9 @@ final readonly class BlockField
             FieldType::Toggle => ['boolean'],
             FieldType::Select => ['string', 'in:'.implode(',', $this->options)],
             FieldType::Number => ['integer', 'min:'.$this->min, 'max:'.$this->max],
-            FieldType::Media => ['integer', 'min:1'],
+            // Yalnız genel site kütüphanesi koleksiyonları: özel destek ekleri blok verisine bağlanamaz; görsel alanı belge, belge alanı görsel seçemez.
+            FieldType::Media => ['integer', 'min:1', Rule::exists(Media::class, 'id')->whereIn('collection_name', MediaFolders::imageCollections())],
+            FieldType::Document => ['integer', 'min:1', Rule::exists(Media::class, 'id')->where('collection_name', MediaFolders::DOCUMENT_COLLECTION)],
             FieldType::Reference => ['integer', 'min:1', 'exists:'.$this->extra['exists']],
             FieldType::DateTime => ['date'],
             FieldType::ReferenceList, FieldType::StringList, FieldType::Repeater => $this->listRules(),

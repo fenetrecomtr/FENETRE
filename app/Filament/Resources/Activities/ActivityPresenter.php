@@ -22,6 +22,22 @@ final class ActivityPresenter
         return self::translate('activity.events.', $event ?? '—');
     }
 
+    /**
+     * Çevrilmiş etiketi aranan metni içeren olay anahtarları; ekranda görünen metinle ham anahtar araması eşleşsin diye.
+     *
+     * @return list<string>
+     */
+    public static function eventKeysMatching(string $search): array
+    {
+        $labels = Lang::get('activity.events');
+
+        if (! is_array($labels)) {
+            return [];
+        }
+
+        return array_keys(array_filter($labels, fn (mixed $label): bool => is_string($label) && mb_stripos($label, $search) !== false));
+    }
+
     /** Konu türünün kısa adı (`App\Models\Customer` -> `Customer`). */
     public static function subjectType(string $type): string
     {

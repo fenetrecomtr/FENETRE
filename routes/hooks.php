@@ -6,12 +6,11 @@
 |--------------------------------------------------------------------------
 | Kayıtlar kendi görevleri tarafından, imza/zaman doğrulama ara katmanıyla birlikte eklenir:
 |  - ödeme sağlayıcısı olayları (Faturalama),
-|  - gelen destek e-postası (Destek),
-|  - izleme sinyali (heartbeat) uçları (İzleme),
 |  - e-posta/SMS teslimat geri bildirimleri (İletişim).
+| Gelen destek e-postası ve izleme sinyali (heartbeat) uçları /hooks altında değil, /api altındadır.
 */
 
-// Her alan kendi dosyasını `routes/hooks/` altına koyar (billing.php, support.php, monitoring.php, comms.php).
+// Her alan kendi dosyasını `routes/hooks/` altına koyar (billing.php, comms.php).
 foreach (glob(__DIR__.'/hooks/*.php') ?: [] as $hookFile) {
     require $hookFile;
 }

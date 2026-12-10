@@ -50,7 +50,12 @@ final class PlanCatalog
                 $byCode[$plan->code] = $plan;
             }
 
-            return array_values(array_filter(array_map(fn (string $code): ?PlanOffer => $byCode[$code] ?? null, array_unique($codes))));
+            $picked = array_values(array_filter(array_map(fn (string $code): ?PlanOffer => $byCode[$code] ?? null, array_unique($codes))));
+
+            // Seçimdeki hiçbir kod bilinmiyorsa (yazım hatası, kaldırılmış plan) blok sessizce kaybolmaz: öne çıkanlara düşülür.
+            if ($picked !== []) {
+                return $picked;
+            }
         }
 
         $featured = array_values(array_filter($all, fn (PlanOffer $plan): bool => $plan->featured));
@@ -113,8 +118,8 @@ final class PlanCatalog
                 price: $priced ? $this->formatter->amount($amount, $selection->currency, $locale) : null,
                 period: $priced ? $this->formatter->period($selection->period, $locale) : null,
                 profileHref: $planPaths[$plan->id] ?? null,
-                moduleIds: $plan->modules->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(),
-                modules: $plan->modules->map(fn (Module $module): array => ['name' => $this->text($module, 'name', $locale), 'href' => $modulePaths[$module->id] ?? null])->all(),
+                moduleIds: array_values($plan->modules->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()),
+                modules: array_values($plan->modules->map(fn (Module $module): array => ['name' => $this->text($module, 'name', $locale), 'href' => $modulePaths[$module->id] ?? null])->all()),
                 cta: $this->cta($context, $plan, $priced, $selection),
                 annual: $priced ? $this->annual->for($context, ItemKind::Plan, $plan->id) : null,
             );

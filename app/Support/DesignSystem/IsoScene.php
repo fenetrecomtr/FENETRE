@@ -33,6 +33,9 @@ final class IsoScene
         3 => [[96, 222], [404, 222], [250, 254]],
     ];
 
+    /** Merkez-düğüm düzeni (`hub`): çizim alanı yüksekliği. */
+    public const HUB_HEIGHT = 316;
+
     /** Akış düzeni (`flow`): çizim alanı yüksekliği ve karo ölçüleri; karolar iz eksenleri boyunca V biçiminde dizilir. */
     public const FLOW_HEIGHT = 232;
 

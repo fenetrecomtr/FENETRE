@@ -64,13 +64,13 @@
                         <x-filament::badge size="sm" :color="$isNote ? 'warning' : ($isAgent ? 'primary' : 'gray')">
                             {{ $isNote ? __('support_panel.conversation.team_only') : $message->author_type->getLabel() }}
                         </x-filament::badge>
-                        <span class="ms-auto text-xs text-gray-500 dark:text-gray-400" title="{{ $message->created_at->toDayDateTimeString() }}">{{ $message->created_at->diffForHumans() }}</span>
+                        <time class="ms-auto text-xs text-gray-500 dark:text-gray-400" datetime="{{ $message->created_at->toIso8601String() }}" title="{{ $message->created_at->isoFormat('LLL') }}">{{ $message->created_at->diffForHumans() }}</time>
                     </div>
 
                     @if ($message->redacted_at)
                         <p class="text-sm italic text-gray-500">{{ __('support_panel.conversation.redacted') }}</p>
                     @elseif ($message->body_html)
-                        <div class="prose prose-sm max-w-none break-words dark:prose-invert">{!! $sanitizer->sanitize($message->body_html) !!}</div>
+                        <div class="fi-prose max-w-none break-words">{!! $sanitizer->sanitize($message->body_html) !!}</div>
                     @else
                         <p class="whitespace-pre-line break-words text-sm text-gray-950 dark:text-white">{{ $message->body_text }}</p>
                     @endif

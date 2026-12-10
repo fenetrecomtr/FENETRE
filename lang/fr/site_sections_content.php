@@ -34,7 +34,7 @@ return [
         'n2' => 'Réponse',
         'c2' => 'Nous vous répondons rapidement.',
         'n3' => 'Démo',
-        'c3' => 'Une démo ou un devis est planifié.',
+        'c3' => 'Un rendez-vous de démonstration ou de devis est planifié.',
     ],
     'faq_search' => 'Rechercher dans les questions',
     'faq_groups' => 'Groupes de questions',

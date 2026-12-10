@@ -31,13 +31,37 @@ final class PaymentEventProcessor
     /** @throws Throwable Yeniden denenebilir hata (olay `received` kalır, iş kuyruğu yeniden dener) */
     public function process(PaymentEvent $event): PaymentEventStatus
     {
-        $locked = DB::transaction(function () use ($event): ?PaymentEvent {
+        return $this->run($event, [PaymentEventStatus::Received, PaymentEventStatus::Failed, PaymentEventStatus::Processing]);
+    }
+
+    /**
+     * Yönetici müdahalesiyle yeniden işleme: `process` gibidir, ek olarak inceleme bekleyen (`needs_review`) olayı da
+     * satır kilidi altında alır. İşleme hata verirse inceleme bekleyen olay bu durumunda kalır.
+     *
+     * @throws Throwable
+     */
+    public function reprocess(PaymentEvent $event): PaymentEventStatus
+    {
+        return $this->run($event, [PaymentEventStatus::Received, PaymentEventStatus::Failed, PaymentEventStatus::Processing, PaymentEventStatus::NeedsReview]);
+    }
+
+    /**
+     * @param  list<PaymentEventStatus>  $processable  İşlenmeye uygun durumlar
+     *
+     * @throws Throwable
+     */
+    private function run(PaymentEvent $event, array $processable): PaymentEventStatus
+    {
+        $previous = $event->status;
+
+        $locked = DB::transaction(function () use ($event, $processable, &$previous): ?PaymentEvent {
             $row = PaymentEvent::query()->lockForUpdate()->findOrFail($event->id);
 
-            if (! in_array($row->status, [PaymentEventStatus::Received, PaymentEventStatus::Failed, PaymentEventStatus::Processing], true)) {
+            if (! in_array($row->status, $processable, true)) {
                 return null;
             }
 
+            $previous = $row->status;
             $row->forceFill(['status' => PaymentEventStatus::Processing, 'attempts' => $row->attempts + 1])->save();
 
             return $row;
@@ -50,7 +74,7 @@ final class PaymentEventProcessor
         try {
             [$status, $note, $payment] = $this->handle($locked);
         } catch (Throwable $exception) {
-            $locked->forceFill(['status' => PaymentEventStatus::Received, 'error' => SafeText::clean($exception->getMessage(), 500)])->save();
+            $locked->forceFill(['status' => $previous === PaymentEventStatus::NeedsReview ? PaymentEventStatus::NeedsReview : PaymentEventStatus::Received, 'error' => SafeText::clean($exception->getMessage(), 500)])->save();
 
             throw $exception;
         }

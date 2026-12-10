@@ -1,10 +1,6 @@
 <?php
 
 return [
-    'validation' => [
-        'jsonld_context' => 'Yapısal veri: @context yalnızca schema.org olabilir.',
-        'contact_invalid' => 'İletişim (Contact) değeri geçerli bir e-posta, telefon veya https adresi olmalı; satır sonu ve boşluk içeremez.',
-    ],
     'security_expiry' => [
         'soon' => [
             'title' => 'security.txt Süresi Dolmak Üzere',

@@ -72,7 +72,7 @@ final class BlogIndexHandler implements PaginatesList, ProvidesMarkdown, SiteHan
         }
 
         $locale = $context->locale;
-        $translation = $context->preview ? $page->translationFor($locale) : $page->publishedTranslationFor($locale);
+        $translation = $page->visibleTranslationFor($locale, $context->preview);
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;
@@ -81,7 +81,7 @@ final class BlogIndexHandler implements PaginatesList, ProvidesMarkdown, SiteHan
         $basePath = $this->urls->path($page, $locale) ?? $this->policy->path($locale, $context->path);
         $listing = $this->listings->build($context, $basePath, withFeatured: true);
         $blocks = $this->window->forContext($translation->blocks, $context);
-        $hasEntryBlock = ($blocks[0]['type'] ?? null) === 'hero' && $this->renderer->canRender('hero');
+        $hasEntryBlock = $this->renderer->startsWithEntry($blocks);
 
         $input = $this->seo->input(
             $context,

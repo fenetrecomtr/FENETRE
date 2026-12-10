@@ -11,8 +11,9 @@ use App\Enums\UserRole;
 final class RolePermissions
 {
     /**
-     * Yalnızca Sahip'te bulunan izinler: kalıcı silme, etkinlik günlüğü dışa aktarma, imza anahtarı yönetimi,
-     * başkası adına API jetonu, deftere düzeltme kaydı, vergi oranı yönetimi, elle yedek alma ve panel adresini değiştirme.
+     * Yalnızca Sahip'te bulunan izinler: kalıcı silme, etkinlik günlüğü dışa aktarma, imza anahtarlarını görme ve yönetme,
+     * tüm API jetonlarını görme/iptal etme ve başkası adına jeton üretme, API günlüklerini görme, deftere düzeltme kaydı,
+     * vergi oranı yönetimi, elle yedek alma ve panel adresini değiştirme.
      */
     private const OWNER_ONLY = [
         Permission::ActivityLogExport,

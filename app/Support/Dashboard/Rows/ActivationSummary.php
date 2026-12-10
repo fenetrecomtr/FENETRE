@@ -3,8 +3,7 @@
 namespace App\Support\Dashboard\Rows;
 
 /**
- * Lisans aktivasyon özeti.
- * Kimlik olarak yalnızca `public_id` (ULID) taşınır; iç `id` ve ham lisans anahtarı dışarı çıkmaz.
+ * Lisans aktivasyon özeti: yalnız sayılar taşınır; iç `id` ve ham lisans anahtarı dışarı çıkmaz.
  */
 final readonly class ActivationSummary
 {

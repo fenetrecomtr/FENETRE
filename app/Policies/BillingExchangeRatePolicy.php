@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Döviz kurları: salt-ekleme kayıtlar; görüntüleme faturalama ayarları iznine bağlıdır, kurlar elle düzenlenmez veya silinmez. */
 class BillingExchangeRatePolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

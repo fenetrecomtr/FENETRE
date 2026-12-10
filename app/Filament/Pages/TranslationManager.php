@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Auth\Concerns\AuthorizesByPermission;
 use App\Auth\Permission;
+use App\Filament\Support\PanelUser;
 use App\Support\Lang\Locales;
 use App\Support\Lang\TranslationCatalog;
 use App\Support\Lang\TranslationEditor;
@@ -28,6 +29,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
@@ -41,7 +43,7 @@ class TranslationManager extends Page implements HasTable
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;
 
-    protected static ?int $navigationSort = 91;
+    protected static ?int $navigationSort = 93;
 
     protected string $view = 'filament.pages.translation-manager';
 
@@ -235,7 +237,7 @@ class TranslationManager extends Page implements HasTable
                     ->label(Locales::name($locale))
                     ->rows(2)
                     ->maxLength(TranslationEditor::MAX_LENGTH)
-                    ->helperText($record["file_{$locale}"] === '' ? null : __('translations.form.file_value', ['value' => $record["file_{$locale}"]]))
+                    ->helperText($record["file_{$locale}"] === '' ? null : Lang::string('translations.form.file_value', ['value' => $record["file_{$locale}"]]))
                     ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
                         $error = is_string($value) && trim($value) !== ''
                             ? app(TranslationEditor::class)->validationError($record['group'], $record['key'], trim($value))
@@ -257,7 +259,7 @@ class TranslationManager extends Page implements HasTable
                     ->mapWithKeys(fn (string $locale): array => [$locale => $data["value_{$locale}"] ?? null])
                     ->all();
 
-                app(TranslationEditor::class)->save($record['group'], $record['key'], $values, auth()->id());
+                app(TranslationEditor::class)->save($record['group'], $record['key'], $values, PanelUser::id());
                 $this->flushCachedTableRecords();
 
                 Notification::make()->title(__('translations.notifications.saved'))->success()->send();

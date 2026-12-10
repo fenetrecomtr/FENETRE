@@ -4,7 +4,6 @@ namespace App\Filament\Resources\Billing\Payments\Actions;
 
 use App\Auth\Permission;
 use App\Enums\Billing\RefundReason;
-use App\Filament\Resources\Billing\Support\AdminRefunds;
 use App\Filament\Resources\Billing\Support\BillingAudit;
 use App\Filament\Resources\Billing\Support\CriticalAction;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
@@ -12,6 +11,8 @@ use App\Models\Billing\Payment;
 use App\Services\Billing\Gateways\Exceptions\GatewayRejected;
 use App\Services\Billing\Gateways\Exceptions\GatewayUnavailable;
 use App\Services\Billing\Gateways\Processing\PaymentSyncService;
+use App\Services\Billing\Refunds\AdminRefunds;
+use App\Services\Billing\Refunds\RefundRejected;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -20,7 +21,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
-use RuntimeException;
 
 /** Ödeme eylemleri: sağlayıcıdan senkronize et, iade et, incelemeyi kapat. */
 final class PaymentActions
@@ -70,7 +70,7 @@ final class PaymentActions
 
             BillingAudit::record($payment, 'payment_refunded_by_admin', ['refund' => $refund->public_id, 'amount' => $refund->amount, 'reason' => $refund->reason->value]);
             Notification::make()->success()->title(__('billing_panel.payments.notifications.refunded'))->send();
-        }, expected: [RuntimeException::class]);
+        }, expected: [RefundRejected::class]);
     }
 
     /** İnceleme bayrağını gerekçeyle kapatır (not zorunlu). */

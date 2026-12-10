@@ -81,6 +81,7 @@ return [
         'ticket' => 'Ticket',
         'lookup' => 'Suche',
     ],
+    'default_sla_policy_name' => 'Standard',
     'sla_state' => [
         'on_track' => 'Im Plan',
         'warning' => 'Warnung',
@@ -138,7 +139,10 @@ return [
         'add_note' => 'Interne Notiz hinzufügen',
     ],
     'errors' => [
-        'queue_not_deletable' => 'Die Standard-Warteschlange oder eine Warteschlange mit Tickets kann nicht gelöscht werden. Deaktivieren Sie sie stattdessen.',
+        'queue_not_deletable' => 'Eine Warteschlange mit Tickets kann nicht gelöscht werden. Deaktivieren Sie sie stattdessen.',
+        'queue_default_locked' => 'Die Standard-Warteschlange kann weder gelöscht noch deaktiviert werden. Legen Sie zuerst eine andere Warteschlange als Standard fest.',
+        'sla_policy_default_not_deletable' => 'Die Standard-SLA-Richtlinie kann nicht gelöscht werden. Legen Sie zuerst eine andere Richtlinie als Standard fest.',
+        'sla_policy_default_not_deactivatable' => 'Die Standard-SLA-Richtlinie kann nicht deaktiviert werden. Legen Sie zuerst eine andere Richtlinie als Standard fest.',
         'category_depth' => 'Kategorien dürfen höchstens zwei Ebenen haben und nicht ihre eigene Oberkategorie sein.',
         'invalid_transition' => 'Ein Ticket kann nicht von „:from“ zu „:to“ wechseln.',
         'use_merge' => 'Der Status „Zusammengeführt“ wird nur beim Zusammenführen von Tickets gesetzt.',
@@ -171,7 +175,7 @@ return [
     'system_author' => 'System',
     'merged_notice' => 'Ticket :number wurde mit diesem Ticket zusammengeführt.',
     'commands' => [
-        'prune' => 'Aufbewahrungsbereinigung abgeschlossen: :anonymized Tickets anonymisiert, :raw_deleted Rohdaten-E-Mail-Dateien gelöscht.',
+        'prune' => 'Aufbewahrungsbereinigung abgeschlossen. Tickets anonymisiert: :anonymized; Rohdaten-E-Mail-Dateien gelöscht: :raw_deleted.',
         'sla_sweep' => 'SLA-Prüfung abgeschlossen: :warned Warnungen, :breached Verletzungen.',
         'automate' => 'Automatisierung abgeschlossen: :closed geschlossen, :reminded erinnert, :resolved gelöst.',
     ],

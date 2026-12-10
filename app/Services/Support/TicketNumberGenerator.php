@@ -16,13 +16,16 @@ class TicketNumberGenerator
         $year = (int) now()->format('Y');
 
         return DB::transaction(function () use ($year): string {
-            // Yıl satırı yoksa oluştur (eşzamanlı ilk çağrılarda çakışmayı yok say), sonra kilitle.
-            TicketCounter::query()->insertOrIgnore(['year' => $year, 'last_number' => 0]);
+            // Tek atomik ifade: satır yoksa 1 ile oluşur, varsa artar. "Ekle-yoksay + kilitli oku" kalıbı eşzamanlı
+            // ilk çağrılarda kilitlenmeye (deadlock) yol açtığı için kullanılmaz (bkz. BillingNumberGenerator).
+            TicketCounter::query()->upsert(
+                [['year' => $year, 'last_number' => 1]],
+                ['year'],
+                ['last_number' => DB::raw('last_number + 1')],
+            );
 
-            $counter = TicketCounter::query()->whereKey($year)->lockForUpdate()->firstOrFail();
-            $number = $counter->last_number + 1;
-
-            TicketCounter::query()->whereKey($year)->update(['last_number' => $number]);
+            // Satır bu işlemde özel kilitlidir; okuma, işlem bitene dek sıradaki numarayı başkasına vermez.
+            $number = (int) TicketCounter::query()->whereKey($year)->lockForUpdate()->value('last_number');
 
             return sprintf('%s-%d-%06d', config('support.ticket_prefix'), $year, $number);
         });

@@ -43,7 +43,7 @@ final class HealthSignalRouter
                 $result->status->severity() >= 2 ? self::DISK_CRITICAL_USAGE : self::DISK_WARNING_USAGE,
                 $dedupe,
             ),
-            HealthCheckKey::SigningKeys => $this->signingKeys($result, $dedupe),
+            HealthCheckKey::SigningKeys => $this->signingKeys($result, $metrics, $dedupe),
             HealthCheckKey::SigningKeyFiles => $this->signals->signingKeyCheckFailed($this->fingerprint(), $result->message(), $dedupe),
             default => null,
         };
@@ -63,10 +63,12 @@ final class HealthSignalRouter
         );
     }
 
-    private function signingKeys(HealthCheckResult $result, string $dedupe): void
+    /** @param  array<string, mixed>  $metrics */
+    private function signingKeys(HealthCheckResult $result, array $metrics, string $dedupe): void
     {
         if ($result->message_code === 'rotation_due') {
-            $this->signals->signingKeyRotationDue($this->fingerprint(), 0, $dedupe);
+            // Rotasyon eşik aşıldığında bildirilir; bu yüzden "kalan gün" değil anahtarın kullanım yaşı iletilir.
+            $this->signals->signingKeyRotationDue($this->fingerprint(), (int) ($metrics['key_age_days'] ?? 0), $dedupe);
 
             return;
         }

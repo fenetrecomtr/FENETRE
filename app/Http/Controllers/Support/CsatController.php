@@ -6,6 +6,7 @@ use App\Http\Requests\Support\CsatSubmissionRequest;
 use App\Services\Support\Portal\CsatService;
 use App\Services\Support\Portal\Data\PortalPage;
 use App\Services\Support\Portal\PortalPageRenderer;
+use App\Support\Seo\SiteIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Number;
@@ -20,6 +21,7 @@ class CsatController
     public function __construct(
         private readonly CsatService $csat,
         private readonly PortalPageRenderer $pages,
+        private readonly SiteIdentity $identity,
     ) {}
 
     /**
@@ -42,6 +44,9 @@ class CsatController
             default => __('site_support_status.support.csat.invalid.title'),
         };
 
+        // Jetonsuz portal ana sayfası: kanonik ve yol basamakları istek host'undan değil yapılandırılmış site adresinden üretilir.
+        $home = $this->identity->url(route('support.portal.home', [], false));
+
         return $this->pages->render($request, new PortalPage(
             view: $view,
             title: $title,
@@ -59,11 +64,11 @@ class CsatController
             status: in_array($state, ['open', 'answered'], true) ? 200 : 404,
             // Yolun son basamağı da jetonsuz adresi taşır.
             breadcrumbs: [
-                ['name' => __('site_support_status.support.home.title'), 'url' => route('support.portal.home')],
-                ['name' => $title, 'url' => route('support.portal.home')],
+                ['name' => __('site_support_status.support.home.title'), 'url' => $home],
+                ['name' => $title, 'url' => $home],
             ],
             // Yol gizli jeton taşır: jeton sayfa kaynağındaki kanonik/paylaşım adreslerine girmesin.
-            canonicalUrl: route('support.portal.home'),
+            canonicalUrl: $home,
         ));
     }
 

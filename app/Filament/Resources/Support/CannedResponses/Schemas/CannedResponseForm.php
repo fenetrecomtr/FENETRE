@@ -6,6 +6,7 @@ use App\Enums\Support\CannedResponseScope;
 use App\Filament\Resources\Support\CannedResponses\CannedResponseRenderer;
 use App\Filament\Resources\Support\CannedResponses\CannedResponseResource;
 use App\Filament\Support\TranslatableForm;
+use App\Models\Support\CannedResponse;
 use App\Models\Support\SupportQueue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -14,11 +15,23 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Validation\Rules\Unique;
 
 /** Hazır yanıt formu: 5 dilli başlık/gövde, kapsam, kuyruk sınırı ve örnek veriyle canlı önizleme. */
 class CannedResponseForm
 {
+    /** Kısayol benzersizliğini kaydın sahibine daraltır: kişisel yanıtta oluşturan/sahip, paylaşılanda sahipsiz kayıtlar. */
+    private static function scopeToOwner(Unique $rule, Get $get, ?CannedResponse $record): Unique
+    {
+        $personal = $record !== null
+            ? $record->owner_id !== null
+            : ! CannedResponseResource::canManageShared() || $get('scope') === CannedResponseScope::Personal->value;
+        $ownerId = $record !== null ? $record->owner_id : auth()->id();
+
+        return $personal ? $rule->where('owner_id', $ownerId) : $rule->whereNull('owner_id');
+    }
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -39,13 +52,15 @@ class CannedResponseForm
                         ->all())
                     ->default(fn (): string => CannedResponseResource::canManageShared() ? CannedResponseScope::Shared->value : CannedResponseScope::Personal->value)
                     ->disabled(fn (string $operation): bool => $operation === 'edit')
-                    ->helperText(fn (string $operation): ?string => $operation === 'edit' ? __('support_panel.canned.scope_locked') : null)
+                    ->helperText(fn (string $operation): ?string => $operation === 'edit' ? Lang::string('support_panel.canned.scope_locked') : null)
                     ->required(),
                 TextInput::make('shortcut')
                     ->label(__('support_panel.canned.shortcut'))
                     ->maxLength(40)
                     ->regex('/^[a-z0-9_-]+$/')
-                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule) => $rule->whereNull('deleted_at'))
+                    // Benzersizlik sahip kapsamındadır (veritabanı kısıtı `owner_id + shortcut`); silinmiş kayıtlar da sayılır,
+                    // aksi hâlde aynı kısayol kayıtta kısıt hatasına (500) dönerdi.
+                    ->unique(ignoreRecord: true, modifyRuleUsing: fn (Unique $rule, Get $get, ?CannedResponse $record): Unique => self::scopeToOwner($rule, $get, $record))
                     ->helperText(__('support_panel.canned.shortcut_help')),
                 Select::make('queue_id')
                     ->label(__('support_panel.canned.queue'))

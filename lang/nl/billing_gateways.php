@@ -4,10 +4,17 @@ return [
 
     'commands' => [
         'renewed' => 'Verlengingsronde voltooid: :invoiced facturen aangemaakt, :charged incasso’s gestart, :past_due abonnementen achterstallig, :ended abonnementen beëindigd, :trials proefperiodes verlopen.',
-        'dunning' => 'Aanmaningsronde voltooid: :retried nieuwe pogingen, :notices laatste waarschuwingen, :suspended opschortingen, :cancelled opzeggingen.',
-        'reminders' => ':count herinneringen verzonden.',
+        'dunning' => 'Aanmaningsronde voltooid: :retried nieuwe pogingen, :notices laatste aanmaningen, :suspended opschortingen, :cancelled opzeggingen.',
+        'reminders' => ':count herinnering verzonden.|:count herinneringen verzonden.',
         'reconciled' => 'Afstemming voltooid: :synced betalingen bij de aanbieder opgevraagd, :fulfilled bestellingen opnieuw ingepland voor afhandeling, :refunds openstaande terugbetalingen opnieuw verstuurd.',
-        'pruned' => 'De inhoud van :count betaalgebeurtenissen is gewist.',
+        'ledger_reconciled' => 'Grootboekafstemming voltooid: :checked klant-/valutacombinaties gecontroleerd, :drifted met een afwijking.',
+        'pruned' => 'De inhoud van :count betaalgebeurtenis is gewist.|De inhoud van :count betaalgebeurtenissen is gewist.',
+        'invoice_pdfs' => 'Factuur-pdf’s aangemaakt: :generated; mislukt: :failed.',
+    ],
+
+    'checkout' => [
+        /* Ödeme sayfasında kalem adı bulunamadığında gösterilen satır adı. */
+        'fallback_item' => 'Bestelling',
     ],
 
     'config' => [

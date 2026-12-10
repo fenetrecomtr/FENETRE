@@ -4,6 +4,7 @@ namespace App\Services\Billing\Pricing;
 
 use App\Contracts\Billing\MoneyCalculator;
 use App\Enums\Billing\ItemKind;
+use App\Enums\Billing\ItemStatus;
 use App\Models\Billing\Subscription;
 use App\Models\Module;
 use App\Models\ModulePrice;
@@ -48,8 +49,9 @@ final class PriceQuoter
         $currency = $request->currency;
         $decision = $this->tax->decide($request->taxContext);
 
+        $catalog = $this->loadCatalog($request);
         /** @var list<array{item: QuoteItem, description: string, unit: string, gross: string, days: ?int, totalDays: ?int}> $priced */
-        $priced = array_map(fn (QuoteItem $item): array => $this->price($item, $request), $request->items);
+        $priced = array_map(fn (QuoteItem $item): array => $this->price($item, $request, $catalog), $request->items);
 
         $coupon = $request->couponCode === null
             ? null
@@ -122,10 +124,10 @@ final class PriceQuoter
         $at ??= CarbonImmutable::now();
         $renewalStart = $subscription->current_period_end;
 
-        $items = $subscription->items()
-            ->where('status', '!=', 'removed')
+        $items = array_values($subscription->items()
+            ->where('status', '!=', ItemStatus::Removed->value)
             ->get()
-            ->reject(fn ($item): bool => $item->status->value === 'scheduled_removal')
+            ->reject(fn ($item): bool => $item->status === ItemStatus::ScheduledRemoval)
             ->map(function ($item) use ($renewalStart): QuoteItem {
                 $amount = $item->pending_unit_amount !== null && $item->pending_effective_at !== null && $item->pending_effective_at->lte($renewalStart)
                     ? $item->pending_unit_amount
@@ -135,8 +137,7 @@ final class PriceQuoter
                     ? QuoteItem::plan((int) $item->plan_id, $amount)
                     : QuoteItem::module((int) $item->module_id, $amount);
             })
-            ->values()
-            ->all();
+            ->all());
 
         $customer = $subscription->customer()->firstOrFail();
         $profile = $this->profiles->forCustomer($customer);
@@ -154,19 +155,20 @@ final class PriceQuoter
     /**
      * Tek kalemi fiyatlar: katalog/dondurulmuş birim fiyat ve (varsa) orantılı indirim öncesi tutar.
      *
+     * @param  array{models: array<string, Plan|Module>, prices: array<string, PlanPrice|ModulePrice>}  $catalog
      * @return array{item: QuoteItem, description: string, unit: string, gross: string, days: ?int, totalDays: ?int}
      */
-    private function price(QuoteItem $item, QuoteRequest $request): array
+    private function price(QuoteItem $item, QuoteRequest $request, array $catalog): array
     {
         $currency = $request->currency;
         $period = $request->billingPeriod->value;
-        $model = $item->kind === ItemKind::Plan ? Plan::query()->find($item->targetId) : Module::query()->find($item->targetId);
+        $model = $catalog['models'][$this->catalogKey($item)] ?? null;
 
         if ($model === null || ! $model->is_active) {
             throw new PriceUnavailable($item->kind, $item->targetId, $currency, $period);
         }
 
-        $unit = $item->frozenUnitAmount ?? $this->catalogPrice($item, $currency, $period);
+        $unit = $item->frozenUnitAmount ?? $this->catalogPrice($item, $currency, $period, $catalog['prices']);
         $unit = $this->money->round($unit, $currency);
         $days = $totalDays = null;
         $gross = $unit;
@@ -187,11 +189,57 @@ final class PriceQuoter
         ];
     }
 
-    private function catalogPrice(QuoteItem $item, string $currency, string $period): string
+    /**
+     * Tekliftaki tüm plan/modül kayıtlarını ve istenen para birimi/dönemdeki fiyat satırlarını TOPLU yükler (kalem başına
+     * sorgu çıkmaz). Yalnız bu teklifin yerel değişkenidir; çağrılar arasında önbellek tutulmaz, bayat fiyat riski yoktur.
+     *
+     * @return array{models: array<string, Plan|Module>, prices: array<string, PlanPrice|ModulePrice>}
+     */
+    private function loadCatalog(QuoteRequest $request): array
     {
-        $row = $item->kind === ItemKind::Plan
-            ? PlanPrice::query()->where('plan_id', $item->targetId)->where('currency', $currency)->where('billing_period', $period)->first()
-            : ModulePrice::query()->where('module_id', $item->targetId)->where('currency', $currency)->where('billing_period', $period)->first();
+        $ids = ['plan' => [], 'module' => []];
+
+        foreach ($request->items as $item) {
+            $ids[$item->kind === ItemKind::Plan ? 'plan' : 'module'][] = $item->targetId;
+        }
+
+        $currency = $request->currency;
+        $period = $request->billingPeriod->value;
+        $models = [];
+        $prices = [];
+
+        if ($ids['plan'] !== []) {
+            foreach (Plan::query()->whereIn('id', $ids['plan'])->get() as $plan) {
+                $models[ItemKind::Plan->value.':'.$plan->id] = $plan;
+            }
+
+            foreach (PlanPrice::query()->whereIn('plan_id', $ids['plan'])->where('currency', $currency)->where('billing_period', $period)->get() as $row) {
+                $prices[ItemKind::Plan->value.':'.$row->plan_id] ??= $row;
+            }
+        }
+
+        if ($ids['module'] !== []) {
+            foreach (Module::query()->whereIn('id', $ids['module'])->get() as $module) {
+                $models[ItemKind::Module->value.':'.$module->id] = $module;
+            }
+
+            foreach (ModulePrice::query()->whereIn('module_id', $ids['module'])->where('currency', $currency)->where('billing_period', $period)->get() as $row) {
+                $prices[ItemKind::Module->value.':'.$row->module_id] ??= $row;
+            }
+        }
+
+        return ['models' => $models, 'prices' => $prices];
+    }
+
+    private function catalogKey(QuoteItem $item): string
+    {
+        return $item->kind->value.':'.$item->targetId;
+    }
+
+    /** @param  array<string, PlanPrice|ModulePrice>  $prices */
+    private function catalogPrice(QuoteItem $item, string $currency, string $period, array $prices): string
+    {
+        $row = $prices[$this->catalogKey($item)] ?? null;
 
         if ($row === null) {
             throw new PriceUnavailable($item->kind, $item->targetId, $currency, $period);

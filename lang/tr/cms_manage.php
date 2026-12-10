@@ -20,6 +20,8 @@ return [
         'description' => 'Açıklama',
         'icon' => 'Simge',
         'icon_hint' => 'Örnek: heroicon-o-bolt. Boş bırakılabilir.',
+        'image' => 'Görsel',
+        'image_hint' => 'Öne çıkan kart görseli. Yalnız alt öğelerde kullanılır: görselli öğe geniş menüde başlık, açıklama ve görselle kart olarak çıkar. Boş bırakılabilir.',
         'is_cta' => 'Vurgulu Düğme',
         'new_tab' => 'Yeni Sekmede Aç',
     ],

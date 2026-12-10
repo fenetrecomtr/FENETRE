@@ -21,7 +21,7 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Olaylar: izleyicilerdeki sağlıksız dönemler. Olay yalnızca sistem (ya da "Olay Aç" eylemi) tarafından açılır;
+ * Olaylar: izleyicilerdeki sağlıksız dönemler ve durum sayfası bileşenleri için elle açılan olaylar. Olay yalnızca sistem (ya da "Olay Aç" eylemi) tarafından açılır;
  * düzenlemede yalnız kök neden ve postmortem değişir. Olay silinmez.
  */
 class IncidentResource extends Resource

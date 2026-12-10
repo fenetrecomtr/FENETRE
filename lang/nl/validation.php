@@ -36,7 +36,7 @@ return [
     'declined_if' => 'Het veld :attribute moet worden geweigerd wanneer :other :value is.',
     'different' => 'Het veld :attribute en :other moeten verschillend zijn.',
     'digits' => 'Het veld :attribute moet uit :digits cijfers bestaan.',
-    'digits_between' => 'Het veld :attribute moet uit tussen :min en :max cijfers bestaan.',
+    'digits_between' => 'Het veld :attribute moet tussen :min en :max cijfers bevatten.',
     'dimensions' => 'Het veld :attribute heeft ongeldige afbeeldingsafmetingen.',
     'distinct' => 'Het veld :attribute bevat een dubbele waarde.',
     'doesnt_contain' => 'Het veld :attribute mag geen van de volgende waarden bevatten: :values.',
@@ -162,11 +162,7 @@ return [
     | Aangepaste validatieberichten: gedefinieerd in het formaat "attribuut.regel".
     */
 
-    'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
-        ],
-    ],
+    'custom' => [],
 
     /*
     | Aangepaste attribuutnamen: vervangt veldnamen door leesbare benamingen.

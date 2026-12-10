@@ -16,6 +16,7 @@ return [
         'referanslar' => 'Referanslar',
         'projeler' => 'Projeler',
         'blog' => 'Blog',
+        'belgeler' => 'Belgeler',
     ],
 
     'command' => [

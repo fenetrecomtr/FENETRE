@@ -75,8 +75,8 @@ return [
     'empty' => [
         'title' => 'Keine Tarife verfügbar',
         'description' => 'Bitte versuchen Sie es später erneut oder kontaktieren Sie uns.',
-        'pricing' => 'Preise Ansehen',
-        'contact' => 'Kontakt Aufnehmen',
+        'pricing' => 'Preise ansehen',
+        'contact' => 'Kontakt aufnehmen',
     ],
 
     'summary' => [
@@ -89,7 +89,7 @@ return [
         'empty' => 'Wählen Sie Tarif, Abrechnungszeitraum und Währung, um die Übersicht zu sehen.',
         'secure_note' => 'Die Zahlung erfolgt auf der sicheren Seite des Zahlungsanbieters; Ihre Kartendaten speichern wir nicht.',
         'stale' => 'Die Übersicht konnte nicht aktualisiert werden. Die folgenden Beträge sind möglicherweise veraltet; aktualisieren Sie die Übersicht erneut, bevor Sie zur Zahlung gehen.',
-        'not_current' => 'Nicht Aktuell',
+        'not_current' => 'Nicht aktuell',
     ],
 
     'order' => [

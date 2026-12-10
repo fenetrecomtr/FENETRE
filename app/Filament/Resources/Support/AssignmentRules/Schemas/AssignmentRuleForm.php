@@ -31,14 +31,14 @@ use Filament\Schemas\Schema;
  */
 class AssignmentRuleForm
 {
-    /** Eylem satırında kullanıcı seçicilerinin gösterdiği en çok kayıt. */
-    private const OPTION_LIMIT = 100;
+    /** Eylem satırındaki kullanıcı aramasının döndürdüğü en çok kayıt. */
+    private const OPTION_LIMIT = 50;
 
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
             Section::make(__('support_panel.sections.general'))->columns(2)->schema([
-                TextInput::make('name')->label(__('support_panel.fields.name'))->required()->maxLength(150),
+                TextInput::make('name')->label(__('support_panel.fields.name'))->required()->maxLength(120),
                 Select::make('event')->label(__('support_panel.rules.event'))->options(RuleEvent::class)->default(RuleEvent::Created->value)->required(),
                 Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true),
                 Toggle::make('stop_on_match')->label(__('support_panel.rules.stop_on_match'))->helperText(__('support_panel.rules.stop_on_match_help')),
@@ -104,8 +104,15 @@ class AssignmentRuleForm
                 ->visible($isType('set_status')),
             Select::make('user_id')
                 ->label(__('support_panel.fields.assignee'))
-                ->options(fn (): array => User::query()->where('is_active', true)->orderBy('name')->limit(self::OPTION_LIMIT)->pluck('name', 'id')->all())
                 ->searchable()
+                ->getSearchResultsUsing(fn (string $search): array => User::query()
+                    ->where('is_active', true)
+                    ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
+                    ->orderBy('name')
+                    ->limit(self::OPTION_LIMIT)
+                    ->pluck('name', 'id')
+                    ->all())
+                ->getOptionLabelUsing(fn ($value): ?string => User::query()->whereKey($value)->value('name'))
                 ->required($isType('assign_user', 'add_follower'))
                 ->visible($isType('assign_user', 'add_follower')),
             TagsInput::make('tags')->label(__('support_panel.fields.tags'))->required($isType('add_tags'))->visible($isType('add_tags')),

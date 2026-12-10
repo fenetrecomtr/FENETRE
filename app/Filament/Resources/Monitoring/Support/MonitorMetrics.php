@@ -11,6 +11,7 @@ use App\Models\Monitoring\ProbeResult;
 use App\Models\Monitoring\Rollup;
 use App\Models\Monitoring\StateChange;
 use App\Services\Monitoring\Rollup\UptimeReader;
+use App\Support\Lang\Locales;
 use App\Support\Monitoring\UptimeReport;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -67,6 +68,7 @@ class MonitorMetrics
 
     /**
      * Gecikme grafiği serisi. Kısa aralıklar ham sonuçtan, uzun aralıklar saatlik/günlük özetten beslenir.
+     * Etiket tarihleri etkin dilin biçimiyle (`Locales`) yazılır; yalnız saat (`H:i`) dilden bağımsız 24 saattir.
      *
      * @return array{labels: list<string>, latency: list<?int>, failures: list<?int>}
      */
@@ -75,9 +77,9 @@ class MonitorMetrics
         return match ($range) {
             '1h' => $this->rawSeries($monitor, CarbonImmutable::now()->subHour(), 1, 'H:i'),
             '24h' => $this->rawSeries($monitor, CarbonImmutable::now()->subDay(), 10, 'H:i'),
-            '7d' => $this->rollupSeries($monitor, RollupGranularity::Hour, CarbonImmutable::now()->subDays(7), 'd.m H:i'),
-            '30d' => $this->rollupSeries($monitor, RollupGranularity::Hour, CarbonImmutable::now()->subDays(30), 'd.m H:i'),
-            default => $this->rollupSeries($monitor, RollupGranularity::Day, CarbonImmutable::now()->subDays(90), 'd.m.Y'),
+            '7d' => $this->rollupSeries($monitor, RollupGranularity::Hour, CarbonImmutable::now()->subDays(7), Locales::dateTimeFormat()),
+            '30d' => $this->rollupSeries($monitor, RollupGranularity::Hour, CarbonImmutable::now()->subDays(30), Locales::dateTimeFormat()),
+            default => $this->rollupSeries($monitor, RollupGranularity::Day, CarbonImmutable::now()->subDays(90), Locales::dateFormat()),
         };
     }
 

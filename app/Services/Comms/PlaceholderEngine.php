@@ -14,12 +14,13 @@ use Illuminate\Support\Facades\Log;
  * Güvenlik: bu bir şablon DİLİ DEĞİL, düz değiştiricidir. Blade/PHP/ifade/koşul/döngü yoktur; `{{ 7*7 }}` gibi
  * tanıma uymayan ifadeler olduğu gibi kalır. Değerler bağlama göre kaçışlanır (HTML'de `e()`, düz metinde etiketsiz)
  * ve tek satıra indirilir; beyaz liste dışı değişken boş metin olur.
- * Yardımcılar: `{{ date:yol }}` (alıcı dilinde tarih), `{{ datetime:yol }}` (tarih + saat), `{{ money:yol }}` (alıcı dilinde para).
+ * Yardımcılar: `{{ date:yol }}` (alıcı dilinde tarih), `{{ datetime:yol }}` (tarih + saat), `{{ money:yol }}` (alıcı dilinde para),
+ * `{{ days:yol }}` (gün sayısı alıcı dilinde tekil/çoğul: `1 day` / `5 days`).
  */
 final class PlaceholderEngine
 {
     /** Tek tanım: isteğe bağlı yardımcı öneki + küçük harfli noktalı yol. */
-    private const PATTERN = '/\{\{\s*(?:(date|datetime|money):)?([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)\s*\}\}/';
+    private const PATTERN = '/\{\{\s*(?:(date|datetime|money|days):)?([a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)*)\s*\}\}/';
 
     private const MAX_VALUE_LENGTH = 1000;
 
@@ -85,6 +86,10 @@ final class PlaceholderEngine
 
     private function format(mixed $value, ?string $helper, string $locale): string
     {
+        if ($value instanceof LocalizedLabels) {
+            $value = $value->in($locale);
+        }
+
         if ($helper === 'money' || $value instanceof Money) {
             return $value instanceof Money ? $value->format($locale) : '';
         }
@@ -94,6 +99,10 @@ final class PlaceholderEngine
             $format = is_string($format) ? $format : 'Y-m-d';
 
             return $value->format($helper === 'datetime' ? $format.' H:i' : $format);
+        }
+
+        if ($helper === 'days') {
+            return is_numeric($value) ? trans_choice('comms.units.days', (int) $value, ['count' => (int) $value], $locale) : '';
         }
 
         if ($helper === 'date' || $helper === 'datetime') {

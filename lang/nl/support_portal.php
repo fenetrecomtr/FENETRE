@@ -7,6 +7,7 @@
 return [
     'form' => [
         'errors' => [
+            'attachment_rejected' => 'Sommige bestanden zijn niet geaccepteerd: het bestandstype is niet toegestaan of het maximale aantal bestanden is overschreden.',
             'reattach' => 'Uw bestanden konden niet worden bewaard. Selecteer ze opnieuw.',
             'rate_limited' => 'Te veel pogingen in korte tijd. Probeer het later opnieuw.',
             'verification_failed' => 'De verificatie kon niet worden voltooid. Laad de pagina opnieuw en probeer het nogmaals.',
@@ -47,7 +48,7 @@ return [
             'by_tag' => 'Per label',
             'created' => 'Geopend',
             'csat' => 'Verdeling van tevredenheid',
-            'rating' => ':n sterren',
+            'rating' => '{1} :n ster|[2,*] :n sterren',
             'resolved' => 'Opgelost',
             'tickets' => 'Tickets',
             'uncategorized' => 'Zonder categorie',
@@ -55,11 +56,16 @@ return [
         ],
         'commands' => [
             'aggregated' => ':days dagen samengevat.',
-            'pruned' => ':count verlopen toegangstokens verwijderd.',
+            'pruned' => ':count verlopen toegangstoken verwijderd.|:count verlopen toegangstokens verwijderd.',
         ],
         'export' => [
-            'done' => 'Rapport geëxporteerd: :count rijen.',
-            'failed' => ':count rijen konden niet worden geëxporteerd.',
+            'done' => '{1} Rapport geëxporteerd: :count rij.|[2,*] Rapport geëxporteerd: :count rijen.',
+            'failed' => '{1} :count rij kon niet worden geëxporteerd.|[2,*] :count rijen konden niet worden geëxporteerd.',
+            'unit_seconds' => 'sec',
+            'suffix_met' => 'gehaald',
+            'suffix_total' => 'totaal',
+            'suffix_sum' => 'som',
+            'suffix_count' => 'aantal',
         ],
         'filters' => [
             'all_queues' => 'Alle wachtrijen',
@@ -70,7 +76,7 @@ return [
         'stats' => [
             'created' => 'Geopende tickets',
             'csat' => 'Tevredenheidsscore',
-            'csat_detail' => ':count beoordelingen',
+            'csat_detail' => '{1} :count beoordeling|[2,*] :count beoordelingen',
             'first_response' => 'Tijd tot eerste reactie',
             'median_and_p90' => 'Mediaan :median, 90e percentiel: :p90',
             'median_only' => 'Mediaan :median',
@@ -79,7 +85,7 @@ return [
             'reopened' => 'Heropend',
             'resolution' => 'Oplostijd',
             'resolved' => 'Opgeloste tickets',
-            'sla_detail' => ':met van :total tickets',
+            'sla_detail' => ':met van :total',
             'sla_first' => 'SLA-naleving eerste reactie',
             'sla_resolution' => 'SLA-naleving oplossing',
         ],
@@ -105,6 +111,5 @@ return [
         'team_name' => 'Supportteam',
         'cannot_resolve' => 'Dit verzoek kan op dit moment niet als opgelost worden gemarkeerd.',
         'read_only' => 'Dit verzoek is gesloten en er kunnen geen antwoorden meer worden toegevoegd. Heeft u een nieuwe vraag, maak dan een nieuw verzoek aan.',
-        'team' => 'Supportteam',
     ],
 ];

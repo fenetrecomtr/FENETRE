@@ -7,7 +7,6 @@ use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Spatie\Browsershot\Browsershot;
 use Spatie\LaravelPdf\Facades\Pdf;
 use Throwable;
 
@@ -15,7 +14,8 @@ use Throwable;
  * Fatura belgesi çıktısı. PDF `spatie/laravel-pdf` ile üretilir ve belge değişmez olduğu için bir kez üretilip
  * `billing` diskinde saklanır (`pdf_path`/`pdf_sha256`). PDF motoru (Browsershot + Chromium) kurulu değilse veya
  * üretim başarısız olursa belge, yazdırma biçimli bağımsız HTML sayfası olarak verilir (tarayıcıdan PDF'e yazdırılır);
- * müşteri hiçbir durumda boş elle dönmez.
+ * müşteri hiçbir durumda boş elle dönmez. İstek içinde Chromium başlatılamayan üretim FPM'i için PDF'ler zamanlanmış
+ * komutla önceden üretilir (`render`); istek yalnız diskteki dosyayı okur.
  */
 final class InvoiceDocument
 {
@@ -41,10 +41,24 @@ final class InvoiceDocument
         ]);
     }
 
-    /** Yazdırma biçimli belge HTML'i (PDF motorunun da kaynağı). */
-    public function html(Invoice $invoice): string
+    /**
+     * Yazdırma biçimli belge HTML'i (PDF motorunun da kaynağı).
+     *
+     * @param  bool  $preview  Panel önizlemesi: gömülü çerçevede çalışmayan yazdır düğmesi ve betiği basılmaz
+     */
+    public function html(Invoice $invoice, bool $preview = false): string
     {
-        return view('billing.invoices.document', ['invoice' => $invoice->loadMissing('lines')])->render();
+        return view('billing.invoices.document', ['invoice' => $invoice->loadMissing('lines'), 'preview' => $preview])->render();
+    }
+
+    /**
+     * Faturanın PDF'ini üretip `billing` diskine yazar (zaten varsa dokunmaz). Çalışma sırasında PDF motoru (Chromium) süreç
+     * başlatır; üretim FPM'inde süreç işlevleri kapalı olduğundan bu yol zamanlanmış CLI komutundan çağrılır
+     * (`billing:render-invoice-pdfs`). Motor yoksa ya da üretim başarısızsa false döner.
+     */
+    public function render(Invoice $invoice): bool
+    {
+        return $this->pdf($invoice) !== null;
     }
 
     /** PDF içeriği; motor yoksa veya üretim başarısızsa null. */
@@ -56,10 +70,7 @@ final class InvoiceDocument
             return (string) $disk->get($invoice->pdf_path);
         }
 
-        if (! class_exists(Browsershot::class)) {
-            return null;
-        }
-
+        // Motor (Browsershot + Chromium) kurulu değilse `Pdf` çağrısı istisna fırlatır ve yazdırılabilir HTML'e düşülür.
         try {
             $content = Pdf::html($this->html($invoice))->format('a4')->generatePdfContent();
         } catch (Throwable $exception) {

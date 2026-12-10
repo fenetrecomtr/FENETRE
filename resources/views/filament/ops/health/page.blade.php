@@ -42,9 +42,10 @@
                         <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">{{ __('ops_panel.health.checked_at', ['time' => $result->checked_at->diffForHumans()]) }}</p>
                     @endif
 
-                    <div class="mt-3 flex gap-px" role="img" aria-label="{{ __('ops_panel.health.timeline_label', ['check' => $card['key']->label()]) }}">
+                    <div class="mt-3 flex gap-px" role="list" aria-label="{{ __('ops_panel.health.timeline_label', ['check' => $card['key']->label()]) }}">
                         @foreach ($timeline[$card['key']->value] as $slot)
-                            <span class="h-3 flex-1 {{ $slot?->dotClass() ?? 'bg-gray-200 dark:bg-white/10' }}"></span>
+                            @php($sliceLabel = $slot?->getLabel() ?? __('ops_panel.health.not_checked'))
+                            <span role="listitem" class="h-3 flex-1 {{ $slot?->dotClass() ?? 'bg-gray-200 dark:bg-white/10' }}" title="{{ $sliceLabel }}" aria-label="{{ $sliceLabel }}"></span>
                         @endforeach
                     </div>
                 </article>

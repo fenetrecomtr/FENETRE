@@ -6,7 +6,7 @@ use App\Site\Routing\SiteUrlPolicy;
 
 /**
  * Telefon ve tablet alt sekme çubuğunun ögelerini panel menülerinden TÜRETİR; sabit sekme listesi yoktur:
- *  - İlk sekme ana sayfadır (üst bar menüsü zaten ana sayfa ile başlıyorsa tekrarlanmaz).
+ *  - Üst bar menüsünde ana sayfa yoksa ilk sekme olarak başa eklenir; menüde varsa kendi konumunda kalır (tekrarlanmaz).
  *  - Sonrasında üst bar menüsünün kök ögeleri panel sırasıyla gelir; çubuğa sığmayanlar tasarım sisteminin "Daha Fazla"
  *    sayfasına taşınır ve oraya `mobile_extra` menüsünün ögeleri eklenir.
  *  - Ikon panelde girilmişse o, yoksa hedef sayfa türünden türetilen ikon kullanılır.
@@ -118,7 +118,8 @@ final class TabBarBuilder
             'label' => $this->label($node, $kind, $links !== [], $locale),
             'href' => $href,
             'icon' => $node['icon'] ?? self::KIND_ICONS[$kind ?? ''] ?? self::FALLBACK_ICON,
-            'external' => $node['new_tab'],
+            // Adres çocuktan geldiyse yeni sekme bilgisi de o çocuğa aittir.
+            'external' => $node['href'] === null ? (bool) ($links[0]['new_tab'] ?? false) : $node['new_tab'],
             'match' => $this->match->score($node['href'], $withChildren ? $this->match->branches($node) : [], $locale, $current),
         ];
     }

@@ -8,6 +8,7 @@ use App\Models\Cms\PostTranslation;
 use App\Site\Blocks\BlockRegistry;
 use App\Site\Blog\PostCard;
 use App\Site\Blog\PostQuery;
+use App\Site\Rendering\SiteContext;
 use App\Site\Routing\SiteUrlGenerator;
 use App\Site\Settings\SiteSettings;
 use App\Support\Seo\SeoEpoch;
@@ -17,6 +18,7 @@ use DOMDocument;
 use DOMElement;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -137,11 +139,22 @@ final class FeedBuilder
 
         if ($this->settings->feed_full_content) {
             $content = $dom->createElementNS('http://purl.org/rss/1.0/modules/content/', 'content:encoded');
-            $content->appendChild($dom->createTextNode($this->clean($this->blocks->searchText((array) $translation->blocks))));
+            $content->appendChild($dom->createTextNode($this->clean($this->fullContent($translation, $card->path, $locale))));
             $item->appendChild($content);
         }
 
         return $item;
+    }
+
+    /**
+     * `content:encoded` gövdesi: blokların Markdown ikizi güvenli HTML'e çevrilir (okuyucular bu alanı HTML yorumlar).
+     * Ham HTML girdisi atılır, güvensiz bağlantılar yazılmaz.
+     */
+    private function fullContent(PostTranslation $translation, string $path, string $locale): string
+    {
+        $markdown = $this->blocks->markdown((array) $translation->blocks, new SiteContext($locale, $path, $translation->post));
+
+        return Str::markdown($markdown, ['html_input' => 'strip', 'allow_unsafe_links' => false]);
     }
 
     private function text(DOMDocument $dom, DOMElement $parent, string $name, string $value): void

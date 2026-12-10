@@ -57,6 +57,16 @@ final class UniqueFileName
         $names = array_map('basename', $this->storage->disk($disk)->files(MediaFolders::directory($folder)));
 
         $model = (string) config('media-library.media_model', Media::class);
+
+        // Taşınan kaydın kendi dosyası (aynı klasördeyse) dolu sayılmaz; aksi halde kendi adıyla çakışıp gereksiz ek alır.
+        if ($ignoreMediaId !== null) {
+            $own = $model::query()->find($ignoreMediaId);
+
+            if ($own !== null && $own->getCustomProperty('folder') === $folder) {
+                $names = array_filter($names, fn (string $name): bool => strcasecmp($name, $own->file_name) !== 0);
+            }
+        }
+
         $recorded = $model::query()
             ->where('disk', $disk)
             ->where('custom_properties->folder', $folder)

@@ -1,9 +1,9 @@
 <?php
 
 /*
-| Pages du parcours de commande : formulaire de paiement, lien de paiement et pages de résultat (surface publique sans connexion).
+| Pages du parcours de commande : formulaire de paiement, lien de paiement et pages de résultat (surface publique sans connexion).
 | Les libellés de champs, noms de validation et messages d’erreur se trouvent dans `billing_checkout.php`.
-| Typographie française : espace insécable (U+00A0) avant : ; ? ! et à l’intérieur des guillemets.
+| Typographie française : espace insécable (U+00A0) avant : ; ? ! et à l’intérieur des guillemets.
 */
 
 return [
@@ -22,7 +22,7 @@ return [
         'plan' => 'Offre et période de facturation',
         'plan_description' => 'Choisissez l’offre, la période de facturation et la devise.',
         'invoice' => 'Informations de facturation',
-        'invoice_description' => "Votre facture est établie à partir de ces informations\u{00A0}; le lien de paiement et les informations de licence sont envoyés à votre adresse e-mail.",
+        'invoice_description' => "Votre facture est établie à partir de ces informations\u{202F}; le lien de paiement et les informations de licence sont envoyés à votre adresse e-mail.",
         'coupon' => 'Code promo',
         'summary' => 'Récapitulatif de la commande',
         'order' => 'Détails de la commande',
@@ -39,7 +39,7 @@ return [
     ],
 
     'help' => [
-        'text' => "Besoin d’aide\u{00A0}? Écrivez-nous à",
+        'text' => "Besoin d’aide\u{202F}? Écrivez-nous à",
         'email' => 'La facture et le lien de paiement sont envoyés à cette adresse.',
         'tax_id' => 'Votre numéro fiscal figure sur la facture. Pour les entreprises de l’UE, le numéro de TVA est vérifié.',
     ],
@@ -75,8 +75,8 @@ return [
     'empty' => [
         'title' => 'Aucune offre disponible',
         'description' => 'Veuillez réessayer plus tard ou nous contacter.',
-        'pricing' => 'Voir Les Tarifs',
-        'contact' => 'Nous Contacter',
+        'pricing' => 'Voir les tarifs',
+        'contact' => 'Nous contacter',
     ],
 
     'summary' => [
@@ -87,9 +87,9 @@ return [
         'total' => 'Montant total',
         'coupon_applied' => "Code promo appliqué\u{00A0}: :code",
         'empty' => 'Choisissez une offre, une période et une devise pour afficher le récapitulatif.',
-        'secure_note' => "Le paiement s’effectue sur la page sécurisée du prestataire\u{00A0}; vos données de carte ne sont jamais conservées chez nous.",
-        'stale' => 'Le récapitulatif n’a pas pu être mis à jour. Les montants ci-dessous ne sont peut-être plus à jour ; actualisez le récapitulatif avant de passer au paiement.',
-        'not_current' => 'Pas À Jour',
+        'secure_note' => "Le paiement s’effectue sur la page sécurisée du prestataire\u{202F}; vos données de carte ne sont jamais conservées chez nous.",
+        'stale' => 'Le récapitulatif n’a pas pu être mis à jour. Les montants ci-dessous ne sont peut-être plus à jour ; actualisez le récapitulatif avant de passer au paiement.',
+        'not_current' => 'Pas à jour',
     ],
 
     'order' => [
@@ -110,7 +110,7 @@ return [
 
     'result' => [
         'refreshing' => 'En attente du résultat. Cette page s’actualise d’elle-même toutes les quelques secondes.',
-        'delayed' => "Le résultat prend plus de temps que prévu. Nous vous informerons par e-mail\u{00A0}; vous pouvez fermer cette page.",
+        'delayed' => "Le résultat prend plus de temps que prévu. Nous vous informerons par e-mail\u{202F}; vous pouvez fermer cette page.",
         'success' => [
             'title' => 'Paiement reçu',
             'badge' => 'Réussi',
@@ -134,12 +134,12 @@ return [
         'incomplete' => [
             'title' => 'Paiement incomplet',
             'badge' => 'Incomplet',
-            'description' => "Vous avez quitté la page de paiement avant la fin. Votre commande est conservée\u{00A0}; vous pouvez réessayer le paiement avec la même commande.",
+            'description' => "Vous avez quitté la page de paiement avant la fin. Votre commande est conservée\u{202F}; vous pouvez réessayer le paiement avec la même commande.",
         ],
         'abandoned' => [
             'title' => 'Paiement annulé',
             'badge' => 'Annulé',
-            'description' => "Aucun paiement n’a été effectué. Votre commande est conservée\u{00A0}; vous pouvez reprendre le paiement quand vous le souhaitez.",
+            'description' => "Aucun paiement n’a été effectué. Votre commande est conservée\u{202F}; vous pouvez reprendre le paiement quand vous le souhaitez.",
         ],
         'expired' => [
             'title' => 'Commande expirée',

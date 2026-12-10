@@ -15,6 +15,7 @@ use Filament\Support\Enums\FontFamily;
 use Filament\Support\Enums\TextSize;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 
 /** İzleyici detayı: durum başlığı, denetim yapılandırması, sinyaller, sertifika, dalgalılık ve SLA. */
 class MonitorInfolist
@@ -37,7 +38,7 @@ class MonitorInfolist
                         ->placeholder('—'),
                     TextEntry::make('state_reason')
                         ->label(__('monitoring_panel.fields.state_reason'))
-                        ->formatStateUsing(fn ($state): ?string => $state === null ? null : __('monitoring.reasons.'.$state->value))
+                        ->formatStateUsing(fn ($state): ?string => $state === null ? null : Lang::string('monitoring.reasons.'.$state->value))
                         ->placeholder('—'),
                     TextEntry::make('reported_version')
                         ->label(__('monitoring_panel.fields.version'))

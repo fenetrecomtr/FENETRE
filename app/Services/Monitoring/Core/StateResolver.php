@@ -11,7 +11,7 @@ use Carbon\CarbonImmutable;
 
 /**
  * Görünen durumu belirler. Öncelik (yukarıdan aşağıya ilk eşleşen):
- * duraklatıldı > bakımda > beklemede > bayat > dalgalı > kapalı > yavaşlayan > çalışıyor.
+ * duraklatıldı > bakımda > beklemede > bayat > dalgalı > kapalı > kısıtlı > çalışıyor.
  *
  * Bilgi yokluğu hata sayılmaz: sinyal yoksa "kapalı" denmez (beklemede/bayat). İzleme motoru kendisi
  * durmuşsa bayatlık hesaplanmaz; aksi halde tüm kurulumlar kendi hatamız yüzünden bayat görünürdü.

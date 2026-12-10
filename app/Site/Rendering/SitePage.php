@@ -2,6 +2,7 @@
 
 namespace App\Site\Rendering;
 
+use App\Models\Cms\PageTranslation;
 use App\Support\Seo\Data\PageSeoInput;
 use Carbon\CarbonInterface;
 
@@ -21,6 +22,7 @@ final readonly class SitePage
      * @param  array<string, string>  $alternates  Dil => site yolu: sayfanın yayımda olduğu tüm diller (dil değiştirici kaynağı).
      * @param  int  $status  HTTP durum kodu.
      * @param  bool  $cacheable  Sunucu tarafı sayfa önbelleğine ve paylaşımlı önbelleğe girebilir mi?
+     * @param  PageTranslation|null  $translation  Sayfanın çizilen dil satırı; üstüne kurulan işleyiciler (iletişim, içerik sayfaları) satırı yeniden sorgulamaz.
      */
     public function __construct(
         public string $view,
@@ -33,14 +35,6 @@ final readonly class SitePage
         public array $alternates = [],
         public int $status = 200,
         public bool $cacheable = true,
+        public ?PageTranslation $translation = null,
     ) {}
-
-    /** Aynı sayfa, başka durum koduyla (hatalı form yeniden çizimi gibi). */
-    public function withStatus(int $status): self
-    {
-        return new self(
-            $this->view, $this->data, $this->seo, $this->schemaType, $this->jsonLdNodes, $this->breadcrumbs,
-            $this->lastModified, $this->alternates, $status, $this->cacheable,
-        );
-    }
 }

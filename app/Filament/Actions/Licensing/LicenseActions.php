@@ -4,6 +4,8 @@ namespace App\Filament\Actions\Licensing;
 
 use App\Enums\Licensing\LicenseStatus;
 use App\Models\License;
+use App\Services\Licensing\LicenseAudit;
+use App\Services\Licensing\LicenseTransitions;
 use App\Support\Security\SudoMode;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -228,13 +230,14 @@ final class LicenseActions
                 $suspended = 0;
 
                 foreach ($records as $record) {
-                    if ($record instanceof License && Gate::allows('suspend', $record)) {
+                    // Yalnız etkin lisanslar askıya alınır: karışık seçimde diğerleri atlanır, işlem yarıda kesilmez.
+                    if ($record instanceof License && $record->status === LicenseStatus::Active && Gate::allows('suspend', $record)) {
                         app(LicenseTransitions::class)->suspend($record, $data['status_reason']);
                         $suspended++;
                     }
                 }
 
-                Notification::make()->success()->title(__('license_panel.actions.suspend.bulk_done', ['count' => $suspended]))->send();
+                Notification::make()->success()->title(trans_choice('license_panel.actions.suspend.bulk_done', $suspended))->send();
             });
     }
 
@@ -244,6 +247,6 @@ final class LicenseActions
 
         return is_int($revealedAt)
             && SudoMode::isActive()
-            && now()->timestamp - $revealedAt < self::REVEAL_WINDOW_SECONDS;
+            && now()->getTimestamp() - $revealedAt < self::REVEAL_WINDOW_SECONDS;
     }
 }

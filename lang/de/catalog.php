@@ -12,8 +12,8 @@ return [
         'one_time' => 'Einmalig',
     ],
     'plans' => [
-        'model' => 'Paket',
-        'plural' => 'Pakete',
+        'model' => 'Tarif',
+        'plural' => 'Tarife',
     ],
     'modules' => [
         'model' => 'Modul',
@@ -28,14 +28,14 @@ return [
         'is_featured' => 'Hervorgehoben',
         'sort_order' => 'Reihenfolge',
         'modules' => 'Enthaltene Module',
-        'plans' => 'Enthalten in Paketen',
+        'plans' => 'Enthalten in Tarifen',
         'prices' => 'Preise',
         'prices_count' => 'Preiszeilen',
         'currency' => 'Währung',
         'period' => 'Zeitraum',
         'amount' => 'Betrag',
         'translations' => 'Übersetzungen',
-        'translations_hint' => 'Türkisch ist erforderlich; leere Sprachen zeigen den türkischen Text.',
+        'translations_hint' => 'Die Standardsprache (:language) ist erforderlich; leere Sprachen zeigen den Text in :language.',
         'price_row' => 'Preiszeile',
     ],
     'validation' => [

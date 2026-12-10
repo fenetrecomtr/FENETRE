@@ -32,7 +32,8 @@ class HomePageEditor extends FilamentPage
 
     protected static function requiredPermission(): Permission
     {
-        return Permission::CmsPagesView;
+        // Yönlendirilen düzenleme ekranı güncelleme izni ister; menü girişi yalnız oraya girebilene görünür.
+        return Permission::CmsPagesUpdate;
     }
 
     public static function getNavigationGroup(): string|UnitEnum|null

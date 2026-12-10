@@ -4,6 +4,7 @@ namespace App\Services\Billing\ExchangeRates;
 
 use App\Contracts\Billing\ExchangeRateSource;
 use App\Contracts\Billing\MoneyCalculator;
+use App\Enums\Billing\ExchangeRateSource as ExchangeRateSourceKey;
 use App\Models\Billing\ExchangeRate;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
@@ -50,7 +51,7 @@ final class ExchangeRateService
             'quote_currency' => $quote,
             'rate' => $rate,
             'rate_date' => $date->toDateString(),
-            'source' => 'manual',
+            'source' => ExchangeRateSourceKey::Manual->value,
             'created_at' => now(),
             'updated_at' => now(),
         ]) > 0;

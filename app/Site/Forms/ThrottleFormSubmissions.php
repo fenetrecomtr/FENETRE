@@ -11,7 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Form gönderimi hız sınırı: istemci (IP) + form başına dakikada en çok `forms_rate_limit` gönderim.
- * Sınır ayardan gelir; ayar boşsa `config('site.forms.rate_limit_per_minute')` kullanılır. Aşımda 429 yer tutucu yanıtı döner.
+ * Sınır ayardan gelir; ayar boşsa `config('site.forms.rate_limit_per_minute')` kullanılır. Aşımda form, girilen değerler ve hız sınırı iletisiyle aynı sayfada 429 durum koduyla yeniden çizilir
+ * (`FormFailureResponder`); `Retry-After` başlığı eklenir.
  */
 final class ThrottleFormSubmissions
 {

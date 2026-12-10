@@ -19,6 +19,7 @@ final class BrickMoneyCalculator implements MoneyCalculator
 
     private const DEFAULT_SCALE = 2;
 
+    /** @return int<0, max> */
     public function scale(string $currency): int
     {
         return self::CURRENCY_SCALES[strtoupper($currency)] ?? self::DEFAULT_SCALE;
@@ -104,8 +105,9 @@ final class BrickMoneyCalculator implements MoneyCalculator
         $distributed = BigInteger::zero();
 
         foreach ($weights as $index => $weight) {
-            $exact = BigDecimal::of($totalUnits)->multipliedBy($weight)->dividedBy($weightSum, 12, RoundingMode::Down);
-            $floor = $exact->toScale(0, RoundingMode::Down);
+            $exact = BigDecimal::of($totalUnits)->multipliedBy($weight)->dividedBy($weightSum, 12, RoundingMode::Floor);
+            // Negatif toplamlarda da kalan her zaman >= 0 kalsın diye sıfıra değil, aşağıya yuvarlanır.
+            $floor = $exact->toScale(0, RoundingMode::Floor);
 
             $floors[$index] = $floor->toBigInteger();
             $remainders[$index] = $exact->minus($floor);
@@ -121,10 +123,10 @@ final class BrickMoneyCalculator implements MoneyCalculator
             $floors[$index] = $floors[$index]->plus(1);
         }
 
-        return array_map(
+        return array_values(array_map(
             fn (BigInteger $units): string => $this->format(BigDecimal::of($units)->withPointMovedLeft($scale)),
             $floors,
-        );
+        ));
     }
 
     public function compare(string $a, string $b): int

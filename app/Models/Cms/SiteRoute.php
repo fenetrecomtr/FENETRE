@@ -2,6 +2,7 @@
 
 namespace App\Models\Cms;
 
+use App\Site\Routing\SiteUrlGenerator;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,6 +15,13 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class SiteRoute extends Model
 {
     const UPDATED_AT = null;
+
+    /** Yol satırı değiştiğinde adres üreticisinin istek içi belleği geçersiz kılınır (bayat adres üretilmez). */
+    protected static function booted(): void
+    {
+        static::saved(fn () => SiteUrlGenerator::invalidate());
+        static::deleted(fn () => SiteUrlGenerator::invalidate());
+    }
 
     protected function casts(): array
     {

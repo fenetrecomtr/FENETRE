@@ -2,6 +2,7 @@
 
 namespace App\Services\Billing\Subscriptions;
 
+use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\PaymentStatus;
 use App\Models\Billing\Payment;
 use App\Services\Billing\Gateways\Data\BuyerDetails;
@@ -13,6 +14,7 @@ use App\Services\Billing\Gateways\FailureCode;
 use App\Services\Billing\Gateways\GatewayRouter;
 use App\Services\Billing\Gateways\Processing\ApplyResult;
 use App\Services\Billing\Gateways\Processing\PaymentProcessor;
+use App\Services\Billing\Gateways\Processing\PaymentStateMachine;
 
 /**
  * Yenileme ödemesini kayıtlı yöntemle sağlayıcıdan tahsil eder. Aynı ödeme satırı yeniden denendiğinde çift çekim olmaz:
@@ -22,7 +24,7 @@ use App\Services\Billing\Gateways\Processing\PaymentProcessor;
  */
 final class RenewalCharger
 {
-    public function __construct(private readonly GatewayRouter $gateways, private readonly PaymentProcessor $processor) {}
+    public function __construct(private readonly GatewayRouter $gateways, private readonly PaymentProcessor $processor, private readonly PaymentStateMachine $states) {}
 
     /** @throws GatewayUnavailable Yeniden denenebilir sağlayıcı hatası */
     public function charge(Payment $payment): ApplyResult
@@ -32,6 +34,14 @@ final class RenewalCharger
         }
 
         $order = $payment->order()->firstOrFail();
+
+        // Sipariş çekimden önce iptal edilmiş/kapanmış olabilir: kapalı siparişte sağlayıcıya gidilmez.
+        if (! in_array($order->status, [OrderStatus::Pending, OrderStatus::Failed], true)) {
+            $this->states->transition($payment, PaymentStatus::Cancelled);
+
+            return ApplyResult::unchanged();
+        }
+
         $method = $payment->paymentMethod;
 
         if ($method === null) {

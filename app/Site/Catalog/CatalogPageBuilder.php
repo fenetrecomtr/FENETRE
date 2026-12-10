@@ -41,7 +41,7 @@ final class CatalogPageBuilder
     /** Dildeki içerik satırı: yayımda olan; önizlemede taslak da. Yoksa 404. */
     public function translation(Page $page, SiteContext $context): PageTranslation
     {
-        $translation = $context->preview ? $page->translationFor($context->locale) : $page->publishedTranslationFor($context->locale);
+        $translation = $page->visibleTranslationFor($context->locale, $context->preview);
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;
@@ -68,7 +68,7 @@ final class CatalogPageBuilder
      */
     public function hasEntryBlock(array $blocks): bool
     {
-        return ($blocks[0]['type'] ?? null) === 'hero' && $this->renderer->canRender('hero');
+        return $this->renderer->startsWithEntry($blocks);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Support\Tickets;
 
+use App\Enums\Support\TicketStatus;
 use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Support\Tickets\Pages\ViewTicket;
@@ -63,7 +64,7 @@ class TicketResource extends Resource
     /** Menü rozeti: atanmamış, yeni ve spam olmayan talepler. */
     public static function getNavigationBadge(): ?string
     {
-        $count = Ticket::query()->notSpam()->unassigned()->where('status', 'new')->count();
+        $count = Ticket::query()->notSpam()->unassigned()->where('status', TicketStatus::New->value)->count();
 
         return $count > 0 ? (string) $count : null;
     }

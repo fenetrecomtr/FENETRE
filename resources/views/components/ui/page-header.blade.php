@@ -15,6 +15,7 @@
            eyebrow      başlığın üstündeki şerit etiketi (büyük harfle yazılır); verilmezse yolun üst basamağının adı (yol da yoksa şerit boş kalır)
            eyebrowNote  şeritte etiketin sağındaki 3-4 sözcüklük sayfaya özgü kısa not (etiket yoksa basılmaz)
            breadcrumbs  <x-ui.breadcrumb> öğeleri; verilirse başlık ve açıklamanın altında basılır
+           breadcrumbLabel  Konum yolunun erişilebilir adı (varsayılan: genel ad; aynı sayfada birden çok başlık örneği varsa ayırt etmek için)
            variant      default | muted
            align        start (varsayılan) | center (görselli başlıkta yok sayılır)
            as           başlık etiketi: h1 (varsayılan) ya da h2
@@ -29,6 +30,7 @@
     'eyebrow' => null,
     'eyebrowNote' => null,
     'breadcrumbs' => [],
+    'breadcrumbLabel' => null,
     'variant' => 'default',
     'align' => 'start',
     'as' => 'h1',
@@ -88,7 +90,7 @@
                     @endif
 
                     @if (collect($breadcrumbs)->isNotEmpty())
-                        <x-ui.breadcrumb :items="$breadcrumbs" />
+                        <x-ui.breadcrumb :items="$breadcrumbs" :label="$breadcrumbLabel" />
                     @endif
 
                     @if (isset($meta) && trim((string) $meta) !== '')

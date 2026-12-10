@@ -34,10 +34,13 @@ final class NotifyScheduledPublishFailure
             ->filter(static fn (User $user): bool => $user->hasPermission(Permission::CmsPagesPublish));
 
         foreach ($recipients as $user) {
+            // Zamanlayıcı bağlamında uygulama dili ana dildir; bildirim alıcının arayüz dilinde saklanır.
+            $locale = $user->preferredLocale();
+
             Notification::make()
                 ->danger()
-                ->title(__('site_ops.scheduled_failed.title'))
-                ->body(__('site_ops.scheduled_failed.body', ['title' => $title, 'reason' => $event->reason]))
+                ->title(__('site_ops.scheduled_failed.title', [], $locale))
+                ->body(__('site_ops.scheduled_failed.body', ['title' => $title, 'reason' => $event->reason], $locale))
                 ->sendToDatabase($user);
         }
     }

@@ -21,7 +21,7 @@ return [
         'failed' => 'Fehlgeschlagen',
         'bounced' => 'Zurückgewiesen',
         'complained' => 'Beschwerde',
-        'suppressed' => 'Unterdrückt',
+        'suppressed' => 'Gesperrt',
         'cancelled' => 'Abgebrochen',
     ],
 
@@ -35,7 +35,7 @@ return [
         'bounced_soft' => 'Vorübergehend zurückgewiesen',
         'bounced_hard' => 'Dauerhaft zurückgewiesen',
         'complained' => 'Beschwerde',
-        'suppressed' => 'Unterdrückt',
+        'suppressed' => 'Gesperrt',
         'retry_scheduled' => 'Wiederholung geplant',
         'webhook_received' => 'Anbieter-Benachrichtigung empfangen',
     ],
@@ -47,6 +47,21 @@ return [
         'product' => 'Produkt',
         'marketing' => 'Marketing',
         'operations' => 'Betrieb',
+    ],
+
+    /* SMS sürücü hataları (`SmsFailure`): kayda dil-nötr kod yazılır, panelde bu metinlerle okunur. */
+    'sms_failures' => [
+        'connection' => ':provider-Verbindungsfehler: :detail',
+        'rejected' => ':provider hat die Nachricht abgelehnt (Code :code).',
+        'temporary' => ':provider meldete einen vorübergehenden Fehler (Code :code).',
+        'missing_setting' => ':provider: :setting ist nicht festgelegt.',
+        'settings' => [
+            'account_sid' => 'Konto-SID',
+            'password' => 'Passwort / Auth-Token',
+            'from' => 'Absender (Nummer oder Messaging-Service-SID)',
+            'usercode' => 'Benutzercode',
+            'header' => 'Nachrichtenkopf',
+        ],
     ],
 
     'severities' => [
@@ -65,35 +80,24 @@ return [
 
     'suppression_reasons' => [
         'bounce_hard' => 'Dauerhafte Zurückweisung',
-        'bounce_soft' => 'Wiederholter vorübergehender Rückläufer',
+        'bounce_soft' => 'Wiederholte vorübergehende Zurückweisung',
         'complaint' => 'Beschwerde',
         'invalid' => 'Ungültige Adresse',
         'unsubscribe' => 'Abgemeldet',
         'manual' => 'Manuell hinzugefügt',
     ],
 
-    'decision_reasons' => [
-        'allowed' => 'Erlaubt',
-        'forced_critical' => 'Kritisches Ereignis: Einstellungen übergangen',
-        'rule_disabled' => 'In den Benachrichtigungsregeln deaktiviert',
-        'user_disabled' => 'In den Benutzereinstellungen deaktiviert',
-        'permission_missing' => 'Dem Empfänger fehlt die Berechtigung für dieses Ereignis',
-        'no_address' => 'Der Empfänger hat für diesen Kanal keine Adresse',
-        'suppressed' => 'Die Adresse steht auf der Sperrliste',
-        'unsubscribed' => 'Der Empfänger hat sich von dieser Kategorie abgemeldet',
-        'digested' => 'In die tägliche Zusammenfassung aufgenommen',
-        'opt_in_missing' => 'Die Einwilligung des Empfängers fehlt',
-        'inactive_recipient' => 'Der Empfänger ist nicht aktiv',
-        'template_inactive' => 'Die Vorlage ist deaktiviert',
-        'channel_unsupported' => 'Der Kanal steht für diesen Empfänger nicht zur Verfügung',
-    ],
-
     'mail' => [
         'greeting' => 'Hallo :name,',
-        'greeting_anonymous' => 'Guten Tag,',
+        'greeting_anonymous' => 'Hallo,',
         'footer' => 'Diese Nachricht wurde automatisch aufgrund einer Aktion im Zusammenhang mit Ihrem :brand-Konto versendet.',
         'link_redacted' => 'Zu Ihrer Sicherheit wird der Link in diesem Eintrag nicht gespeichert; verwenden Sie den Link in Ihrer E-Mail.',
         'unsubscribe' => 'E-Mail-Einstellungen verwalten oder abbestellen',
+    ],
+
+    /* Şablon yer tutucusu `{{ days:yol }}`: gün sayısı alıcı dilinde tekil/çoğul olarak yazılır (Almanca: "in 5 Tagen" kalıbı, yani yönelme hâli). */
+    'units' => [
+        'days' => '{1} :count Tag|[2,*] :count Tagen',
     ],
 
 ];

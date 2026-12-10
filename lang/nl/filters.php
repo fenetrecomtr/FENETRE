@@ -10,8 +10,8 @@ return [
     'installations_range' => 'Aantal installaties',
     'min' => 'Minimaal',
     'max' => 'Maximaal',
-    'installations_min' => 'Minimaal :count installaties',
-    'installations_max' => 'Maximaal :count installaties',
+    'installations_min' => 'Minimaal :count installatie|Minimaal :count installaties',
+    'installations_max' => 'Maximaal :count installatie|Maximaal :count installaties',
     'from' => ':field (vanaf)',
     'until' => ':field (tot)',
     'tabs' => [

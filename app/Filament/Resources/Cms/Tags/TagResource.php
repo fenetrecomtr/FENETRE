@@ -20,7 +20,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /** Blog etiketleri: dil başına ad ve adres. Etiket kalıcı silinir; yazılarla bağı kendiliğinden kalkar. */
@@ -70,11 +69,6 @@ class TagResource extends CmsResource
             ->defaultSort('id', 'desc')
             ->recordActions([EditAction::make()])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
-    }
-
-    public static function getEloquentQuery(): Builder
-    {
-        return parent::getEloquentQuery()->withCount('posts');
     }
 
     public static function getPages(): array

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\Dashboard\DashboardFilter;
 use App\Support\Dashboard\DashboardRangePreset;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
@@ -60,7 +61,8 @@ final class DashboardPreferenceRepository
      */
     public function rememberFilters(User $user, DashboardRangePreset $preset, ?Currency $currency): void
     {
-        $preference = $this->forUser($user) ?? new DashboardPreference(['user_id' => $user->getKey(), 'layout' => []]);
+        // İlk kayıt yarışında (iki sekme) ikinci istek unique ihlaliyle düşmez: oluşturan kazanır, diğeri onu kullanır.
+        $preference = $this->forUser($user) ?? DashboardPreference::query()->createOrFirst(['user_id' => $user->getKey()], ['layout' => []]);
 
         $preference->default_range = $preset === DashboardRangePreset::Custom ? $preference->default_range : $preset;
         $preference->default_currency = $currency?->value;
@@ -101,7 +103,12 @@ final class DashboardPreferenceRepository
         $layout = ['order' => array_values($order), 'hidden' => array_values($hidden), 'spans' => $spans];
 
         if ($preference === null) {
-            $preference = DashboardPreference::query()->create(['user_id' => $user->getKey(), 'layout' => $layout]);
+            try {
+                $preference = DashboardPreference::query()->create(['user_id' => $user->getKey(), 'layout' => $layout]);
+            } catch (UniqueConstraintViolationException) {
+                // Aynı kullanıcının başka isteği ilk satırı az önce oluşturdu: sürüm çakışması olarak bildirilir.
+                throw ValidationException::withMessages(['layout' => __('dashboard_data.preferences.version_conflict')]);
+            }
         } else {
             // Koşullu güncelleme: eşzamanlı ikinci kayıt sürümü geçen isteği sessizce ezemez.
             $updated = DashboardPreference::query()

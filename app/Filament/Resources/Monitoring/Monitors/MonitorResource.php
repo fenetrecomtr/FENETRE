@@ -27,7 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 use UnitEnum;
 
 /**
- * Kurulum Durumu: satılan her kurulumun sağlığı (Çalışıyor / Yavaşlayan / Kapalı / Bayat / Dalgalı), manuel ve
+ * Kurulum Durumu: satılan her kurulumun sağlığı (Çalışıyor / Kısıtlı / Kapalı / Bayat / Dalgalı), manuel ve
  * otomatik (lisans) izleyiciler. Durum alanlarını yalnız izleme motoru yazar; bu ekranlar yapılandırmayı düzenler.
  */
 class MonitorResource extends Resource

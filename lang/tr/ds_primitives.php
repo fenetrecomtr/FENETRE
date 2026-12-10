@@ -1,7 +1,8 @@
 <?php
 
 /*
-| Temel bileşen metinleri (alan hatası, çip, avatar). Başlık/düğme etiketleri Başlık Büyük Harf kuralıyla yazılır.
+| Temel bileşen metinleri (alan hatası, çip, avatar, ek dosya, dosya yükleme, karakter sayacı, fiyat, zorunlu alan notu, sayı artırıcı).
+| Başlık ve düğme etiketleri tr ve en'de Başlık Büyük Harf kuralıyla yazılır; de, fr ve nl kendi yazım kuralındadır.
 */
 
 return [
@@ -38,5 +39,9 @@ return [
     'stepper' => [
         'decrease' => 'Azalt',
         'increase' => 'Artır',
+    ],
+    'password' => [
+        'show' => 'Parolayı Göster',
+        'caps_lock' => 'Büyük harf kilidi açık.',
     ],
 ];

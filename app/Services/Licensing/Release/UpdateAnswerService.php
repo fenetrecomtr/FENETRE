@@ -60,7 +60,7 @@ final class UpdateAnswerService
         $release = null;
 
         if ($resolution->isActive()) {
-            $this->recordSeen($resolution, $version, $context);
+            $this->recordSeen($resolution, $endpoint, $version, $context);
             $release = $this->selector->for($resolution->license, $version);
 
             if ($release !== null) {
@@ -78,11 +78,11 @@ final class UpdateAnswerService
     }
 
     /** Bildirilen sürümü bağa ve lisansa yazar; sürüm yeni imza anahtarını taşıyorsa lisansı ona bağlar. */
-    private function recordSeen(Resolution $resolution, string $version, RequestContext $context): void
+    private function recordSeen(Resolution $resolution, LicenseEndpoint $endpoint, string $version, RequestContext $context): void
     {
         $license = $resolution->license;
 
-        $this->activations->touchSeen($resolution->activation, $context, $version);
+        $this->activations->touchSeen($resolution->activation, $context, $endpoint, $version);
 
         if ($license->reported_version !== $version) {
             License::withoutTimestamps(fn () => $license->forceFill(['reported_version' => $version])->saveQuietly());

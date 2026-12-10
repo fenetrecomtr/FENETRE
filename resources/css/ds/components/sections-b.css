@@ -7,6 +7,7 @@
 | Kap tek tanımdır (`ui-container`, layout.css); üst etiket (`ui-sb-eyebrow`) tanımı A grubuyla paylaşılır: sections-a.css "Ortak" bölümü.
 |
 | İçindekiler: 0 ortak parçalar · 1 hero-product · 2 pricing-compare · 3 case-study-strip · 4 faq-split · 5 cta-band · 6 team-roster · 7 blog-feed
+| hero-system: `system-map.css` (ayrı paket; yalnız kök taşma kuralı 0. bölümde ortaktır).
 | İçerik blokları (rich-text, image, table, faq bloğu, download, legal-notice) ve yasal sayfa şablonları section değildir: `content-blocks.css`.
 */
 
@@ -16,6 +17,7 @@
 
 /* Section kökleri: görünmez dokunma alanı ya da süs öğesi görünüm penceresini taşırsa yatay kaydırma doğmaz (clip kaydırma kabı oluşturmaz, sticky çalışır). */
 .ui-section-hero-product,
+.ui-section-hero-system,
 .ui-section-pricing-compare,
 .ui-section-case-study-strip,
 .ui-section-faq-split,
@@ -319,6 +321,7 @@
     }
 }
 
+/* 17-32rem aralığında aşağıdaki telefon düzeni kendi yapışkan sütun ayarını getirir ve bu kuralı ezer; yapışkanlık fiilen yalnız 17rem altında kalkar. */
 @container ui-pricing-compare (width < 22.5rem) {
     .ui-pricing-compare-scroll {
         --sticky-pad: 0px;

@@ -1,12 +1,12 @@
 <?php
 
 /*
-| İletişim ve API güvenlik metinleri: ayar doğrulamaları, tercih sayfası, test gönderimi, özetler ve sürücü uyarıları.
+| İletişim güvenlik metinleri: bağlantı ayarı doğrulamaları, e-posta tercih sayfası ve test SMS sınırı.
 */
 
 return [
 
-    'destination_denied' => 'Modifier le serveur, le port, l’identifiant ou le chiffrement exige l’autorisation de gérer les secrets ; ces champs n’ont pas été enregistrés.',
+    'destination_denied' => 'Modifier le serveur, le port, l’identifiant ou le chiffrement exige l’autorisation de gérer les secrets ; ces champs n’ont pas été enregistrés.',
     'private_host' => 'Le nom du serveur ne peut pas pointer vers un réseau interne (nom local ou plage d’IP privée).',
     'preferences' => [
         'title' => 'Préférences e-mail',

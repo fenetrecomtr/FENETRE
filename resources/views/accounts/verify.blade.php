@@ -20,7 +20,7 @@
     </x-ui.form>
 
     @if ($account)
-        <x-ui.form :action="$urls->url('logout')">
+        <x-ui.form :action="$urls->url('logout')" data-pwa-clear>
             <x-ui.button type="submit" variant="outline" full icon="arrow-right-start-on-rectangle">{{ __('accounts.logout.submit') }}</x-ui.button>
         </x-ui.form>
     @else

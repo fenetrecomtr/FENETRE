@@ -18,8 +18,11 @@ final class ExceptionContextSanitizer
     /** 5x5 Crockford base32 lisans anahtarı (I, L, O, U yok). */
     private const LICENSE_KEY = '/\b[0-9A-HJKMNP-TV-Z]{5}(?:-[0-9A-HJKMNP-TV-Z]{5}){4}\b/';
 
-    public static function sanitize(string $text, string $mask = '[gizlendi]'): string
+    /** @param  string|null  $mask  Yerine yazılacak metin; verilmezse `ops.logging.mask` yapılandırması (tek kaynak). */
+    public static function sanitize(string $text, ?string $mask = null): string
     {
+        $mask ??= (string) config('ops.logging.mask');
+
         $patterns = [
             '/(Bearer\s+)[A-Za-z0-9._~+\/=-]+/i' => '$1'.$mask,
             '/((?:'.self::SECRET_FIELDS.')[\w-]*["\']?\s*[=:]\s*["\']?)[^\s"\'&,;]+/i' => '$1'.$mask,

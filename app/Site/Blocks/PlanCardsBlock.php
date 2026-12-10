@@ -6,7 +6,7 @@ use App\Enums\Cms\BlockSet;
 use App\Site\Catalog\CatalogMarkdown;
 use App\Site\Rendering\SiteContext;
 
-/** CANLI: öne çıkan ya da seçili planların kartları (katalogdan). Veri bağlama fiyat dalgasında tamamlanır. */
+/** CANLI: öne çıkan ya da seçili planların kartları (katalogdan). */
 final class PlanCardsBlock extends Block
 {
     public function icon(): string

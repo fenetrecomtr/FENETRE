@@ -11,6 +11,7 @@ use App\Services\Billing\Checkout\CheckoutRejected;
 use App\Services\Billing\Checkout\TaxIdClassifier;
 use App\Services\Billing\Profiles\BillingProfileResolver;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 
 /**
  * Müşterinin müşteri alanından fatura bilgisini (unvan, vergi no, adres) güncellemesi. Değişiklik yalnız bundan sonra
@@ -18,6 +19,9 @@ use Illuminate\Support\Facades\Mail;
  */
 final class PortalProfileService
 {
+    /** Bir müşteri için saatte gönderilebilecek en çok profil değişikliği uyarısı. */
+    private const NOTICE_LIMIT_PER_HOUR = 3;
+
     public function __construct(
         private readonly BillingProfileResolver $profiles,
         private readonly CheckoutPreviewer $previewer,
@@ -81,8 +85,12 @@ final class PortalProfileService
     {
         $recipients = array_values(array_unique(array_filter([$previousEmail, $customer->email], fn (?string $email): bool => filled($email))));
 
-        foreach ($recipients as $recipient) {
-            Mail::to($recipient)->queue(new PortalProfileChangedMail($customer));
-        }
+        // Müşteri başına saatte en çok `NOTICE_LIMIT_PER_HOUR` uyarı: profil alanları serbest yazıldığından bu uç
+        // keyfi bir adrese e-posta yağdırmak için kullanılamasın.
+        RateLimiter::attempt('billing-portal-profile-notice:'.$customer->id, self::NOTICE_LIMIT_PER_HOUR, function () use ($recipients, $customer): void {
+            foreach ($recipients as $recipient) {
+                Mail::to($recipient)->queue(new PortalProfileChangedMail($customer));
+            }
+        }, 3600);
     }
 }

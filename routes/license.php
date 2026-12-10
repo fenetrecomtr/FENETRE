@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\License\ActivateController;
 use App\Http\Controllers\Api\License\CheckController;
 use App\Http\Controllers\Api\License\MethodNotAllowedController;
 use App\Http\Controllers\Api\License\ModuleRequestController;
+use App\Http\Controllers\Api\License\UnknownEndpointController;
 use App\Http\Controllers\Api\License\UpdateCheckController;
 use App\Http\Controllers\Api\License\UpdateDownloadController;
 use App\Http\Controllers\Api\License\UpdatePackageController;
@@ -38,4 +39,7 @@ Route::middleware([LogLicenseCall::class, LimitLicenseCalls::class.':license-glo
 
         // POST dışındaki yöntemler aynı yollarda ayrıntısız 405 alır.
         Route::any('{endpoint}', MethodNotAllowedController::class)->where('endpoint', 'activate|check|module/request|update/check|update/download');
+
+        // Önekin altındaki (imzalı paket yolu hariç: o yol kendi 405'ini verir) diğer her yol sözleşme biçiminde 404 alır (site sayfasının HTML 404'ü ya da çerçevenin düz 405'i değil).
+        Route::any('{unknown}', UnknownEndpointController::class)->where('unknown', '^(?!update/package/).*');
     });

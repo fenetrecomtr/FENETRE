@@ -25,9 +25,11 @@ class RefreshTlsExpiry implements ShouldQueue
 
     public int $timeout = 600;
 
+    /** Günlük tarama 90 sn'lik ana kuyruk `retry_after` değerinden uzun sürebilir: uzun ömürlü bağlantıda çalışır (yoksa ikinci işçi yeniden alırdı). */
     public function __construct()
     {
-        $this->onQueue((string) config('monitoring.queues.probe'));
+        $this->onConnection((string) config('ops.backup.queue.connection'));
+        $this->onQueue((string) config('ops.backup.queue.name'));
     }
 
     public function handle(ProbeTargetResolver $targets, SsrfGuard $guard, TlsExpiryReader $reader, ThresholdsResolver $thresholds): void

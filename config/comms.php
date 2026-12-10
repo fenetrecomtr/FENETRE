@@ -19,6 +19,13 @@ return [
         'low' => 'low',
     ],
 
+    /*
+     * Alıcı adresi özet (HMAC) anahtarı: bastırma listesi (abonelikten çıkma, bounce) ve alıcı araması bu özetle eşleşir.
+     * Boşsa APP_KEY kullanılır; APP_KEY döndürülecekse ÖNCE bu değere o anki APP_KEY değeri yazılmalıdır, aksi halde eski
+     * özetler eşleşmez ve bastırılmış adreslere yeniden gönderim olur. Kurulumda bağımsız bir değer verilmesi önerilir.
+     */
+    'address_hash_key' => env('COMMS_ADDRESS_HASH_KEY'),
+
     /* Bildirim hattı: gönderim, tekrar deneme ve canlı yayın davranışı. */
     'dispatch' => [
         /* Panel içi bildirimin Reverb ile canlı yayını (Reverb kurulmadan kapalı kalır). */
@@ -29,12 +36,12 @@ return [
 
     'mail' => [
         /* Denenme sırası (failover): ilk sürücü başarısız olursa sıradaki denenir. Adlar `MailTransportManager` kayıtlarıdır. */
-        'transports' => array_values(array_filter(explode(',', (string) env('COMMS_MAIL_TRANSPORTS', 'laravel')))),
+        'transports' => array_values(array_filter(array_map('trim', explode(',', (string) env('COMMS_MAIL_TRANSPORTS', 'laravel'))))),
         /* `laravel` sürücüsünün kullandığı Laravel mailer adı (boşsa `mail.default`). */
         'mailer' => env('COMMS_MAIL_MAILER'),
         /* Dakikada en fazla gönderilecek e-posta (kuyruk işçisi sınırı). */
         'max_per_minute' => (int) env('COMMS_MAIL_MAX_PER_MINUTE', 60),
-        /* Üretim dışı ortamlarda gerçek gönderim yapılmaz; yalnız günlük sürücüsü kullanılır. */
+        /* Açıkken üretim dışı ortamlarda gerçek gönderim yapılmaz, yalnız günlük sürücüsü kullanılır (varsayılan kapalı). */
         'suppress_in_non_production' => (bool) env('COMMS_MAIL_SUPPRESS_NON_PRODUCTION', false),
         /* DNS denetimi: boşsa gönderen adresinin alan adı kullanılır; DKIM seçicileri virgülle ayrılır. */
         'dns' => [

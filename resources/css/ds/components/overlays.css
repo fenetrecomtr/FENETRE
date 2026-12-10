@@ -251,6 +251,11 @@ html:has(dialog.ui-dialog[open]) {
     padding-top: calc(var(--spacing) * 4);
 }
 
+/* Gövdesiz dialog (örn. yalnız başlıklı onay): boş gövde boşluk üretmez. */
+.ui-dialog-body:empty {
+    display: none;
+}
+
 .ui-dialog-footer {
     display: flex;
     flex-wrap: wrap;
@@ -1446,11 +1451,6 @@ body:has(.ui-tabbar):has(.ui-consent[data-reserve]) .ui-toaster {
     .ui-command-trigger-keys {
         display: none;
     }
-}
-
-/* Gövdesiz dialog (örn. yalnız başlıklı onay): boş gövde boşluk üretmez. */
-.ui-dialog-body:empty {
-    display: none;
 }
 
 /* Dikey bitişik liste satırları (menü, seçenek, komut): hit-area örtüşeceğinden dokunmatik işaretçide satırın kendisi 44px olur. */

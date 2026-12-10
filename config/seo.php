@@ -10,9 +10,9 @@
 
 return [
 
-    // Her robots.txt grubunda kapalı tutulan yollar (API ve geçici çıktılar). Yönetim paneli yolu burada yazılmaz:
+    // Her robots.txt grubunda kapalı tutulan yollar (API, geçici çıktılar ve form uçları: ana dilde önek yok, diğer dillerde dil öneki var). Yönetim paneli yolu burada yazılmaz:
     // panel yapılandırmasından okunur (PwaSurface::panelPath()) ve robots.txt'ye otomatik eklenir.
-    'disallowed_paths' => ['/api', '/livewire', '/storage/exports', '/_preview', '/*/forms/'],
+    'disallowed_paths' => ['/api', '/livewire', '/storage/exports', '/_preview', '/forms/', '/*/forms/'],
 
     // Yönetim paneline ek olarak X-Robots-Tag: noindex, nofollow gönderilen yol kalıpları (Request::is biçimi).
     'noindex_paths' => ['api/*', '_preview/*'],
@@ -48,6 +48,9 @@ return [
         'robots.txt', 'llms.txt', 'llms-full.txt', 'humans.txt',
         '.well-known/security.txt', 'security.txt', 'ads.txt', 'app-ads.txt',
     ],
+
+    // Dil varyantı dosyalarının dizinleri (`llms/en.txt`); özel dosya bu yolları ele geçiremez.
+    'reserved_prefixes' => ['llms/', 'llms-full/'],
 
     // Elle girilen JSON-LD için izinli `@context` değerleri (sondaki eğik çizgi önemsizdir).
     'jsonld_contexts' => ['https://schema.org', 'http://schema.org'],

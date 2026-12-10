@@ -74,11 +74,12 @@ final class BlockFieldComponents
             FieldType::Textarea => Textarea::make($field->name)->rows(3)->maxLength($field->max),
             FieldType::RichText => RichEditor::make($field->name)
                 ->toolbarButtons(self::RICH_TOOLBAR)
+                ->preventFileAttachmentPathTampering()
                 ->maxLength($field->max)
                 ->columnSpanFull(),
             FieldType::Url => TextInput::make($field->name)
                 ->maxLength($field->max)
-                ->placeholder('/iletisim/ https://…')
+                ->placeholder(__('cms_panel.fields.url_placeholder'))
                 ->rule(new SafeUrl),
             FieldType::Email => TextInput::make($field->name)->email()->maxLength($field->max),
             FieldType::Icon => Select::make($field->name)
@@ -95,13 +96,18 @@ final class BlockFieldComponents
                 ->default($field->default)
                 ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) $state : null),
             FieldType::Media => MediaPicker::make($field->name),
+            FieldType::Document => MediaPicker::make($field->name, documents: true),
             FieldType::Reference => Select::make($field->name)
                 ->options(fn (): array => ReferenceOptions::for((string) $field->extra['exists']))
+                ->getSearchResultsUsing(fn (string $search): array => ReferenceOptions::search((string) $field->extra['exists'], $search))
+                ->getOptionLabelUsing(fn (mixed $value): ?string => ReferenceOptions::labels((string) $field->extra['exists'], [$value])[(int) $value] ?? null)
                 ->searchable()
                 ->native(false)
                 ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) $state : null),
             FieldType::ReferenceList => Select::make($field->name)
                 ->options(fn (): array => ReferenceOptions::for((string) $field->extra['exists']))
+                ->getSearchResultsUsing(fn (string $search): array => ReferenceOptions::search((string) $field->extra['exists'], $search))
+                ->getOptionLabelsUsing(fn (array $values): array => ReferenceOptions::labels((string) $field->extra['exists'], $values))
                 ->multiple()
                 ->searchable()
                 ->maxItems($field->max)

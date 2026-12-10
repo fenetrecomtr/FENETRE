@@ -5,8 +5,10 @@ namespace App\Filament\Forms\Cms;
 use App\Enums\Cms\BlockSet;
 use App\Site\Blocks\Block;
 use App\Site\Blocks\BlockRegistry;
+use Closure;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block as BuilderBlock;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
@@ -15,11 +17,15 @@ use Illuminate\Support\Str;
  */
 final class BlockBuilder
 {
-    public static function for(string $path, BlockSet $set): Builder
+    /**
+     * @param  BlockSet|Closure(?Model): BlockSet  $set  Sabit küme ya da düzenlenen kayıttan küme türeten kapanış
+     *                                                   (örn. sayfa türüne göre); yayın doğrulamasıyla aynı kümeyi sunmak için.
+     */
+    public static function for(string $path, BlockSet|Closure $set): Builder
     {
-        $blocks = array_map(
+        $blocks = fn (?Model $record): array => array_map(
             fn (Block $block): BuilderBlock => self::block($block),
-            array_values(app(BlockRegistry::class)->forSet($set)),
+            array_values(app(BlockRegistry::class)->forSet($set instanceof Closure ? $set($record) : $set)),
         );
 
         return Builder::make($path)

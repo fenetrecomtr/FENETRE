@@ -13,7 +13,7 @@ use Throwable;
 
 /**
  * Laravel mailer üzerinden gönderir: hangi taşıyıcının (SMTP, log, array ...) kullanılacağı `mail` yapılandırmasından
- * (ya da `comms.mail.mailer`) gelir. SMTP sunucu hataları 5xx ise kalıcı, aksi halde geçici sayılır.
+ * (ya da `comms.mail.mailer`) gelir. SMTP sunucu hataları 5xx yanıt koduyla gelirse kalıcı, aksi halde geçici sayılır.
  */
 class LaravelMailTransport implements MailTransport
 {
@@ -29,6 +29,8 @@ class LaravelMailTransport implements MailTransport
         }
 
         try {
+            $this->guardHost((string) (config('comms.mail.mailer') ?: config('mail.default')));
+
             $sent = Mail::mailer(config('comms.mail.mailer') ?: null)->send(
                 ['html' => new HtmlString($envelope->html), 'text' => new HtmlString($envelope->text)],
                 [],
@@ -40,8 +42,11 @@ class LaravelMailTransport implements MailTransport
                     }
                 },
             );
+        } catch (UnsafeMailHost $exception) {
+            // Adres değişmeden düzelmez: kalıcı hata (yeniden deneme parolayı yine iç ağa götürürdü).
+            return TransportResult::permanentFailure($this->name(), $exception->getMessage());
         } catch (TransportExceptionInterface $exception) {
-            return $this->isPermanent($exception)
+            return SmtpFailure::isPermanent($exception)
                 ? TransportResult::permanentFailure($this->name(), ErrorMessage::clean($exception))
                 : TransportResult::temporaryFailure($this->name(), ErrorMessage::clean($exception));
         } catch (MimeException|InvalidArgumentException $exception) {
@@ -54,9 +59,11 @@ class LaravelMailTransport implements MailTransport
         return TransportResult::accepted($this->name(), $sent?->getMessageId());
     }
 
-    /** SMTP 5xx yanıtı kalıcı reddir (örn. var olmayan posta kutusu). */
-    private function isPermanent(Throwable $exception): bool
+    /** SMTP taşıyıcısında sunucu adının çözüldüğü adresleri bağlantıdan önce denetler (SSRF/parola sızıntısı). */
+    private function guardHost(string $mailer): void
     {
-        return preg_match('/\b5\d\d\b/', $exception->getMessage()) === 1;
+        if (config("mail.mailers.{$mailer}.transport") === 'smtp') {
+            app(MailHostGuard::class)->assertPublic((string) config("mail.mailers.{$mailer}.host"));
+        }
     }
 }

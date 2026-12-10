@@ -7,6 +7,7 @@
 return [
     'form' => [
         'errors' => [
+            'attachment_rejected' => 'Some files were not accepted: the file type is not allowed or the file count limit was exceeded.',
             'reattach' => 'Your files could not be kept. Please select them again.',
             'rate_limited' => 'Too many attempts in a short time. Please try again later.',
             'verification_failed' => 'Verification could not be completed. Please reload the page and try again.',
@@ -47,7 +48,7 @@ return [
             'by_tag' => 'By Tag',
             'created' => 'Opened',
             'csat' => 'Satisfaction Distribution',
-            'rating' => ':n Stars',
+            'rating' => '{1} :n Star|[2,*] :n Stars',
             'resolved' => 'Resolved',
             'tickets' => 'Tickets',
             'uncategorized' => 'Uncategorized',
@@ -55,11 +56,16 @@ return [
         ],
         'commands' => [
             'aggregated' => ':days days summarized.',
-            'pruned' => ':count expired access tokens deleted.',
+            'pruned' => ':count expired access token deleted.|:count expired access tokens deleted.',
         ],
         'export' => [
-            'done' => 'Report exported: :count rows.',
-            'failed' => ':count rows could not be exported.',
+            'done' => '{1} Report exported: :count row.|[2,*] Report exported: :count rows.',
+            'failed' => '{1} :count row could not be exported.|[2,*] :count rows could not be exported.',
+            'unit_seconds' => 's',
+            'suffix_met' => 'met',
+            'suffix_total' => 'total',
+            'suffix_sum' => 'sum',
+            'suffix_count' => 'count',
         ],
         'filters' => [
             'all_queues' => 'All Queues',
@@ -70,7 +76,7 @@ return [
         'stats' => [
             'created' => 'Tickets Opened',
             'csat' => 'Satisfaction Score',
-            'csat_detail' => ':count ratings',
+            'csat_detail' => '{1} :count rating|[2,*] :count ratings',
             'first_response' => 'First Response Time',
             'median_and_p90' => 'Median :median, 90th percentile: :p90',
             'median_only' => 'Median :median',
@@ -79,7 +85,7 @@ return [
             'reopened' => 'Reopened',
             'resolution' => 'Resolution Time',
             'resolved' => 'Tickets Resolved',
-            'sla_detail' => ':met of :total tickets',
+            'sla_detail' => ':met of :total',
             'sla_first' => 'First Response SLA Compliance',
             'sla_resolution' => 'Resolution SLA Compliance',
         ],
@@ -105,6 +111,5 @@ return [
         'team_name' => 'Support Team',
         'cannot_resolve' => 'This request cannot be marked as resolved right now.',
         'read_only' => 'This request is closed and no further replies can be added. If you have a new question, you can create a new request.',
-        'team' => 'Support Team',
     ],
 ];

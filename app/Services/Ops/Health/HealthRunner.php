@@ -82,8 +82,12 @@ class HealthRunner
      */
     public function latest(): Collection
     {
+        $table = (new HealthCheckResult)->getTable();
+
+        // Türetilmiş tabloyla birleştirme: `IN (alt sorgu)` biçimine göre büyük tabloda çok daha hızlı çalışır.
         return HealthCheckResult::query()
-            ->whereIn('id', HealthCheckResult::query()->selectRaw('MAX(id)')->groupBy('check_key'))
+            ->joinSub(HealthCheckResult::query()->selectRaw('MAX(id) AS latest_id')->groupBy('check_key'), 'latest', 'latest.latest_id', '=', $table.'.id')
+            ->select($table.'.*')
             ->get()
             ->keyBy(fn (HealthCheckResult $result): string => $result->check_key->value);
     }
@@ -136,8 +140,13 @@ class HealthRunner
         $before = $previous?->status;
 
         if ($before === $current->status) {
+            // Durum aynı ama önceki kötüleşme bildirilememişse yeniden denenir.
+            $this->notifier->retryUndelivered($current);
+
             return;
         }
+
+        $this->notifier->forgetUndelivered($current);
 
         activity('ops')
             ->event('health_status_changed')

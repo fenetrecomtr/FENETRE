@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Memnuniyet sonuçları: müşteri yanıtıdır, panelden yalnız okunur (`support_csat.view`); değiştirilmez, silinmez. */
 class SupportCsatResponsePolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

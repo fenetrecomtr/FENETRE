@@ -59,7 +59,7 @@ final class EntitlementSync
             $expiry = $this->expiryFor($subscription);
             $now = CarbonImmutable::now();
 
-            foreach ($subscription->items()->get() as $item) {
+            foreach ($subscription->items()->with('module')->get() as $item) {
                 if ($item->kind === ItemKind::Plan) {
                     if ($item->status !== ItemStatus::Removed && $item->added_at->lte($now) && $license->plan_id !== $item->plan_id) {
                         $license->plan_id = $item->plan_id;
@@ -195,7 +195,7 @@ final class EntitlementSync
     {
         $licenseId = $order->license_id ?? ($order->subscription_id === null ? null : Subscription::query()->whereKey($order->subscription_id)->value('license_id'));
 
-        return $licenseId === null ? null : License::query()->find($licenseId);
+        return $licenseId === null ? null : License::query()->whereKey($licenseId)->first();
     }
 
     /** Kaldırılan abonelik kaleminin yetkisini şimdi bitirir. */

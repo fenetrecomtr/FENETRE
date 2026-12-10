@@ -7,6 +7,7 @@
 return [
     'form' => [
         'errors' => [
+            'attachment_rejected' => 'Bazı dosyalar kabul edilmedi: dosya türü izinli değil ya da adet sınırı aşıldı.',
             'reattach' => 'Dosyalar korunamadı; lütfen yeniden seçin.',
             'rate_limited' => 'Kısa sürede çok fazla deneme yapıldı. Lütfen daha sonra yeniden deneyin.',
             'verification_failed' => 'Doğrulama tamamlanamadı. Lütfen sayfayı yenileyip tekrar deneyin.',
@@ -31,13 +32,13 @@ return [
     ],
     'reports' => [
         'agents' => [
-            'agent' => 'Ajan',
+            'agent' => 'Temsilci',
             'csat' => 'Memnuniyet',
             'empty' => 'Seçili aralıkta çözülen talep yok.',
             'first_response' => 'Ort. İlk Yanıt',
             'heading' => 'Ekip Performansı',
             'open_load' => 'Açık Yük',
-            'reopen_rate' => 'Yeniden Açılma',
+            'reopen_rate' => 'Yeniden Açılma Oranı',
             'resolved' => 'Çözülen',
         ],
         'charts' => [
@@ -60,6 +61,11 @@ return [
         'export' => [
             'done' => 'Rapor dışa aktarıldı: :count satır.',
             'failed' => ':count satır dışa aktarılamadı.',
+            'unit_seconds' => 'sn',
+            'suffix_met' => 'karşılanan',
+            'suffix_total' => 'toplam',
+            'suffix_sum' => 'toplam',
+            'suffix_count' => 'adet',
         ],
         'filters' => [
             'all_queues' => 'Tüm Kuyruklar',
@@ -105,6 +111,5 @@ return [
         'team_name' => 'Destek Ekibi',
         'cannot_resolve' => 'Talep şu anda çözüldü olarak işaretlenemiyor.',
         'read_only' => 'Bu talep kapatıldı; yeni bir yanıt eklenemez. Yeni bir sorunuz varsa yeni talep oluşturabilirsiniz.',
-        'team' => 'Destek Ekibi',
     ],
 ];

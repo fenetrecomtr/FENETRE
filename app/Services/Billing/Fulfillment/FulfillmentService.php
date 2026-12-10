@@ -8,6 +8,7 @@ use App\Enums\Billing\ItemKind;
 use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\OrderType;
 use App\Enums\Billing\PaymentStatus;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\BillingPeriod;
 use App\Enums\Licensing\LicenseStatus;
 use App\Models\Billing\Order;
@@ -115,7 +116,7 @@ final class FulfillmentService
     {
         $planItem = $order->items->firstWhere('kind', ItemKind::Plan);
         $trial = $order->subscription_id === null ? null : Subscription::query()->find($order->subscription_id);
-        $trial = $trial?->status->value === 'trialing' ? $trial : null;
+        $trial = $trial?->status === SubscriptionStatus::Trialing ? $trial : null;
         $oneTime = $order->items->first()?->billing_period === BillingPeriod::OneTime;
 
         if ($planItem === null && $trial === null && $order->license_id === null) {

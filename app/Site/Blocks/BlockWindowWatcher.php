@@ -36,7 +36,7 @@ final class BlockWindowWatcher
         $changed = [];
 
         foreach (self::TRANSLATIONS as $class) {
-            foreach ($class::query()->published()->whereLike('blocks', '%visible\_%')->lazyById() as $translation) {
+            foreach ($class::query()->with($class::contentRelation())->published()->whereLike('blocks', '%visible\_%')->lazyById() as $translation) {
                 $crossed = array_filter(
                     $this->window->transitions((array) $translation->blocks),
                     fn (int $moment): bool => $moment > $since && $moment <= $now,

@@ -17,7 +17,7 @@ class RoutesRebuild extends Command
 
     public function handle(SiteRouteRegistrar $routes): int
     {
-        $this->components->info(__('site_pwa.commands.routes_rebuilt', ['count' => $routes->rebuild()]));
+        $this->components->info(trans_choice('site_routes.commands.routes_rebuilt', $routes->rebuild()));
 
         return self::SUCCESS;
     }

@@ -8,6 +8,7 @@ use App\Filament\Resources\Support\Tickets\Actions\TicketRecordActions;
 use App\Filament\Resources\Support\Tickets\TicketOperation;
 use App\Filament\Resources\Support\Tickets\TicketResource;
 use App\Filament\Resources\Support\Tickets\TicketTimeline;
+use App\Filament\Support\PanelUser;
 use App\Models\Cms\PostTranslation;
 use App\Models\License;
 use App\Models\Support\CannedResponse;
@@ -54,8 +55,11 @@ class ViewTicket extends ViewRecord
 {
     protected static string $resource = TicketResource::class;
 
-    /** Yanıt editörünün durumu (`replyComposer` şemasının `statePath`'i). */
-    /** @var array<string, mixed>|null */
+    /**
+     * Yanıt editörünün durumu (`replyComposer` şemasının `statePath`'i).
+     *
+     * @var array<string, mixed>|null
+     */
     public ?array $reply = [];
 
     /** Sayfa yüklendiğinde (veya son yenilemede) görülen talep sürümü; eşzamanlı değişiklik uyarısı için. */
@@ -144,11 +148,14 @@ class ViewTicket extends ViewRecord
                             ->hiddenLabel()
                             ->required()
                             ->maxLength(20000)
-                            ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList', 'blockquote']]),
+                            ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList', 'blockquote']])
+                            ->preventFileAttachmentPathTampering(),
                         FileUpload::make('attachments')
                             ->label(__('support_panel.composer.attachments'))
                             ->multiple()
                             ->storeFiles(false)
+                            // Durumdaki bir yol, geçici yüklemeye izlenemiyorsa reddedilir: istemci özel diskteki başka bir dosyayı gösteremez.
+                            ->preventFilePathTampering()
                             ->maxFiles((int) config('support.inbound.attachments.max_count'))
                             ->maxSize((int) (config('support.inbound.attachments.max_bytes') / 1024))
                             ->visible(fn (Get $get): bool => $get('mode') !== 'note'),
@@ -217,7 +224,7 @@ class ViewTicket extends ViewRecord
         $html = (string) $state['body'];
         $plain = app(EmailSanitizer::class)->toPlainText($html);
         $service = app(TicketService::class);
-        $agent = auth()->user();
+        $agent = PanelUser::current();
 
         if ($outcome === 'note') {
             TicketOperation::run(fn () => $service->addNote($ticket, $plain, $agent), __('support_panel.notifications.note_added'));
@@ -273,11 +280,11 @@ class ViewTicket extends ViewRecord
                 $ticket = $this->ticket();
                 Gate::authorize('merge', $ticket);
 
-                $message = SupportMessage::query()->where('ticket_id', $ticket->getKey())->findOrFail($arguments['message'] ?? 0);
+                $message = SupportMessage::query()->where('ticket_id', $ticket->getKey())->findOrFail((int) ($arguments['message'] ?? 0));
 
                 $created = null;
                 TicketOperation::run(function () use ($ticket, $message, &$created): void {
-                    $created = app(TicketMergeService::class)->split($ticket, $message, auth()->user());
+                    $created = app(TicketMergeService::class)->split($ticket, $message, PanelUser::current());
                 }, __('support_panel.notifications.split'));
 
                 $created instanceof Ticket
@@ -344,7 +351,7 @@ class ViewTicket extends ViewRecord
             return;
         }
 
-        TicketOperation::run(fn () => app(TicketService::class)->linkArticle($ticket, $postId, auth()->user()));
+        TicketOperation::run(fn () => app(TicketService::class)->linkArticle($ticket, $postId, PanelUser::find()));
         $set('body', ((string) $get('body')).'<p><a href="'.e($url).'">'.e($translation->title).'</a></p>');
     }
 
@@ -366,7 +373,7 @@ class ViewTicket extends ViewRecord
                     ->where(fn (Builder $queue): Builder => $queue->whereNull('queue_id')->orWhere('queue_id', $ticket->queue_id)))
                 ->orWhere(fn (Builder $personal): Builder => $personal
                     ->where('scope', CannedResponseScope::Personal->value)
-                    ->where('owner_id', auth()->id())))
+                    ->where('owner_id', PanelUser::id())))
             ->orderBy('usage_count', 'desc')
             ->get()
             ->mapWithKeys(fn (CannedResponse $response): array => [$response->getKey() => $response->title])
@@ -381,7 +388,7 @@ class ViewTicket extends ViewRecord
             return;
         }
 
-        $text = CannedResponseRenderer::render($response, $this->ticket(), auth()->user());
+        $text = CannedResponseRenderer::render($response, $this->ticket(), PanelUser::current());
         $paragraphs = collect(preg_split('/\R{2,}/', $text) ?: [])
             ->map(fn (string $paragraph): string => '<p>'.nl2br(e(trim($paragraph))).'</p>')
             ->implode('');

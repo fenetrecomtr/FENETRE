@@ -12,10 +12,9 @@ return [
     'footer_navigation' => 'Alt Bilgi Menüsü',
     'legal_navigation' => 'Yasal Bağlantılar',
     'social_links' => 'Sosyal Medya',
-    'all' => 'Tümü',
     'menu' => 'Menü',
     'current_section' => 'geçerli bölüm',
-    'badge_unit' => 'yeni öge',
+    'badge_unit' => 'yeni öğe',
     'view_all' => 'Tümünü Gör',
     'language' => [
         'change' => 'Dili Değiştir',

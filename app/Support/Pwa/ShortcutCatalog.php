@@ -60,12 +60,11 @@ final class ShortcutCatalog
     {
         $resolvers = self::resolvers();
 
-        return collect($selected)
+        return array_values(collect($selected)
             ->filter(fn (string $key): bool => isset($resolvers[$key]))
             ->unique()
             ->take((int) config('pwa.shortcuts_max'))
             ->map(fn (string $key): array => ['key' => $key, 'url' => $resolvers[$key]()])
-            ->values()
-            ->all();
+            ->all());
     }
 }

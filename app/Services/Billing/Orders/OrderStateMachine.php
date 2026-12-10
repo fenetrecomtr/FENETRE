@@ -5,6 +5,7 @@ namespace App\Services\Billing\Orders;
 use App\Enums\Billing\OrderStatus;
 use App\Models\Billing\Order;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Sipariş durum geçişlerinin TEK yeri. İzinli geçişler:
@@ -42,22 +43,29 @@ final class OrderStateMachine
      */
     public function transition(Order $order, OrderStatus $to, ?CarbonInterface $at = null, ?string $reason = null): Order
     {
-        if (! $this->can($order->status, $to)) {
-            throw new InvalidTransition($order->status, $to);
-        }
+        // Geçiş satır kilidi altında, veritabanındaki güncel duruma göre denetlenir: eşzamanlı bir ödeme/iptal
+        // belleğdeki bayat durumu ezemez (ödenmiş sipariş "expired" ile kapatılamaz).
+        return DB::transaction(function () use ($order, $to, $at, $reason): Order {
+            $current = Order::query()->whereKey($order->getKey())->lockForUpdate()->firstOrFail();
+            $order->forceFill(['status' => $current->status])->syncOriginalAttribute('status');
 
-        $at ??= now();
-        $attributes = ['status' => $to];
+            if (! $this->can($order->status, $to)) {
+                throw new InvalidTransition($order->status, $to);
+            }
 
-        match ($to) {
-            OrderStatus::Paid => $attributes['paid_at'] = $at,
-            OrderStatus::Fulfilled => $attributes['fulfilled_at'] = $at,
-            OrderStatus::Cancelled => [$attributes['cancelled_at'], $attributes['cancel_reason']] = [$at, $reason],
-            default => null,
-        };
+            $at ??= now();
+            $attributes = ['status' => $to];
 
-        $order->forceFill($attributes)->save();
+            match ($to) {
+                OrderStatus::Paid => $attributes['paid_at'] = $at,
+                OrderStatus::Fulfilled => $attributes['fulfilled_at'] = $at,
+                OrderStatus::Cancelled => [$attributes['cancelled_at'], $attributes['cancel_reason']] = [$at, $reason],
+                default => null,
+            };
 
-        return $order;
+            $order->forceFill($attributes)->save();
+
+            return $order;
+        });
     }
 }

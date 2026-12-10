@@ -4,6 +4,7 @@ namespace App\Services\Support;
 
 use App\Enums\Support\BlockedSenderType;
 use App\Models\Support\BlockedSender;
+use Illuminate\Support\Str;
 
 /**
  * Talep açılırken kötüye kullanım denetimi: engel listesi ve sezgisel spam puanı (0-100).
@@ -16,7 +17,7 @@ class SpamGuard
     public function isBlocked(string $email, ?string $ip = null): bool
     {
         $email = mb_strtolower(trim($email));
-        $domain = str_contains($email, '@') ? substr(strrchr($email, '@'), 1) : '';
+        $domain = str_contains($email, '@') ? Str::afterLast($email, '@') : '';
 
         return BlockedSender::query()->effective()->where(function ($query) use ($email, $domain, $ip): void {
             $query->where(fn ($q) => $q->where('type', BlockedSenderType::Email->value)->where('value', $email));

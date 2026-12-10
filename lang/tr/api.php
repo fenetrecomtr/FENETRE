@@ -274,6 +274,14 @@ return [
         'navigation' => 'API Genel Bakış',
         'title' => 'API Genel Bakış',
         'download' => 'OpenAPI Belgesini İndir',
+        'columns' => [
+            'scope' => 'Kapsam',
+            'description' => 'Açıklama',
+            'method' => 'Yöntem',
+            'path' => 'Yol',
+            'required_scope' => 'Gereken Kapsam',
+            'summary' => 'Özet',
+        ],
         'sections' => [
             'base' => 'Taban Adres',
             'scopes' => 'Kapsamlar',

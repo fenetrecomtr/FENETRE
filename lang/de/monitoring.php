@@ -48,7 +48,7 @@ return [
         'maintenance' => 'Geplante Wartung',
         'paused' => 'Überwachung pausiert',
         'awaiting_first_check' => 'Warten auf erste Prüfung',
-        'engine_stopped' => 'Überwachungsmodul gestoppt',
+        'engine_stopped' => 'Überwachungs-Engine gestoppt',
         'client_reported_failure' => 'Client hat ein Problem gemeldet',
     ],
     'sources' => [
@@ -78,7 +78,6 @@ return [
             'degraded' => 'Eingeschränkt',
             'stale' => 'Veraltet',
             'flapping' => 'Instabil',
-            'certificate' => 'Zertifikat',
             'manual' => 'Manuell',
         ],
         'statuses' => [

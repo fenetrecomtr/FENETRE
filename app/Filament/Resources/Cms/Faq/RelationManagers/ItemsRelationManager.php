@@ -47,6 +47,7 @@ class ItemsRelationManager extends RelationManager
                 RichEditor::make("answer.{$locale}")
                     ->label(__('cms_panel.faq.answer'))
                     ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList'], ['undo', 'redo']])
+                    ->preventFileAttachmentPathTampering()
                     ->maxLength(5000)
                     ->required(LocaleTabs::isDefault($locale))
                     ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? app(RichTextSanitizer::class)->clean($state) : null),

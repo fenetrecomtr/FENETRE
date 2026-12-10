@@ -27,7 +27,8 @@
 
 @php
     $layout = DataVariants::option('plan.layout', $layout);
-    $tag = SectionHeading::tag($headingTag);
+    // Plan başlığının varsayılanı h3'tür (bölüm başlığının altında); geçersiz değer h2'ye değil buna düşer.
+    $tag = in_array($headingTag, SectionHeading::TAGS, true) ? $headingTag : 'h3';
     // Kart yerleşimi `plan.group` listesinin (`ul`) öğesidir (kök `li`): plan her zaman `x-ui.plan.group` içinde kullanılır.
     $root = $layout === 'card' ? 'li' : 'article';
 @endphp

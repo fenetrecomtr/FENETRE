@@ -6,7 +6,6 @@ use App\Enums\Cms\PageKind;
 use App\Http\Middleware\RequestId;
 use App\Models\Cms\Page;
 use App\Models\Cms\PageTranslation;
-use App\Settings\GeneralSettings;
 use App\Site\Rendering\Chrome\SiteChrome;
 use App\Site\Rendering\ResolveSiteLocale;
 use App\Site\Rendering\SiteContext;
@@ -16,6 +15,7 @@ use App\Support\Panel\PanelPath;
 use App\Support\Pwa\HeadData;
 use App\Support\Pwa\PwaSurface;
 use App\Support\Seo\Data\PageSeoInput;
+use App\Support\Seo\Templates\TemplateRenderer;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -55,7 +55,7 @@ final class ErrorPage
         private readonly SiteChrome $chrome,
         private readonly HeadData $pwa,
         private readonly SiteUrlPolicy $policy,
-        private readonly GeneralSettings $general,
+        private readonly TemplateRenderer $templates,
     ) {}
 
     /** Durum koduna karşılık gelen metin anahtarı (`ops_errors.<anahtar>`): `404`, `4xx`, `5xx`. */
@@ -70,6 +70,8 @@ final class ErrorPage
 
     public function describe(int $status): ErrorView
     {
+        $this->adoptUrlLocale();
+
         $reference = $this->request->headers->get(RequestId::HEADER);
 
         if ($this->isSiteContext()) {
@@ -81,6 +83,24 @@ final class ErrorPage
         }
 
         return $this->plain($status, $reference);
+    }
+
+    /**
+     * Dil çözümünden önce düşen yanıtlar (CSRF 419, yöntem 405, hız sınırı 429, bakım kipi 503) site dili ara katmanına
+     * hiç ulaşmaz; bu yüzden uygulama dili ana dilde kalırdı. Yolun ilk parçası ana dil dışı bir site dilini
+     * adlandırıyorsa (`/de/...`) hata sayfası o dille çizilir; aksi halde uygulama dili korunur (panel, API, ana dil).
+     */
+    private function adoptUrlLocale(): void
+    {
+        if ($this->request->attributes->has(ResolveSiteLocale::LOCALE)) {
+            return;
+        }
+
+        [$locale] = $this->policy->split($this->request->decodedPath());
+
+        if (in_array($locale, $this->policy->prefixedLocales(), true)) {
+            app()->setLocale($locale);
+        }
     }
 
     /**
@@ -133,7 +153,7 @@ final class ErrorPage
             layoutData: [
                 'chrome' => $chrome,
                 'pwa' => $this->pwa->for(PwaSurface::Site),
-                'title' => $title.' - '.$this->general->site_name,
+                'title' => $this->templates->render('%title% %sep% %site_name%', ['title' => (string) $title], $locale),
                 'robots' => 'noindex, nofollow',
             ],
             homeUrl: $chrome['brand']['home'],
@@ -142,7 +162,7 @@ final class ErrorPage
         );
     }
 
-    /** İstek dili: ara katmanın çözdüğü dil; çözülmediyse (rota dil çözümünden önce düştüyse) uygulama dili. */
+    /** İstek dili: ara katmanın çözdüğü dil; çözülmediyse `adoptUrlLocale()` sonrası uygulama dili. */
     private function locale(): string
     {
         $locale = (string) $this->request->attributes->get(ResolveSiteLocale::LOCALE, app()->getLocale());

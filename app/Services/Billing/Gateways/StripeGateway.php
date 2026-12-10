@@ -27,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -145,7 +146,7 @@ final class StripeGateway implements PaymentGateway
     {
         $form = [
             'mode' => 'setup',
-            'currency' => strtolower((string) ($request->metadata['currency'] ?? 'eur')),
+            'currency' => strtolower((string) ($request->metadata['currency'] ?? $this->defaultCurrency())),
             'success_url' => $request->returnUrl,
             'cancel_url' => $request->cancelUrl,
             'locale' => $this->locale($request->locale),
@@ -162,6 +163,12 @@ final class StripeGateway implements PaymentGateway
         $session = $this->post('/checkout/sessions', $form, 'setup-'.bin2hex(random_bytes(8)));
 
         return new CheckoutSession((string) $session['url'], (string) $session['id']);
+    }
+
+    /** Para birimi belirtilmemiş kart ekleme oturumunun yedeği: bu sağlayıcıya yönlendirilen ilk para birimi (`billing.gateway_routes`). */
+    private function defaultCurrency(): string
+    {
+        return (string) Arr::first((array) config('billing.gateway_routes.'.$this->key()->value));
     }
 
     public function retrieveMethodSetup(string $providerSessionReference): MethodSnapshot
@@ -568,7 +575,7 @@ final class StripeGateway implements PaymentGateway
 
         // Kalem toplamı tutarla uyuşmazsa (yuvarlama/kupon) tek satır toplamla gösterilir; tahsil edilen tutar her zaman `amount`'tur.
         if ($items === [] || $this->money->compare($sum, $request->amount) !== 0) {
-            $description = $items[0]->description ?? 'Order';
+            $description = $items[0]->description ?? __('billing_gateways.checkout.fallback_item', [], $request->locale);
             $items = [new CheckoutItem($description, $request->amount)];
         }
 

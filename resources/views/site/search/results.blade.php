@@ -87,11 +87,7 @@
                 />
             @endif
         @else
-            {{-- Boş sorgu, çok kısa sorgu ya da sonuç yok: yönlendirici boş durum + panel menüsünden gelen bağlantılar. --}}
-            @php
-                $links = collect($chrome['header']['items'] ?? [])->filter(fn (array $item): bool => filled($item['href'] ?? null))->take(6);
-            @endphp
-
+            {{-- Boş sorgu, çok kısa sorgu ya da sonuç yok: yönlendirici boş durum + panel menüsünden gelen bağlantılar (`$chrome['emptyLinks']`). --}}
             <x-ui.empty-state
                 as="h2"
                 variant="dashed"
@@ -99,9 +95,9 @@
                 :title="__('site_search.'.$state.'.title')"
                 :description="__('site_search.'.$state.'.description', ['min' => $minChars])"
             >
-                @if ($links->isNotEmpty())
+                @if ($chrome['emptyLinks'] !== [])
                     <x-slot:actions>
-                        @foreach ($links as $link)
+                        @foreach ($chrome['emptyLinks'] as $link)
                             <x-ui.button variant="outline" size="sm" :href="$link['href']">{{ $link['label'] }}</x-ui.button>
                         @endforeach
                     </x-slot:actions>

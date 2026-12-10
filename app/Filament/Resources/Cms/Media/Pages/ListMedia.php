@@ -35,6 +35,23 @@ class ListMedia extends ListRecords
 
                     Notification::make()->success()->title(__('cms_panel.media.uploaded'))->send();
                 }),
+            Action::make('uploadDocument')
+                ->label(__('cms_panel.media.upload_document'))
+                ->icon(Heroicon::OutlinedDocumentArrowUp)
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('create', Media::class))
+                ->schema(MediaPicker::uploadForm(documents: true))
+                ->action(function (array $data): void {
+                    try {
+                        MediaPicker::upload($data, documents: true);
+                    } catch (InvalidArgumentException $exception) {
+                        Notification::make()->danger()->title($exception->getMessage())->send();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title(__('cms_panel.media.uploaded'))->send();
+                }),
         ];
     }
 }

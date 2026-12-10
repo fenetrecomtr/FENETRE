@@ -1001,10 +1001,11 @@ export default function register(Alpine) {
 
             // Yeniden çizim (morph) eklenen düğmeyi/listeyi silebilir ya da kaynağı değiştirebilir: bileşen baştan kurulur.
             const guard = new MutationObserver(() => {
-                if (mounted.intact()) return;
+                if (mounted?.intact()) return;
 
+                // `mounted` kaynak kaybolunca null kalabilir: kaynak geri eklendiğinde bileşen yeniden kurulur.
                 guard.disconnect();
-                mounted.dispose();
+                mounted?.dispose();
                 mounted = mountSelect(root);
                 guard.observe(root, GUARD_OPTIONS);
             });
@@ -1134,9 +1135,16 @@ export default function register(Alpine) {
             root.setAttribute('data-ready', '');
             schedulePlace();
             this.release = () => {
+                window.clearTimeout(openTimer);
                 window.cancelAnimationFrame(frame);
                 document.removeEventListener('keydown', dismiss, true);
                 window.removeEventListener('resize', schedulePlace);
+
+                // İşaretçi içerideyken yıkım olduysa `pointerleave` gelmez: belge kökündeki "ısınmış" işareti yine de süre sonunda kalkar.
+                if (isTooltip && pointerInside) {
+                    window.clearTimeout(warmReleaseTimer);
+                    warmReleaseTimer = window.setTimeout(() => setHintWarm(false), TOOLTIP_GROUP_MS);
+                }
             };
         },
         destroy() {

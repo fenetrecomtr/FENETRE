@@ -10,7 +10,9 @@ use App\Services\Ops\Backup\BackupStatus;
 use App\Services\Ops\Backup\BackupType;
 use App\Services\Ops\Backup\DatabaseRestorer;
 use App\Services\Ops\Backup\RestoreTargetGuard;
+use App\Services\Ops\Backup\RestoreVerifier;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Bir veritabanı yedeğini hedef veritabanına geri yükler.
@@ -56,6 +58,15 @@ class BackupRestoreCommand extends Command
             return self::FAILURE;
         }
 
+        // Varsayılan hedef doğrulama veritabanıdır; haftalık doğrulamayla aynı veritabanını silip kurmamak için aynı kilit alınır.
+        $lock = $target === $settings->verifyDatabase() ? Cache::lock(RestoreVerifier::LOCK, RestoreVerifier::LOCK_SECONDS) : null;
+
+        if ($lock !== null && ! $lock->get()) {
+            $this->error(BackupMessages::forCode('verify_in_progress'));
+
+            return self::FAILURE;
+        }
+
         try {
             if (! $restorer->checksumMatches($run)) {
                 $this->error(BackupMessages::forCode('checksum_mismatch'));
@@ -63,12 +74,18 @@ class BackupRestoreCommand extends Command
                 return self::FAILURE;
             }
 
-            $restorer->recreate($target);
-            $restorer->load($run, $target);
+            $restorer->restore($run, $target);
         } catch (BackupException $exception) {
             $this->error(BackupMessages::forCode($exception->reason));
 
+            // Dökümün açılması hedeften önce sınanır; yükleme hedef yeniden kurulduktan sonra koptuysa hedef boş kalmış olabilir.
+            if ($exception->reason === 'restore_failed') {
+                $this->warn(__('ops_panel.backups.cli.restore_target_empty', ['database' => $target]));
+            }
+
             return self::FAILURE;
+        } finally {
+            $lock?->release();
         }
 
         $this->info(__('ops_panel.backups.cli.restored', ['file' => $run->file_name]));

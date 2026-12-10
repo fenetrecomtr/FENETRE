@@ -5,19 +5,24 @@ namespace App\Filament\Resources\Billing\Subscriptions\Actions;
 use App\Enums\Billing\CancelReason;
 use App\Enums\Billing\ItemKind;
 use App\Enums\Billing\ItemStatus;
+use App\Enums\BillingPeriod;
+use App\Enums\Currency;
 use App\Filament\Resources\Billing\Orders\OrderResource;
+use App\Filament\Resources\Billing\Subscriptions\SubscriptionResource;
 use App\Filament\Resources\Billing\Support\BillingAudit;
 use App\Filament\Resources\Billing\Support\CriticalAction;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionItem;
+use App\Models\Customer;
 use App\Models\Module;
 use App\Models\Plan;
 use App\Services\Billing\Coupons\CouponRejected;
 use App\Services\Billing\Fulfillment\EntitlementSync;
 use App\Services\Billing\Pricing\PriceUnavailable;
 use App\Services\Billing\Subscriptions\SubscriptionChangeRejected;
-use App\Services\Billing\Subscriptions\SubscriptionClock;
 use App\Services\Billing\Subscriptions\SubscriptionService;
+use App\Services\Billing\Subscriptions\TrialRejected;
+use App\Services\Billing\Subscriptions\TrialService;
 use App\Services\Billing\Tax\TaxBlocked;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Radio;
@@ -26,7 +31,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /** Abonelik eylemleri; iş kuralları `SubscriptionService` ve `EntitlementSync` içindedir. */
@@ -34,6 +38,57 @@ final class SubscriptionActions
 {
     /** Abonelik değişikliği reddi türleri (bildirim olarak gösterilir). */
     private const EXPECTED = [SubscriptionChangeRejected::class, PriceUnavailable::class, TaxBlocked::class, CouponRejected::class];
+
+    /**
+     * Yönetici adına ücretsiz deneme başlatır (ödeme/fatura yok; lisans deneme bitişine dek geçerli). Aynı müşteri,
+     * vergi numarası ya da fatura e-postası ikinci deneme alamaz; kural `TrialService` içindedir.
+     */
+    public static function startTrial(): Action
+    {
+        $action = Action::make('startTrial')
+            ->label(__('billing_panel.subscriptions.actions.start_trial'))
+            ->icon(Heroicon::OutlinedSparkles)
+            ->authorize(fn (): bool => Gate::allows('create', Subscription::class))
+            ->modalHeading(__('billing_panel.subscriptions.actions.start_trial'))
+            ->modalDescription(__('billing_panel.subscriptions.actions.start_trial_hint'))
+            ->schema([
+                Select::make('customer_id')
+                    ->label(__('billing_panel.fields.customer'))
+                    ->searchable()
+                    ->required()
+                    ->getSearchResultsUsing(fn (string $search): array => Customer::query()->where('name', 'like', '%'.$search.'%')->orderBy('name')->limit(25)->pluck('name', 'id')->all())
+                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name),
+                Select::make('plan_id')
+                    ->label(__('billing_panel.fields.plan'))
+                    ->required()
+                    ->options(fn (): array => Plan::query()->where('is_active', true)->where('trial_days', '>', 0)->orderBy('sort_order')->get()->mapWithKeys(fn ($item): array => [$item->id => $item->name])->all()),
+                Select::make('currency')->label(__('billing_panel.fields.currency'))->options(Currency::class)->required()->default(Currency::TRY->value),
+                Select::make('billing_period')->label(__('billing_panel.fields.period'))->options(BillingPeriod::class)->required()->default(BillingPeriod::Monthly->value),
+            ]);
+
+        return $action->action(function (array $data, Action $self): void {
+            abort_unless(Gate::allows('create', Subscription::class), 403);
+
+            try {
+                $subscription = app(TrialService::class)->start(
+                    Customer::query()->findOrFail((int) $data['customer_id']),
+                    Plan::query()->findOrFail((int) $data['plan_id']),
+                    $data['currency'] instanceof Currency ? $data['currency']->value : (string) $data['currency'],
+                    $data['billing_period'] instanceof BillingPeriod ? $data['billing_period'] : BillingPeriod::from((string) $data['billing_period']),
+                );
+            } catch (TrialRejected $exception) {
+                Notification::make()->danger()->title(__('billing_panel.common.action_failed'))->body($exception->getMessage())->send();
+                $self->halt();
+
+                return;
+            }
+
+            BillingAudit::record($subscription, 'subscription_trial_started_by_admin', ['plan' => $data['plan_id']]);
+            Notification::make()->success()->title(__('billing_panel.subscriptions.notifications.trial_started'))
+                ->actions([Action::make('open')->label(__('billing_panel.common.open'))->url(SubscriptionResource::getUrl('view', ['record' => $subscription]))])
+                ->send();
+        });
+    }
 
     /** İptal: dönem sonunda ya da hemen (kritik, parola doğrulamalı). */
     public static function cancel(): Action
@@ -102,16 +157,7 @@ final class SubscriptionActions
         return CriticalAction::wrap($action, function (array $data, Subscription $subscription): void {
             abort_unless(Gate::allows('adjust', $subscription), 403);
 
-            DB::transaction(function () use ($subscription, $data): void {
-                $end = $subscription->current_period_end->addDays((int) $data['days']);
-
-                $subscription->forceFill([
-                    'current_period_end' => $end,
-                    'next_invoice_at' => $subscription->cancel_at_period_end ? null : app(SubscriptionClock::class)->nextInvoiceAt($end, $subscription->billing_period),
-                ])->save();
-
-                app(EntitlementSync::class)->syncSubscription($subscription->refresh());
-            });
+            app(SubscriptionService::class)->extendPeriod($subscription, (int) $data['days']);
 
             BillingAudit::record($subscription, 'subscription_period_extended', ['days' => (int) $data['days'], 'reason' => $data['reason']]);
             Notification::make()->success()->title(__('billing_panel.subscriptions.notifications.extended'))->send();
@@ -138,7 +184,7 @@ final class SubscriptionActions
 
             $order = app(SubscriptionService::class)->placeAddModuleOrder(
                 $subscription,
-                Module::query()->findOrFail($data['module_id']),
+                Module::query()->findOrFail((int) $data['module_id']),
                 filled($data['coupon_code'] ?? null) ? strtoupper(trim($data['coupon_code'])) : null,
             );
 
@@ -193,7 +239,7 @@ final class SubscriptionActions
         return CriticalAction::wrap($action, function (array $data, Subscription $subscription): void {
             abort_unless(Gate::allows('update', $subscription), 403);
 
-            $order = app(SubscriptionService::class)->changePlan($subscription, Plan::query()->findOrFail($data['plan_id']));
+            $order = app(SubscriptionService::class)->changePlan($subscription, Plan::query()->findOrFail((int) $data['plan_id']));
 
             BillingAudit::record($subscription, 'subscription_plan_changed', ['plan' => $data['plan_id'], 'order' => $order?->number]);
 

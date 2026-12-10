@@ -23,6 +23,19 @@ class GuideCommand extends Command
     public function handle(OperatorGuide $guide): int
     {
         $locale = (string) $this->option('locale');
+        $format = (string) $this->option('format');
+
+        if ($locale !== '' && ! array_key_exists($locale, (array) config('locales.supported'))) {
+            $this->components->error(__('ops_guide.command.invalid_locale', ['locale' => $locale]));
+
+            return self::INVALID;
+        }
+
+        if (! in_array($format, ['markdown', 'text'], true)) {
+            $this->components->error(__('ops_guide.command.invalid_format', ['format' => $format]));
+
+            return self::INVALID;
+        }
 
         if ($locale !== '') {
             app()->setLocale($locale);
@@ -32,12 +45,12 @@ class GuideCommand extends Command
         $output = (string) $this->option('output');
 
         if ($output === '') {
-            $this->line($this->option('format') === 'text' ? $this->plain($markdown) : $markdown);
+            $this->line($format === 'text' ? $this->plain($markdown) : $markdown);
 
             return self::SUCCESS;
         }
 
-        if (@file_put_contents($output, $markdown) === false) {
+        if (@file_put_contents($output, $format === 'text' ? $this->plain($markdown) : $markdown) === false) {
             $this->components->error(__('ops_guide.command.unwritable', ['path' => $output]));
 
             return self::FAILURE;

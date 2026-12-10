@@ -13,6 +13,8 @@ return [
         'command_hint' => 'Dezelfde inhoud in de terminal: :command',
     ],
     'command' => [
+        'invalid_locale' => 'Niet-ondersteunde taal: :locale',
+        'invalid_format' => 'Niet-ondersteund formaat: :format (gebruik markdown of text)',
         'written' => 'Handleiding geschreven: :path',
         'unwritable' => 'Het handleidingsbestand kon niet worden geschreven: :path',
     ],
@@ -49,10 +51,10 @@ return [
         'stripe' => ['title' => 'Stripe en Livemodus', 'note' => 'Betalingen in euro en dollar. Zet BILLING_LIVE_MODE pas aan nadat de productiesleutels zijn ingevuld; billing:check-config mislukt als sleuteltype en modus niet overeenkomen.'],
         'reverb' => ['title' => 'Realtimekanaal (Reverb)', 'note' => 'Paneelmeldingen en het live-overzicht. Browsers verbinden via Nginx met REVERB_HOST en REVERB_PORT; het Reverb-proces luistert lokaal op de REVERB_SERVER_*-waarden.'],
         'meilisearch' => ['title' => 'Zoeken (Meilisearch)', 'note' => 'In productie moet SCOUT_DRIVER op meilisearch staan. Bewaar de sleutel alleen op de server; voor ontwikkeling volstaat de databasedriver.'],
-        'turnstile' => ['title' => 'Botcontrole (Turnstile)', 'note' => 'Wordt gebruikt in formulieren en afrekenpagina’s. De herkomsten moeten aan het Content Security Policy worden toegevoegd (zie de groep CSP).'],
+        'turnstile' => ['title' => 'Botcontrole (Turnstile)', 'note' => 'Wordt gebruikt in formulieren en afrekenpagina’s. De oorsprongen moeten aan het Content Security Policy worden toegevoegd (zie de groep CSP).'],
         'pdf' => ['title' => 'Pdf-generatie (Chromium)', 'note' => 'Pdf-facturen worden met Chromium gemaakt. Geef hier de paden op als de programma’s niet in het PATH staan. Containers zonder rootgebruiker hebben mogelijk LARAVEL_PDF_NO_SANDBOX nodig.'],
         'secrets' => ['title' => 'Back-up- en Licentiesleutels', 'note' => 'De back-upversleutelingssleutel en de map met de licentiehandtekeningsleutels. Alle staan buiten de releasemap en zijn alleen leesbaar voor de servicegebruiker.'],
-        'csp' => ['title' => 'Content Security Policy', 'note' => 'Het paneel en de publieke website hebben aparte modi: enforce, report-only of off. Scheid extra herkomsten met komma’s. De bronnen van een geconfigureerde Turnstile en van de actieve betaalprovider worden automatisch toegevoegd.'],
+        'csp' => ['title' => 'Content Security Policy', 'note' => 'Het paneel en de publieke website hebben aparte modi: enforce, report-only of off. Scheid extra oorsprongen met komma’s. De oorsprongen van een geconfigureerde Turnstile en van de actieve betaalprovider worden automatisch toegevoegd.'],
     ],
 
     'webhooks' => [
@@ -102,8 +104,8 @@ return [
         'generate' => 'Genereert een nieuw sleutelpaar voor licentiehandtekeningen',
         'status' => 'Toont actieve en uitgefaseerde sleutels',
         'rotate' => 'Schakelt over op een nieuwe sleutel; de oude blijft tijdens de overgang geldig',
-        'retire' => 'Fasert de opgegeven sleutel uit',
-        'reencrypt' => 'Versleutelt de privésleutels opnieuw na een wijziging van de wachtzin (eerst als proefrun)',
+        'retire' => 'Faseert de opgegeven sleutel uit',
+        'reencrypt' => 'Versleutelt na een rotatie van APP_KEY alle versleutelde gegevens opnieuw (eerst als proefrun)',
     ],
 
     'processes_notes' => [
@@ -126,7 +128,7 @@ return [
     'keys_notes' => [
         'heading' => 'Opmerkingen over Sleutels',
         'steps' => [
-            'Voeg bij het roteren van APP_KEY de oude waarde toe aan APP_PREVIOUS_KEYS, zodat versleutelde gegevens leesbaar blijven.',
+            'Voeg bij het roteren van APP_KEY de oude waarde toe aan APP_PREVIOUS_KEYS, zodat versleutelde gegevens leesbaar blijven. Verwijder haar pas nadat licensing:keys:reencrypt foutloos is afgerond.',
             'De privésleutels voor licentiehandtekeningen staan in een blijvende map buiten de releasemap (deploy/scripts/keys-setup.sh). Geef de publieke sleutel alleen tijdens het releaseproces door aan de productzijde.',
             'Zet sleutels nooit in de repository, in chattools of in e-mail; roteer elke sleutel waarvan u een lek vermoedt direct.',
             'Geheimen van betaal-, sms- en e-mailproviders staan alleen in het .env-bestand op de server; houd hun rechten in de providerdashboards zo smal mogelijk.',
@@ -139,14 +141,14 @@ return [
             'CSP_PANEL_MODE voor het paneel en CSP_PUBLIC_MODE voor de publieke website staan standaard op enforce.',
             'Publieke pagina’s worden gecachet, dus hun inline stijlen worden via een hash toegestaan; pagina’s die niet gecachet worden (support, status, offlinepagina) gebruiken per verzoek een nonce.',
             'Het paneel heeft vanwege Filament en Alpine inline scripts en stijlen nodig; de beperkingen voor object, base, form en frame blijven gelden.',
-            'Vul bij een nieuwe externe herkomst (Turnstile, betaalprovider) de bijbehorende CSP_EXTRA_*-sleutel in; overtredingen verschijnen in het beveiligingslogboek als csp_violation en worden verzameld op /csp-report.',
+            'Vul bij een nieuwe externe oorsprong (Turnstile, betaalprovider) de bijbehorende CSP_EXTRA_*-sleutel in; overtredingen verschijnen in het beveiligingslogboek als csp_violation en worden verzameld op /csp-report.',
         ],
     ],
     'discovery_files' => [
         'heading' => 'Ontdekkingsbestanden',
         'steps' => [
             'security.txt: php artisan ops:security-txt:enable vult het contact vanuit het support-e-mailadres in de Algemene Instellingen, zet de vervaldatum binnen een jaar en activeert het bestand. Bewerk het later op de SEO-pagina onder Instellingen; beheerders krijgen vóór de vervaldatum een melding.',
-            'ads.txt en app-ads.txt staan bewust uit: deze website toont geen advertenties en autoriseert geen advertentieverkopers. De eindpunten geven 404 in plaats van een leeg bestand te publiceren; activeer ze op de SEO-pagina zodra er adverteerd wordt.',
+            'ads.txt en app-ads.txt staan bewust uit: deze website toont geen advertenties en autoriseert geen advertentieverkopers. De eindpunten geven 404 in plaats van een leeg bestand te publiceren; activeer ze op de SEO-pagina zodra er geadverteerd wordt.',
             'assetlinks.json: voer de pakketnaam en de handtekeningvingerafdruk van de Android-app (TWA) in bij de PWA-instellingen; het eindpunt geeft alleen inhoud terug als beide zijn ingevuld. Haal de vingerafdruk uit de Play Console, op de pagina voor appondertekening.',
         ],
     ],

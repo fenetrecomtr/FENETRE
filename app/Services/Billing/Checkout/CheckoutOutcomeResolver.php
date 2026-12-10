@@ -18,7 +18,8 @@ use Illuminate\Support\Facades\Log;
 /**
  * Dönüş sayfası için siparişin sonucunu çözer. Tarayıcıdan gelen hiçbir veri kanıt sayılmaz: açık ödeme varsa
  * durum sağlayıcıdan okunur (`PaymentSyncService`, idempotent), sonuç ödeme/sipariş kayıtlarından türetilir.
- * Salt-okunur çağrı yan etkisizdir: aynı sayfa istediğin kadar yenilenebilir, ikinci sipariş/fatura/anahtar oluşmaz.
+ * Çağrı idempotenttir: aynı sayfa istenildiği kadar yenilenebilir, ikinci sipariş/fatura/anahtar oluşmaz; yalnız ödeme
+ * durumu senkronu ve anahtarın ilk gösterim işareti yazılır.
  */
 final class CheckoutOutcomeResolver
 {

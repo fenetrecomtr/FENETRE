@@ -23,6 +23,7 @@ use Brick\Math\RoundingMode;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Fatura ve kredi notu yaşam döngüsü. Numara yalnız kesim anında, kesen işlemin içinde ve aralıksız atanır; kesilmiş
@@ -75,7 +76,7 @@ final class InvoiceService
     public function issue(Invoice $draft, ?CarbonInterface $dueAt = null): Invoice
     {
         if ($draft->status !== InvoiceStatus::Draft) {
-            throw InvoiceException::invalidDocument('yalnız taslak fatura kesilebilir');
+            throw InvoiceException::invalidDocument('draft_only');
         }
 
         return DB::transaction(function () use ($draft, $dueAt): Invoice {
@@ -100,9 +101,9 @@ final class InvoiceService
      */
     public function creditableAmount(Invoice $invoice): string
     {
-        $credited = $this->money->sum(
-            $invoice->creditNotes()->where('status', InvoiceStatus::Issued->value)->pluck('total')->all(),
-        );
+        $credited = $this->money->sum(array_values(
+            $invoice->creditNotes()->where('status', InvoiceStatus::Issued->value)->get()->map(fn (Invoice $note): string => $note->total)->all(),
+        ));
 
         return $this->money->subtract($invoice->total, $credited);
     }
@@ -119,18 +120,18 @@ final class InvoiceService
             $original = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
 
             if ($original->series !== InvoiceSeries::Invoice || ! in_array($original->status, [InvoiceStatus::Issued, InvoiceStatus::Paid], true)) {
-                throw InvoiceException::notCreditable('yalnız kesilmiş veya ödenmiş faturaya kredi notu kesilir');
+                throw InvoiceException::notCreditable('credit_issued_or_paid_only');
             }
 
             $remaining = $this->creditableAmount($original);
             $credit = $amount === null ? $remaining : $this->money->round($amount, $original->currency->value);
 
             if (! $this->money->isPositive($credit)) {
-                throw InvoiceException::notCreditable('tutar sıfırdan büyük olmalıdır');
+                throw InvoiceException::notCreditable('amount_positive');
             }
 
             if ($this->money->compare($credit, $remaining) > 0) {
-                throw InvoiceException::notCreditable('tutar kalan kredilenebilir tutarı aşıyor');
+                throw InvoiceException::notCreditable('amount_exceeds_remaining');
             }
 
             $note = $this->draftCreditNote($original, $credit, $remaining, $reason);
@@ -147,6 +148,7 @@ final class InvoiceService
     /** Faturayı ödenmiş işaretler (tutar kaynağı defterdir; bu yalnız durum işaretidir). */
     public function markPaid(Invoice $invoice, ?CarbonInterface $paidAt = null): Invoice
     {
+        $this->discardStoredPdf($invoice);
         $invoice->forceFill(['status' => InvoiceStatus::Paid, 'paid_at' => $paidAt ?? now()])->save();
 
         return $invoice;
@@ -164,11 +166,11 @@ final class InvoiceService
             $locked = Invoice::query()->whereKey($invoice->id)->lockForUpdate()->firstOrFail();
 
             $blocker = match (true) {
-                trim($reason) === '' => 'neden zorunludur',
-                $locked->series !== InvoiceSeries::Invoice || $locked->status !== InvoiceStatus::Issued => 'yalnız kesilmiş (ödenmemiş) fatura geçersiz kılınabilir',
-                $locked->creditNotes()->exists() => 'kredi notu kesilmiş; kalan tutar için yeni kredi notu kesin',
-                $this->hasSettledPayment($locked) => 'faturaya ödeme alınmış; kredi notu kesin',
-                in_array($locked->e_document_status, [EDocumentStatus::Linked, EDocumentStatus::Sent, EDocumentStatus::Accepted], true) => 'resmî e-belgeye bağlanmış; kredi notu kesin',
+                trim($reason) === '' => 'reason_required',
+                $locked->series !== InvoiceSeries::Invoice || $locked->status !== InvoiceStatus::Issued => 'void_issued_only',
+                $locked->creditNotes()->exists() => 'void_has_credit_notes',
+                $this->hasSettledPayment($locked) => 'void_has_payment',
+                in_array($locked->e_document_status, [EDocumentStatus::Linked, EDocumentStatus::Sent, EDocumentStatus::Accepted], true) => 'void_legally_linked',
                 default => null,
             };
 
@@ -176,6 +178,7 @@ final class InvoiceService
                 throw InvoiceException::notVoidable($blocker);
             }
 
+            $this->discardStoredPdf($locked);
             $locked->forceFill(['status' => InvoiceStatus::Void, 'voided_at' => now(), 'void_reason' => $reason])->save();
             $this->ledger->recordInvoiceVoid($locked);
 
@@ -191,9 +194,20 @@ final class InvoiceService
     public function linkLegalDocument(Invoice $invoice, InvoiceLegalKind $kind, string $documentNo, ?string $uuid = null, ?int $userId = null): Invoice
     {
         if (! in_array($kind, [InvoiceLegalKind::EArchive, InvoiceLegalKind::EInvoice], true) || trim($documentNo) === '') {
-            throw InvoiceException::invalidDocument('resmî belge türü ve numarası gerekir');
+            throw InvoiceException::invalidDocument('legal_details_required');
         }
 
+        // Yalnız kesilmiş satış faturası ve resmî belgesi beklenen (ya da reddedilip yeniden bağlanacak) kayıt bağlanabilir:
+        // geçersiz kılınmış fatura, kredi notu, yurt dışı fatura ya da zaten bağlı belge ezilmez.
+        $linkable = $invoice->series === InvoiceSeries::Invoice
+            && in_array($invoice->status, [InvoiceStatus::Issued, InvoiceStatus::Paid], true)
+            && in_array($invoice->e_document_status, [EDocumentStatus::Pending, EDocumentStatus::Rejected], true);
+
+        if (! $linkable) {
+            throw InvoiceException::invalidDocument('legal_not_linkable');
+        }
+
+        $this->discardStoredPdf($invoice);
         $invoice->forceFill([
             'legal_kind' => $kind,
             'e_document_status' => EDocumentStatus::Linked,
@@ -204,6 +218,20 @@ final class InvoiceService
         ])->save();
 
         return $invoice;
+    }
+
+    /**
+     * Belgede görünen durum/e-belge numarası değiştiği için saklanan PDF eskir: dosya silinir ve kayıttaki izi temizlenir
+     * (`pdf_path`/`pdf_sha256` kesim sonrası yazılabilir alanlardır); PDF bir sonraki istekte güncel durumla yeniden üretilir.
+     */
+    private function discardStoredPdf(Invoice $invoice): void
+    {
+        if ($invoice->pdf_path === null) {
+            return;
+        }
+
+        Storage::disk((string) config('billing.pdf.disk'))->delete($invoice->pdf_path);
+        $invoice->forceFill(['pdf_path' => null, 'pdf_sha256' => null]);
     }
 
     private function hasSettledPayment(Invoice $invoice): bool
@@ -331,7 +359,7 @@ final class InvoiceService
      */
     private function mirrorRows(Invoice $original): array
     {
-        return $original->lines->map(fn (InvoiceLine $line): array => [
+        return array_values($original->lines->map(fn (InvoiceLine $line): array => [
             'description' => $line->description,
             'billing_period' => $line->billing_period,
             'period_start' => $line->period_start?->toDateString(),
@@ -342,7 +370,7 @@ final class InvoiceService
             'tax_rate' => $line->tax_rate,
             'tax' => $line->tax_amount,
             'total' => $line->total,
-        ])->all();
+        ])->all());
     }
 
     /**
@@ -354,9 +382,9 @@ final class InvoiceService
     private function proportionalRows(Invoice $original, string $credit, string $currency): array
     {
         $lines = $original->lines->values();
-        $shares = $this->money->allocate($credit, $lines->map(fn (InvoiceLine $line): string => $line->total)->all(), $currency);
+        $shares = $this->money->allocate($credit, array_values($lines->map(fn (InvoiceLine $line): string => $line->total)->all()), $currency);
 
-        return $lines->map(function (InvoiceLine $line, int $index) use ($shares, $currency): array {
+        return array_values($lines->map(function (InvoiceLine $line, int $index) use ($shares, $currency): array {
             $total = $shares[$index];
             $tax = $this->money->isZero($line->tax_rate)
                 ? $this->money->round('0', $currency)
@@ -375,7 +403,7 @@ final class InvoiceService
                 'tax' => $tax,
                 'total' => $total,
             ];
-        })->all();
+        })->all());
     }
 
     /** Vergi dahil toplamdaki vergi payı yüzdesi: `oran / (100 + oran) × 100`. */

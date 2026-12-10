@@ -30,14 +30,6 @@ return [
             'secondary' => 'Kontakt aufnehmen',
             'image_alt' => 'Schematische Darstellung der Dashboard-Ansicht',
         ],
-        'stats' => [
-            'title' => 'Die Plattform in Zahlen',
-            'items' => [
-                ['value' => '5', 'label' => 'Getrennte Portale'],
-                ['value' => '5', 'label' => 'Oberflächensprachen'],
-                ['value' => '4', 'label' => 'Währungen'],
-            ],
-        ],
         'features' => [
             'title' => 'Alles, was Ihr Unternehmen braucht',
             'intro' => 'Der Großteil der täglichen Arbeit läuft auf demselben Kern, sodass Sie keine Daten zwischen einzelnen Werkzeugen verschieben müssen.',
@@ -46,7 +38,7 @@ return [
                 ['title' => 'Vom Verkauf bis zur Zahlung', 'text' => 'Angebot, Auftrag, Lieferschein, Rechnung und Zahlung folgen einer Kette; jeder Beleg ist nummeriert und behält seinen Verlauf.'],
                 ['title' => 'Lager und Lagerorte', 'text' => 'Lagerorte, Chargen, Inventuren, Umlagerungen und Reservierungen an einem Ort; Lagerbewegungen werden nie gelöscht, Korrekturen sind neue Buchungen.'],
                 ['title' => 'Ein Portal für jeden Beteiligten', 'text' => 'Ihre Kunden, Partner, Lieferanten und Ihr Außendienst erhalten jeweils einen eigenen Zugang und sehen nur die eigenen Daten.'],
-                ['title' => 'Mehrere Sprachen und Währungen', 'text' => 'Die Oberfläche gibt es auf Türkisch, Englisch, Deutsch, Französisch und Niederländisch; Preise lassen sich in Lira, US-Dollar, Euro und Pfund führen.'],
+                ['title' => 'Mehrere Sprachen und Währungen', 'text' => 'Die Oberfläche gibt es auf Türkisch, Englisch, Deutsch, Französisch und Niederländisch; Preise lassen sich in Türkischer Lira, US-Dollar, Euro und Pfund führen.'],
                 ['title' => 'Sicherheit und Nachvollziehbarkeit', 'text' => 'Rollenbasierte Rechte, Zwei-Faktor-Anmeldung und Aktivitätsprotokolle zeigen, wer wann was getan hat.'],
             ],
         ],
@@ -281,7 +273,7 @@ return [
             ],
             [
                 'question' => 'Welche Sprachen und Währungen werden unterstützt?',
-                'answer' => '<p>Die Oberfläche steht auf Türkisch, Englisch, Deutsch, Französisch und Niederländisch zur Verfügung; jeder Benutzer wählt seine Sprache im Profil. Belege lassen sich in Lira, US-Dollar, Euro und Pfund ausstellen.</p>',
+                'answer' => '<p>Die Oberfläche steht auf Türkisch, Englisch, Deutsch, Französisch und Niederländisch zur Verfügung; jeder Benutzer wählt seine Sprache im Profil. Belege lassen sich in Türkischer Lira, US-Dollar, Euro und Pfund ausstellen.</p>',
             ],
             [
                 'question' => 'Können sich meine Kunden und Partner anmelden?',
@@ -328,7 +320,7 @@ return [
         'erp' => ['name' => 'ERP', 'slug' => 'erp'],
         'crm' => ['name' => 'CRM', 'slug' => 'crm'],
         'licensing' => ['name' => 'Lizenzierung', 'slug' => 'lizenzierung'],
-        'updates' => ['name' => 'Aktualisierungen', 'slug' => 'aktualisierungen'],
+        'updates' => ['name' => 'Updates', 'slug' => 'updates'],
         'currency' => ['name' => 'Währung', 'slug' => 'waehrung'],
         'portals' => ['name' => 'Portale', 'slug' => 'portale'],
         'migration' => ['name' => 'Umstieg', 'slug' => 'umstieg'],

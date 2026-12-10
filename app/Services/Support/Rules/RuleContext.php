@@ -4,6 +4,7 @@ namespace App\Services\Support\Rules;
 
 use App\Enums\Support\RuleField;
 use App\Models\Support\Ticket;
+use Illuminate\Support\Str;
 
 /** Kural koşullarının değerlendirildiği, talepten türetilmiş salt-okunur alan değerleri. */
 final readonly class RuleContext
@@ -23,7 +24,7 @@ final readonly class RuleContext
             RuleField::Subject->value => mb_strtolower($ticket->subject),
             RuleField::Body->value => mb_strtolower($body),
             RuleField::RequesterEmail->value => $email,
-            RuleField::RequesterDomain->value => str_contains($email, '@') ? substr(strrchr($email, '@'), 1) : '',
+            RuleField::RequesterDomain->value => str_contains($email, '@') ? Str::afterLast($email, '@') : '',
             RuleField::Channel->value => $ticket->channel->value,
             RuleField::Priority->value => $ticket->priority->value,
             RuleField::Type->value => $ticket->type->value,

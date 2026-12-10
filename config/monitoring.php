@@ -28,8 +28,8 @@ return [
     /* Denetim isteğinin User-Agent değeri; `{app}` uygulama adının slug'ıyla değiştirilir (marka koda yazılmaz). */
     'user_agent_template' => env('MONITORING_USER_AGENT', '{app}-monitor/1.0'),
 
-    /* Bir kuyruk işinin denetim bütçesi (saniye): aşılınca kalan izleyiciler bir sonraki tura bırakılır. */
-    'batch_budget_seconds' => (int) env('MONITORING_BATCH_BUDGET', 90),
+    /* Bir kuyruk işinin denetim bütçesi (saniye): aşılınca kalan izleyiciler bir sonraki tura bırakılır. İş zaman aşımının (60 sn) altında kalmalıdır. */
+    'batch_budget_seconds' => (int) env('MONITORING_BATCH_BUDGET', 45),
 
     /* DNS sorgusu için çözümleyici zaman aşımı ve deneme sayısı (sistem çözümleyicisine iletilir). */
     'dns' => [

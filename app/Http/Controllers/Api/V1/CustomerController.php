@@ -8,6 +8,7 @@ use App\Http\Resources\Api\CustomerResource;
 use App\Models\Customer;
 use App\Services\Api\ApiOperation;
 use App\Services\Api\ApiScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /** Müşteriler (salt okunur). */
@@ -19,7 +20,7 @@ class CustomerController extends Controller
         $query = Customer::query()
             ->when($request->validated('status'), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->validated('type'), fn ($query, string $type) => $query->where('type', $type))
-            ->when($request->validated('updated_since'), fn ($query, string $since) => $query->where('updated_at', '>=', $since))
+            ->when($request->updatedSince(), fn ($query, CarbonImmutable $since) => $query->where('updated_at', '>=', $since))
             ->orderBy('id');
 
         return CustomerResource::collection($query->cursorPaginate($request->perPage())->withQueryString());

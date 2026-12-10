@@ -10,7 +10,7 @@
 @props(['name', 'title', 'text' => null, 'modules' => []])
 
 @php
-    $initials = mb_strtoupper(collect(preg_split('/[\s.\-_]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn (string $word): string => mb_substr($word, 0, 1))->implode(''));
+    $initials = \App\Support\DesignSystem\Initials::upper(collect(preg_split('/[\s.\-_]+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY))->take(2)->map(fn (string $word): string => mb_substr($word, 0, 1))->implode(''));
     // Bağlantı uçları, 400x320 çizim alanında; modül etiketleri aynı sırayla yerleşir.
     $anchors = [[72, 64], [328, 52], [348, 188], [276, 280], [64, 232]];
     $nodes = array_slice(array_values($modules), 0, count($anchors));

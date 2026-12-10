@@ -18,7 +18,7 @@
         @endif
 
         <x-ui.stat.group :columns="3">
-            <x-ui.stat variant="card" icon="key" :label="__('site_customer_area.home.licenses')" :value="$licenseCount" :description="__('site_customer_area.home.licenses_active', ['count' => $activeLicenseCount])" />
+            <x-ui.stat variant="card" icon="key" :label="__('site_customer_area.home.licenses')" :value="$licenseCount" :description="trans_choice('site_customer_area.home.licenses_active', $activeLicenseCount, ['count' => $activeLicenseCount])" />
 
             @if ($subscription)
                 <x-ui.stat variant="card" icon="credit-card" :label="__('site_customer_area.home.plan')" :value="$subscription['plan']" :description="$subscription['status']['label']" />

@@ -4,6 +4,7 @@ namespace App\Services\Integration\Signals;
 
 use App\Enums\Comms\NotificationEvent;
 use App\Models\Monitoring\MonitoringIncident;
+use App\Services\Comms\LocalizedLabels;
 use App\Services\Integration\SignalSender;
 
 /**
@@ -28,7 +29,8 @@ final class MonitoringSignals
     private function context(MonitoringIncident $incident, string $dedupe): array
     {
         $installation = $incident->monitor?->installation;
-        $summary = collect([$incident->peak_state->getLabel(), $incident->root_cause?->getLabel()])->filter()->implode(' - ');
+        // Etiketler burada çevrilmez: şablon doldurulurken alıcının diliyle çevrilir.
+        $summary = new LocalizedLabels([$incident->peak_state, $incident->root_cause]);
 
         return [
             'subject' => $installation ?? $incident,

@@ -88,7 +88,8 @@ class CatalogNotification extends Notification
     /** Bildirimin alıcısı; açıkça verilmediyse bildirim yapılan nesneden türetilir. */
     public function recipientFor(object $notifiable): Recipient
     {
-        $recipient = $this->resolvedRecipient ??= $this->deriveRecipient($notifiable);
+        // Sonuç önbelleğe alınmaz: aynı örnek birden çok alıcıya gönderilirse her alıcı kendi adresine gitmelidir.
+        $recipient = $this->resolvedRecipient ?? $this->deriveRecipient($notifiable);
 
         return $this->locale !== null ? $recipient->withLocale($this->locale) : $recipient;
     }

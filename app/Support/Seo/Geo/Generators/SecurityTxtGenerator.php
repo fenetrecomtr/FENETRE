@@ -3,9 +3,9 @@
 namespace App\Support\Seo\Geo\Generators;
 
 use App\Support\Seo\Data\TextFileContext;
+use App\Support\Seo\Geo\SecurityTxtExpiry;
 use App\Support\Seo\Geo\Validation\SecurityContactRule;
 use App\Support\Seo\Text;
-use Illuminate\Support\Carbon;
 
 /**
  * security.txt (RFC 9116): Contact ve Expires zorunlu; alan sırası sabittir.
@@ -26,8 +26,11 @@ final class SecurityTxtGenerator implements TextFileGenerator
             }
         }
 
-        if ($seo->security_expires) {
-            $lines[] = 'Expires: '.Carbon::parse($seo->security_expires)->utc()->format('Y-m-d\TH:i:s\Z');
+        // Yayın denetimiyle aynı an: tarih, günün sonu olarak yorumlanır (geçersiz tarihte satır yazılmaz).
+        $expiresAt = (new SecurityTxtExpiry($seo))->expiresAt();
+
+        if ($expiresAt !== null) {
+            $lines[] = 'Expires: '.$expiresAt->utc()->format('Y-m-d\TH:i:s\Z');
         }
 
         $optional = [

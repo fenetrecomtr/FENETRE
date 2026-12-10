@@ -4,7 +4,7 @@ namespace App\Site\Blocks;
 
 use App\Enums\Cms\BlockSet;
 
-/** Logo bulutu: izin alınmış müşteri/iş ortağı logoları. */
+/** Logo bulutu: izin alınmış müşteri/iş ortağı logoları; görseli olmayan logo adıyla yazı olarak çizilir. Yerleşim: kayan şerit ya da çizgili hücre ızgarası. */
 final class LogoCloudBlock extends Block
 {
     public function icon(): string
@@ -16,7 +16,8 @@ final class LogoCloudBlock extends Block
     {
         return [
             BlockField::text('title', max: 160),
-            BlockField::repeater('logos', [BlockField::media('media', required: true), BlockField::text('name', required: true, max: 120), BlockField::url('url')], min: 3, max: 20),
+            BlockField::select('layout', ['marquee', 'grid'], default: 'marquee'),
+            BlockField::repeater('logos', [BlockField::media('media'), BlockField::text('name', required: true, max: 120), BlockField::url('url')], min: 3, max: 20),
         ];
     }
 

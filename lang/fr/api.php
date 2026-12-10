@@ -274,6 +274,14 @@ return [
         'navigation' => 'Aperçu de l’API',
         'title' => 'Aperçu de l’API',
         'download' => 'Télécharger le document OpenAPI',
+        'columns' => [
+            'scope' => 'Portée',
+            'description' => 'Description',
+            'method' => 'Méthode',
+            'path' => 'Chemin',
+            'required_scope' => 'Portée requise',
+            'summary' => 'Résumé',
+        ],
         'sections' => [
             'base' => 'Adresse de base',
             'scopes' => 'Portées',
@@ -283,13 +291,13 @@ return [
     'console' => [
         'openapi_written' => 'Document OpenAPI écrit : :path',
         'prune_done' => ':logs enregistrements de journal d’API purgés et :payloads contenus de webhook effacés.',
-        'recover_done' => ':count livraisons ont été remises en file d’attente.',
+        'recover_done' => ':count livraison a été remise en file d’attente.|:count livraisons ont été remises en file d’attente.',
     ],
 
     'settings' => [
         'navigation' => 'Paramètres de l’API',
         'title' => 'Paramètres de l’API',
-        'intro' => 'Un champ vide utilise la valeur de l’environnement (.env) ; un champ renseigné la remplace. Les clés de sécurité et les règles SSRF ne peuvent pas être modifiées depuis le panneau.',
+        'intro' => 'Un champ vide utilise la valeur de l’environnement (.env) ; un champ renseigné la remplace. Les clés de sécurité et les règles SSRF ne peuvent pas être modifiées depuis le panneau.',
         'environment_default' => 'Valeur par défaut de l’environnement',
         'on' => 'Activé',
         'off' => 'Désactivé',

@@ -19,6 +19,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Grid;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\HtmlString;
 
 /**
  * "Kuralları Dene": örnek talep verisiyle kural motorunu yan etkisiz çalıştırır. Hiçbir kayıt oluşturulmaz
@@ -62,8 +63,9 @@ final class DryRunRulesAction
                 $names = AssignmentRule::query()->whereKey($outcome->matchedRuleIds)->orderBy('position')->pluck('name')->all();
 
                 Notification::make()
-                    ->title($names === [] ? __('support_panel.rules.dry_run_none') : __('support_panel.rules.dry_run_matched', ['count' => count($names)]))
-                    ->body($names === [] ? null : implode("\n", $names))
+                    ->title($names === [] ? __('support_panel.rules.dry_run_none') : trans_choice('support_panel.rules.dry_run_matched', count($names)))
+                    // Bildirim gövdesi HTML işler; her ad kaçışlanıp satır sonuyla ayrılır (düz "\n" tek satıra yapışırdı).
+                    ->body($names === [] ? null : new HtmlString(implode('<br>', array_map(e(...), $names))))
                     ->color($names === [] ? 'gray' : 'success')
                     ->persistent()
                     ->send();

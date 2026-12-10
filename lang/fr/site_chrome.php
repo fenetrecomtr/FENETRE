@@ -1,9 +1,9 @@
 <?php
 
 /*
-| Genel site sayfa kabuğu metinleri: alt sekme çubuğu, arama düğmesi, duyuru bandı, dil önerisi, onay (çerez) bandı ve iletişim
-| satırları. Sütun başlıkları ve telif varsayılanı `site.php` içindeki `chrome` grubundadır. Dil önerisi metinleri, önerilen
-| dilin KENDİ dilinde yazılır (bu dosyanın dili = önerilen dil).
+| Genel site sayfa kabuğu metinleri: alt sekme çubuğu, arama düğmesi, duyuru bandı, onay (çerez) bandı, iletişim satırları ve
+| başlangıç menüsü (`starter`, `starter_pages`). Sütun başlıkları ve telif varsayılanı `site.php` içindeki `chrome` grubundadır;
+| dil önerisi metinleri `ds_navigation.php` içindeki `language_suggest` grubundadır.
 */
 
 return [
@@ -30,7 +30,7 @@ return [
     'consent' => [
         'preferences' => 'Préférences de cookies',
         'title' => 'Préférences relatives aux cookies',
-        'description' => 'Nous utilisons les cookies nécessaires au fonctionnement du site ; les autres cookies ne sont activés qu’avec votre accord.',
+        'description' => 'Nous utilisons les cookies nécessaires au fonctionnement du site ; les autres cookies ne sont activés qu’avec votre accord.',
         'accept' => 'Accepter',
         'decline' => 'Refuser',
         'policy' => 'Politique relative aux cookies',

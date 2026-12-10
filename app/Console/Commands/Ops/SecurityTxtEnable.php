@@ -10,6 +10,7 @@ use App\Support\Seo\Geo\Generators\SecurityTxtGenerator;
 use App\Support\Seo\Geo\Validation\SecurityContactRule;
 use App\Support\Seo\Geo\Validation\SecurityTxtValidator;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 
 /**
  * security.txt dosyasını canlıya hazırlar ve yayına açar (RFC 9116).
@@ -47,11 +48,18 @@ class SecurityTxtEnable extends Command
         $expires = $this->validity($seo->security_expires);
         $dryRun = (bool) $this->option('dry-run');
 
-        if (! $dryRun) {
-            $seo->security_contacts = $contacts;
-            $seo->security_expires = $expires;
-            $seo->save();
+        // Önce doğrulanır: geçersiz iletişim ya da eksik kayıt varsa hiçbir şey yazılmaz ve dosya yayına açılmaz.
+        $result = (new SecurityTxtValidator)->validate($contacts, $expires);
 
+        foreach ($result->errors as $error) {
+            $this->components->error($error);
+        }
+
+        if ($result->errors !== []) {
+            return self::FAILURE;
+        }
+
+        if (! $dryRun) {
             $file = SeoTextFile::query()->where('key', TextFileKey::Security->value)->first();
 
             if ($file === null) {
@@ -60,18 +68,19 @@ class SecurityTxtEnable extends Command
                 return self::FAILURE;
             }
 
-            $file->forceFill(['is_enabled' => true])->save();
-        }
+            // Ayar ve yayın bayrağı birlikte yazılır: biri başarısız olursa diğeri de geri alınır.
+            DB::transaction(function () use ($seo, $file, $contacts, $expires): void {
+                $seo->security_contacts = $contacts;
+                $seo->security_expires = $expires;
+                $seo->save();
 
-        $result = (new SecurityTxtValidator)->validate($contacts, $expires);
-
-        foreach ($result->errors as $error) {
-            $this->components->error($error);
+                $file->forceFill(['is_enabled' => true])->save();
+            });
         }
 
         $this->components->info(__($dryRun ? 'ops_security_txt.dry_run' : 'ops_security_txt.enabled', ['expires' => $expires]));
 
-        return $result->errors === [] ? self::SUCCESS : self::FAILURE;
+        return self::SUCCESS;
     }
 
     /** Mevcut bitiş tarihi 30 günden uzun ve bir yıldan kısa geçerliyse korunur; aksi halde bir yıla yakın ileriye alınır. */

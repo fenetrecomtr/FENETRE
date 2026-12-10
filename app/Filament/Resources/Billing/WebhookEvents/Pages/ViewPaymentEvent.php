@@ -13,6 +13,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
+use Throwable;
 
 class ViewPaymentEvent extends ViewRecord
 {
@@ -34,11 +35,14 @@ class ViewPaymentEvent extends ViewRecord
             CriticalAction::wrap($reprocess, function (array $data, PaymentEvent $event): void {
                 abort_unless(Gate::allows('reprocess', $event), 403);
 
-                if ($event->status === PaymentEventStatus::NeedsReview) {
-                    $event->forceFill(['status' => PaymentEventStatus::Failed])->save();
-                }
+                // Başarısız yeniden işleme de denetim izinde kalır; hata yeniden fırlatılır (olay durumu işlemcide korunur).
+                try {
+                    $status = app(PaymentEventProcessor::class)->reprocess($event);
+                } catch (Throwable $exception) {
+                    BillingAudit::record($event, 'payment_event_reprocess_failed', ['error' => $exception::class]);
 
-                $status = app(PaymentEventProcessor::class)->process($event);
+                    throw $exception;
+                }
 
                 BillingAudit::record($event, 'payment_event_reprocessed', ['result' => $status->value]);
                 Notification::make()->success()->title(__('billing_panel.events.notifications.reprocessed', ['status' => $status->getLabel()]))->send();

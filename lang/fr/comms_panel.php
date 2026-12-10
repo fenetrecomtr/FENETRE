@@ -41,7 +41,7 @@ return [
             'hint' => 'Cliquez sur une variable pour la copier, puis collez-la dans le texte. Les variables absentes de cette liste ne peuvent pas être enregistrées.',
             'copy' => 'Copier',
         ],
-        'sms_counter' => ':length caractères · :segments segment(s) SMS · encodage :encoding',
+        'sms_counter' => ':length caractères · segments SMS : :segments · encodage :encoding',
         'validation' => [
             'unknown_variables' => 'Ces variables ne sont pas prises en charge pour cet événement : :variables',
             'version_conflict' => 'Le modèle a été modifié par quelqu’un d’autre pendant votre édition. Rechargez la page et appliquez de nouveau vos modifications.',
@@ -56,17 +56,18 @@ return [
             'inactive' => 'Ce modèle est inactif ; ce canal n’est pas envoyé tant qu’il n’est pas activé.',
             'empty' => 'Il n’y a aucun contenu à afficher pour la langue sélectionnée.',
             'plain_text' => 'Texte brut',
-            'sms_info' => ':segments segment(s) SMS · encodage :encoding',
+            'sms_info' => 'Segments SMS : :segments · encodage :encoding',
         ],
         'test' => [
             'heading' => 'Envoi de test',
             'description_mail' => 'Un e-mail de test rempli avec des données d’exemple est envoyé à :email. Le message est signalé comme test dans le journal des messages.',
             'description_sms' => 'Un SMS de test rempli avec des données d’exemple est envoyé au numéro saisi. Le message est signalé comme test dans le journal des messages.',
             'phone' => 'Numéro de téléphone',
+            'phone_placeholder' => '+33612345678',
             'sent' => 'Le message de test a été mis en file d’attente',
             'sent_hint' => 'Vous pouvez suivre son statut dans le journal des messages.',
             'inactive' => 'Aucun message de test n’a été envoyé, car le modèle est inactif.',
-            'invalid_phone' => 'Saisissez un numéro de téléphone valide (par exemple +905000000000).',
+            'invalid_phone' => 'Saisissez un numéro de téléphone valide (par exemple +33612345678).',
             'rate_limited' => 'Vous pouvez envoyer au maximum :count tests par heure. Veuillez réessayer plus tard.',
         ],
         'reset' => [
@@ -128,7 +129,7 @@ return [
         'actions' => [
             'resend' => 'Renvoyer',
             'reveal' => 'Afficher le destinataire',
-            'suppress' => 'Ajouter à la liste de suppression',
+            'suppress' => 'Ajouter à la liste de blocage',
         ],
         'resend' => [
             'heading' => 'Renvoyer le message',
@@ -137,8 +138,10 @@ return [
             'status' => 'Seuls les messages en échec ou rejetés peuvent être renvoyés.',
             'purged' => 'Le contenu du message a été supprimé après sa durée de conservation ; il ne peut pas être renvoyé.',
             'sensitive' => 'Les messages contenant un lien à usage unique ne peuvent pas être renvoyés pour des raisons de sécurité ; relancez l’action concernée.',
-            'suppressed' => 'L’adresse du destinataire figure actuellement sur la liste de suppression ; le message n’a pas été envoyé.',
-            'unsubscribed' => 'Le destinataire s’est désabonné de cette catégorie ; le message n’a pas été renvoyé.',
+            'suppressed' => 'L’adresse du destinataire figure actuellement sur la liste de blocage ; le message n’a pas été envoyé.',
+            'unsubscribed' => 'Le destinataire s’est désabonné de cette catégorie ; le message n’a pas été renvoyé.',
+            'already_resent' => 'Ce message a déjà été renvoyé ; le même message n’est pas envoyé une seconde fois.',
+            'recipient_unavailable' => 'Le compte du destinataire n’est plus actif ou n’est plus autorisé à recevoir cette notification ; le message n’a pas été renvoyé.',
         ],
         'reveal' => [
             'heading' => 'Afficher le destinataire',
@@ -146,14 +149,14 @@ return [
             'title' => 'Adresse du destinataire',
         ],
         'suppress' => [
-            'heading' => 'Ajouter à la liste de suppression',
-            'description' => 'Plus aucun e-mail ni SMS ne sera envoyé à cette adresse. Vous pourrez la retirer ultérieurement de la liste de suppression.',
-            'done' => 'L’adresse a été ajoutée à la liste de suppression',
+            'heading' => 'Ajouter à la liste de blocage',
+            'description' => 'Plus aucun e-mail ni SMS ne sera envoyé à cette adresse. Vous pourrez la retirer ultérieurement de la liste de blocage.',
+            'done' => 'L’adresse a été ajoutée à la liste de blocage',
         ],
     ],
     'suppressions' => [
-        'model' => 'Adresse supprimée',
-        'plural' => 'Liste de suppression',
+        'model' => 'Adresse bloquée',
+        'plural' => 'Liste de blocage',
         'fields' => [
             'channel' => 'Canal',
             'address' => 'Adresse',
@@ -242,7 +245,7 @@ return [
     'settings' => [
         'navigation' => 'Paramètres de communication',
         'title' => 'Paramètres de communication',
-        'secret_hint' => 'Le mot de passe enregistré n’est jamais affiché. Saisissez-en un nouveau pour le modifier ; laissez le champ vide pour conserver l’actuel. Si le serveur, le port, l’identifiant ou le chiffrement change, le mot de passe enregistré n’est pas reporté : il doit être saisi de nouveau.',
+        'secret_hint' => 'Le mot de passe enregistré n’est jamais affiché. Saisissez-en un nouveau pour le modifier ; laissez le champ vide pour conserver l’actuel. Si le serveur, le port, l’identifiant ou le chiffrement change, le mot de passe enregistré n’est pas reporté : il doit être saisi de nouveau.',
         'sms_driver_hint' => 'Avec « Valeur de l’environnement », le pilote SMS provient de la configuration du serveur (.env).',
         'sms_drivers' => [
             'fake' => 'Valeur de l’environnement',
@@ -255,6 +258,12 @@ return [
             'ssl' => 'SSL (TLS implicite)',
             'none' => 'Aucun',
         ],
+        'imap_encryptions' => [
+            'ssl' => 'SSL (TLS implicite)',
+            'tls' => 'TLS',
+            'starttls' => 'STARTTLS',
+            'none' => 'Aucun',
+        ],
         'sections' => [
             'sender' => 'Expéditeur',
             'primary' => 'SMTP principal',
@@ -262,6 +271,9 @@ return [
             'imap' => 'Boîte de réception (IMAP)',
             'sms' => 'Fournisseurs SMS',
             'dns' => 'Santé DNS de la messagerie',
+        ],
+        'units' => [
+            'seconds' => 's',
         ],
         'fields' => [
             'from_address' => 'Adresse d’expédition',
@@ -302,6 +314,6 @@ return [
         'digest_intro' => 'Les administrateurs qui l’activent reçoivent l’e-mail des notifications à faible priorité une fois par jour dans un récapitulatif plutôt qu’immédiatement. Les notifications critiques et de priorité élevée sont toujours envoyées immédiatement.',
         'digest_enabled' => 'Récapitulatif quotidien activé',
         'digest_send_at' => 'Heure d’envoi (UTC)',
-        'digest_send_at_hint' => 'Saisir les heures et les minutes ; le planificateur l’exécute dans les 15 minutes.',
+        'digest_send_at_hint' => 'Saisir les heures et les minutes ; le planificateur l’exécute dans les 15 minutes.',
     ],
 ];

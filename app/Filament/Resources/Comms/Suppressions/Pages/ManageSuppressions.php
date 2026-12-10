@@ -6,6 +6,7 @@ use App\Auth\Permission;
 use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\SuppressionReason;
 use App\Filament\Resources\Comms\Suppressions\SuppressionResource;
+use App\Filament\Support\PanelUser;
 use App\Services\Comms\SuppressionService;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
@@ -29,7 +30,7 @@ class ManageSuppressions extends ManageRecords
                         $data['address'],
                         SuppressionReason::Manual,
                         note: $data['note'] ?? null,
-                        userId: auth()->id(),
+                        userId: PanelUser::id(),
                     );
                 }),
         ];

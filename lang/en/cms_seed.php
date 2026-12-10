@@ -30,14 +30,6 @@ return [
             'secondary' => 'Contact Us',
             'image_alt' => 'Schematic illustration of the dashboard screen',
         ],
-        'stats' => [
-            'title' => 'The Platform in Numbers',
-            'items' => [
-                ['value' => '5', 'label' => 'Separate Portals'],
-                ['value' => '5', 'label' => 'Interface Languages'],
-                ['value' => '4', 'label' => 'Currencies'],
-            ],
-        ],
         'features' => [
             'title' => 'Everything Your Business Needs',
             'intro' => 'Most daily work runs on the same core, so you do not have to move data between separate tools.',

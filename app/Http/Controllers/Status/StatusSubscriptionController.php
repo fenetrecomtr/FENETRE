@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Status;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Status\StatusSubscriptionRequest;
 use App\Models\Monitoring\ComponentSubscriber;
 use App\Services\Monitoring\Status\Http\ResolveStatusLocale;
 use App\Services\Monitoring\Status\Page\StatusPageRenderer;
@@ -11,7 +12,6 @@ use App\Services\Monitoring\Status\Subscriptions\SubscriptionService;
 use App\Support\Seo\SiteIdentity;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -32,7 +32,7 @@ final class StatusSubscriptionController extends Controller
     ) {}
 
     /** Abonelik isteği: tuzak doluysa sessizce yok sayılır; her durumda "e-postanızı kontrol edin" yanıtı. */
-    public function store(Request $request): RedirectResponse|Response
+    public function store(StatusSubscriptionRequest $request): RedirectResponse|Response
     {
         $locale = $this->locale($request);
 
@@ -40,13 +40,7 @@ final class StatusSubscriptionController extends Controller
             return $this->redirectToReceived($locale);
         }
 
-        $validator = Validator::make($request->only('email'), ['email' => ['required', 'string', 'max:190', 'email:rfc']]);
-
-        if ($validator->fails()) {
-            return $this->renderer->private($request, StatusPageController::notice('error', 422));
-        }
-
-        $this->subscriptions->request((string) $validator->validated()['email'], $locale);
+        $this->subscriptions->request((string) $request->validated('email'), $locale);
 
         return $this->redirectToReceived($locale);
     }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Kayıtlı ödeme yöntemleri: yöneticiler yalnız görüntüler (kart bilgisi müşteri tarafından barındırılan sayfada girilir). */
 class BillingPaymentMethodPolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

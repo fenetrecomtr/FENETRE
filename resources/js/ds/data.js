@@ -434,6 +434,8 @@ export default function register(Alpine) {
     /** İçindekiler: ekranda görünen bölümün bağlantısını aria-current="location" ile işaretler (IntersectionObserver). */
     Alpine.data('uiToc', () => ({
         observer: null,
+        wide: null,
+        onWideChange: null,
 
         init() {
             // Açılır içindekiler dar yerleşimde kapalı (sunucu hâli), geniş yerleşimde açıktır. Geniş yerleşimdeki ilk boyama CSS ile
@@ -443,6 +445,8 @@ export default function register(Alpine) {
             if (details) {
                 const wide = window.matchMedia('(width >= 64rem)');
 
+                this.wide = wide;
+
                 // Dar yerleşimde betikten önce açılmış liste kapatılmaz.
                 if (wide.matches) {
                     details.open = true;
@@ -450,11 +454,12 @@ export default function register(Alpine) {
 
                 this.$root.setAttribute('data-ready', '');
                 // Geniş yerleşime geçişte açılır; dar yerleşime dönüşte kullanıcının seçimi (açık/kapalı) ezilmez.
-                wide.addEventListener('change', (event) => {
+                this.onWideChange = (event) => {
                     if (event.matches) {
                         details.open = true;
                     }
-                });
+                };
+                wide.addEventListener('change', this.onWideChange);
             }
 
             if (!('IntersectionObserver' in window)) {
@@ -507,6 +512,10 @@ export default function register(Alpine) {
 
         destroy() {
             this.observer?.disconnect();
+
+            if (this.wide && this.onWideChange) {
+                this.wide.removeEventListener('change', this.onWideChange);
+            }
         },
     }));
 }

@@ -28,7 +28,7 @@
                 :error="$field['error']"
                 :required="$field['required']"
                 :optional="! $field['required']"
-                :data-span="in_array($field['name'], ['name', 'email', 'subject', 'message'], true) ? 'full' : null"
+                :data-span="$field['span']"
             >
                 @if ($field['type'] === 'textarea')
                     <x-ui.character-count

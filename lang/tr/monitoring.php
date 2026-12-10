@@ -7,7 +7,7 @@
 return [
     'states' => [
         'up' => 'Çalışıyor',
-        'degraded' => 'Yavaşlayan',
+        'degraded' => 'Kısıtlı',
         'down' => 'Kapalı',
         'stale' => 'Bayat',
         'flapping' => 'Dalgalı',
@@ -79,10 +79,9 @@ return [
     'incident' => [
         'types' => [
             'down' => 'Kapalı',
-            'degraded' => 'Yavaşlayan',
+            'degraded' => 'Kısıtlı',
             'stale' => 'Bayat',
             'flapping' => 'Dalgalı',
-            'certificate' => 'Sertifika',
             'manual' => 'Elle Açılan',
         ],
         'statuses' => [

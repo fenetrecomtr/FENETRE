@@ -14,7 +14,8 @@ class PollMailbox implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 120;
+    /** Ana kuyruğun `retry_after` değerinin (90 sn) en az 30 sn altında kalmalıdır; aksi halde iş bitmeden ikinci işçi alır. */
+    public int $timeout = 60;
 
     public function __construct(public readonly int $mailboxId)
     {

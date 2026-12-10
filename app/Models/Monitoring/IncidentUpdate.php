@@ -5,6 +5,7 @@ namespace App\Models\Monitoring;
 use App\Enums\Monitoring\IncidentUpdateKind;
 use App\Models\Concerns\HasCleanTranslations;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Factories\Monitoring\IncidentUpdateFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * metin çevrilebilirdir (dil => metin), sistemin yazdığı otomatik halkalarda boş olabilir.
  *
  * @property IncidentUpdateKind $kind
+ * @property CarbonImmutable|null $created_at
  */
 #[Fillable(['incident_id', 'kind', 'body', 'is_public', 'created_by', 'created_at'])]
 class IncidentUpdate extends Model

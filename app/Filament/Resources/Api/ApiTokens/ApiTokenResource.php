@@ -81,12 +81,12 @@ class ApiTokenResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return Gate::allows(Permission::ApiTokensView->value) || Gate::allows(Permission::ApiTokensViewAll->value);
+        return Gate::allows('viewAny', PersonalAccessToken::class);
     }
 
     public static function canView(Model $record): bool
     {
-        return $record instanceof PersonalAccessToken && self::canSee($record);
+        return $record instanceof PersonalAccessToken && Gate::allows('view', $record);
     }
 
     public static function canCreate(): bool
@@ -241,7 +241,7 @@ class ApiTokenResource extends Resource
         return Action::make('renew')
             ->label(__('api.tokens.actions.renew'))
             ->icon(Heroicon::OutlinedArrowPath)
-            ->visible(fn (PersonalAccessToken $record): bool => $record->status() === PersonalAccessToken::STATUS_ACTIVE && self::canManage($record))
+            ->visible(fn (PersonalAccessToken $record): bool => $record->status() === PersonalAccessToken::STATUS_ACTIVE && ! $record->isRenewed() && self::canManage($record))
             ->modalHeading(__('api.tokens.renew.heading'))
             ->modalDescription(__('api.tokens.renew.description', ['hours' => TokenService::RENEW_GRACE_HOURS]))
             ->schema(SudoMode::fields())
@@ -337,27 +337,16 @@ class ApiTokenResource extends Resource
         return $options;
     }
 
-    /** Kullanıcı bu jetonu listede görebilir mi (kendi jetonu ya da tümünü görme izni)? */
+    /** Kullanıcı bu jetonu listede görebilir mi? Kural `ApiTokenPolicy::view` içindedir. */
     private static function canSee(PersonalAccessToken $token): bool
     {
-        return Gate::allows(Permission::ApiTokensViewAll->value) || self::isOwn($token);
+        return Gate::allows('view', $token);
     }
 
-    /** Kullanıcı bu jetonu iptal/yenileyebilir mi? Kendi jetonu `api_tokens.revoke`, başkasınınki `api_tokens.revoke_all` ister. */
+    /** Kullanıcı bu jetonu iptal/yenileyebilir mi? Kural `ApiTokenPolicy::revoke` içindedir. */
     private static function canManage(PersonalAccessToken $token): bool
     {
-        return self::isOwn($token)
-            ? Gate::allows(Permission::ApiTokensRevoke->value)
-            : Gate::allows(Permission::ApiTokensRevokeAll->value);
-    }
-
-    private static function isOwn(PersonalAccessToken $token): bool
-    {
-        $user = auth()->user();
-
-        return $user instanceof User
-            && $token->tokenable_type === $user->getMorphClass()
-            && (int) $token->tokenable_id === (int) $user->getKey();
+        return Gate::allows('revoke', $token);
     }
 
     public static function getPages(): array

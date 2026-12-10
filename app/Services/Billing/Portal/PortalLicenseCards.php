@@ -38,10 +38,19 @@ final class PortalLicenseCards
         $licenses = $this->overview->licenses($customer);
         $subscriptions = $this->subscriptionsByLicense($licenses);
 
-        return $licenses->map(fn (License $license): array => $this->card($license, $subscriptions->get($license->id)))->all();
+        // Her lisansın açık modül anahtarları bir kez okunur; modül adları tüm kartlar için tek sorguyla çekilir.
+        $keysByLicense = $licenses->mapWithKeys(fn (License $license): array => [$license->id => $license->entitlementKeys()]);
+        $modules = $this->modulesByKey(array_values($keysByLicense->flatten()->unique()->all()));
+
+        return array_values($licenses->map(fn (License $license): array => $this->card(
+            $license,
+            $subscriptions->get($license->id),
+            array_values($modules->only($keysByLicense->get($license->id))->map(fn (Module $module): string => (string) $module->name)->all()),
+        ))->all());
     }
 
     /**
+     * @param  list<string>  $modules  Lisansın açık modüllerinin dildeki adları
      * @return array{
      *     id: string, plan: string, status: array{label: string, variant: string}, masked: string, key: string|null,
      *     installations: list<array{domain: string, label: string|null, seen: string|null}>, modules: list<string>,
@@ -49,7 +58,7 @@ final class PortalLicenseCards
      *     lastCheck: array{at: string|null, verdict: string|null}
      * }
      */
-    private function card(License $license, ?Subscription $subscription): array
+    private function card(License $license, ?Subscription $subscription, array $modules): array
     {
         return [
             'id' => $license->public_id,
@@ -57,12 +66,12 @@ final class PortalLicenseCards
             'status' => $this->status($license),
             'masked' => $this->mask($license),
             'key' => $license->status === LicenseStatus::Revoked ? null : $license->key,
-            'installations' => $license->activations->map(fn (LicenseActivation $activation): array => [
+            'installations' => array_values($license->activations->map(fn (LicenseActivation $activation): array => [
                 'domain' => $activation->domain,
                 'label' => $activation->installation?->label,
                 'seen' => PortalFormat::dateTime($activation->last_seen_at),
-            ])->all(),
-            'modules' => $this->modules($license),
+            ])->all()),
+            'modules' => $modules,
             'term' => $this->term($license, $subscription),
             'version' => $license->reported_version,
             'lastCheck' => [
@@ -100,21 +109,18 @@ final class PortalLicenseCards
     }
 
     /**
-     * Lisansın açık modülleri (plan + ek − çıkarılan; çekirdek hariç), dilin adıyla.
+     * Verilen modül anahtarlarının kayıtları (katalog sırasıyla), anahtara göre indekslenmiş.
      *
-     * @return list<string>
+     * @param  list<string>  $keys
+     * @return Collection<string, Module>
      */
-    private function modules(License $license): array
+    private function modulesByKey(array $keys): Collection
     {
-        $keys = $license->entitlementKeys();
-
         if ($keys === []) {
-            return [];
+            return collect();
         }
 
-        return Module::query()->whereIn('key', $keys)->orderBy('sort_order')->orderBy('id')->get()
-            ->map(fn (Module $module): string => (string) $module->name)
-            ->all();
+        return Module::query()->whereIn('key', $keys)->orderBy('sort_order')->orderBy('id')->get()->keyBy('key');
     }
 
     /**

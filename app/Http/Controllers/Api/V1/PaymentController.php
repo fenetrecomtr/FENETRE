@@ -9,6 +9,7 @@ use App\Models\Billing\Payment;
 use App\Models\Customer;
 use App\Services\Api\ApiOperation;
 use App\Services\Api\ApiScope;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 /** Ödemeler (salt okunur). */
@@ -22,7 +23,7 @@ class PaymentController extends Controller
             ->when($request->validated('status'), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->validated('currency'), fn ($query, string $currency) => $query->where('currency', $currency))
             ->when($request->validated('customer'), fn ($query, string $customer) => $query->whereIn('customer_id', Customer::query()->where('public_id', $customer)->select('id')))
-            ->when($request->validated('updated_since'), fn ($query, string $since) => $query->where('updated_at', '>=', $since))
+            ->when($request->updatedSince(), fn ($query, CarbonImmutable $since) => $query->where('updated_at', '>=', $since))
             ->orderBy('id');
 
         return PaymentResource::collection($query->cursorPaginate($request->perPage())->withQueryString());

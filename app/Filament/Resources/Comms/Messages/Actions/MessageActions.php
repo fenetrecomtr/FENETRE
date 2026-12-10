@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Comms\Messages\Actions;
 use App\Auth\Permission;
 use App\Enums\Comms\MessageStatus;
 use App\Enums\Comms\SuppressionReason;
+use App\Filament\Support\PanelUser;
 use App\Models\Comms\OutboundMessage;
 use App\Models\User;
 use App\Services\Comms\Panel\MessageResender;
@@ -42,7 +43,7 @@ final class MessageActions
                     return;
                 }
 
-                $actor = auth()->user();
+                $actor = PanelUser::find();
 
                 try {
                     app(MessageResender::class)->resend($record, $actor instanceof User ? $actor : abort(403));
@@ -95,7 +96,7 @@ final class MessageActions
             ->action(function (OutboundMessage $record, array $data): void {
                 Gate::authorize(Permission::MessageSuppressionsManage->value);
 
-                app(SuppressionService::class)->suppress($record->channel, $record->recipient_encrypted, SuppressionReason::Manual, $record->getKey(), $data['note'] ?? null, auth()->id());
+                app(SuppressionService::class)->suppress($record->channel, $record->recipient_encrypted, SuppressionReason::Manual, $record->getKey(), $data['note'] ?? null, PanelUser::id());
 
                 Notification::make()->success()->title(__('comms_panel.messages.suppress.done'))->send();
             });
@@ -104,7 +105,7 @@ final class MessageActions
     /** İzin + durum: yalnız başarısız/sekmiş mesaj ve yetkili kullanıcı. */
     private static function canResend(OutboundMessage $record): bool
     {
-        $user = auth()->user();
+        $user = PanelUser::find();
 
         return $user instanceof User
             && $user->hasPermission(Permission::MessageLogResend)

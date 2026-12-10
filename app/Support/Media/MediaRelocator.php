@@ -2,7 +2,6 @@
 
 namespace App\Support\Media;
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use Illuminate\Contracts\Filesystem\Factory as Storage;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -45,7 +44,7 @@ final class MediaRelocator
             $name = $this->names->resolve($media->disk, $folder, $media->file_name, $media->getKey(), $reserved[$media->disk.'|'.$folder] ?? []);
             $reserved[$media->disk.'|'.$folder][] = $name;
 
-            $moves[] = new MediaMove($media->getKey(), $media->collection_name, $media->getPathRelativeToRoot(), $folder, $name, $media->file_name);
+            $moves[] = new MediaMove($media->getKey(), $media->collection_name, $media->getPathRelativeToRoot(), $folder, $name);
         }
 
         return $moves;

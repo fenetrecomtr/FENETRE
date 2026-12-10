@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Customers\RelationManagers;
 use App\Auth\Permission;
 use App\Filament\Resources\Support\Tickets\SlaPresenter;
 use App\Filament\Resources\Support\Tickets\TicketResource;
+use App\Filament\Support\PanelUser;
 use App\Models\Customer;
 use App\Models\Support\Ticket;
 use Filament\Actions\ViewAction;
@@ -35,7 +36,7 @@ class SupportRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return auth()->user()?->hasPermission(Permission::TicketsView) ?? false;
+        return PanelUser::find()?->hasPermission(Permission::TicketsView) ?? false;
     }
 
     public function isReadOnly(): bool

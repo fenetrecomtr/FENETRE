@@ -21,6 +21,7 @@ use App\Services\Billing\Checkout\ExistingCustomerConflict;
 use App\Services\Billing\Checkout\InvoiceKind;
 use App\Services\Billing\Checkout\PayerBrowser;
 use App\Services\Billing\Checkout\TurnstileVerifier;
+use App\Site\Forms\FormToken;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -39,6 +40,9 @@ final class CheckoutController extends BillingController
 {
     /** Formun gösterilmesinden itibaren siparişin kabul edildiği en kısa süre (saniye): bot gönderimlerini ayıklar. */
     private const MIN_FILL_SECONDS = 3;
+
+    /** Gösterim damgasının geçerlilik üst sınırı: bir kez alınan damga süresiz yeniden kullanılamaz. */
+    private const MAX_FORM_AGE_SECONDS = 86400;
 
     public function __construct(
         private readonly CheckoutCatalog $catalog,
@@ -60,14 +64,15 @@ final class CheckoutController extends BillingController
     /** Ödeme formu: ilk açılışta sorgu dizesinden (`plan`, `period`, `currency`, `coupon`), hatalı gönderimden dönüşte eski girdiden doldurulur. */
     public function show(Request $request): Response
     {
-        $fresh = $request->old() === [];
-        $input = $fresh ? $request->query() : $request->old();
+        $oldInput = $request->session()->getOldInput();
+        $fresh = $oldInput === [];
+        $input = $fresh ? $request->query->all() : $oldInput;
         $locale = $this->locales->apply($request, $input['lang'] ?? null);
         $form = $this->forms->build($input, $locale, $request->ip());
 
         // Reddedilen gönderimden dönüşte aynı belirteç korunur: sağlayıcı geçici kapalıysa tekrar deneme ikinci sipariş açmaz.
-        $kept = (string) $request->old('checkout_token');
-        $token = Str::isUlid($kept) ? $kept : (string) Str::ulid();
+        $kept = $request->old('checkout_token');
+        $token = is_string($kept) && Str::isUlid($kept) ? $kept : (string) Str::ulid();
 
         // Dönüşüm hunisi: yalnız formun gerçek açılışı sayılır; özet güncelleme ve hatalı gönderim dönüşü tekrar saymaz.
         if ($fresh && $form->selection !== null && $form->preview?->quote !== null) {
@@ -115,7 +120,7 @@ final class CheckoutController extends BillingController
     {
         $locale = $this->locales->apply($request, $request->input('lang'));
         $back = fn (): RedirectResponse => redirect()->route('billing.checkout', ['lang' => $locale])
-            ->withInput($request->except(['cf-turnstile-response', 'website', 'rendered_at']) + ['lang' => $locale]);
+            ->withInput($request->except(['cf-turnstile-response', FormToken::HONEYPOT, 'rendered_at']) + ['lang' => $locale]);
 
         if ($request->honeypotTripped()) {
             return redirect()->route('billing.checkout', ['lang' => $locale]);
@@ -199,7 +204,7 @@ final class CheckoutController extends BillingController
             ->all();
     }
 
-    /** Form en az `MIN_FILL_SECONDS` önce gösterilmiş mi? (şifreli zaman damgası; bozuk/eksik değer güvenli tarafta ret) */
+    /** Form en az `MIN_FILL_SECONDS`, en çok `MAX_FORM_AGE_SECONDS` önce gösterilmiş mi? (şifreli zaman damgası; bozuk/eksik değer güvenli tarafta ret) */
     private function filledInTime(CheckoutRequest $request): bool
     {
         try {
@@ -208,6 +213,8 @@ final class CheckoutController extends BillingController
             return false;
         }
 
-        return now()->getTimestamp() - $renderedAt >= self::MIN_FILL_SECONDS;
+        $age = now()->getTimestamp() - $renderedAt;
+
+        return $age >= self::MIN_FILL_SECONDS && $age <= self::MAX_FORM_AGE_SECONDS;
     }
 }

@@ -10,17 +10,17 @@ use App\Models\Monitoring\MaintenanceWindow;
 use App\Models\Monitoring\MonitoringIncident;
 use App\Services\Monitoring\Status\StatusCache;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 
 /**
  * Halka açık yüzeyi etkileyen kayıtların değişimini izler: sayfa önbelleğini geçersiz kılar ve yayımlanan olay,
- * güncelleme ve bakım için abonelere bildirim iş emri verir. Kayıt `MonitoringServiceProvider` içinden yapılır;
+ * güncelleme ve bakım için abonelere bildirim kuyruk işi (`DispatchStatusNotice`) kuyruğa alır. Kayıt `MonitoringServiceProvider` içinden yapılır;
  * model sınıflarına dokunulmaz.
  */
 final class PublicSurfaceWatcher
 {
     public function __construct(
         private readonly StatusCache $cache,
-        private readonly SubscriptionService $subscriptions,
     ) {}
 
     /** Model olaylarına dinleyicileri bağlar. */
@@ -78,11 +78,24 @@ final class PublicSurfaceWatcher
         }
     }
 
-    /** Aynı bildirim kısa sürede ikinci kez (art arda kayıt) gönderilmesin. */
+    /**
+     * Aynı bildirim kısa sürede ikinci kez (art arda kayıt) gönderilmesin. Dağıtım kuyruk işine bırakılır; iş kuyruğa
+     * alınamazsa işaret geri alınır ki sonraki kayıt bildirimi yeniden deneyebilsin.
+     */
     private function notifyOnce(string $kind, string $subjectId, ?int $updateId = null): void
     {
-        if (Cache::add("monitoring:status:notice:{$kind}:{$subjectId}:{$updateId}", true, now()->addMinutes(10))) {
-            $this->subscriptions->notify($kind, $subjectId);
+        $key = "monitoring:status:notice:{$kind}:{$subjectId}:{$updateId}";
+
+        if (! Cache::add($key, true, now()->addMinutes(10))) {
+            return;
+        }
+
+        try {
+            DispatchStatusNotice::dispatch($kind, $subjectId, $key);
+        } catch (Throwable $exception) {
+            Cache::forget($key);
+
+            throw $exception;
         }
     }
 }

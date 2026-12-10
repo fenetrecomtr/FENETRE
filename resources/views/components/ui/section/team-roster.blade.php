@@ -28,7 +28,7 @@
 @php
     $tag = SectionHeading::tag($headingTag);
     $uid = SectionIds::make($title, $id);
-    // Bölüm içi alt başlıklar bölüm başlığının bir alt seviyesidir (as="h3" verilince kartlar h4 olur).
+    // Bölüm içi alt başlıklar bölüm başlığının bir alt seviyesidir (headingTag="h3" verilince birim başlıkları h4 olur).
     $subTag = SectionHeading::below($tag);
     // Adı ya da görevi boş üye atılır; e-posta biçimi geçersizse iletişim düğmesi basılmaz.
     $members = array_map(

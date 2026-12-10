@@ -27,7 +27,7 @@ final class SweepCommand extends Command
 
         foreach ($runner->run($group) as $name => $sent) {
             $failed = $failed || $sent === null;
-            $this->line($sent === null ? __('integration.command.failed', ['sweep' => $name]) : __('integration.command.done', ['sweep' => $name, 'count' => $sent]));
+            $this->line($sent === null ? __('integration.command.failed', ['sweep' => $name]) : trans_choice('integration.command.done', $sent, ['sweep' => $name]));
         }
 
         return $failed ? self::FAILURE : self::SUCCESS;

@@ -56,7 +56,7 @@ final class SignInService
             }
 
             return SignInStatus::Failed;
-        }, (int) config('auth.timebox_duration', 200_000));
+        }, (int) config('accounts.timebox_microseconds'));
     }
 
     private function signInAdministrator(Request $request, User $admin, #[SensitiveParameter] string $password, bool $remember): SignInStatus

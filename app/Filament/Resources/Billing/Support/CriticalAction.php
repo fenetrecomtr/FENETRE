@@ -38,7 +38,7 @@ final class CriticalAction
      */
     public static function wrap(Action $action, Closure $handler, bool $sudo = true, array $expected = []): Action
     {
-        return $action->action(function (array $data, Model $record, Action $self) use ($handler, $sudo, $expected): void {
+        return $action->action(function (array $data, mixed $record, Action $self) use ($handler, $sudo, $expected): void {
             if ($sudo && ! SudoMode::verify($data)) {
                 $self->halt();
 

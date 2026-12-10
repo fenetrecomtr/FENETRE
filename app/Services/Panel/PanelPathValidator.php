@@ -8,6 +8,7 @@ use App\Models\Cms\SiteRoute;
 use App\Support\Panel\PanelPath;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Yeni panel adresinin kuralları: küçük harfli tek yol parçası, uzunluk sınırı ve hiçbir şeyle çakışmama
@@ -34,7 +35,7 @@ final class PanelPathValidator
             default => null,
         };
 
-        return $reason === null ? null : __('settings.panel_path.errors.'.$reason, ['min' => PanelPath::MIN_LENGTH, 'max' => PanelPath::MAX_LENGTH]);
+        return $reason === null ? null : Lang::string('settings.panel_path.errors.'.$reason, ['min' => PanelPath::MIN_LENGTH, 'max' => PanelPath::MAX_LENGTH]);
     }
 
     /** Panelin kendi rotaları dışında kayıtlı bir rotanın ilk parçası mı? */

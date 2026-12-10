@@ -5,12 +5,6 @@
 
     RewriteEngine On
 
-    # Paylaşımlı hostingde proje public_html içinde durur: tarayıcıdan gelen `/public/...` adresi
-    # kök adrese yönlenir (tek geçerli adres kök adrestir). `THE_REQUEST` özgün isteği tutar;
-    # içeride yeniden yazılan istekler bu kuralı tetiklemez. Nginx kurulumunda etkisizdir.
-    RewriteCond %{THE_REQUEST} \s/public(/|\s|\?)
-    RewriteRule ^(.*)$ /$1 [R=301,L]
-
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
@@ -28,10 +22,34 @@
     RewriteRule ^ index.php [L]
 </IfModule>
 
-# Derlenmiş varlıkların adı içerik özetini taşır (`app-AbC123.js`): içerik değişince ad değişir,
-# bu yüzden tarayıcıda bir yıl saklanabilir. Nginx kurulumunda etkisizdir.
+# Derlenmiş varlıkların (`app-AbC123.js`) ve sürümlü yazı tipi dizininin (`/fonts/geist/v1/`) yolu içeriğe bağlıdır:
+# içerik değişince yol değişir, bu yüzden tarayıcıda bir yıl saklanabilir. Diğer statik dosyalar (ikonlar, yüklenen
+# görseller) bir gün saklanır (`setifempty`: uygulamanın kendi başlığı ezilmez); Nginx şablonundaki kurallarla aynıdır. Nginx kurulumunda etkisizdir.
 <IfModule mod_headers.c>
-    <If "%{REQUEST_URI} =~ m#^(/public)?/build/assets/#">
+    <If "%{REQUEST_URI} =~ m#^(/public)?/(build/assets|fonts/geist/v[0-9]+)/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
+    <ElseIf "%{REQUEST_URI} =~ m#\.(css|js|mjs|woff2?|ttf|otf|eot|svg|png|jpe?g|gif|webp|avif|ico|webmanifest)$#">
+        Header setifempty Cache-Control "public, max-age=86400"
+    </ElseIf>
 </IfModule>
+
+# Statik dosyalar PHP'den geçmediği için güvenlik başlıklarını uygulama koyamaz; Nginx örneğindeki
+# varsayılanlar burada da verilir. `setifempty`: uygulamanın kendi koyduğu başlık (örn. jetonlu
+# sayfalardaki `no-referrer`) ezilmez. Nginx kurulumunda etkisizdir.
+<IfModule mod_headers.c>
+    Header always setifempty X-Content-Type-Options "nosniff"
+    Header always setifempty Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Metin varlıkları sıkıştırılarak gider (teslim bütçeleri sıkıştırılmış bayt üzerinden ölçülür, bkz. `DeliveryBudgetTest`).
+# Nginx kurulumunda etkisizdir; orada sıkıştırma sunucu şablonundaki `gzip` ayarlarıyla yapılır.
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/javascript application/javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml application/atom+xml image/svg+xml font/ttf font/otf
+</IfModule>
+
+# Uygulama çalışmazken (PHP işleyicisi yanıt vermiyor) Apache'nin üreteceği 502/503/504 yanıtları statik sayfayı gösterir.
+# Sayfa her dağıtımda `ops:errors:build` ile üretilir; Nginx kurulumunda aynı iş sunucu şablonundaki `error_page` ile yapılır.
+ErrorDocument 502 /errors/503.html
+ErrorDocument 503 /errors/503.html
+ErrorDocument 504 /errors/503.html

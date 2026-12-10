@@ -21,7 +21,7 @@ return [
         'failed' => 'Échoué',
         'bounced' => 'Rejeté',
         'complained' => 'Plainte',
-        'suppressed' => 'Supprimé',
+        'suppressed' => 'Bloqué',
         'cancelled' => 'Annulé',
     ],
 
@@ -35,7 +35,7 @@ return [
         'bounced_soft' => 'Rebond temporaire',
         'bounced_hard' => 'Rebond définitif',
         'complained' => 'Plainte',
-        'suppressed' => 'Supprimé',
+        'suppressed' => 'Bloqué',
         'retry_scheduled' => 'Nouvelle tentative planifiée',
         'webhook_received' => 'Notification du fournisseur reçue',
     ],
@@ -47,6 +47,21 @@ return [
         'product' => 'Produit',
         'marketing' => 'Marketing',
         'operations' => 'Exploitation',
+    ],
+
+    /* SMS sürücü hataları (`SmsFailure`): kayda dil-nötr kod yazılır, panelde bu metinlerle okunur. */
+    'sms_failures' => [
+        'connection' => 'Erreur de connexion à :provider : :detail',
+        'rejected' => ':provider a rejeté le message (code :code).',
+        'temporary' => ':provider a signalé une erreur temporaire (code :code).',
+        'missing_setting' => ':provider : :setting n’est pas défini.',
+        'settings' => [
+            'account_sid' => 'SID du compte',
+            'password' => 'Mot de passe / Auth Token',
+            'from' => 'Expéditeur (numéro ou SID du Messaging Service)',
+            'usercode' => 'Code utilisateur',
+            'header' => 'En-tête du message',
+        ],
     ],
 
     'severities' => [
@@ -72,28 +87,17 @@ return [
         'manual' => 'Ajout manuel',
     ],
 
-    'decision_reasons' => [
-        'allowed' => 'Autorisé',
-        'forced_critical' => 'Événement critique : préférences ignorées',
-        'rule_disabled' => 'Désactivé dans les règles de notification',
-        'user_disabled' => 'Désactivé dans les préférences de l’utilisateur',
-        'permission_missing' => 'Le destinataire n’a pas l’autorisation pour cet événement',
-        'no_address' => 'Le destinataire n’a pas d’adresse pour ce canal',
-        'suppressed' => 'L’adresse figure sur la liste de suppression',
-        'unsubscribed' => 'Le destinataire s’est désabonné de cette catégorie',
-        'digested' => 'Inclus dans le récapitulatif quotidien',
-        'opt_in_missing' => 'Le consentement du destinataire est manquant',
-        'inactive_recipient' => 'Le destinataire est inactif',
-        'template_inactive' => 'Le modèle est désactivé',
-        'channel_unsupported' => 'Le canal n’est pas disponible pour ce destinataire',
-    ],
-
     'mail' => [
         'greeting' => 'Bonjour :name,',
         'greeting_anonymous' => 'Bonjour,',
         'footer' => 'Ce message a été envoyé automatiquement à la suite d’une action liée à votre compte :brand.',
         'link_redacted' => 'Pour votre sécurité, le lien n’est pas conservé dans cet enregistrement ; utilisez le lien présent dans votre e-mail.',
         'unsubscribe' => 'Gérer les préférences e-mail ou se désabonner',
+    ],
+
+    /* Şablon yer tutucusu `{{ days:yol }}`: gün sayısı alıcı dilinde tekil/çoğul olarak yazılır (Almanca: "in 5 Tagen" kalıbı, yani yönelme hâli). */
+    'units' => [
+        'days' => '[0,1] :count jour|[2,*] :count jours',
     ],
 
 ];

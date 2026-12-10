@@ -284,6 +284,7 @@ final class DtcgExporter
         }
 
         $paths = [];
+        $taken = [];
 
         foreach ($names as $name) {
             if (str_contains($name, '-')) {
@@ -293,15 +294,15 @@ final class DtcgExporter
                 [$group, $key] = isset($prefixes[$name]) ? [$name, 'base'] : ['base', $name];
             }
 
-            if (isset($paths[$group.'.'.$key])) {
+            if (isset($taken[$group.'.'.$key])) {
                 throw new LogicException("İki token aynı yola düşüyor: {$group}.{$key}");
             }
 
-            $paths[$group.'.'.$key] = true;
+            $taken[$group.'.'.$key] = true;
             $paths[$name] = [$group, $key];
         }
 
-        return array_intersect_key($paths, array_flip($names));
+        return $paths;
     }
 
     /** @return array{0: string, 1: mixed, 2: array<string, string>}|null [tür, değer, ek bilgi]; biçimde karşılığı yoksa null */
@@ -392,7 +393,9 @@ final class DtcgExporter
             }
 
             $sizes = array_map(function (string $size): array {
-                preg_match('/^(-?\d*\.?\d+)(px|rem)?$/', $size, $parts);
+                if (preg_match('/^(-?\d*\.?\d+)(px|rem)?$/', $size, $parts) !== 1) {
+                    throw new LogicException("Geçersiz gölge ölçüsü: {$size}");
+                }
 
                 return $this->measure($parts[1], $parts[2] ?? 'px');
             }, array_slice($match, 1, 4));

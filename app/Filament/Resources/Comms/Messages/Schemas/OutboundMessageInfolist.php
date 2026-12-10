@@ -7,6 +7,7 @@ use App\Enums\Comms\NotificationCategory;
 use App\Enums\Comms\NotificationSeverity;
 use App\Filament\Resources\Comms\Messages\Tables\OutboundMessagesTable;
 use App\Models\Comms\OutboundMessage;
+use App\Services\Comms\Transport\SmsFailure;
 use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
@@ -43,7 +44,7 @@ class OutboundMessageInfolist
                 TextEntry::make('template_version')->label(__('comms_panel.messages.fields.template_version'))->placeholder('—'),
                 IconEntry::make('is_test')->label(__('comms_panel.messages.fields.is_test'))->boolean(),
                 TextEntry::make('created_at')->label(__('comms_panel.messages.fields.created_at'))->dateTime(),
-                TextEntry::make('last_error')->label(__('comms_panel.messages.fields.last_error'))->placeholder('—')->columnSpan(2),
+                TextEntry::make('last_error')->label(__('comms_panel.messages.fields.last_error'))->formatStateUsing(fn (?string $state): ?string => SmsFailure::describe($state))->placeholder('—')->columnSpan(2),
             ]),
             Section::make(__('comms_panel.messages.sections.content'))->schema([
                 ViewEntry::make('content')->hiddenLabel()->view('filament.comms.message-content')->state(fn (OutboundMessage $record): OutboundMessage => $record),

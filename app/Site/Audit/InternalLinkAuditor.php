@@ -46,7 +46,7 @@ final class InternalLinkAuditor
         $broken = [];
 
         foreach ([PageTranslation::class, PostTranslation::class, CatalogProfileTranslation::class] as $class) {
-            foreach ($class::query()->published()->lazyById() as $translation) {
+            foreach ($class::query()->with($class::contentRelation())->published()->lazyById() as $translation) {
                 if (! $translation->hasAvailableContent()) {
                     continue;
                 }

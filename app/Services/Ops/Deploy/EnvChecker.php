@@ -142,8 +142,9 @@ final class EnvChecker
         return $results;
     }
 
-    /** `retry_after`, işçi zaman aşımından en az pay kadar büyük olmalıdır; aksi halde uzun iş bitmeden yeniden alınır. */
     /**
+     * `retry_after`, işçi zaman aşımından en az pay kadar büyük olmalıdır; aksi halde uzun iş bitmeden yeniden alınır.
+     *
      * @param  array<string, string>  $env
      * @return list<EnvCheckResult>
      */

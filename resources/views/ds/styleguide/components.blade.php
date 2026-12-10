@@ -38,8 +38,8 @@
     </form>
 
     <nav class="sg-filters" aria-label="{{ __('ds_catalog.filter.label') }}">
-        @foreach ([null => 'all', 'stable' => 'stable', 'reserve' => 'reserve'] as $value => $key)
-            <x-ui.link :href="route('design-system.components', $filterQuery($value))" :current="$status === $value" hit>{{ __('ds_catalog.filter.'.$key) }}</x-ui.link>
+        @foreach (['' => 'all', 'stable' => 'stable', 'reserve' => 'reserve'] as $value => $key)
+            <x-ui.link :href="route('design-system.components', $filterQuery($value === '' ? null : $value))" :current="($status ?? '') === $value" hit>{{ __('ds_catalog.filter.'.$key) }}</x-ui.link>
         @endforeach
     </nav>
 

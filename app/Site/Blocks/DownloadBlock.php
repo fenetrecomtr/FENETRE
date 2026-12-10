@@ -17,7 +17,7 @@ final class DownloadBlock extends Block
         return [
             BlockField::text('title', required: true, max: 160),
             BlockField::textarea('description', max: 400),
-            BlockField::media('media', required: true),
+            BlockField::document('media', required: true),
             BlockField::text('button_label', max: 80),
         ];
     }

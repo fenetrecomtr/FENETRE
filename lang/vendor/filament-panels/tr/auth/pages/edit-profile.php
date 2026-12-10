@@ -15,9 +15,9 @@ return [
             'validation_attribute' => 'parola onayı',
         ],
         'current_password' => [
-            'label' => 'Güncel Parola',
-            'below_content' => 'Güvenliğiniz için lütfen güncel parolanızı girin.',
-            'validation_attribute' => 'güncel parola',
+            'label' => 'Mevcut Parola',
+            'below_content' => 'Güvenliğiniz için lütfen mevcut parolanızı girin.',
+            'validation_attribute' => 'mevcut parola',
         ],
     ],
 ];

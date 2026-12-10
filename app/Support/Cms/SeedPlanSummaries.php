@@ -3,6 +3,7 @@
 namespace App\Support\Cms;
 
 use App\Models\Plan;
+use App\Support\Lang\Locales;
 
 /**
  * Örnek katalog planlarının özetleri (`lang/{dil}/cms_seed_catalog.php`): yalnız bilinen kodlu planın BOŞ dil alanı
@@ -18,7 +19,7 @@ final class SeedPlanSummaries
         foreach (Plan::query()->orderBy('id')->get() as $plan) {
             $missing = [];
 
-            foreach (array_keys(config('locales.supported')) as $locale) {
+            foreach (Locales::codes() as $locale) {
                 $key = 'cms_seed_catalog.plans.'.$plan->code;
 
                 if (trans()->has($key, $locale, false) && blank($plan->getTranslation('description', $locale, false))) {

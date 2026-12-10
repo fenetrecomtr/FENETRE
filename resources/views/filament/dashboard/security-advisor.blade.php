@@ -21,7 +21,7 @@
             </p>
         @else
             @if ($state === WidgetState::Stale)
-                <p role="status" class="mb-2 text-xs text-warning-600 dark:text-warning-400">{{ __('dashboard_widgets.state.stale', ['age' => $asOf->diffForHumans(syntax: true, parts: 1)]) }}</p>
+                <p role="status" class="mb-2 text-xs text-warning-600 dark:text-warning-400">{{ __('dashboard_widgets.state.stale', ['age' => $asOf->diffForHumans(syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE, parts: 1)]) }}</p>
             @endif
 
             <ul class="divide-y divide-gray-100 dark:divide-white/5">

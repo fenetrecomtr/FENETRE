@@ -103,7 +103,7 @@ return [
         'down' => 'Down',
         'stale' => 'Stale',
         'flapping' => 'Flapping',
-        'stale_heartbeats' => ':count installations have missed their expected heartbeat.',
+        'stale_heartbeats' => ':count installation has missed its expected heartbeat.|:count installations have missed their expected heartbeat.',
     ],
     'filters' => [
         'range' => 'Period',

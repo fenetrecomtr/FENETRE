@@ -1,6 +1,6 @@
 <?php
 
-use App\Services\Ops\Health\Http\HealthController;
+use App\Http\Controllers\Ops\HealthController;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;

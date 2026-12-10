@@ -39,11 +39,11 @@ class MediaRelayout extends Command
         $meaningless = array_filter($moves, fn (MediaMove $move): bool => ctype_digit(FileNamer::stem($move->toFileName)));
 
         if ($meaningless !== []) {
-            $this->components->warn(__('site_media.command.meaningless', ['count' => count($meaningless)]));
+            $this->components->warn(trans_choice('site_media.command.meaningless', count($meaningless)));
         }
 
         if (! $this->option('apply')) {
-            $this->components->info(__('site_media.command.dry_run', ['count' => count($moves)]));
+            $this->components->info(trans_choice('site_media.command.dry_run', count($moves)));
 
             return self::SUCCESS;
         }
@@ -62,7 +62,7 @@ class MediaRelayout extends Command
         // Önbellekteki sayfalar eski görsel yollarını içerir; taşımadan sonra boşaltılır.
         $pageCache->flush();
 
-        $this->components->info(__('site_media.command.applied', ['count' => count($moves) - $failed]));
+        $this->components->info(trans_choice('site_media.command.applied', count($moves) - $failed));
 
         return $failed === 0 ? self::SUCCESS : self::FAILURE;
     }

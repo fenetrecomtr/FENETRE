@@ -92,7 +92,7 @@ class PreferenceEvaluator
             return $deny(DecisionReason::InactiveRecipient);
         }
 
-        if ($user !== null && $recipient->audience === Audience::Staff && ! $this->staffEligible($event, $user)) {
+        if ($user !== null && $recipient->audience === Audience::Staff && ! $event->spec()->staffEligible($user)) {
             return $deny(DecisionReason::PermissionMissing);
         }
 
@@ -136,18 +136,6 @@ class PreferenceEvaluator
         }
 
         return new Decision($channel, true, $reason);
-    }
-
-    /** Yönetici kitlesi: rol sınırı ve izin birlikte aranır. */
-    private function staffEligible(NotificationEvent $event, User $user): bool
-    {
-        $spec = $event->spec();
-
-        if ($spec->roles !== [] && ! in_array($user->role, $spec->roles, true)) {
-            return false;
-        }
-
-        return $spec->permission === null || $user->hasPermission($spec->permission);
     }
 
     /** Kapatılabilir kategorilerde alıcının aboneliği: pazarlama onay ister, ürün bildirimi çıkış yapılmadıkça gider. */

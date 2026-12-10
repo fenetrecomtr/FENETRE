@@ -5,13 +5,13 @@ namespace App\Filament\Resources\Cms\Screenshots;
 use App\Enums\Cms\ScreenshotArea;
 use App\Filament\Forms\Cms\LocaleTabs;
 use App\Filament\Resources\Cms\CmsResource;
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Filament\Resources\Cms\Screenshots\Pages\CreateScreenshot;
 use App\Filament\Resources\Cms\Screenshots\Pages\EditScreenshot;
 use App\Filament\Resources\Cms\Screenshots\Pages\ListScreenshots;
 use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\Screenshot;
 use App\Models\Module;
+use App\Support\Media\MediaUploader;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -46,7 +46,7 @@ class ScreenshotResource extends CmsResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?int $navigationSort = 70;
+    protected static ?int $navigationSort = 72;
 
     protected static function recordTitle(Model $record): string
     {
@@ -85,7 +85,7 @@ class ScreenshotResource extends CmsResource
                 ->required(fn (Get $get): bool => $get('area') === ScreenshotArea::Module->value)
                 ->searchable()
                 ->native(false),
-            TextInput::make('sort_order')->label(__('cms_panel.fields.sort_order'))->numeric()->integer()->minValue(0)->default(0),
+            TextInput::make('sort_order')->label(__('cms_panel.fields.sort_order'))->numeric()->integer()->minValue(0)->maxValue(32000)->default(0),
             Toggle::make('is_active')->label(__('cms_panel.fields.is_active'))->default(true),
             LocaleTabs::make('texts', fn (string $locale): array => [
                 TextInput::make("caption.{$locale}")->label(__('cms_panel.screenshots.caption'))->maxLength(200),

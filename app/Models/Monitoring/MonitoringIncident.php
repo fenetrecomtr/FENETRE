@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $started_at
  * @property CarbonImmutable|null $acknowledged_at
  * @property CarbonImmutable|null $resolved_at
+ * @property CarbonImmutable|null $last_notified_at
  */
 #[Fillable([
     'monitor_id', 'component_id', 'type', 'peak_state', 'status', 'started_at', 'acknowledged_at', 'acknowledged_by', 'resolved_at',

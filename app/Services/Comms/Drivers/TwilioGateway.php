@@ -4,6 +4,7 @@ namespace App\Services\Comms\Drivers;
 
 use App\Enums\Comms\MessageEventType;
 use App\Services\Comms\Transport\DeliveryReport;
+use App\Services\Comms\Transport\SmsFailure;
 use App\Services\Comms\Transport\SmsMessage;
 use App\Services\Comms\Transport\SmsResult;
 use Illuminate\Http\Client\ConnectionException;
@@ -65,10 +66,10 @@ class TwilioGateway extends HttpSmsGateway
         $missing = $this->validateConfiguration();
 
         if ($missing !== []) {
-            return SmsResult::permanentFailure($this->name(), implode(' ', $missing));
+            return SmsResult::permanentFailure($this->name(), implode("\n", $missing));
         }
 
-        $from = (string) $this->credentials['from'];
+        $from = (string) ($this->credentials['from'] ?? '');
 
         try {
             $response = $this->authenticated()->post($this->accountUrl('Messages.json'), array_filter([
@@ -78,7 +79,7 @@ class TwilioGateway extends HttpSmsGateway
                 str_starts_with($from, 'MG') ? 'MessagingServiceSid' : 'From' => $from,
             ]));
         } catch (ConnectionException $exception) {
-            return SmsResult::temporaryFailure($this->name(), 'Twilio connection error: '.$exception->getMessage());
+            return SmsResult::temporaryFailure($this->name(), SmsFailure::encode(SmsFailure::CONNECTION, ['provider' => 'Twilio', 'detail' => $exception->getMessage()]));
         }
 
         return $this->interpretSend($response);
@@ -130,9 +131,9 @@ class TwilioGateway extends HttpSmsGateway
     {
         $problems = [];
 
-        foreach (['account_sid' => 'Account SID', 'password' => 'Auth Token', 'from' => 'sender (From / Messaging Service SID)'] as $key => $label) {
+        foreach (['account_sid', 'password', 'from'] as $key) {
             if (blank($this->credentials[$key] ?? null)) {
-                $problems[] = "Twilio {$label} is not set.";
+                $problems[] = SmsFailure::encode(SmsFailure::MISSING_SETTING, ['provider' => 'Twilio', 'setting' => $key]);
             }
         }
 
@@ -174,12 +175,12 @@ class TwilioGateway extends HttpSmsGateway
 
     private function authenticated(): PendingRequest
     {
-        return $this->http()->withBasicAuth((string) $this->credentials['account_sid'], (string) $this->credentials['password']);
+        return $this->http()->withBasicAuth((string) ($this->credentials['account_sid'] ?? ''), (string) ($this->credentials['password'] ?? ''));
     }
 
     private function accountUrl(string $path): string
     {
-        return self::BASE_URL.'/'.rawurlencode((string) $this->credentials['account_sid']).'/'.$path;
+        return self::BASE_URL.'/'.rawurlencode((string) ($this->credentials['account_sid'] ?? '')).'/'.$path;
     }
 
     private function interpretSend(Response $response): SmsResult
@@ -191,12 +192,12 @@ class TwilioGateway extends HttpSmsGateway
         }
 
         $code = (string) $response->json('code', '');
-        $summary = 'Twilio rejected the message (code '.($code !== '' ? $code : $response->status()).').';
+        $reported = $code !== '' ? $code : (string) $response->status();
 
         if (in_array($code, self::PERMANENT_CODES, true) || ($response->clientError() && $response->status() !== 429)) {
-            return SmsResult::permanentFailure($this->name(), $summary, $code !== '' ? $code : null);
+            return SmsResult::permanentFailure($this->name(), SmsFailure::encode(SmsFailure::REJECTED, ['provider' => 'Twilio', 'code' => $reported]), $code !== '' ? $code : null);
         }
 
-        return SmsResult::temporaryFailure($this->name(), $summary, $code !== '' ? $code : null);
+        return SmsResult::temporaryFailure($this->name(), SmsFailure::encode(SmsFailure::TEMPORARY, ['provider' => 'Twilio', 'code' => $reported]), $code !== '' ? $code : null);
     }
 }

@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\OpenApiController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PingController;
 use App\Http\Controllers\Api\V1\TicketController;
+use App\Http\Controllers\Api\V1\UnknownPathController;
 use App\Http\Middleware\ApiAuthenticate;
 use App\Http\Middleware\ApiEtag;
 use App\Http\Middleware\ApiIdempotency;
@@ -16,7 +17,6 @@ use App\Http\Middleware\ApiRequestLogging;
 use App\Http\Middleware\ApiRequireScope;
 use App\Services\Api\ApiScope;
 use App\Services\Api\OpenApiBuilder;
-use App\Services\Api\Problem;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,6 +70,10 @@ Route::prefix('v1')
                 ->name('tickets.reply');
         });
 
-        // Tanımsız v1 yolu da aynı hata biçimini ve günlüğü kullanır.
-        Route::fallback(static fn () => Problem::response(404, 'not_found'));
+        // Tanımsız v1 yolu (her yöntemle) aynı hata biçimini, hız sınırını ve günlüğü kullanır; tanımlı yolun yanlış yöntemi 405 olur.
+        Route::fallback(UnknownPathController::class)->middleware(ApiRateLimit::class);
+        Route::match(['POST', 'PUT', 'PATCH', 'DELETE'], '{unknownPath}', UnknownPathController::class)
+            ->where('unknownPath', '.*')
+            ->fallback()
+            ->middleware(ApiRateLimit::class);
     });

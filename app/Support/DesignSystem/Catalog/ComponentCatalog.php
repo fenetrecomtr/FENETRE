@@ -104,7 +104,7 @@ final class ComponentCatalog
             }
 
             $use = $this->familyText($family, 'use');
-            $files = max(array_map(fn (ComponentContract $member): int => $this->usage->count($member->name), $members));
+            $files = max(0, ...array_map(fn (ComponentContract $member): int => $this->usage->count($member->name), $members));
             $haystack = $this->fold(implode(' ', [
                 ...array_map(fn (ComponentContract $member): string => $member->name, $members),
                 $this->localName($family),

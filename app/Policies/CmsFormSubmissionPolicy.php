@@ -9,7 +9,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Form kayıtları (kişisel veri). Kayıtlar yalnız genel siteden gelir: elle oluşturulamaz.
- * Silme (kişisel veriyi silme) ve dışa aktarma ayrı, kritik izinlerdir; kalıcı silme yalnız önce silinmiş kayıtta.
+ * Silme (kişisel veriyi silme) ve dışa aktarma ayrı, kritik izinlerdir. Kişisel veriyi silme eylemi önce kaydı yumuşak siler
+ * (`delete`), ardından kalıcı siler (`forceDelete`); kalıcı silme yalnız önce silinmiş kayıtta açıktır.
  */
 class CmsFormSubmissionPolicy extends PermissionPolicy
 {

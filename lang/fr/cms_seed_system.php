@@ -1,8 +1,8 @@
 <?php
 
 /*
-| System page search metadata seed: the search result title and description for the pricing, comparison, module, blog,
-| contact, FAQ and legal pages. `CmsSystemPagesSeoSeeder` writes it on first install; afterwards it is edited in the panel.
+| Sistem sayfası arama üstverisi tohumu: fiyatlar, karşılaştırma, modül, blog, iletişim, SSS ve yasal sayfalar için arama sonucu
+| başlığı ve açıklaması. `CmsSystemPagesSeoSeeder` ilk kurulumda yazar; sonrasında panelden düzenlenir.
 */
 
 return [
@@ -49,7 +49,7 @@ return [
         ],
         'kvkk' => [
             'title' => 'Notice d’information KVKK',
-            'description' => 'Cette notice explique comment vos données sont traitées selon la loi turque n° 6698 sur la protection des données personnelles, et vos droits.',
+            'description' => 'Cette notice explique comment vos données sont traitées selon la loi turque n° 6698 sur la protection des données personnelles, et vos droits.',
         ],
     ],
 ];

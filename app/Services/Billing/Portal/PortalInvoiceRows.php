@@ -36,7 +36,7 @@ final class PortalInvoiceRows
      */
     public function for(Customer $customer, ?int $limit = null, int $offset = 0): array
     {
-        return $this->overview->invoices($customer, $limit, $offset)
+        return array_values($this->overview->invoices($customer, $limit, $offset)
             ->map(fn (Invoice $invoice): array => [
                 'id' => $invoice->public_id,
                 'number' => (string) $invoice->number,
@@ -47,7 +47,6 @@ final class PortalInvoiceRows
                 'status' => ['label' => $invoice->status->getLabel(), 'variant' => PortalFormat::badge($invoice->status->getColor())],
                 'href' => $this->area->url('invoice', params: ['invoice' => $invoice->public_id]),
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 }

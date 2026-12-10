@@ -39,7 +39,7 @@ Artisan::command('support:poll-mailboxes {--sync : Kuyruğa atmadan bu işlemde 
     }
 
     if ($this->option('sync')) {
-        $this->info(__('support_inbound.commands.polled', ['count' => $poller->pollAll()]));
+        $this->info(trans_choice('support_inbound.commands.polled', $poller->pollAll()));
 
         return Command::SUCCESS;
     }
@@ -47,7 +47,7 @@ Artisan::command('support:poll-mailboxes {--sync : Kuyruğa atmadan bu işlemde 
     $mailboxIds = SupportMailbox::query()->where('is_active', true)->where('driver', MailboxDriver::Imap->value)->pluck('id');
     $mailboxIds->each(fn (int $id) => PollMailbox::dispatch($id));
 
-    $this->info(__('support_inbound.commands.queued', ['count' => $mailboxIds->count()]));
+    $this->info(trans_choice('support_inbound.commands.queued', $mailboxIds->count()));
 
     return Command::SUCCESS;
 })->purpose('Etkin IMAP posta kutularını yoklar ve gelen e-postaları taleplere çevirir');

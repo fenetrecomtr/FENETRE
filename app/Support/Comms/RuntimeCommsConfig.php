@@ -29,7 +29,17 @@ class RuntimeCommsConfig
     /** Ayar sürümünün paylaşılan önbellekteki anahtarı: ayarı kaydeden süreç yazar, uzun ömürlü işçiler okur. */
     private const VERSION_KEY = 'comms.settings.version';
 
+    /** Panel ayarlarının üzerine yazdığı yapılandırma anahtarları; ortam değerleri ilk uygulamada yakalanır. */
+    private const MANAGED_KEYS = [
+        'mail.from.address', 'mail.from.name', 'mail.reply_to.address',
+        'mail.mailers.'.self::MAILER_PRIMARY, 'mail.mailers.'.self::MAILER_SECONDARY,
+        'comms.mail.transports', 'comms.mail.inbound', 'comms.sms',
+    ];
+
     private bool $applied = false;
+
+    /** @var array<string, mixed>|null Panel ayarı uygulanmadan önceki (ortamdan gelen) değerler. */
+    private ?array $environmentBaseline = null;
 
     /** Bu süreçte uygulanan ayar sürümü. */
     private ?string $appliedVersion = null;
@@ -43,6 +53,7 @@ class RuntimeCommsConfig
 
         $this->applied = true;
         $this->appliedVersion = $this->storedVersion();
+        $this->restoreEnvironmentBaseline();
 
         try {
             $this->apply(app(CommsSettings::class));
@@ -82,6 +93,21 @@ class RuntimeCommsConfig
         app(SmsGatewayManager::class)->flush();
         app(MailTransportManager::class)->flush();
         Mail::forgetMailers();
+    }
+
+    /**
+     * Yeniden yüklemede önce ortam değerlerine dönülür: panelde kapatılan/temizlenen ayar (eski SMTP profili, SMS
+     * kimlik bilgisi) bir önceki uygulamadan kalmaz. İlk çağrıda yalnız ortam değerleri yakalanır.
+     */
+    private function restoreEnvironmentBaseline(): void
+    {
+        if ($this->environmentBaseline === null) {
+            $this->environmentBaseline = array_combine(self::MANAGED_KEYS, array_map(fn (string $key): mixed => config($key), self::MANAGED_KEYS));
+
+            return;
+        }
+
+        config($this->environmentBaseline);
     }
 
     private function storedVersion(): ?string

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Enums\UserRole;
+use App\Filament\Support\PanelUser;
 use App\Models\User;
 use App\Services\Users\UserAdministration;
 use App\Support\Security\SudoMode;
@@ -76,7 +77,7 @@ class UserForm
     private static function creatableRoles(): array
     {
         $roles = array_filter(
-            app(UserAdministration::class)->assignableRoles(auth()->user()),
+            app(UserAdministration::class)->assignableRoles(PanelUser::find()),
             fn (UserRole $role): bool => $role !== UserRole::Owner,
         );
 

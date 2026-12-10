@@ -6,6 +6,7 @@ use App\Auth\Permission;
 use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
 use App\Filament\Resources\Support\CsatResponses\Pages\ListCsatResponses;
+use App\Filament\Support\PanelUser;
 use App\Models\Support\CsatResponse;
 use App\Models\Support\SupportQueue;
 use App\Models\User;
@@ -53,7 +54,7 @@ class CsatResponseResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()?->hasPermission(Permission::SupportCsatView) ?? false;
+        return PanelUser::find()?->hasPermission(Permission::SupportCsatView) ?? false;
     }
 
     public static function canView(Model $record): bool

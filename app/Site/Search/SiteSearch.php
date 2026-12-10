@@ -67,7 +67,8 @@ final class SiteSearch
 
         $totals = array_map('count', $byType);
 
-        if ($page === 1) {
+        // Yalnız tür seçilmemiş ilk sayfa isteği sayılır; tür süzgecine tıklamak aynı sorguyu yeniden saymaz.
+        if ($page === 1 && $type === null) {
             $this->log->record($locale, $query, array_sum($totals));
         }
 
@@ -78,7 +79,7 @@ final class SiteSearch
         }
 
         $perPage = max(1, (int) config('site.search.limit_per_type'));
-        $lastPage = max(1, (int) ceil($totals[$type] / $perPage));
+        $lastPage = max(1, (int) ceil(count($byType[$type]) / $perPage));
         $page = min(max(1, $page), $lastPage);
 
         return new SearchResults($query, [$type => array_slice($byType[$type], ($page - 1) * $perPage, $perPage)], $totals, $tokens, $page, $lastPage);

@@ -7,8 +7,8 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Sürüm geçmişi: salt eklemelidir (düzenlenmez, silinmez). Görüntüleme, sürümün ait olduğu içeriği görme
- * iznine; geri yükleme `cms_revisions.restore` iznine bağlıdır.
+ * Sürüm geçmişi: salt eklemelidir (düzenlenmez, silinmez). Görüntüleme, içerik görüntüleme izinlerinden
+ * (sayfa, yazı, katalog profili) birine; geri yükleme `cms_revisions.restore` iznine bağlıdır.
  */
 class CmsRevisionPolicy extends PermissionPolicy
 {

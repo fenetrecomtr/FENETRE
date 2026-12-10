@@ -92,8 +92,8 @@ return [
         ],
         'invoice_legal_kind' => [
             'informational_receipt' => 'Betaalbewijs (informatief)',
-            'e_archive' => 'e-Archief-factuur',
-            'e_invoice' => 'e-Factuur',
+            'e_archive' => 'E-archieffactuur',
+            'e_invoice' => 'E-factuur',
             'export_invoice' => 'Exportfactuur',
             'foreign_invoice' => 'Buitenlandse factuur',
         ],
@@ -116,7 +116,7 @@ return [
             'unchecked' => 'Niet geverifieerd',
             'valid' => 'Geldig',
             'invalid' => 'Ongeldig',
-            'unavailable' => 'Niet beschikbaar',
+            'unavailable' => 'Verificatie niet mogelijk',
         ],
         'tax_treatment' => [
             'domestic_vat' => 'Binnenlandse btw',

@@ -1,16 +1,19 @@
 <?php
 
-use App\Http\Controllers\Billing\Middleware\ApplyBillingLocale;
 use App\Http\Middleware\AccountPage;
 use App\Http\Middleware\AddRobotsHeaders;
+use App\Http\Middleware\Billing\ApplyBillingLocale;
 use App\Http\Middleware\RequestId;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrustConfiguredProxies;
 use App\Http\Responses\StaleSubmission;
+use App\Services\Monitoring\Status\Http\ResolveStatusLocale;
+use App\Site\Rendering\ResolveSiteLocale;
 use App\Support\Seo\TrustedHosts;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -57,16 +60,40 @@ return Application::configure(basePath: dirname(__DIR__))
         // Ödeme ve hesap ekranlarının dili hız sınırından önce uygulanır: 429 sayfası ve doğrulama iletileri o dilde çıkar.
         $middleware->prependToPriorityList(ThrottleRequests::class, ApplyBillingLocale::class);
         $middleware->prependToPriorityList(ThrottleRequests::class, AccountPage::class);
+
+        // Site ve durum sayfasının dili de hız sınırından önce çözülür: arama/durum 429 sayfası URL'deki (`/en/search`) ya da
+        // `?lang=` ile istenen dilde çıkar.
+        $middleware->prependToPriorityList(ThrottleRequests::class, ResolveSiteLocale::class);
+        $middleware->prependToPriorityList(ThrottleRequests::class, ResolveStatusLocale::class);
         $middleware->append(SecurityHeaders::class);
 
         // Panel ve API yanıtları dizinlenmez; panel yolu tek kaynaktan (panel yapılandırması) okunur.
         $middleware->append(AddRobotsHeaders::class);
+
+        // Oturumsuz istekte `auth` ara katmanı bir giriş adresi ister; çerçevenin varsayılan `login` rotası bu projede yoktur.
+        // API istekleri yönlendirilmez (401 JSON); diğerleri yönetim paneli giriş ekranına gider.
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') || $request->expectsJson()
+            ? null
+            : route('filament.admin.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Uzun süre açık kalmış hesap/müşteri alanı formu: boş 419 yerine "kaydedilmedi" iletisi ve yenilenmiş sayfa.
         $exceptions->render(fn (HttpException $exception, Request $request) => $exception->getStatusCode() === 419
             ? app(StaleSubmission::class)->render($request)
             : null);
+
+        // Makine tüketimli durum uçları (JSON özeti, Atom/RSS akışı) hız sınırında HTML sayfası yerine kısa, düz yanıt alır.
+        $exceptions->render(function (ThrottleRequestsException $exception, Request $request) {
+            if (! $request->is('status/*.json', 'status/*.atom', 'status/*.rss')) {
+                return null;
+            }
+
+            $message = __('ops_errors.429.title');
+
+            return $request->is('status/*.json')
+                ? response()->json(['message' => $message], 429, $exception->getHeaders())
+                : response($message, 429, [...$exception->getHeaders(), 'Content-Type' => 'text/plain; charset=UTF-8']);
+        });
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

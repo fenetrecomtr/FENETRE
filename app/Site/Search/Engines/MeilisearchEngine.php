@@ -20,6 +20,9 @@ final class MeilisearchEngine implements SearchEngine
 
     private const INDEX_NAME = 'site_documents';
 
+    /** Yeniden kurmada belgelerin önce yüklendiği geçici dizin (takastan sonra silinir). */
+    private const TEMPORARY_INDEX_NAME = 'site_documents_tmp';
+
     private const TIMEOUT_SECONDS = 5;
 
     public function __construct(private readonly SearchSettingsApplier $settings) {}
@@ -34,10 +37,17 @@ final class MeilisearchEngine implements SearchEngine
         $this->client()->delete($this->path('documents/'.rawurlencode($key)))->throw();
     }
 
+    /**
+     * Dizini kesintisiz yeniden kurar: belgeler geçici dizine (`site_documents_tmp`) yüklenir, ardından `swap-indexes` ile
+     * canlı dizinle yer değiştirilir ve eski içerik silinir. Meilisearch görevleri sırayla işler; takas, yüklemelerin arkasına
+     * kuyruklanır. Yükleme yarıda kalırsa canlı dizine dokunulmamıştır (arama eski içerikle çalışmaya devam eder).
+     */
     public function rebuild(iterable $documents): void
     {
-        $this->client()->delete($this->path('documents'))->throw();
-        $this->client()->patch($this->path('settings'), $this->settings->payload())->throw();
+        $temporary = $this->path('', self::TEMPORARY_INDEX_NAME);
+
+        $this->client()->delete(rtrim($temporary, '/'))->throw();
+        $this->client()->patch($temporary.'settings', $this->settings->payload())->throw();
 
         $batch = [];
 
@@ -45,14 +55,19 @@ final class MeilisearchEngine implements SearchEngine
             $batch[] = $this->payload($document);
 
             if (count($batch) === self::BATCH_SIZE) {
-                $this->client()->post($this->path('documents').'?primaryKey=id', $batch)->throw();
+                $this->client()->post($temporary.'documents?primaryKey=id', $batch)->throw();
                 $batch = [];
             }
         }
 
         if ($batch !== []) {
-            $this->client()->post($this->path('documents').'?primaryKey=id', $batch)->throw();
+            $this->client()->post($temporary.'documents?primaryKey=id', $batch)->throw();
         }
+
+        // Canlı dizin ilk kurulumda yoktur: ayar uygulaması onu oluşturur; takas iki dizinin de var olmasını ister.
+        $this->client()->patch($this->path('settings'), $this->settings->payload())->throw();
+        $this->client()->post('/swap-indexes', [['indexes' => [$this->indexUid(self::INDEX_NAME), $this->indexUid(self::TEMPORARY_INDEX_NAME)]]])->throw();
+        $this->client()->delete(rtrim($temporary, '/'))->throw();
     }
 
     public function search(string $locale, array $groups, ?string $type, int $limit): array
@@ -75,14 +90,14 @@ final class MeilisearchEngine implements SearchEngine
             'attributesToRetrieve' => ['doc_type', 'title', 'url_path', 'excerpt', 'body'],
         ])->throw();
 
-        return array_map(fn (array $hit): SearchHit => new SearchHit(
+        return array_values(array_map(fn (array $hit): SearchHit => new SearchHit(
             docType: (string) $hit['doc_type'],
             title: (string) $hit['title'],
             urlPath: (string) $hit['url_path'],
             excerpt: (string) $hit['excerpt'],
             body: (string) ($hit['body'] ?? ''),
             score: (float) ($hit['_rankingScore'] ?? 0),
-        ), (array) $response->json('hits', []));
+        ), (array) $response->json('hits', [])));
     }
 
     /** @return array<string, mixed> */
@@ -115,8 +130,14 @@ final class MeilisearchEngine implements SearchEngine
         return filled($key) ? $request->withToken((string) $key) : $request;
     }
 
-    private function path(string $suffix): string
+    private function path(string $suffix, string $index = self::INDEX_NAME): string
     {
-        return '/indexes/'.config('scout.prefix').self::INDEX_NAME.'/'.$suffix;
+        return '/indexes/'.$this->indexUid($index).'/'.$suffix;
+    }
+
+    /** Ön ekli (`scout.prefix`) dizin kimliği. */
+    private function indexUid(string $index): string
+    {
+        return config('scout.prefix').$index;
     }
 }

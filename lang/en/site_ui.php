@@ -12,7 +12,7 @@ return [
             'phone' => 'Phone',
             'company' => 'Company',
             'subject' => 'Subject',
-            'message' => 'Your Message',
+            'message' => 'Message',
             'consent' => 'Consent',
         ],
         'errors' => [
@@ -23,8 +23,8 @@ return [
         'validation' => [
             'required' => 'The :attribute field is required.',
             'email' => 'Enter a valid email address.',
-            'max' => 'The :attribute may not be longer than :max characters.',
-            'min' => 'The :attribute must be at least :min characters.',
+            'max' => 'The :attribute field may not be longer than :max characters.',
+            'min' => 'The :attribute field must be at least :min characters.',
             'accepted' => 'You must agree to continue.',
             'phone' => 'Enter a valid phone number including the country code (for example +1 …).',
         ],

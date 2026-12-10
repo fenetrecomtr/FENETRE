@@ -14,7 +14,7 @@
             <li class="pwa-health__check">
                 <x-filament::icon
                     :icon="$passed ? \Filament\Support\Icons\Heroicon::OutlinedCheckCircle : \Filament\Support\Icons\Heroicon::OutlinedXCircle"
-                    class="size-5 {{ $passed ? 'text-success-600' : 'text-danger-600' }}"
+                    class="pwa-health__icon {{ $passed ? 'pwa-health__icon--passed' : 'pwa-health__icon--failed' }}"
                 />
                 <span>{{ __('pwa.health.checks.'.$key) }}</span>
                 <span class="pwa-sr-only">{{ $passed ? __('pwa.health.passed') : __('pwa.health.failed') }}</span>
@@ -23,8 +23,7 @@
     </ul>
 
     {{-- Kurulum düğmesi: JS Chromium'da etkinleştirir, iOS/macOS Safari'de yönerge açar. --}}
-    <button type="button" class="fi-btn fi-size-md" data-pwa-install hidden>
-        <x-filament::icon :icon="\Filament\Support\Icons\Heroicon::OutlinedArrowDownTray" class="size-5" />
+    <x-filament::button color="gray" :icon="\Filament\Support\Icons\Heroicon::OutlinedArrowDownTray" data-pwa-install hidden>
         {{ __('pwa.client.install') }}
-    </button>
+    </x-filament::button>
 </div>

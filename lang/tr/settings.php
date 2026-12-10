@@ -11,7 +11,7 @@ return [
         'site_url' => 'Site Adresi',
         'phone' => 'Telefon',
         'whatsapp' => 'WhatsApp',
-        'support_email' => 'E-Posta',
+        'support_email' => 'E-posta',
         'address' => 'Adres',
         'default_locale' => 'Varsayılan Dil',
         'is_open' => 'Açık',

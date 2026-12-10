@@ -13,7 +13,7 @@ class FaqGroupFactory extends Factory
 
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = rtrim(fake()->unique()->sentence(2, false), '.');
 
         return [
             'key' => Str::slug($name),

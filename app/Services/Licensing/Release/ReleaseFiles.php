@@ -5,6 +5,7 @@ namespace App\Services\Licensing\Release;
 use App\Models\LicenseRelease;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /**
  * Sürüm paketlerinin saklandığı ÖZEL disk (`releases`; web'den servis edilmez). Dosyalar `{sürüm}/{özgün ad}`
@@ -43,12 +44,14 @@ final class ReleaseFiles
         $relative = $version.'/'.$this->safeName($version, $originalName);
         $stream = fopen($sourcePath, 'rb');
 
+        if ($stream === false) {
+            throw new RuntimeException('Sürüm paketi okunamadı: kaynak dosya açılamıyor.');
+        }
+
         try {
             $this->disk()->writeStream($relative, $stream);
         } finally {
-            if (is_resource($stream)) {
-                fclose($stream);
-            }
+            fclose($stream);
         }
 
         return $relative;

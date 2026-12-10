@@ -77,7 +77,7 @@ return [
     'shortcuts' => [
         'dashboard' => 'Dashboard',
         'customers' => 'Klanten',
-        'plans' => 'Abonnementen',
+        'plans' => 'Pakketten',
         'modules' => 'Modules',
         'settings' => 'Instellingen',
     ],
@@ -133,7 +133,7 @@ return [
         'retry' => 'Opnieuw proberen',
     ],
     'command' => [
-        'generated' => ':count pictogrammen gegenereerd.',
-        'pruned' => ':count oude pictogramversies verwijderd.',
+        'generated' => ':count pictogram gegenereerd.|:count pictogrammen gegenereerd.',
+        'pruned' => ':count oude pictogramversie verwijderd.|:count oude pictogramversies verwijderd.',
     ],
 ];

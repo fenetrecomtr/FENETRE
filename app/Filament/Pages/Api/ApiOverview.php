@@ -8,12 +8,11 @@ use App\Services\Api\ApiScope;
 use App\Services\Api\OpenApiBuilder;
 use BackedEnum;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Html;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -54,44 +53,37 @@ class ApiOverview extends Page
     {
         return $schema->components([
             Section::make(__('api.overview.sections.base'))->schema([
-                Html::make(fn (): HtmlString => new HtmlString(
-                    '<p><code>'.e(url('/api/v1')).'</code></p><p><a class="text-primary-600 underline" href="'.e(url('/api/v1/openapi.json')).'" target="_blank" rel="noopener">'.e(__('api.overview.download')).'</a></p>',
-                )),
+                View::make('filament.api.base')->viewData(['baseUrl' => url('/api/v1'), 'documentUrl' => url('/api/v1/openapi.json')]),
             ]),
             Section::make(__('api.overview.sections.scopes'))->schema([
-                Html::make(fn (): HtmlString => new HtmlString($this->scopesTable())),
+                View::make('filament.api.reference-table')->viewData(fn (): array => [
+                    'columns' => [__('api.overview.columns.scope'), __('api.overview.columns.description')],
+                    'rows' => array_map(fn (ApiScope $scope): array => [$scope->value, $scope->label()], ApiScope::cases()),
+                    'codeColumns' => 1,
+                ]),
             ]),
             Section::make(__('api.overview.sections.endpoints'))->schema([
-                Html::make(fn (): HtmlString => new HtmlString($this->endpointsTable())),
+                View::make('filament.api.reference-table')->viewData(fn (): array => [
+                    'columns' => [__('api.overview.columns.method'), __('api.overview.columns.path'), __('api.overview.columns.required_scope'), __('api.overview.columns.summary')],
+                    'rows' => $this->endpointRows(),
+                    'codeColumns' => 3,
+                ]),
             ]),
         ]);
     }
 
-    private function scopesTable(): string
-    {
-        $rows = '';
-
-        foreach (ApiScope::cases() as $scope) {
-            $rows .= '<tr><td class="py-1 pe-4"><code>'.e($scope->value).'</code></td><td class="py-1">'.e($scope->label()).'</td></tr>';
-        }
-
-        return '<table class="text-sm"><tbody>'.$rows.'</tbody></table>';
-    }
-
-    private function endpointsTable(): string
+    /** @return list<list<string>> Yöntem, yol, gereken kapsam ve özet (OpenAPI belgesiyle aynı kaynak). */
+    private function endpointRows(): array
     {
         $document = app(OpenApiBuilder::class)->build();
-        $rows = '';
+        $rows = [];
 
         foreach ((array) $document['paths'] as $path => $methods) {
             foreach ((array) $methods as $method => $operation) {
-                $rows .= '<tr><td class="py-1 pe-4"><code>'.e(strtoupper((string) $method)).'</code></td>'
-                    .'<td class="py-1 pe-4"><code>'.e((string) $path).'</code></td>'
-                    .'<td class="py-1 pe-4"><code>'.e((string) ($operation['x-required-scope'] ?? '—')).'</code></td>'
-                    .'<td class="py-1">'.e((string) $operation['summary']).'</td></tr>';
+                $rows[] = [strtoupper((string) $method), (string) $path, (string) ($operation['x-required-scope'] ?? '—'), (string) $operation['summary']];
             }
         }
 
-        return '<table class="text-sm"><tbody>'.$rows.'</tbody></table>';
+        return $rows;
     }
 }

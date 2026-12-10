@@ -81,7 +81,7 @@ final class BentoLayout
         for ($index = $before - 1; $index >= 0; $index--) {
             foreach (self::ALTERNATIVES[$spans[$index]] as $alternative => $price) {
                 $changed = $spans;
-                $changed[$index] = $alternative;
+                array_splice($changed, $index, 1, [$alternative]);
 
                 yield [$changed, $cost + $price];
 

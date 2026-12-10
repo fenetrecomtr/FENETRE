@@ -40,7 +40,7 @@ return [
         'description' => 'Zu Ihrer Suche gibt es keine passenden Inhalte. Prüfen Sie die Schreibweise oder versuchen Sie es mit allgemeineren Begriffen. Sie können auch die folgenden Seiten durchstöbern.',
     ],
     'console' => [
-        'done' => 'Suchindex neu aufgebaut: :count Dokumente.',
+        'done' => 'Suchindex neu aufgebaut: :count Dokument.|Suchindex neu aufgebaut: :count Dokumente.',
         'failed' => 'Der Suchindex konnte nicht neu aufgebaut werden: :reason',
     ],
     // llms.txt bölüm başlıkları (site içeriği kaynakları).

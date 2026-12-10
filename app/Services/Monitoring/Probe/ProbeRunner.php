@@ -61,6 +61,7 @@ class ProbeRunner
         $stats = [];
         $hops = 0;
         $body = null;
+        $hopStartedMs = 0;
 
         do {
             $remaining = $target->timeoutSeconds - intdiv($this->elapsedMs($started), 1000);
@@ -69,6 +70,7 @@ class ProbeRunner
                 throw new ProbeException(ProbeFailure::Timeout);
             }
 
+            $hopStartedMs = $this->elapsedMs($started);
             $response = $this->send($target, $url, $address, $remaining, $stats, $body);
             $status = $response->status();
             $followed = in_array($status, self::REDIRECT_STATUSES, true) && ! $target->expectedStatus->matches($status);
@@ -82,7 +84,8 @@ class ProbeRunner
             }
         } while ($followed);
 
-        $ttfbMs = $this->elapsedMs($started);
+        // İlk bayt süresi: son isteğin başlangıcı + cURL'ün ilk bayt ölçümü; ölçüm yoksa (taşıyıcı sağlamıyorsa) toplam süreye düşer.
+        $ttfbMs = isset($stats['ttfb']) ? $hopStartedMs + $stats['ttfb'] : $this->elapsedMs($started);
         $failure = $this->verify($target, $response, $status, $body);
         $latencyMs = $this->elapsedMs($started);
 
@@ -128,7 +131,7 @@ class ProbeRunner
     }
 
     /**
-     * @param  array<string, int>  $stats  Ölçülen DNS/bağlantı/TLS süreleri (milisaniye) buraya yazılır.
+     * @param  array<string, int>  $stats  Ölçülen DNS/bağlantı/TLS/ilk bayt süreleri (milisaniye) buraya yazılır.
      * @param  CappedBodyStream|null  $capped  Gövde sınırlı akış (anahtar sözcük denetimi için) buraya yazılır.
      *
      * @param-out CappedBodyStream $capped
@@ -147,7 +150,13 @@ class ProbeRunner
             },
         ];
 
-        if (defined('CURLOPT_RESOLVE') && $address->host !== $address->ip) {
+        if ($address->host !== $address->ip) {
+            // IP sabitleme yapılamıyorsa istek GÖNDERİLMEZ: aksi halde ana makine adı yeniden çözülür ve DNS
+            // yeniden bağlama (rebinding) ile SSRF koruması aşılabilirdi.
+            if (! defined('CURLOPT_RESOLVE')) {
+                throw new ProbeException(ProbeFailure::BlockedTarget, 'The cURL extension is required to pin the probe connection.');
+            }
+
             // Bağlantıyı doğruladığımız IP'ye sabitler: istek anında ikinci bir DNS sorgusu yapılmaz. Her iki
             // varsayılan port da sabitlenir; http'den https'e yönlendirme yeni bir DNS sorgusuna fırsat vermez.
             $ports = array_unique([80, 443, (int) (parse_url($url, PHP_URL_PORT) ?: 443)]);
@@ -185,7 +194,7 @@ class ProbeRunner
         $next = parse_url($this->absolute($location, $currentUrl, $currentScheme, $target->host));
 
         $scheme = strtolower((string) ($next['scheme'] ?? ''));
-        $host = strtolower((string) ($next['host'] ?? ''));
+        $host = strtolower(trim((string) ($next['host'] ?? ''), '[]'));
 
         $downgrade = $currentScheme === 'https' && $scheme === 'http';
         $unsupported = ! in_array($scheme, ['http', 'https'], true);
@@ -194,7 +203,7 @@ class ProbeRunner
             throw new ProbeException(ProbeFailure::Redirect, 'Redirect to a different target.');
         }
 
-        return [$scheme.'://'.$host.($next['path'] ?? '/').(isset($next['query']) ? '?'.$next['query'] : ''), $scheme];
+        return [$scheme.'://'.ProbeTargetResolver::authority($host).($next['path'] ?? '/').(isset($next['query']) ? '?'.$next['query'] : ''), $scheme];
     }
 
     /** `Location` değerini mutlak adrese çevirir (mutlak, şemasız `//host`, kök-göreli ve göreli biçimler). */
@@ -209,12 +218,12 @@ class ProbeRunner
         }
 
         if (str_starts_with($location, '/')) {
-            return $currentScheme.'://'.$host.$location;
+            return $currentScheme.'://'.ProbeTargetResolver::authority($host).$location;
         }
 
         $directory = Str::beforeLast((string) parse_url($currentUrl, PHP_URL_PATH), '/');
 
-        return $currentScheme.'://'.$host.$directory.'/'.$location;
+        return $currentScheme.'://'.ProbeTargetResolver::authority($host).$directory.'/'.$location;
     }
 
     /** Bağlantı hatası iletisinden (`cURL error N`) başarısızlık nedenini çıkarır. */
@@ -234,17 +243,19 @@ class ProbeRunner
         };
     }
 
-    /** @return array{dns?: int, connect?: int, tls?: int} */
+    /** @return array{dns?: int, connect?: int, tls?: int, ttfb?: int} */
     private function timings(TransferStats $transfer): array
     {
         $dns = $this->seconds($transfer->getHandlerStat('namelookup_time'));
         $connected = $this->seconds($transfer->getHandlerStat('connect_time'));
         $secured = $this->seconds($transfer->getHandlerStat('appconnect_time'));
+        $firstByte = $this->seconds($transfer->getHandlerStat('starttransfer_time'));
 
         return array_filter([
             'dns' => $dns,
             'connect' => $connected !== null && $dns !== null ? max(0, $connected - $dns) : null,
             'tls' => $secured !== null && $connected !== null && $secured > 0 ? max(0, $secured - $connected) : null,
+            'ttfb' => $firstByte !== null && $firstByte > 0 ? $firstByte : null,
         ], fn (?int $value): bool => $value !== null);
     }
 

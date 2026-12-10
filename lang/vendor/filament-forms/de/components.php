@@ -12,7 +12,7 @@ return [
                 'modal' => [
                     'actions' => [
                         'create_another' => [
-                            'label' => 'Erstellen und Weiteren Erstellen',
+                            'label' => 'Erstellen und weiteren Eintrag erstellen',
                         ],
                     ],
                 ],

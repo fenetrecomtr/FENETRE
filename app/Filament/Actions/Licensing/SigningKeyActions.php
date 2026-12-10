@@ -7,6 +7,7 @@ use App\Models\LicenseSigningKey;
 use App\Services\Licensing\Exceptions\SigningKeyException;
 use App\Services\Licensing\KeyRotation\KeyRotationException;
 use App\Services\Licensing\KeyRotation\KeyRotationService;
+use App\Services\Licensing\LicenseAudit;
 use App\Services\Licensing\Release\ReleaseException;
 use App\Services\Licensing\SigningKeyManager;
 use App\Support\Security\SudoMode;
@@ -44,7 +45,7 @@ final class SigningKeyActions
             ->visible(fn (LicenseSigningKey $record): bool => $record->status === SigningKeyStatus::Next)
             ->schema(fn (LicenseSigningKey $record): array => [
                 Toggle::make('force')
-                    ->label(__('license_panel.actions.activate_key.force', ['count' => app(SigningKeyManager::class)->remainingLicenseCount($record)]))
+                    ->label(trans_choice('license_panel.actions.activate_key.force', app(SigningKeyManager::class)->remainingLicenseCount($record)))
                     ->visible(app(SigningKeyManager::class)->remainingLicenseCount($record) > 0),
                 Textarea::make('force_reason')
                     ->label(__('license_panel.actions.activate_key.force_reason'))

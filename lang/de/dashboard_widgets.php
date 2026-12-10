@@ -103,7 +103,7 @@ return [
         'down' => 'Offline',
         'stale' => 'Veraltet',
         'flapping' => 'Instabil',
-        'stale_heartbeats' => 'Bei :count Installationen ist das erwartete Lebenszeichen ausgeblieben.',
+        'stale_heartbeats' => 'Bei :count Installation ist das erwartete Lebenszeichen ausgeblieben.|Bei :count Installationen ist das erwartete Lebenszeichen ausgeblieben.',
     ],
     'filters' => [
         'range' => 'Zeitraum',

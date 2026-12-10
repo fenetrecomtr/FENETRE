@@ -81,6 +81,7 @@ return [
         'ticket' => 'Ticket',
         'lookup' => 'Recherche',
     ],
+    'default_sla_policy_name' => 'Standard',
     'sla_state' => [
         'on_track' => 'Dans les délais',
         'warning' => 'Alerte',
@@ -138,7 +139,10 @@ return [
         'add_note' => 'Ajouter une note interne',
     ],
     'errors' => [
-        'queue_not_deletable' => 'La file d’attente par défaut, ou une file contenant des tickets, ne peut pas être supprimée. Désactivez-la plutôt.',
+        'queue_not_deletable' => 'Une file contenant des tickets ne peut pas être supprimée. Désactivez-la plutôt.',
+        'queue_default_locked' => 'La file d’attente par défaut ne peut être ni supprimée ni désactivée. Définissez d’abord une autre file par défaut.',
+        'sla_policy_default_not_deletable' => 'La politique SLA par défaut ne peut pas être supprimée. Définissez d’abord une autre politique par défaut.',
+        'sla_policy_default_not_deactivatable' => 'La politique SLA par défaut ne peut pas être désactivée. Définissez d’abord une autre politique par défaut.',
         'category_depth' => 'Les catégories ne peuvent avoir que deux niveaux et ne peuvent pas être leur propre parent.',
         'invalid_transition' => 'Un ticket ne peut pas passer de « :from » à « :to ».',
         'use_merge' => 'Le statut « Fusionné » n’est attribué que lors de la fusion de tickets.',
@@ -171,7 +175,7 @@ return [
     'system_author' => 'Système',
     'merged_notice' => 'Le ticket :number a été fusionné dans ce ticket.',
     'commands' => [
-        'prune' => 'Nettoyage de conservation terminé : :anonymized tickets anonymisés, :raw_deleted fichiers e-mail bruts supprimés.',
+        'prune' => 'Nettoyage de conservation terminé. Tickets anonymisés : :anonymized ; fichiers e-mail bruts supprimés : :raw_deleted.',
         'sla_sweep' => 'Contrôle SLA terminé : :warned alertes, :breached dépassements.',
         'automate' => 'Automatisation terminée : :closed fermés, :reminded relancés, :resolved résolus.',
     ],

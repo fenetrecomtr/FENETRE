@@ -39,7 +39,7 @@ return [
     ],
 
     'help' => [
-        'text' => 'Hulp nodig? Schrijf ons op',
+        'text' => 'Hulp nodig? Mail ons via',
         'email' => 'De factuur en de betaallink worden naar dit adres gestuurd.',
         'tax_id' => 'Het belastingnummer komt op de factuur te staan. Bij bedrijven in de EU wordt het btw-nummer gecontroleerd.',
     ],
@@ -51,7 +51,7 @@ return [
         'continue_payment' => 'Doorgaan naar betaling',
         'pay' => 'Nu betalen',
         'retry' => 'Betaling opnieuw proberen',
-        'open_portal' => 'Naar Klantenomgeving',
+        'open_portal' => 'Naar klantenomgeving',
         'download_invoice' => 'Factuur downloaden',
     ],
 
@@ -75,8 +75,8 @@ return [
     'empty' => [
         'title' => 'Geen pakketten beschikbaar',
         'description' => 'Probeer het later opnieuw of neem contact met ons op.',
-        'pricing' => 'Prijzen Bekijken',
-        'contact' => 'Neem Contact Op',
+        'pricing' => 'Prijzen bekijken',
+        'contact' => 'Neem contact op',
     ],
 
     'summary' => [
@@ -89,7 +89,7 @@ return [
         'empty' => 'Kies een pakket, factuurperiode en valuta om het overzicht te zien.',
         'secure_note' => 'De betaling verloopt via de beveiligde pagina van de betaalprovider; wij slaan uw kaartgegevens niet op.',
         'stale' => 'Het overzicht kon niet worden bijgewerkt. De onderstaande bedragen zijn mogelijk niet actueel; werk het overzicht opnieuw bij voordat u verdergaat naar de betaling.',
-        'not_current' => 'Niet Actueel',
+        'not_current' => 'Niet actueel',
     ],
 
     'order' => [
@@ -137,8 +137,8 @@ return [
             'description' => 'U hebt de betaalpagina verlaten voordat de betaling was afgerond. Uw bestelling is bewaard; u kunt de betaling met dezelfde bestelling opnieuw proberen.',
         ],
         'abandoned' => [
-            'title' => 'Betaling geannuleerd',
-            'badge' => 'Geannuleerd',
+            'title' => 'Betaling afgebroken',
+            'badge' => 'Afgebroken',
             'description' => 'Er is geen betaling gedaan. Uw bestelling is bewaard; u kunt de betaling hervatten wanneer u wilt.',
         ],
         'expired' => [

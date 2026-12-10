@@ -26,7 +26,7 @@
                     <x-ui.description-list.item :term="__('site_customer_area.profile.email')"><x-ui.literal>{{ $customer->email }}</x-ui.literal></x-ui.description-list.item>
                     @if ($profile->tax_id)
                         <x-ui.description-list.item :term="__('site_customer_area.profile.tax_status')">
-                            <x-ui.badge size="sm" :variant="$profile->tax_id_status->value === 'valid' ? 'success' : 'secondary'">{{ $profile->tax_id_status->getLabel() }}</x-ui.badge>
+                            <x-ui.badge size="sm" :variant="$profile->tax_id_status->badgeVariant()">{{ $profile->tax_id_status->getLabel() }}</x-ui.badge>
                         </x-ui.description-list.item>
                     @endif
                 </x-ui.description-list>

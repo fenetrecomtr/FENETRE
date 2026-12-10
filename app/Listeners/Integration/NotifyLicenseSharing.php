@@ -17,7 +17,7 @@ final class NotifyLicenseSharing
         $this->signals->domainConflict($license, implode(', ', $event->domains), 'sharing-'.now()->format('Y-m-d'));
 
         if ($event->suspended) {
-            $this->signals->suspended($license, (string) $license->status_reason);
+            $this->signals->suspended($license, (string) $license->statusReasonLabel($license->customer?->locale));
         }
     }
 }

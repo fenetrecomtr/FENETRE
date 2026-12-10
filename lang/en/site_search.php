@@ -8,7 +8,7 @@ return [
     'status' => '{0} No results|{1} 1 result|[2,*] :count results',
     'types' => [
         'page' => 'Pages',
-        'post' => 'Articles',
+        'post' => 'Posts',
         'catalog' => 'Modules and Plans',
         'faq' => 'Frequently Asked Questions',
     ],
@@ -40,7 +40,7 @@ return [
         'description' => 'Nothing matches your search. Check the spelling or try more general words. You can also browse the pages below.',
     ],
     'console' => [
-        'done' => 'Search index rebuilt: :count documents.',
+        'done' => 'Search index rebuilt: :count document.|Search index rebuilt: :count documents.',
         'failed' => 'The search index could not be rebuilt: :reason',
     ],
     // llms.txt bölüm başlıkları (site içeriği kaynakları).

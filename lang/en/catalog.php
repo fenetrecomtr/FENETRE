@@ -35,7 +35,7 @@ return [
         'period' => 'Period',
         'amount' => 'Amount',
         'translations' => 'Translations',
-        'translations_hint' => 'Turkish is required; empty languages fall back to Turkish.',
+        'translations_hint' => 'The default language (:language) is required; empty languages fall back to :language.',
         'price_row' => 'Price Row',
     ],
     'validation' => [

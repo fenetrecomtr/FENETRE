@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Support\Tickets\Pages;
 use App\Filament\Resources\Support\Tickets\Actions\CreateTicketAction;
 use App\Filament\Resources\Support\Tickets\TicketResource;
 use App\Filament\Resources\Support\Tickets\TicketTabs;
+use App\Filament\Support\PanelUser;
 use App\Models\Support\Ticket;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -23,7 +24,7 @@ class ListTickets extends ListRecords
     /** @return array<string, Tab> */
     public function getTabs(): array
     {
-        $user = auth()->user();
+        $user = PanelUser::find();
         $tabs = [];
 
         foreach (TicketTabs::KEYS as $key) {

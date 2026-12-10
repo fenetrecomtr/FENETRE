@@ -40,6 +40,7 @@ return [
         'name' => 'Nom complet',
         'job_title' => 'Fonction',
         'is_primary' => 'Contact principal',
+        'receives_billing' => 'Reçoit la facturation',
         'singular' => 'Contact',
     ],
     'installations' => [

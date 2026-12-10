@@ -78,7 +78,7 @@ final class ChromeTargets
             ->keyBy(fn (Page $page): int => (int) $page->getKey());
 
         $titles = PageTranslation::query()->whereIn('page_id', $pages->keys())->where('locale', $locale)->published()->pluck('title', 'page_id');
-        $paths = $this->routePaths($locale, (new Page)->getMorphClass(), $pages->keys()->all(), $policy);
+        $paths = $this->routePaths($locale, (new Page)->getMorphClass(), array_values($pages->keys()->all()), $policy);
 
         foreach ($pages as $id => $page) {
             $title = $titles->get($id);
@@ -103,10 +103,13 @@ final class ChromeTargets
             return;
         }
 
-        $profiles = CatalogProfile::query()->whereIn('id', $ids)->get()->reject(fn (CatalogProfile $profile): bool => $profile->isUnavailable());
+        $profiles = CatalogProfile::query()->whereIn('id', $ids)->get();
+        // Bağlı plan/modüller tür başına tek sorguyla yüklenir; kullanılabilirlik denetimi profil başına sorgu çalıştırmaz.
+        CatalogProfile::preloadSubjects($profiles);
+        $profiles = $profiles->reject(fn (CatalogProfile $profile): bool => $profile->isUnavailable());
         $titles = CatalogProfileTranslation::query()->whereIn('profile_id', $profiles->modelKeys())->where('locale', $locale)->published()->get()
             ->mapWithKeys(fn (CatalogProfileTranslation $translation): array => [(int) $translation->profile_id => $translation->displayTitle()]);
-        $paths = $this->routePaths($locale, (new CatalogProfile)->getMorphClass(), $profiles->modelKeys(), $policy);
+        $paths = $this->routePaths($locale, (new CatalogProfile)->getMorphClass(), array_values($profiles->modelKeys()), $policy);
 
         foreach ($profiles as $profile) {
             $id = (int) $profile->getKey();

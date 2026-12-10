@@ -2,10 +2,10 @@
 
 namespace App\Support\Cms;
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Models\Cms\Screenshot;
 use App\Support\Media\FileNamer;
 use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
 use App\Support\Media\UniqueFileName;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Comms\Templates\Actions;
 
 use App\Enums\Comms\MessageChannel;
+use App\Filament\Support\PanelUser;
 use App\Models\Comms\CommsTemplate;
 use App\Models\User;
 use App\Services\Comms\Panel\TemplatePreviewer;
@@ -19,6 +20,7 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 /**
  * Şablon eylemleri (liste satırı ve düzenleme sayfası için ortak): önizleme, test gönderimi ve varsayılana sıfırlama.
@@ -60,7 +62,7 @@ final class TemplateActions
             ->modalHeading(__('comms_panel.templates.test.heading'))
             ->modalDescription(fn (CommsTemplate $record): string => $record->channel === MessageChannel::Sms
                 ? __('comms_panel.templates.test.description_sms')
-                : __('comms_panel.templates.test.description_mail', ['email' => auth()->user()?->email]))
+                : __('comms_panel.templates.test.description_mail', ['email' => PanelUser::find()?->email]))
             ->schema(fn (CommsTemplate $record): array => [
                 Select::make('locale')
                     ->label(__('comms_panel.templates.fields.locale'))
@@ -71,7 +73,7 @@ final class TemplateActions
                 TextInput::make('phone')
                     ->label(__('comms_panel.templates.test.phone'))
                     ->tel()
-                    ->placeholder('+905000000000')
+                    ->placeholder(__('comms_panel.templates.test.phone_placeholder'))
                     ->maxLength(32)
                     ->required()
                     ->visible($record->channel === MessageChannel::Sms),
@@ -84,7 +86,7 @@ final class TemplateActions
                     return;
                 }
 
-                $user = auth()->user();
+                $user = PanelUser::find();
 
                 if (! $user instanceof User) {
                     return;
@@ -116,7 +118,7 @@ final class TemplateActions
             ->modalHeading(__('comms_panel.templates.reset.heading'))
             ->modalDescription(__('comms_panel.templates.reset.description'))
             ->schema(fn (): array => SudoMode::fields())
-            ->action(function (CommsTemplate $record, array $data): void {
+            ->action(function (CommsTemplate $record, array $data, Component $livewire): void {
                 Gate::authorize('reset', $record);
                 abort_if($record->isDefault(), 403);
 
@@ -124,7 +126,10 @@ final class TemplateActions
                     return;
                 }
 
-                app(TemplateSynchronizer::class)->reset($record, auth()->id());
+                app(TemplateSynchronizer::class)->reset($record, PanelUser::id());
+
+                // Düzenleme sayfasındaki form sıfırlanan içeriği ve yeni sürüm numarasını göstersin diye sayfaya bildirilir.
+                $livewire->dispatch('refreshForm');
 
                 Notification::make()->success()->title(__('comms_panel.templates.reset.done'))->send();
             });
@@ -138,7 +143,7 @@ final class TemplateActions
     private static function previewData(CommsTemplate $template, string $locale): array
     {
         $locale = array_key_exists($locale, config('locales.supported')) ? $locale : (string) config('locales.default');
-        $user = auth()->user();
+        $user = PanelUser::find();
 
         return [
             'rendered' => app(TemplatePreviewer::class)->render($template, $locale, $user instanceof User ? $user : null),

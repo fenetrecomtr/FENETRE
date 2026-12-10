@@ -14,7 +14,7 @@ return [
     ],
     'trend' => [
         'no_base' => 'Önceki dönemde veri yoktu',
-        'change' => 'Önceki döneme göre :percent%',
+        'change' => 'Önceki döneme göre %:percent',
         'heading' => 'Gelir Grafiği',
         'empty' => 'Seçili dönemde tahsilat yok.',
         'collected' => 'Tahsilat (:currency)',
@@ -99,7 +99,7 @@ return [
         'empty' => 'İzlenen kurulum yok',
         'total' => 'Tümü',
         'up' => 'Çalışıyor',
-        'degraded' => 'Yavaşlayan',
+        'degraded' => 'Kısıtlı',
         'down' => 'Kapalı',
         'stale' => 'Bayat',
         'flapping' => 'Dalgalı',

@@ -1,5 +1,5 @@
 {{--
-    Gönder düğmesi sunucudan kapalı gelir. Not birkaç saniye görünmez ve yer kaplamaz (`site-support.css`); Livewire o süre
+    Gönder düğmesi sunucudan kapalı gelir. Not birkaç saniye görünmez ve yer kaplamaz (DS `data-script-wait` kalıbı: `resources/css/ds/components/patterns.css`); Livewire o süre
     içinde hazır olursa `site-support.js` notu kaldırır, yüklenemezse beklemeden gösterir.
     Veri: $contactEmail (isteğe bağlı: e-posta yolu).
 --}}

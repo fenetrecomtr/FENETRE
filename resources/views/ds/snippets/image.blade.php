@@ -1,1 +1,1 @@
-<x-ui.image src="/media/product.webp" alt="Product overview" :width="960" :height="640" />
+<x-ui.image src="/ds/example.svg" alt="Product overview" :width="960" :height="640" />

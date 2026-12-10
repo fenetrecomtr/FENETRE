@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\Page;
 use App\Support\Cms\SeedSeo;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
 
 /**
@@ -26,7 +27,7 @@ class CmsSystemPagesSeoSeeder extends Seeder
 
     public function run(SeedSeo $seo): void
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
 
         foreach (array_keys(trans('cms_seed_system.pages', [], 'en')) as $key) {
             $page = Page::query()->where('key', $key)->first();

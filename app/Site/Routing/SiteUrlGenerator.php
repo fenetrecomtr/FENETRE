@@ -14,10 +14,24 @@ use Illuminate\Support\Facades\Route;
  */
 final class SiteUrlGenerator
 {
+    /** Bellek sürümü: yol satırı her değiştiğinde artar; eski sürümden kalan istek içi bellek kullanılmaz. */
+    private static int $generation = 0;
+
+    /** @var array<string, array<string, string>> Bellek anahtarı => dil => site yolu (yalnız bu örneğin ömrü boyunca). */
+    private array $alternatesMemo = [];
+
+    private int $memoGeneration = 0;
+
     public function __construct(
         private readonly SiteIdentity $identity,
         private readonly SiteUrlPolicy $policy,
     ) {}
+
+    /** Yol satırları değişti: tüm örneklerin istek içi belleği bir sonraki okumada atılır. */
+    public static function invalidate(): void
+    {
+        self::$generation++;
+    }
 
     /** İçeriğin dildeki güncel site yolu (`/blog/yazi/`, `/en/blog/post/`); yayımda değilse null. */
     public function path(Model $content, string $locale): ?string
@@ -48,7 +62,11 @@ final class SiteUrlGenerator
      */
     public function alternates(Model $content): array
     {
-        return SiteRoute::query()
+        $this->resetMemoIfStale();
+
+        $key = $content->getMorphClass().':'.$content->getKey();
+
+        return $this->alternatesMemo[$key] ??= SiteRoute::query()
             ->where('routable_type', $content->getMorphClass())
             ->where('routable_id', $content->getKey())
             ->where('is_current', true)
@@ -56,6 +74,51 @@ final class SiteUrlGenerator
             ->get(['locale', 'path'])
             ->mapWithKeys(fn (SiteRoute $route): array => [$route->locale => $this->policy->path($route->locale, $route->path)])
             ->all();
+    }
+
+    /**
+     * Bir içerik listesinin yollarını TEK sorguda önbelleğe alır (liste çizerken içerik başına sorgu atılmasın).
+     * Sonraki `path()`/`url()`/`alternates()` çağrıları bu hafızadan döner; yolu olmayan içerik boş dizi alır.
+     *
+     * @param  iterable<Model>  $contents  Aynı türden içerikler
+     */
+    public function prime(iterable $contents): void
+    {
+        $this->resetMemoIfStale();
+
+        $pending = [];
+
+        foreach ($contents as $content) {
+            $key = $content->getMorphClass().':'.$content->getKey();
+
+            if (! isset($this->alternatesMemo[$key])) {
+                $pending[$content->getMorphClass()][$content->getKey()] = $key;
+            }
+        }
+
+        foreach ($pending as $type => $keys) {
+            $routes = SiteRoute::query()
+                ->where('routable_type', $type)
+                ->whereIn('routable_id', array_keys($keys))
+                ->where('is_current', true)
+                ->orderBy('locale')
+                ->get(['routable_id', 'locale', 'path']);
+
+            foreach ($keys as $id => $key) {
+                $this->alternatesMemo[$key] = $routes->where('routable_id', $id)
+                    ->mapWithKeys(fn (SiteRoute $route): array => [$route->locale => $this->policy->path($route->locale, $route->path)])
+                    ->all();
+            }
+        }
+    }
+
+    /** Yol hafızası, `forgetMemo` sonrası (nesil değişince) boşaltılır. */
+    private function resetMemoIfStale(): void
+    {
+        if ($this->memoGeneration !== self::$generation) {
+            $this->alternatesMemo = [];
+            $this->memoGeneration = self::$generation;
+        }
     }
 
     /** Dil içindeki yoldan mutlak adres: yol dizinine gitmeden sabit yollar (arama, teşekkür) için. */

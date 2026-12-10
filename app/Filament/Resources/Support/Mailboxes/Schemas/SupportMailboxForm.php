@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Support\Mailboxes\Schemas;
 use App\Enums\Support\MailboxDriver;
 use App\Models\Support\SupportMailbox;
 use App\Models\Support\SupportQueue;
+use App\Rules\PublicMailHost;
 use App\Support\Security\SudoMode;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Posta kutusu formu. Gizli değerler (webhook anahtarı, IMAP parolası) forma geri yazılmaz: boş bırakılan
@@ -27,7 +29,7 @@ class SupportMailboxForm
         return $schema->components([
             Section::make(__('support_panel.sections.general'))->columns(2)->schema([
                 TextInput::make('name')->label(__('support_panel.fields.name'))->required()->maxLength(120),
-                TextInput::make('address')->label(__('support_panel.mailboxes.address'))->email()->required()->maxLength(255)->unique(ignoreRecord: true),
+                TextInput::make('address')->label(__('support_panel.mailboxes.address'))->email()->required()->maxLength(190)->unique(ignoreRecord: true),
                 Select::make('queue_id')
                     ->label(__('support_panel.fields.queue'))
                     ->options(fn (): array => SupportQueue::query()->where('is_active', true)->orderBy('sort')->get()->mapWithKeys(fn ($model): array => [$model->getKey() => $model->name])->all())
@@ -64,7 +66,7 @@ class SupportMailboxForm
                 ->visible(fn (Get $get): bool => $get('driver') === MailboxDriver::Imap->value)
                 ->columns(2)
                 ->schema([
-                    TextInput::make('host')->label(__('support_panel.mailboxes.host'))->maxLength(255)->required(fn (Get $get): bool => $get('driver') === MailboxDriver::Imap->value),
+                    TextInput::make('host')->label(__('support_panel.mailboxes.host'))->maxLength(255)->rule('regex:/^[A-Za-z0-9.\-]+$/')->rule(new PublicMailHost)->required(fn (Get $get): bool => $get('driver') === MailboxDriver::Imap->value),
                     TextInput::make('port')->label(__('support_panel.mailboxes.port'))->numeric()->integer()->minValue(1)->maxValue(65535)->default(993),
                     Select::make('encryption')->label(__('support_panel.mailboxes.encryption'))->options(['ssl' => 'SSL', 'tls' => 'TLS', 'none' => __('support_panel.mailboxes.no_encryption')])->default('ssl'),
                     TextInput::make('folder')->label(__('support_panel.mailboxes.folder'))->maxLength(120)->default('INBOX'),
@@ -75,7 +77,7 @@ class SupportMailboxForm
                         ->revealable()
                         ->autocomplete('new-password')
                         ->dehydrated(fn (?string $state): bool => filled($state))
-                        ->helperText(fn (?SupportMailbox $record): ?string => $record !== null ? __('support_panel.mailboxes.password_keep') : null),
+                        ->helperText(fn (?SupportMailbox $record): ?string => $record !== null ? Lang::string('support_panel.mailboxes.password_keep') : null),
                 ]),
             Section::make(__('support_panel.mailboxes.security'))->schema(SudoMode::fields())->visible(fn (): bool => ! SudoMode::isActive()),
         ]);

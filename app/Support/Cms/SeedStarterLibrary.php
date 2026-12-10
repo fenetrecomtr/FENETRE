@@ -2,6 +2,7 @@
 
 namespace App\Support\Cms;
 
+use App\Support\Lang\Locales;
 use App\Support\Media\MediaFolders;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -97,7 +98,7 @@ final class SeedStarterLibrary
     {
         $alt = [];
 
-        foreach (array_keys(config('locales.supported')) as $locale) {
+        foreach (Locales::codes() as $locale) {
             $alt[$locale] = (string) trans('site_media.alt.'.$key, [], $locale);
         }
 

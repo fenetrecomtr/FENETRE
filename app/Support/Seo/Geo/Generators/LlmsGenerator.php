@@ -30,7 +30,7 @@ final class LlmsGenerator implements TextFileGenerator
             $lines[] = '> '.Text::singleLine($summary);
         }
 
-        foreach ($this->sources->ordered($site->seo->llms_include_sections) as $source) {
+        foreach ($this->sources->ordered(array_values(array_filter($site->seo->llms_include_sections, is_string(...)))) as $source) {
             // Genel sayfası olmayan öğeler llms.txt'de bağlantısız kalacağından listeye alınmaz.
             $items = collect($source->items($locale, $site))
                 ->filter(fn (LlmsItem $item): bool => filled($item->url))

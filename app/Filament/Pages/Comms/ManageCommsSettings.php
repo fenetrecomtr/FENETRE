@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 /**
- * İletişim Ayarları: gönderen kimliği, yedekli SMTP (birincil -> yedek), NetGSM, gelen kutusu (IMAP) ve DNS sağlık kartı.
+ * İletişim Ayarları: gönderen kimliği, yedekli SMTP (birincil -> yedek), SMS sağlayıcıları (NetGSM, Twilio), gelen kutusu (IMAP) ve DNS sağlık kartı.
  *
  * Sırlar (SMTP/IMAP/NetGSM parolaları) şifreli saklanır, forma ASLA geri doldurulmaz ("boş = değişmez") ve günlüğe girmez.
  * Yetkiler bölüm bazlıdır: e-posta alanları `settings_mail.*`, SMS alanları `settings_sms.*`; bir parolayı değiştirmek ayrıca
@@ -49,9 +49,10 @@ class ManageCommsSettings extends SettingsPage
 
     protected static ?string $slug = 'comms/settings';
 
-    /** Bölüm => parola taşıyan ayar alanları ve gereken izinler. */
+    /** Parola taşıyan e-posta ayar grupları (yetki: `settings_mail.*`). */
     private const MAIL_GROUPS = ['mail_primary', 'mail_secondary', 'imap'];
 
+    /** Parola taşıyan SMS ayar grupları (yetki: `settings_sms.*`). */
     private const SMS_GROUPS = ['netgsm', 'twilio'];
 
     /**
@@ -124,7 +125,7 @@ class ManageCommsSettings extends SettingsPage
             Section::make(__('comms_panel.settings.sections.imap'))->icon(Heroicon::OutlinedInboxArrowDown)->columns(2)->collapsed()->disabled($mail)->schema([
                 TextInput::make('imap.host')->label(__('comms_panel.settings.fields.host'))->maxLength(255)->rule('regex:/^[A-Za-z0-9.\-]+$/')->rule(new PublicMailHost),
                 TextInput::make('imap.port')->label(__('comms_panel.settings.fields.port'))->numeric()->minValue(1)->maxValue(65535)->integer(),
-                Select::make('imap.encryption')->label(__('comms_panel.settings.fields.encryption'))->options(self::options(CommsSettings::IMAP_ENCRYPTIONS))->selectablePlaceholder(false),
+                Select::make('imap.encryption')->label(__('comms_panel.settings.fields.encryption'))->options(self::options(CommsSettings::IMAP_ENCRYPTIONS, 'comms_panel.settings.imap_encryptions'))->selectablePlaceholder(false),
                 TextInput::make('imap.folder')->label(__('comms_panel.settings.fields.folder'))->maxLength(120),
                 TextInput::make('imap.username')->label(__('comms_panel.settings.fields.username'))->maxLength(255)->autocomplete(false),
                 $this->secretInput('imap.password', 'imap', true),
@@ -319,7 +320,7 @@ class ManageCommsSettings extends SettingsPage
             TextInput::make("{$prefix}.port")->label(__('comms_panel.settings.fields.port'))->numeric()->integer()->minValue(1)->maxValue(65535)
                 ->required(fn (Get $get): bool => (bool) $get("{$prefix}.enabled")),
             Select::make("{$prefix}.encryption")->label(__('comms_panel.settings.fields.encryption'))->options(self::options(CommsSettings::ENCRYPTIONS, 'comms_panel.settings.encryptions'))->selectablePlaceholder(false),
-            TextInput::make("{$prefix}.timeout")->label(__('comms_panel.settings.fields.timeout'))->numeric()->integer()->minValue(1)->maxValue(60)->suffix('s'),
+            TextInput::make("{$prefix}.timeout")->label(__('comms_panel.settings.fields.timeout'))->numeric()->integer()->minValue(1)->maxValue(60)->suffix(__('comms_panel.settings.units.seconds')),
             TextInput::make("{$prefix}.username")->label(__('comms_panel.settings.fields.username'))->maxLength(255)->autocomplete(false),
             $this->secretInput("{$prefix}.password", $prefix, true),
         ]);

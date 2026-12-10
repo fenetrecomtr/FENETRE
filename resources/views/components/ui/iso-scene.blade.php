@@ -28,7 +28,7 @@
     $coreLabel = IsoScene::coreLabel((string) $core);
     $scene = IsoScene::core();
     $placed = $isSteps ? IsoScene::flow($cleanNodes) : IsoScene::layout($cleanNodes);
-    $height = $isSteps ? IsoScene::FLOW_HEIGHT : 316;
+    $height = $isSteps ? IsoScene::FLOW_HEIGHT : IsoScene::HUB_HEIGHT;
     $captionY = $isSteps ? 24 : 30;
     $seconds = IsoScene::duration(count($placed));
     $first = $placed[0]['caption'] ?? '';
@@ -85,7 +85,7 @@
         {{-- Hareket: paketler ve alt yazılar (hareket azaltmada gizlenir) --}}
         <g class="ui-iso-motion">
             @foreach ($placed as $node)
- @unless ($isSteps)
+                @unless ($isSteps)
                     <polygon class="ui-iso-glow" points="{{ $scene['block']['top'] }}" opacity="0">
                         <animate attributeName="opacity" dur="{{ $seconds }}s" repeatCount="indefinite" values="{{ $node['timing']['crown']['values'] }}" keyTimes="{{ $node['timing']['crown']['times'] }}" />
                     </polygon>

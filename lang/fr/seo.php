@@ -51,7 +51,7 @@ return [
             'llms_summary' => 'Résumé LLMs',
             'llms_sections' => 'Sections incluses',
             'extra_sitemaps' => 'Plans de site supplémentaires',
-            'security_contacts' => 'Contact (Contact)',
+            'security_contacts' => 'Contact',
             'security_expires' => 'Date d’expiration (Expires)',
             'security_encryption' => 'Clé de chiffrement (Encryption)',
             'security_acknowledgments' => 'Page de remerciements (Acknowledgments)',
@@ -202,6 +202,7 @@ return [
             'expires_past' => 'La date d’expiration doit être dans le futur.',
             'expires_too_far' => 'La date d’expiration ne peut pas dépasser un an.',
             'expires_soon' => 'La date d’expiration est dans moins de 30 jours ; pensez à la renouveler.',
+            'contact_invalid' => 'La valeur du contact doit être une adresse e-mail, un numéro de téléphone ou une URL https valide, sans saut de ligne ni espace.',
         ],
         'ads' => [
             'unknown_variable' => 'Ligne :line : variable inconnue.',
@@ -219,6 +220,7 @@ return [
             'script_tag' => 'Le JSON-LD ne doit pas contenir </script>.',
             'invalid_json' => 'Un objet JSON valide est requis.',
             'context_required' => 'Le champ @context est obligatoire dans le JSON-LD.',
+            'context_schema' => 'Données structurées : @context ne peut être que schema.org.',
         ],
     ],
 ];

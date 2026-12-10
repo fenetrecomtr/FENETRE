@@ -26,6 +26,18 @@ final class EventLookup
         return self::keys(fn (NotificationEvent $event): bool => $event->spec()->category === $category);
     }
 
+    /**
+     * Süzgeçten gelen ham kategori değerine göre olay anahtarları; tanımsız değer (elle değiştirilmiş istek) boş sonuç verir.
+     *
+     * @return list<string>
+     */
+    public static function inCategoryValue(mixed $value): array
+    {
+        $category = NotificationCategory::tryFrom((string) $value);
+
+        return $category === null ? [] : self::inCategory($category);
+    }
+
     /** @return array<string, string> Kategori değeri => etiket (süzgeç seçenekleri) */
     public static function categoryOptions(): array
     {

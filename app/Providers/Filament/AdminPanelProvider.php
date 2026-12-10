@@ -85,6 +85,8 @@ class AdminPanelProvider extends PanelProvider
             ->path(PanelPath::booted())
             ->login(Login::class)
             ->profile(EditProfile::class, isSimple: false)
+            // Yeni e-posta adresi, adrese giden bağlantıyla doğrulanana kadar etkinleşmez (eski adrese iptal bağlantısı gider).
+            ->emailChangeVerification()
             ->passwordReset(resetAction: ResetPassword::class)
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),

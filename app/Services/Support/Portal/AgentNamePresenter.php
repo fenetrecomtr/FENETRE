@@ -27,7 +27,7 @@ class AgentNamePresenter
 
     private function firstName(string $name): string
     {
-        $first = trim((string) preg_split('/\s+/u', trim($name))[0]);
+        $first = trim((preg_split('/\s+/u', trim($name)) ?: [''])[0]);
 
         return $first !== '' ? $first : __('support_portal.ticket.team_name');
     }

@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\Billing;
 
+use App\Enums\Billing\PaymentEventStatus;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -15,9 +16,14 @@ class PruneBillingEvents extends Command
     {
         $cutoff = now()->subMonths((int) config('billing.events.payload_retention_months'));
 
-        $count = DB::table('payment_events')->whereNotNull('payload')->where('received_at', '<', $cutoff)->update(['payload' => null, 'updated_at' => now()]);
+        // Yalnız sonuçlanmış olaylar boşaltılır: başarısız, bekleyen ve incelemedeki olaylar panelden yeniden işlenebilsin diye yükünü korur.
+        $count = DB::table('payment_events')
+            ->whereNotNull('payload')
+            ->whereIn('status', [PaymentEventStatus::Processed->value, PaymentEventStatus::Ignored->value])
+            ->where('received_at', '<', $cutoff)
+            ->update(['payload' => null, 'updated_at' => now()]);
 
-        $this->info(__('billing_gateways.commands.pruned', ['count' => $count]));
+        $this->info(trans_choice('billing_gateways.commands.pruned', $count));
 
         return self::SUCCESS;
     }

@@ -69,6 +69,7 @@ return [
         'rate_limited' => 'Çok fazla arama yaptınız. Kısa bir süre sonra yeniden deneyin.',
         'degraded' => 'Gelişmiş arama geçici olarak kullanılamıyor; sonuçlar temel arama ile getirildi.',
         'section_error' => 'Bu bölüm şu anda yüklenemedi.',
+        'section_error_in' => ':section: :message',
     ],
     'empty' => [
         'title' => 'Sonuç bulunamadı',

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Cms\RelationManagers;
 
+use App\Enums\Cms\RevisionEvent;
 use App\Models\Cms\Revision;
 use App\Site\Exceptions\PublishingException;
 use App\Site\Exceptions\SlugConflictException;
@@ -49,8 +50,10 @@ class RevisionsRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('number')->label(__('cms_panel.revisions.number'))->prefix('#')->sortable(),
                 TextColumn::make('locale')->label(__('cms_panel.fields.language'))->formatStateUsing(fn (string $state): string => config("locales.supported.{$state}", $state))->badge(),
-                TextColumn::make('event')->label(__('cms_panel.revisions.event'))->formatStateUsing(fn ($state): string => __('cms.revision_events.'.($state->value ?? $state)))->badge(),
-                TextColumn::make('snapshot.fields.title')->label(__('cms_panel.fields.title'))->limit(50),
+                TextColumn::make('event')->label(__('cms_panel.revisions.event'))->formatStateUsing(fn (RevisionEvent $state): string => $state->label())->badge(),
+                // Katalog profilleri başlığı `headline` alanında tutar; diğer içerikler `title`.
+                TextColumn::make('snapshot.fields.title')->label(__('cms_panel.fields.title'))->limit(50)
+                    ->state(fn (Revision $record): ?string => $record->snapshot['fields']['title'] ?? $record->snapshot['fields']['headline'] ?? null),
                 TextColumn::make('note')->label(__('cms_panel.revisions.note'))->limit(60)->placeholder('-'),
                 TextColumn::make('author.name')->label(__('cms_panel.revisions.author'))->placeholder('-'),
                 TextColumn::make('created_at')->label(__('cms_panel.revisions.at'))->dateTime()->sortable(),

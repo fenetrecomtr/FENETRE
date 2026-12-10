@@ -4,14 +4,10 @@
 |--------------------------------------------------------------------------
 | Genel API (`/api/v1`, Sanctum kişisel erişim jetonu)
 |--------------------------------------------------------------------------
-| Sürümleme ve kullanım dışı bırakma kayıtları; varsayılan sınırlar ve jeton ömrü ortamdan değiştirilebilir.
+| Varsayılan sınırlar ve jeton ömrü ortamdan değiştirilebilir.
 */
 
 return [
-
-    'versions' => [
-        'v1' => ['status' => 'current'],
-    ],
 
     /* API'nin tamamını açar/kapatır (kapalıyken kimlikli uçlar 503 döner). */
     'enabled' => (bool) env('API_ENABLED', true),
@@ -58,6 +54,6 @@ return [
         /* `open`: Cloudflare'e ulaşılamazsa geçir; `closed`: reddet. */
         'fail_mode' => env('TURNSTILE_FAIL_MODE', 'closed'),
         /* Beklenen alan adları (virgülle ayrılır); boşsa uygulama adresinin alan adı. */
-        'expected_hostnames' => array_values(array_filter(explode(',', (string) env('TURNSTILE_EXPECTED_HOSTNAMES', '')))),
+        'expected_hostnames' => array_values(array_filter(array_map('trim', explode(',', (string) env('TURNSTILE_EXPECTED_HOSTNAMES', ''))))),
     ],
 ];

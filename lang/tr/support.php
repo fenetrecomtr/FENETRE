@@ -41,7 +41,7 @@ return [
         'internal' => 'İç',
     ],
     'author_type' => [
-        'agent' => 'Ajan',
+        'agent' => 'Temsilci',
         'requester' => 'İstekçi',
         'system' => 'Sistem',
     ],
@@ -81,6 +81,7 @@ return [
         'ticket' => 'Talep',
         'lookup' => 'Arama',
     ],
+    'default_sla_policy_name' => 'Standart',
     'sla_state' => [
         'on_track' => 'Yolunda',
         'warning' => 'Uyarı',
@@ -138,7 +139,10 @@ return [
         'add_note' => 'İç Not Ekle',
     ],
     'errors' => [
-        'queue_not_deletable' => 'Varsayılan kuyruk veya talep içeren kuyruk silinemez; bunun yerine pasifleştirin.',
+        'queue_not_deletable' => 'Talep içeren kuyruk silinemez; bunun yerine pasifleştirin.',
+        'queue_default_locked' => 'Varsayılan kuyruk silinemez ya da pasifleştirilemez; önce başka bir kuyruğu varsayılan yapın.',
+        'sla_policy_default_not_deletable' => 'Varsayılan SLA politikası silinemez; önce başka bir politikayı varsayılan yapın.',
+        'sla_policy_default_not_deactivatable' => 'Varsayılan SLA politikası pasifleştirilemez; önce başka bir politikayı varsayılan yapın.',
         'category_depth' => 'Kategoriler en çok iki seviye olabilir ve kendi alt kategorisi olamaz.',
         'invalid_transition' => '“:from” durumundan “:to” durumuna geçilemez.',
         'use_merge' => 'Birleştirilmiş durum yalnızca talep birleştirme işlemiyle verilir.',

@@ -54,11 +54,12 @@ final class ShortcutRegistry
     /**
      * Yardım penceresi için kategorilere ayrılmış liste.
      *
+     * @param  Collection<int, Shortcut>|null  $shortcuts  Önceden hesaplanmış liste; verilmezse hesaplanır.
      * @return Collection<string, Collection<int, Shortcut>>
      */
-    public static function grouped(): Collection
+    public static function grouped(?Collection $shortcuts = null): Collection
     {
-        $shortcuts = self::all();
+        $shortcuts ??= self::all();
 
         return collect(ShortcutCategory::cases())
             ->mapWithKeys(fn (ShortcutCategory $category): array => [
@@ -70,11 +71,12 @@ final class ShortcutRegistry
     /**
      * Tarayıcı betiği için JSON'a çevrilebilir liste.
      *
+     * @param  Collection<int, Shortcut>|null  $shortcuts  Önceden hesaplanmış liste; verilmezse hesaplanır.
      * @return list<array<string, mixed>>
      */
-    public static function payload(): array
+    public static function payload(?Collection $shortcuts = null): array
     {
-        return self::all()->map(fn (Shortcut $shortcut): array => $shortcut->toArray())->all();
+        return array_values(($shortcuts ?? self::all())->map(fn (Shortcut $shortcut): array => $shortcut->toArray())->all());
     }
 
     /** @return list<Shortcut> */

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Cari defter: salt-ekleme; yalnız görüntülenir. Elle düzeltme ayrı kritik izinle (`adjust`) yeni satır olarak yazılır. */
 class BillingLedgerPolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

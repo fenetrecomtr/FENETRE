@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Http\Controllers\Support\ResolvePortalLocale;
+use App\Http\Middleware\Support\ResolvePortalLocale;
 use App\Models\Support\AssignmentRule;
 use App\Models\Support\BlockedSender;
 use App\Models\Support\CannedResponse;
@@ -30,6 +30,7 @@ use App\Services\Support\Notifications\SupportNotifier;
 use App\Services\Support\Portal\ArticleSuggester;
 use App\Services\Support\Portal\PortalConfig;
 use App\Services\Support\Portal\PostArticleSuggester;
+use App\Services\Support\Reports\SupportReportService;
 use App\Services\Support\Sla\BusinessHoursProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -79,6 +80,8 @@ class SupportServiceProvider extends ServiceProvider
 
         // Çalışma takvimi istek başına bir kez kurulur.
         $this->app->scoped(BusinessHoursProvider::class);
+        // Aynı istekteki rapor widget'ları günlük seriyi paylaşır (her widget'ın yeni örnek alıp seriyi yeniden kurması önlenir).
+        $this->app->scoped(SupportReportService::class);
     }
 
     /** Dinleyici, oran sınırlayıcı ve ara katman kayıtlarını başlatır. */

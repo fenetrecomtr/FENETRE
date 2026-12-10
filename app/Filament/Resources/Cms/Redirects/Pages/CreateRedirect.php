@@ -22,10 +22,17 @@ class CreateRedirect extends CreateRecord
         $from = request()->query('from_path');
         $scope = request()->query('locale_scope');
 
-        $this->form->fill([
+        $prefill = [
             ...(is_string($from) ? ['from_path' => ltrim($from, '/')] : []),
             ...(is_string($scope) && ($scope === '*' || array_key_exists($scope, config('locales.supported'))) ? ['locale_scope' => $scope] : []),
-        ]);
+        ];
+
+        // Önce alan varsayılanları (kapsam, durum kodu, etkin) yüklenir; bağlantıdan gelen değerler üstüne yazılır.
+        $this->form->fill();
+
+        if ($prefill !== []) {
+            $this->form->fill([...$this->data, ...$prefill]);
+        }
 
         $this->callHook('afterFill');
     }

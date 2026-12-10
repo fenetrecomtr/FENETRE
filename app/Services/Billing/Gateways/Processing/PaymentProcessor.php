@@ -40,8 +40,8 @@ final class PaymentProcessor
     public function apply(Payment $payment, PaymentSnapshot $snapshot): ApplyResult
     {
         return DB::transaction(function () use ($payment, $snapshot): ApplyResult {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
-            $order = Order::query()->lockForUpdate()->findOrFail($locked->order_id);
+            // Kilit sırası her yerde sipariş -> ödeme (bkz. PaymentLock).
+            [$locked, $order] = PaymentLock::acquire($payment);
 
             if ($snapshot->status === PaymentStatus::Succeeded && ($reason = $this->mismatch($locked, $snapshot)) !== null) {
                 return $this->flagForReview($locked, $order, $reason);
@@ -49,7 +49,10 @@ final class PaymentProcessor
 
             $this->recordReferences($locked, $snapshot);
 
-            if ($locked->status === $snapshot->status || ! $this->states->can($locked->status, $snapshot->status)) {
+            // İtirazdaki ödemeyi yalnız `DisputeSettler` sonlandırır; sağlayıcıdan okunan (eski) "başarılı" durumu onu geri çekemez.
+            $staleOverDispute = $locked->status === PaymentStatus::Disputed && $snapshot->status === PaymentStatus::Succeeded;
+
+            if ($staleOverDispute || $locked->status === $snapshot->status || ! $this->states->can($locked->status, $snapshot->status)) {
                 $locked->forceFill(['last_synced_at' => now()])->save();
 
                 return ApplyResult::unchanged();

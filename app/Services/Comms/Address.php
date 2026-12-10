@@ -44,10 +44,11 @@ final class Address
         return $digits === '' ? '' : '+'.$digits;
     }
 
-    /** Normalleştirilmiş adresin HMAC-SHA256 özeti; anahtar uygulama anahtarından türer, özetten adres geri çıkmaz. */
+    /** Normalleştirilmiş adresin HMAC-SHA256 özeti; anahtar `comms.address_hash_key`ten (boşsa APP_KEY'den) türer, özetten adres geri çıkmaz. */
     public static function hash(MessageChannel $channel, string $address): string
     {
-        $key = hash('sha256', 'comms.address|'.config('app.key'));
+        $secret = config('comms.address_hash_key');
+        $key = hash('sha256', 'comms.address|'.(filled($secret) ? $secret : config('app.key')));
 
         return hash_hmac('sha256', $channel->value.'|'.self::normalize($channel, $address), $key);
     }

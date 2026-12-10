@@ -26,11 +26,6 @@ class SupportTicketPolicy extends PermissionPolicy
             && parent::delete($user, $record);
     }
 
-    public function deleteAny(User $user): bool
-    {
-        return parent::deleteAny($user);
-    }
-
     public function restore(User $user, Model $record): bool
     {
         return $record instanceof Ticket && $record->trashed() && parent::restore($user, $record);

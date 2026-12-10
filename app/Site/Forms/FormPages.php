@@ -100,6 +100,7 @@ final class FormPages
             ->published()
             ->whereLike('blocks', '%contact_form%')
             ->with('page')
+            ->orderBy('id')
             ->get();
 
         foreach ($translations as $translation) {

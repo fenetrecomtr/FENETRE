@@ -76,6 +76,7 @@ export default function register(Alpine) {
      */
     Alpine.data('uiNumberStepper', () => ({
         input: null,
+        release: null,
 
         init() {
             this.input = this.$el.querySelector('input');
@@ -83,7 +84,13 @@ export default function register(Alpine) {
             this.$refs.increase.hidden = false;
             this.input.addEventListener('input', () => this.sync());
             this.input.addEventListener('change', () => this.sync());
+            // Livewire değeri ya da `disabled` durumunu sunucudan değiştirebilir (`input` olayı üretmeden): sınır durumu yeniden eşitlenir.
+            this.release = window.Livewire?.hook('morphed', () => this.sync()) ?? null;
             this.sync();
+        },
+
+        destroy() {
+            this.release?.();
         },
 
         /** Sınırdaki düğme `aria-disabled` olur (devre dışı değil: odaktayken odak düşmez). */

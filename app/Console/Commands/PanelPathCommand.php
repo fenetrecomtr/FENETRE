@@ -35,7 +35,7 @@ class PanelPathCommand extends Command
         try {
             if ($this->option('reset')) {
                 if (! $manager->reset()) {
-                    $this->warn('Veritabanındaki ayar yazılamadı; yalnız ayna sıfırlandı. Veritabanı dönünce komutu yineleyin.');
+                    $this->warn(__('console.panel_reset_unsaved'));
                 }
             } elseif ($this->option('set') !== null) {
                 $manager->change((string) $this->option('set'));
@@ -51,7 +51,7 @@ class PanelPathCommand extends Command
         $this->show();
 
         if ($changed) {
-            $this->info('Rota önbelleği kullanıyorsanız `php artisan route:cache` çalıştırın; Nginx giriş sınırı satırını yeni adrese göre güncelleyin.');
+            $this->info(__('console.panel_changed'));
         }
 
         return self::SUCCESS;
@@ -62,11 +62,11 @@ class PanelPathCommand extends Command
         $path = PanelPath::resolve();
         $stored = PanelPath::stored();
 
-        $this->line('Panel adresi: '.PanelPath::url('', $path));
-        $this->line('Giriş ekranı: '.PanelPath::url('login', $path));
+        $this->line(__('console.panel_address', ['url' => PanelPath::url('', $path)]));
+        $this->line(__('console.panel_login', ['url' => PanelPath::url('login', $path)]));
 
         if ($stored !== $path) {
-            $this->warn('Veritabanındaki ayar farklı ya da okunamıyor ('.($stored ?? '-').'). `panel:path --sync` ile eşitleyin.');
+            $this->warn(__('console.panel_out_of_sync', ['stored' => $stored ?? '-']));
         }
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands\Ops;
 
+use App\Services\Ops\Backup\BackupException;
+use App\Services\Ops\Backup\BackupMessages;
 use App\Services\Ops\Backup\BackupRetentionService;
 use Illuminate\Console\Command;
 
@@ -14,13 +16,20 @@ class BackupPruneCommand extends Command
 
     public function handle(BackupRetentionService $retention): int
     {
-        $pruned = $retention->prune((bool) $this->option('dry-run'));
+        try {
+            $pruned = $retention->prune((bool) $this->option('dry-run'));
+        } catch (BackupException $exception) {
+            // Doğrulama sürüyor: dosyalar altından silinmez, budama bir sonraki çalıştırmada yapılır.
+            $this->error(BackupMessages::forCode($exception->reason));
+
+            return self::FAILURE;
+        }
 
         foreach ($pruned as $run) {
             $this->line(($this->option('dry-run') ? '[dry-run] ' : '').$run->file_name);
         }
 
-        $this->info(__('ops_panel.backups.cli.pruned', ['count' => $pruned->count()]));
+        $this->info(trans_choice('ops_panel.backups.cli.pruned', $pruned->count()));
 
         return self::SUCCESS;
     }

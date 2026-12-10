@@ -69,6 +69,7 @@ return [
         'rate_limited' => 'Sie haben zu oft gesucht. Versuchen Sie es gleich noch einmal.',
         'degraded' => 'Die erweiterte Suche ist vorübergehend nicht verfügbar; die Ergebnisse stammen aus der Basissuche.',
         'section_error' => 'Dieser Bereich konnte gerade nicht geladen werden.',
+        'section_error_in' => ':section: :message',
     ],
     'empty' => [
         'title' => 'Keine Ergebnisse gefunden',
@@ -88,8 +89,8 @@ return [
     'notifications_marked' => 'Alle Benachrichtigungen wurden als gelesen markiert.',
     'command' => [
         'unknown_entity' => ':entity ist kein gültiger Entitätstyp.',
-        'reindexed' => ':entity neu indiziert: :count Datensätze.',
-        'done' => 'Suchindex neu aufgebaut (:count Datensätze).',
+        'reindexed' => ':entity neu indiziert: :count Datensatz.|:entity neu indiziert: :count Datensätze.',
+        'done' => 'Suchindex neu aufgebaut (:count Datensatz).|Suchindex neu aufgebaut (:count Datensätze).',
         'failed' => 'Der Datensatz mit der ID :id konnte nicht indiziert werden.',
     ],
 ];

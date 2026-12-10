@@ -96,14 +96,36 @@ final class PanelPath
     }
 
     /**
-     * Site içeriğine verilemeyen ilk yol parçaları: yapılandırma listesi ve yürürlükteki panel adresi.
+     * Site içeriğine verilemeyen ilk yol parçaları: `sharedSegments()` ve yürürlükteki panel adresi.
      * Yalnız sunucu içi kararlar içindir; herkese açık çıktıya (betik, robots) yazılmaz, özel adresi açığa vurur.
      *
      * @return list<string>
      */
     public static function reservedSegments(): array
     {
-        return array_values(array_unique([...(array) config('site.reserved_segments'), self::current()]));
+        return array_values(array_unique([...self::sharedSegments(), self::current()]));
+    }
+
+    /**
+     * Panel adresi hariç ayrılmış ilk yol parçaları (herkese açık çıktıya yazılabilir): yapılandırma listesi, ortamla
+     * değişebilen lisans API öneki ve her dildeki hesap ekranı slug'ları (`config/accounts.php` tek kaynaktır; listeye
+     * elle kopyalanmaz).
+     *
+     * @return list<string>
+     */
+    public static function sharedSegments(): array
+    {
+        $accounts = [];
+
+        foreach ((array) config('accounts.slugs') as $perLocale) {
+            array_push($accounts, ...array_values((array) $perLocale));
+        }
+
+        return array_values(array_unique(array_map('strval', [
+            ...(array) config('site.reserved_segments'),
+            explode('/', trim((string) config('licensing.route_prefix'), '/'))[0],
+            ...$accounts,
+        ])));
     }
 
     /**
@@ -115,11 +137,10 @@ final class PanelPath
     public static function forbiddenSegments(): array
     {
         $segments = [
-            ...(array) config('site.reserved_segments'),
+            ...self::sharedSegments(),
             ...(array) config('panel.path.forbidden'),
             ...array_values((array) config('site.segments')),
             ...array_keys((array) config('locales.supported')),
-            explode('/', trim((string) config('licensing.route_prefix'), '/'))[0],
         ];
 
         return array_values(array_diff(array_unique(array_map('strval', $segments)), [self::DEFAULT, '']));

@@ -69,8 +69,7 @@ final class RobotsGenerator implements TextFileGenerator
         }
 
         foreach ($this->crawlers->customTokens($seo) as $token) {
-            $rule = CrawlerRule::tryFrom($seo->ai_crawlers[$token]) ?? CrawlerRule::Inherit;
-            $byRule[($rule === CrawlerRule::Inherit ? CrawlerRule::tryFrom($seo->ai_crawler_default) ?? CrawlerRule::Allow : $rule)->value][] = $token;
+            $byRule[$this->crawlers->effectiveRuleForToken($token, $seo)->value][] = $token;
         }
 
         $groups = [];
@@ -103,11 +102,10 @@ final class RobotsGenerator implements TextFileGenerator
         // Site haritası rotası yokken kendi adresimiz yazılmaz (404 Sitemap satırı arama konsolunda hata üretir).
         $own = Route::has((string) config('seo.sitemap_route')) ? [$site->url('sitemap.xml')] : [];
 
-        return collect([...$own, ...$site->seo->robots_extra_sitemaps])
+        return array_values(collect([...$own, ...$site->seo->robots_extra_sitemaps])
             ->map(fn (string $url): string => trim($url))
             ->filter()
             ->unique()
-            ->values()
-            ->all();
+            ->all());
     }
 }

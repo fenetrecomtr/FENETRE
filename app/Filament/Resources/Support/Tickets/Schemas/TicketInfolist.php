@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Support\Tickets\Schemas;
 use App\Auth\Permission;
 use App\Enums\Support\SlaBreachState;
 use App\Filament\Resources\Customers\CustomerResource;
+use App\Filament\Support\PanelUser;
 use App\Models\Customer;
 use App\Models\Support\Ticket;
 use App\Services\Support\ContextResolver;
@@ -15,6 +16,7 @@ use Filament\Support\Enums\FontFamily;
 use Filament\Support\Facades\FilamentTimezone;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Talep ekranının bağlam paneli: istekçi, müşteri, lisans, kurulum, SLA, son ödemeler ve ilgili talepler.
@@ -83,7 +85,7 @@ class TicketInfolist
     {
         return Section::make(__('support_panel.sections.customer'))
             ->compact()
-            ->visible(fn (Ticket $record): bool => $record->customer !== null && (bool) auth()->user()?->hasPermission(Permission::CustomersView))
+            ->visible(fn (Ticket $record): bool => $record->customer !== null && (bool) PanelUser::find()?->hasPermission(Permission::CustomersView))
             ->schema([
                 TextEntry::make('customer.name')
                     ->label(__('support_panel.fields.customer'))
@@ -102,7 +104,7 @@ class TicketInfolist
     {
         return Section::make(__('support_panel.sections.license'))
             ->compact()
-            ->visible(fn (Ticket $record): bool => $record->relationLoaded('license') && $record->getRelation('license') !== null && (bool) auth()->user()?->hasPermission(Permission::LicensesView))
+            ->visible(fn (Ticket $record): bool => $record->relationLoaded('license') && $record->getRelation('license') !== null && (bool) PanelUser::find()?->hasPermission(Permission::LicensesView))
             ->schema([
                 TextEntry::make('license.status')->label(__('support_panel.fields.status'))->badge(),
                 TextEntry::make('license.plan.name')->label(__('support_panel.fields.plan'))->placeholder('—'),
@@ -133,7 +135,7 @@ class TicketInfolist
                     ->label(__('support_panel.sla.first_response'))
                     ->dateTime()
                     ->placeholder('—')
-                    ->helperText(fn (Ticket $record): ?string => $record->first_responded_at ? __('support_panel.sla.responded_at', ['time' => $record->first_responded_at->timezone(FilamentTimezone::get())->isoFormat('L LT')]) : null),
+                    ->helperText(fn (Ticket $record): ?string => $record->first_responded_at ? Lang::string('support_panel.sla.responded_at', ['time' => $record->first_responded_at->timezone(FilamentTimezone::get())->isoFormat('L LT')]) : null),
                 TextEntry::make('resolution_due_at')->label(__('support_panel.sla.resolution'))->dateTime()->placeholder('—'),
                 TextEntry::make('sla_state')
                     ->label(__('support_panel.fields.status'))
@@ -147,7 +149,7 @@ class TicketInfolist
         return Section::make(__('support_panel.sections.payments'))
             ->compact()
             ->collapsed()
-            ->visible(fn (Ticket $record): bool => $record->customer_id !== null && (bool) auth()->user()?->hasPermission(Permission::PaymentsView))
+            ->visible(fn (Ticket $record): bool => $record->customer_id !== null && (bool) PanelUser::find()?->hasPermission(Permission::PaymentsView))
             ->schema([
                 TextEntry::make('recent_payments')
                     ->hiddenLabel()
@@ -162,7 +164,7 @@ class TicketInfolist
     /** Doğrulanmamış istekçi e-postasıyla tek ve kesin eşleşen müşterinin adı (otomatik bağlanmaz; ajan elle bağlar). */
     private static function suggestedCustomer(Ticket $ticket): ?string
     {
-        if (! auth()->user()?->hasPermission(Permission::CustomersView)) {
+        if (! PanelUser::find()?->hasPermission(Permission::CustomersView)) {
             return null;
         }
 
@@ -174,7 +176,7 @@ class TicketInfolist
     /** @return list<string> */
     private static function relatedTickets(Ticket $ticket): array
     {
-        return Ticket::query()
+        return array_values(Ticket::query()
             ->whereKeyNot($ticket->getKey())
             ->where(fn ($query) => $query
                 ->where('requester_email', $ticket->requester_email)
@@ -183,6 +185,6 @@ class TicketInfolist
             ->limit(self::RELATED_LIMIT)
             ->get(['ticket_no', 'subject', 'status'])
             ->map(fn (Ticket $related): string => $related->ticket_no.' · '.$related->status->getLabel().' · '.mb_strimwidth($related->subject, 0, 40, '…'))
-            ->all();
+            ->all());
     }
 }

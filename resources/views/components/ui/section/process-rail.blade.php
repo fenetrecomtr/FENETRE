@@ -24,7 +24,7 @@
 @php
     $tag = SectionHeading::tag($headingTag);
     $uid = SectionIds::make($title, $id);
-    // Bölüm içi alt başlıklar bölüm başlığının bir alt seviyesidir (as="h3" verilince kartlar h4 olur).
+    // Bölüm içi alt başlıklar bölüm başlığının bir alt seviyesidir (headingTag="h3" verilince adım başlıkları h4 olur).
     $subTag = SectionHeading::below($tag);
     $titleId = $uid.'-title';
     // Başlığı boş adım atılır; hiç adım kalmazsa bölüm basılmaz.

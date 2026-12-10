@@ -7,10 +7,10 @@
 return [
     'actions' => [
         'collapse' => [
-            'label' => 'Sectie samenvouwen',
+            'label' => 'Sectie inklappen',
         ],
         'expand' => [
-            'label' => 'Sectie uitvouwen',
+            'label' => 'Sectie uitklappen',
         ],
     ],
 ];

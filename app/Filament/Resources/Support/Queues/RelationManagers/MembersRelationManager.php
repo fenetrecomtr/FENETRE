@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Support\Queues\RelationManagers;
 use App\Auth\Permission;
 use App\Auth\RolePermissions;
 use App\Enums\UserRole;
+use App\Filament\Support\PanelUser;
 use App\Models\Support\SupportQueue;
 use App\Models\Support\SupportQueueMember;
 use App\Models\User;
@@ -53,13 +54,13 @@ class MembersRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return auth()->user()?->hasPermission(Permission::SupportQueuesView) ?? false;
+        return PanelUser::find()?->hasPermission(Permission::SupportQueuesView) ?? false;
     }
 
     /** Üye ekleme/çıkarma yalnız kuyruk yönetim izniyle; görüntüleme izni salt-okunur tablo gösterir. */
     public function isReadOnly(): bool
     {
-        return ! (auth()->user()?->hasPermission(Permission::SupportQueuesManage) ?? false);
+        return ! (PanelUser::find()?->hasPermission(Permission::SupportQueuesManage) ?? false);
     }
 
     public function table(Table $table): Table
@@ -77,6 +78,7 @@ class MembersRelationManager extends RelationManager
                 Action::make('addMember')
                     ->label(__('support_panel.queues.add_member'))
                     ->icon(Heroicon::OutlinedUserPlus)
+                    ->visible(fn (): bool => ! $this->isReadOnly())
                     ->schema([
                         Select::make('recordId')
                             ->label(__('support_panel.queues.members'))
@@ -90,9 +92,12 @@ class MembersRelationManager extends RelationManager
                             ->searchable()
                             ->required(),
                         Toggle::make('is_available')->label(__('support_panel.queues.available'))->default(true),
-                        TextInput::make('max_open_tickets')->label(__('support_panel.queues.max_open'))->numeric()->integer()->minValue(1)->helperText(__('support_panel.queues.max_open_help')),
+                        TextInput::make('max_open_tickets')->label(__('support_panel.queues.max_open'))->numeric()->integer()->minValue(1)->maxValue(65535)->helperText(__('support_panel.queues.max_open_help')),
                     ])
                     ->action(function (array $data): void {
+                        // Salt-okunur kapı eylem gövdesinde de uygulanır (Livewire çağrısı görünürlüğü atlayamaz).
+                        abort_if($this->isReadOnly(), 403);
+
                         $queue = $this->queue();
                         $queue->members()->syncWithoutDetaching([
                             (int) $data['recordId'] => [
@@ -111,9 +116,11 @@ class MembersRelationManager extends RelationManager
                     ->fillForm(fn (User $record): array => ['is_available' => (bool) self::pivot($record)->is_available, 'max_open_tickets' => self::pivot($record)->max_open_tickets])
                     ->schema([
                         Toggle::make('is_available')->label(__('support_panel.queues.available')),
-                        TextInput::make('max_open_tickets')->label(__('support_panel.queues.max_open'))->numeric()->integer()->minValue(1),
+                        TextInput::make('max_open_tickets')->label(__('support_panel.queues.max_open'))->numeric()->integer()->minValue(1)->maxValue(65535),
                     ])
                     ->action(function (User $record, array $data): void {
+                        abort_if($this->isReadOnly(), 403);
+
                         $queue = $this->queue();
                         $queue->members()->updateExistingPivot($record->getKey(), [
                             'is_available' => (bool) $data['is_available'],
@@ -128,10 +135,9 @@ class MembersRelationManager extends RelationManager
     /** @return list<string> Talep yönetme iznini veren roller. */
     private static function agentRoles(): array
     {
-        return collect(UserRole::cases())
+        return array_values(collect(UserRole::cases())
             ->filter(fn (UserRole $role): bool => RolePermissions::allows($role, Permission::TicketsUpdate))
             ->map(fn (UserRole $role): string => $role->value)
-            ->values()
-            ->all();
+            ->all());
     }
 }

@@ -10,6 +10,7 @@ use App\Services\Billing\Checkout\CheckoutCatalog;
 use App\Services\Billing\Checkout\CheckoutContext;
 use App\Services\Billing\Checkout\CheckoutSelection;
 use App\Services\Billing\Checkout\CountryList;
+use App\Site\Forms\FormToken;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,9 +31,13 @@ final class CheckoutRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        // Yalnız metin değerler temizlenir; dizi gelirse olduğu gibi kalır ve `string` kuralı 422 verir.
+        $country = $this->input('country');
+        $email = $this->input('email');
+
         $this->merge([
-            'country' => strtoupper(trim((string) $this->input('country'))),
-            'email' => trim((string) $this->input('email')),
+            'country' => is_string($country) ? strtoupper(trim($country)) : $country,
+            'email' => is_string($email) ? trim($email) : $email,
         ]);
     }
 
@@ -50,7 +55,7 @@ final class CheckoutRequest extends FormRequest
             'period' => ['required', Rule::enum(BillingPeriod::class)],
             'currency' => ['required', Rule::enum(Currency::class)],
             'coupon' => ['nullable', 'string', 'max:64'],
-            'country' => ['required', 'string', 'size:2', fn (string $attribute, mixed $value, \Closure $fail) => app(CountryList::class)->has((string) $value) ? null : $fail(__('validation.in', ['attribute' => __('billing_checkout.fields.country')]))],
+            'country' => ['bail', 'required', 'string', 'size:2', fn (string $attribute, mixed $value, \Closure $fail) => app(CountryList::class)->has((string) $value) ? null : $fail(__('validation.in', ['attribute' => __('billing_checkout.fields.country')]))],
             'name' => [$required, 'string', 'max:190'],
             'email' => [$required, 'email:rfc', 'max:190'],
             'tax_id' => ['nullable', 'string', 'max:40'],
@@ -61,7 +66,7 @@ final class CheckoutRequest extends FormRequest
             'accept_terms' => $placing ? ['accepted'] : ['nullable'],
             'checkout_token' => $placing ? ['required', 'string', 'min:20', 'max:100'] : ['nullable', 'string', 'max:100'],
             'expected_total' => ['nullable', 'regex:/^\d{1,15}(\.\d{1,4})?$/'],
-            'website' => ['nullable', 'string', 'max:255'],
+            FormToken::HONEYPOT => ['nullable', 'string', 'max:255'],
             'rendered_at' => ['nullable', 'string', 'max:600'],
             'cf-turnstile-response' => ['nullable', 'string', 'max:2048'],
         ];
@@ -83,7 +88,7 @@ final class CheckoutRequest extends FormRequest
     /** Bal tuzağı alanı doluysa istek otomatik sayılır. */
     public function honeypotTripped(): bool
     {
-        return filled($this->input('website'));
+        return filled($this->input(FormToken::HONEYPOT));
     }
 
     /** Plan kodu ve modül anahtarlarını kimliklere çevirir; plan satılabilir değilse null. */
@@ -100,7 +105,7 @@ final class CheckoutRequest extends FormRequest
 
         return new CheckoutSelection(
             $plan->id,
-            $addons->pluck('id')->map(fn ($id): int => (int) $id)->values()->all(),
+            array_values(array_map(fn ($id): int => (int) $id, $addons->pluck('id')->all())),
             BillingPeriod::from((string) $this->input('period')),
             (string) $this->input('currency'),
             $this->filled('coupon') ? trim((string) $this->input('coupon')) : null,

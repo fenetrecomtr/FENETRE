@@ -8,10 +8,10 @@
 return [
     'callout' => [
         'statuses' => [
-            'danger' => 'Erreur :',
-            'info' => 'Remarque :',
-            'success' => 'Succès :',
-            'warning' => 'Avertissement :',
+            'danger' => 'Erreur :',
+            'info' => 'Remarque :',
+            'success' => 'Succès :',
+            'warning' => 'Avertissement :',
         ],
     ],
     'section' => [

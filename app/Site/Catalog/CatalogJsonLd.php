@@ -22,7 +22,6 @@ final class CatalogJsonLd
         private readonly SiteIdentity $identity,
         private readonly PriceSelector $selector,
         private readonly PriceBook $prices,
-        private readonly PageMemo $memo,
     ) {}
 
     /**
@@ -59,7 +58,7 @@ final class CatalogJsonLd
      */
     private function offerPrices(SiteContext $context, ItemKind $kind, int $id): array
     {
-        $default = $this->memo->remember($context, 'default-selection', fn (): PriceSelection => $this->selector->defaultFor($context->locale));
+        $default = $this->selector->defaultSelection($context);
         $offers = [];
 
         foreach ($default->periods as $period) {

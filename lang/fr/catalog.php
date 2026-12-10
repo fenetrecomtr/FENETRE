@@ -12,8 +12,8 @@ return [
         'one_time' => 'Unique',
     ],
     'plans' => [
-        'model' => 'Forfait',
-        'plural' => 'Forfaits',
+        'model' => 'Offre',
+        'plural' => 'Offres',
     ],
     'modules' => [
         'model' => 'Module',
@@ -28,14 +28,14 @@ return [
         'is_featured' => 'Mis en avant',
         'sort_order' => 'Ordre',
         'modules' => 'Modules inclus',
-        'plans' => 'Inclus dans les forfaits',
+        'plans' => 'Inclus dans les offres',
         'prices' => 'Prix',
         'prices_count' => 'Lignes de prix',
         'currency' => 'Devise',
         'period' => 'Période',
         'amount' => 'Montant',
         'translations' => 'Traductions',
-        'translations_hint' => 'Le turc est obligatoire ; les langues vides affichent le texte turc.',
+        'translations_hint' => 'La langue par défaut (:language) est obligatoire ; les langues vides affichent le texte en :language.',
         'price_row' => 'Ligne de prix',
     ],
     'validation' => [

@@ -6,6 +6,7 @@ use App\Site\Catalog\Data\PlanOffer;
 use App\Site\Catalog\PlanCatalog;
 use App\Site\Catalog\ReadsBlockData;
 use App\Site\Catalog\SectionKit;
+use App\Site\Rendering\Sections\Content\Support\HeadingOutline;
 use App\Site\Rendering\Sections\SectionMapper;
 use App\Site\Rendering\SiteContext;
 use Illuminate\Contracts\Support\Htmlable;
@@ -26,6 +27,7 @@ final class PlanCardsMapper implements SectionMapper
     public function __construct(
         private readonly SectionKit $kit,
         private readonly PlanCatalog $plans,
+        private readonly HeadingOutline $outline,
     ) {}
 
     public function key(): string
@@ -43,7 +45,7 @@ final class PlanCardsMapper implements SectionMapper
 
         return view('site.catalog.sections.plan-cards', [
             ...$this->kit->shared($context, withControls: false),
-            'uid' => 'plans-'.substr(md5(implode('|', array_map(fn (PlanOffer $plan): string => $plan->code, $plans))), 0, 8),
+            'uid' => $this->outline->for($context)->claim('plans-'.substr(md5(implode('|', array_map(fn (PlanOffer $plan): string => $plan->code, $plans))), 0, 8)),
             'title' => $this->kit->heading($this->text($data, 'title'), 'site_catalog.plan_cards.title', $context),
             'intro' => $this->text($data, 'intro'),
             'note' => $this->kit->noteOnce($context),

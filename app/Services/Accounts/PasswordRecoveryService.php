@@ -102,7 +102,8 @@ final class PasswordRecoveryService
 
     private function shellFor(string $email, string $locale): ?CustomerAccount
     {
-        $customer = Customer::query()->whereRaw('LOWER(email) = ?', [$email])->orderBy('id')->first();
+        // Sütun harf duyarsız karşılaştırılır (`utf8mb4_unicode_ci`); `LOWER()` sarmalayıcısı e-posta indeksini devre dışı bırakırdı.
+        $customer = Customer::query()->where('email', $email)->orderBy('id')->first();
 
         if ($customer === null) {
             return null;

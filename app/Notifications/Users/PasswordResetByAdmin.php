@@ -4,7 +4,11 @@ namespace App\Notifications\Users;
 
 use App\Enums\Comms\NotificationEvent;
 use App\Notifications\Comms\CatalogNotification;
+use App\Support\Ops\ConfiguredUrl;
+use App\Support\Panel\PanelPath;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 
 /**
  * Yöneticinin başlattığı parola sıfırlama: yeni parolayı kullanıcı kendisi belirler; parola kimseye gösterilmez.
@@ -21,9 +25,13 @@ class PasswordResetByAdmin extends CatalogNotification
     /** @return array<string, mixed> */
     public function variables(object $notifiable): array
     {
+        if (! $notifiable instanceof Model) {
+            throw new InvalidArgumentException('Parola sıfırlama bağlantısı yalnızca kullanıcı kaydı için üretilir.');
+        }
+
         return [
             'expires_minutes' => (int) config('auth.passwords.users.expire'),
-            'action_url' => Filament::getPanel('admin')->getResetPasswordUrl($this->token, $notifiable),
+            'action_url' => ConfiguredUrl::make(fn (): string => Filament::getPanel(PanelPath::PANEL_ID)->getResetPasswordUrl($this->token, $notifiable)),
         ];
     }
 }

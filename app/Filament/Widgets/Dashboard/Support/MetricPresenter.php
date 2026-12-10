@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Closure;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\StatsOverviewWidget\Stat;
+use Illuminate\Support\Number;
 
 /**
  * `MetricResult` sonuçlarını Filament istatistik kartlarına çevirir. Tüm kartlar aynı kuralı izler:
@@ -39,10 +40,10 @@ final class MetricPresenter
         };
     }
 
-    /** Sayıyı bölgeye uygun binlik ayracıyla yazar. */
+    /** Sayıyı arayüz dilinin binlik ayracıyla yazar. */
     public static function number(mixed $value): string
     {
-        return number_format((int) $value, 0, ',', '.');
+        return (string) Number::format((int) $value, locale: app()->getLocale());
     }
 
     /**
@@ -87,7 +88,7 @@ final class MetricPresenter
         };
         $text = $trend->percent === null
             ? __('dashboard_widgets.trend.no_base')
-            : __('dashboard_widgets.trend.change', ['percent' => ($trend->direction === Direction::Up ? '+' : '').$trend->percent]);
+            : __('dashboard_widgets.trend.change', ['percent' => ($trend->direction === Direction::Up ? '+' : '').Number::format((float) $trend->percent, maxPrecision: 2, locale: app()->getLocale())]);
 
         return $stat->description($text)->descriptionIcon($icon)->descriptionColor($trend->direction === Direction::Flat ? 'gray' : ($trend->isFavourable() ? 'success' : 'danger'));
     }

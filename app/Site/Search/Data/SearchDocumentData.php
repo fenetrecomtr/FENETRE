@@ -26,6 +26,12 @@ final readonly class SearchDocumentData
     /** Motorlar arasında kararlı belge kimliği (Meilisearch yalnız harf, rakam, `-` ve `_` kabul eder). */
     public function key(): string
     {
-        return implode('-', [$this->locale, $this->docType, $this->sourceType, $this->sourceId]);
+        return self::keyFor($this->locale, $this->docType, $this->sourceType, $this->sourceId);
+    }
+
+    /** Anahtarın tek üretim yeri; belge nesnesi olmadan (kayıtlı satırdan) silerken de aynı biçim kullanılır. */
+    public static function keyFor(string $locale, string $docType, string $sourceType, int|string $sourceId): string
+    {
+        return implode('-', [$locale, $docType, $sourceType, $sourceId]);
     }
 }

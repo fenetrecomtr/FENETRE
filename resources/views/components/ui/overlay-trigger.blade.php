@@ -15,7 +15,7 @@
 ])
 
 @php
-    $isPopover = $type === 'popover';
+    $isPopover = \App\Support\DesignSystem\OverlayStyle::triggerType($type) === 'popover';
     // Düğme görünümü doğrulaması <x-ui.button> ve floating/trigger ile aynı sınıftan gelir (tek sözleşme: ButtonStyle).
     $variant = \App\Support\DesignSystem\ButtonStyle::variantOrNull($variant);
     $size = \App\Support\DesignSystem\ButtonStyle::size($size);

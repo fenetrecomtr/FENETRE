@@ -53,7 +53,6 @@ class ServiceWorkerController extends Controller
             'staticPrefixes' => config('pwa.static_prefixes'),
             'bypassPrefixes' => array_values(array_unique([PwaSurface::panelPath(), ...config('pwa.bypass_prefixes')])),
             'maxStaticEntries' => config('pwa.max_static_entries'),
-            'cachePublicHtml' => false,
         ];
 
         // Panel yolu, yönetim yüzeyinin kendi kapsamıdır: orada gezinme kuralı işler, bypass listesinden çıkarılır.

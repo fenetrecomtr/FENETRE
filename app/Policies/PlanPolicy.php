@@ -14,6 +14,12 @@ class PlanPolicy extends PermissionPolicy
         return 'plans';
     }
 
+    /** Lisansa, aboneliğe ya da siparişe bağlı plan silinemez: soft-delete kısıtlayıcı yabancı anahtarı aşar ve geçmiş kayıtlar plansız kalırdı. */
+    public function delete(User $user, Model $record): bool
+    {
+        return $record instanceof Plan && ! $record->isReferenced() && parent::delete($user, $record);
+    }
+
     public function restore(User $user, Model $record): bool
     {
         return $record instanceof Plan && $record->trashed() && parent::restore($user, $record);

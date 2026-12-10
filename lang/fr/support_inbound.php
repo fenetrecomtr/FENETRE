@@ -20,7 +20,7 @@ return [
         'rate_limited' => 'Trop de requêtes. Veuillez réessayer plus tard.',
     ],
     'notes' => [
-        'unverified_sender' => 'Ce message ressemblait à une réponse au ticket :ticket_no, mais l’expéditeur n’a pas pu être vérifié comme demandeur ou suiveur de ce ticket. Il a été ouvert comme nouveau ticket ; fusionnez-le manuellement si nécessaire.',
+        'unverified_sender' => 'Ce message ressemblait à une réponse au ticket :ticket_no, mais l’expéditeur n’a pas pu être vérifié comme demandeur ou abonné de ce ticket. Il a été ouvert comme nouveau ticket ; fusionnez-le manuellement si nécessaire.',
         'attachments_rejected' => 'Certaines pièces jointes n’ont pas passé le contrôle de sécurité et n’ont pas été enregistrées :',
         'attachment_line' => '- :name (:reason)',
         'erp_diagnostics' => 'Diagnostic ERP :',
@@ -38,17 +38,17 @@ return [
     ],
     'commands' => [
         'imap_disabled' => 'L’interrogation IMAP est désactivée.',
-        'polled' => ':count messages traités.',
-        'queued' => ':count boîtes aux lettres mises en file pour interrogation.',
+        'polled' => ':count message traité.|:count messages traités.',
+        'queued' => ':count boîte aux lettres mise en file pour interrogation.|:count boîtes aux lettres mises en file pour interrogation.',
     ],
     'alerts' => [
         'mailbox_disabled' => [
             'title' => 'Boîte e-mail désactivée',
-            'body' => 'La boîte :mailbox a été désactivée après des erreurs répétées ; les e-mails entrants ne sont plus lus. Dernière erreur : :error',
+            'body' => 'La boîte :mailbox a été désactivée après des erreurs répétées ; les e-mails entrants ne sont plus lus. Dernière erreur : :error',
         ],
         'mailbox_reset' => [
             'title' => 'Point de reprise de la boîte réinitialisé',
-            'body' => 'Le UIDVALIDITY du dossier de :mailbox a changé ; la boîte est relue depuis le début et les messages déjà traités sont ignorés comme doublons.',
+            'body' => 'Le UIDVALIDITY du dossier de :mailbox a changé ; la boîte est relue depuis le début et les messages déjà traités sont ignorés comme doublons.',
         ],
         'inbound_flood' => [
             'title' => 'Limite de flux d’e-mails entrants dépassée',

@@ -1,6 +1,8 @@
 /*
  * Komut paleti (Ctrl/Cmd+K) ve kenar çubuğu arama düğmesi.
- * Renkler Filament'in gri ve birincil renk değişkenlerinden gelir; koyu tema `.dark` sınıfıyla ayrışır.
+ * Renkler çoğunlukla Filament'in gri ve tehlike renk değişkenlerinden gelir; yüzey beyazı ile perde/gölge siyahı sabit değerdir
+ * (değişkenleri Tailwind taramasına bağlı olduğundan bu düz CSS'te güvenilir değildir). Koyu tema `.dark` sınıfıyla ayrışır.
+ * İkincil metinler açık temada gray-600, koyu temada gray-400 alır (WCAG AA metin kontrastı): `--cmdk-muted`.
  * Düz CSS'tir (Tailwind taramasına bağlı değildir): palet görünümü panel temasının kaynak listesinde değildir.
  */
 
@@ -12,6 +14,8 @@
 }
 
 .cmdk {
+    --cmdk-muted: var(--gray-600);
+
     position: fixed;
     z-index: 61;
     top: 12vh;
@@ -28,6 +32,8 @@
 }
 
 .dark .cmdk {
+    --cmdk-muted: var(--gray-400);
+
     background: var(--gray-900);
     color: #fff;
     border-color: rgb(255 255 255 / 0.12);
@@ -61,13 +67,22 @@
     box-shadow: none;
 }
 
+/* Girdinin kendi çerçevesi yoktur; odak göstergesi arama satırının alt çizgisidir (WCAG 2.4.7). */
+.cmdk-search:focus-within {
+    box-shadow: inset 0 -2px 0 var(--gray-950);
+}
+
+.dark .cmdk-search:focus-within {
+    box-shadow: inset 0 -2px 0 #fff;
+}
+
 .cmdk-search-icon,
 .cmdk-item-icon,
 .cmdk-trigger-icon {
     width: 1.25rem;
     height: 1.25rem;
     flex: none;
-    color: var(--gray-500);
+    color: var(--cmdk-muted);
 }
 
 .cmdk-list {
@@ -88,7 +103,7 @@
     font-size: 0.75rem;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: var(--gray-500);
+    color: var(--cmdk-muted);
 }
 
 .cmdk-item {
@@ -140,7 +155,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--cmdk-muted);
 }
 
 .cmdk-empty,
@@ -148,7 +163,7 @@
 .cmdk-error {
     padding: 1rem;
     font-size: 0.875rem;
-    color: var(--gray-500);
+    color: var(--cmdk-muted);
 }
 
 .cmdk-empty-title {
@@ -164,6 +179,10 @@
     color: var(--danger-600);
 }
 
+.dark .cmdk-error {
+    color: var(--danger-400);
+}
+
 .cmdk-footer {
     display: flex;
     flex-wrap: wrap;
@@ -171,7 +190,7 @@
     padding: 0.5rem 1rem;
     border-top: 1px solid var(--gray-200);
     font-size: 0.75rem;
-    color: var(--gray-500);
+    color: var(--cmdk-muted);
 }
 
 .dark .cmdk-footer {

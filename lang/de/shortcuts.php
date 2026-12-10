@@ -3,7 +3,6 @@
 return [
     'title' => 'Tastenkürzel',
     'open' => 'Tastenkürzel',
-    'close' => 'Schließen',
     'then' => 'dann',
     'hint' => 'Tastenkürzel sind deaktiviert, solange ein Formularfeld den Fokus hat; verlassen Sie das Feld zuerst mit Esc.',
     'sequence_hint' => 'Bei Kürzeln mit zwei Tasten drücken Sie die Tasten nacheinander, nicht gleichzeitig.',

@@ -92,6 +92,7 @@ class InstallationMonitor extends Model
             'health' => HealthState::class,
             'state_reason' => StateReason::class,
             'last_failure_code' => ProbeFailure::class,
+            'sla_target' => 'decimal:3',
             'is_enabled' => 'boolean',
             'probe_enabled' => 'boolean',
             'notifications_enabled' => 'boolean',

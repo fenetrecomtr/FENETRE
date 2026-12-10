@@ -15,7 +15,7 @@ class CatalogProfileTranslationFactory extends Factory
 
     public function definition(): array
     {
-        $headline = fake()->unique()->words(3, true);
+        $headline = rtrim(fake()->unique()->sentence(3, false), '.');
 
         return [
             'profile_id' => CatalogProfile::factory(),

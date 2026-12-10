@@ -32,7 +32,7 @@ class ManageMonitoringSettings extends SettingsPage
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAdjustmentsHorizontal;
 
-    protected static ?int $navigationSort = 92;
+    protected static ?int $navigationSort = 95;
 
     protected static ?string $slug = 'monitoring-settings';
 

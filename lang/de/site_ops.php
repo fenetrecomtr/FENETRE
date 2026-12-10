@@ -6,9 +6,9 @@
 
 return [
     'commands' => [
-        'published' => ':published Inhalt(e) veröffentlicht, :failed fehlgeschlagen.',
-        'pruned' => ':forms Formulareinträge und :hits 404-Zählerzeilen gelöscht.',
-        'hits_flushed' => 'Trefferzähler für :count Weiterleitung(en) geschrieben.',
+        'published' => 'Veröffentlicht: :published; fehlgeschlagen: :failed.',
+        'pruned' => 'Gelöscht. Formulareinträge: :forms; 404-Zählerzeilen: :hits.',
+        'pruned_cache' => 'Gelöscht. Seiten-Cache-Dateien: :files; abgelaufene Cache-Zeilen: :rows.',
     ],
     'scheduled_failed' => [
         'title' => 'Geplante Veröffentlichung fehlgeschlagen',
@@ -45,9 +45,11 @@ return [
     ],
     'audit_links' => [
         'clean' => 'Keine defekten internen Links.',
-        'found' => ':count defekte(r) interne(r) Link(s) gefunden.',
+        'found' => ':count defekter interner Link gefunden.|:count defekte interne Links gefunden.',
         'content' => 'Inhalt',
         'locale' => 'Sprache',
         'link' => 'Link',
+        'notification_title' => 'Defekte interne Links gefunden',
+        'notification_body' => 'Die wöchentliche Prüfung hat defekte interne Links gefunden (:count); Details liefert der Befehl `site:audit-links`.',
     ],
 ];

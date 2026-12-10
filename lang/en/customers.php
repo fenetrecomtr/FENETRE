@@ -40,6 +40,7 @@ return [
         'name' => 'Full Name',
         'job_title' => 'Job Title',
         'is_primary' => 'Primary Contact',
+        'receives_billing' => 'Receives Billing Emails',
         'singular' => 'Contact',
     ],
     'installations' => [

@@ -4,6 +4,7 @@ namespace App\Services\Comms\Drivers;
 
 use App\Enums\Comms\MessageEventType;
 use App\Services\Comms\Transport\DeliveryReport;
+use App\Services\Comms\Transport\SmsFailure;
 use App\Services\Comms\Transport\SmsMessage;
 use App\Services\Comms\Transport\SmsResult;
 use Illuminate\Http\Client\ConnectionException;
@@ -58,17 +59,17 @@ class NetgsmGateway extends HttpSmsGateway
         $missing = $this->validateConfiguration();
 
         if ($missing !== []) {
-            return SmsResult::permanentFailure($this->name(), implode(' ', $missing));
+            return SmsResult::permanentFailure($this->name(), implode("\n", $missing));
         }
 
         try {
             $response = $this->authenticated()->post(self::BASE_URL.'/sms/rest/v2/send', [
-                'msgheader' => $this->credentials['header'],
+                'msgheader' => $this->credentials['header'] ?? '',
                 'messages' => [['msg' => $message->text, 'no' => $this->recipient($message->to)]],
                 'encoding' => $message->encoding === 'ucs2' ? 'TR' : '',
             ]);
         } catch (ConnectionException $exception) {
-            return SmsResult::temporaryFailure($this->name(), 'NetGSM bağlantı hatası: '.$exception->getMessage());
+            return SmsResult::temporaryFailure($this->name(), SmsFailure::encode(SmsFailure::CONNECTION, ['provider' => 'NetGSM', 'detail' => $exception->getMessage()]));
         }
 
         return $this->interpretSend($response);
@@ -131,9 +132,9 @@ class NetgsmGateway extends HttpSmsGateway
     {
         $problems = [];
 
-        foreach (['usercode' => 'kullanıcı kodu', 'password' => 'parola', 'header' => 'mesaj başlığı'] as $key => $label) {
+        foreach (['usercode', 'password', 'header'] as $key) {
             if (blank($this->credentials[$key] ?? null)) {
-                $problems[] = "NetGSM {$label} tanımlı değil.";
+                $problems[] = SmsFailure::encode(SmsFailure::MISSING_SETTING, ['provider' => 'NetGSM', 'setting' => $key]);
             }
         }
 
@@ -142,7 +143,7 @@ class NetgsmGateway extends HttpSmsGateway
 
     private function authenticated(): PendingRequest
     {
-        return $this->http()->withBasicAuth((string) $this->credentials['usercode'], (string) $this->credentials['password']);
+        return $this->http()->withBasicAuth((string) ($this->credentials['usercode'] ?? ''), (string) ($this->credentials['password'] ?? ''));
     }
 
     private function interpretSend(Response $response): SmsResult
@@ -154,10 +155,10 @@ class NetgsmGateway extends HttpSmsGateway
         }
 
         if ($response->clientError() && $response->status() !== 429 || in_array($code, self::PERMANENT, true)) {
-            return SmsResult::permanentFailure($this->name(), 'NetGSM reddetti (kod '.($code ?: $response->status()).').', $code ?: null);
+            return SmsResult::permanentFailure($this->name(), SmsFailure::encode(SmsFailure::REJECTED, ['provider' => 'NetGSM', 'code' => $code ?: (string) $response->status()]), $code ?: null);
         }
 
-        return SmsResult::temporaryFailure($this->name(), 'NetGSM geçici hata (kod '.($code ?: $response->status()).').', $code ?: null);
+        return SmsResult::temporaryFailure($this->name(), SmsFailure::encode(SmsFailure::TEMPORARY, ['provider' => 'NetGSM', 'code' => $code ?: (string) $response->status()]), $code ?: null);
     }
 
     /** NetGSM Türkiye numaralarını 10 haneli ulusal biçimde, yurt dışını `00` önekli bekler. */

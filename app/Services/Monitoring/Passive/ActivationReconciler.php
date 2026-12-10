@@ -28,10 +28,15 @@ class ActivationReconciler
             ->whereNotNull('installation_id')
             ->with('installation')
             ->chunkById(self::CHUNK, function ($activations) use (&$recorded): void {
+                // Son pasif sinyal zamanları parça başına tek sorguyla alınır (aktivasyon başına sorgu yok).
+                $lastPassive = InstallationMonitor::query()
+                    ->whereIn('installation_id', $activations->pluck('installation_id'))
+                    ->pluck('last_passive_at', 'installation_id');
+
                 foreach ($activations as $activation) {
                     $installation = $activation->installation;
 
-                    if ($installation === null || ! $this->isBehind($installation->getKey(), $activation->last_seen_at)) {
+                    if ($installation === null || ! $this->isBehind($lastPassive->get($installation->getKey()), $activation->last_seen_at)) {
                         continue;
                     }
 
@@ -44,11 +49,9 @@ class ActivationReconciler
         return $recorded;
     }
 
-    /** İzleyici yok ya da bağın son görülmesinden eski mi? */
-    private function isBehind(int $installationId, CarbonInterface $seenAt): bool
+    /** İzleyici yok ya da son pasif sinyal bağın son görülmesinden eski mi? */
+    private function isBehind(mixed $lastPassive, CarbonInterface $seenAt): bool
     {
-        $lastPassive = InstallationMonitor::query()->where('installation_id', $installationId)->value('last_passive_at');
-
         return $lastPassive === null || CarbonImmutable::parse($lastPassive)->lessThan($seenAt);
     }
 }

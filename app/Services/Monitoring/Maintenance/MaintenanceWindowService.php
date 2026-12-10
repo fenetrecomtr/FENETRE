@@ -10,6 +10,7 @@ use App\Support\Monitoring\MaintenanceOccurrence;
 use App\Support\Monitoring\TimeInterval;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Bakım pencerelerini sorgular: bir izleyici şu an bakımda mı, bildirimler susturulmalı mı, belirli bir
@@ -17,9 +18,6 @@ use Illuminate\Support\Collection;
  */
 class MaintenanceWindowService
 {
-    /** En uzun pencere süresi (dakika): aday seçiminde geriye bakma payı. */
-    private const MAX_DURATION_MINUTES = 10080;
-
     public function __construct(private readonly MaintenanceCalendar $calendar) {}
 
     /**
@@ -100,6 +98,69 @@ class MaintenanceWindowService
         return $window;
     }
 
+    /**
+     * Devam eden tek seferlik pencereyi erken bitirir: süre geçen zamana (en az 1 dakika) kısaltılır, kayıt silinmez.
+     */
+    public function endNow(MaintenanceWindow $window, ?User $by = null, ?CarbonImmutable $at = null): MaintenanceWindow
+    {
+        $at ??= now()->toImmutable();
+
+        $window->forceFill([
+            'duration_minutes' => max(1, (int) ceil($window->starts_at->diffInSeconds($at) / 60)),
+            'updated_by' => $by?->getKey() ?? $window->updated_by,
+        ])->save();
+
+        return $window;
+    }
+
+    /**
+     * Pencerenin kopyasını (aynı kapsam ve ayar) yarın başlayan yeni bir kayıt olarak oluşturur; kayıt ve kapsam
+     * tek işlemde yazılır. Tekrar bitişi varsa yeni başlangıca göre aynı aralıkta kaydırılır, böylece bitiş
+     * başlangıçtan önceye düşmez. Halka açık yayın ayrı izne (incidents.publish) bağlı olduğundan kopya yayımsız başlar.
+     *
+     * @param  string  $title  Kopyanın başlığı (çeviri çağıran tarafta yapılır)
+     */
+    public function duplicate(MaintenanceWindow $window, string $title, ?User $by = null, ?CarbonImmutable $at = null): MaintenanceWindow
+    {
+        return DB::transaction(function () use ($window, $title, $at): MaintenanceWindow {
+            $start = $at ?? now()->toImmutable()->addDay();
+
+            $copy = $window->replicate(['public_id', 'cancelled_at', 'created_by', 'updated_by']);
+            $copy->title = $title;
+            $copy->is_active = true;
+            $copy->is_public = false;
+            $copy->public_message = null;
+            $copy->starts_at = $start;
+
+            if ($window->recurrence_ends_at !== null) {
+                $copy->recurrence_ends_at = $start->addSeconds((int) $window->starts_at->diffInSeconds($window->recurrence_ends_at, false));
+            }
+
+            $copy->save();
+            $copy->monitors()->sync($window->monitors->modelKeys());
+
+            return $copy;
+        });
+    }
+
+    /**
+     * Verilen aralık ve kapsamla kesişen başka pencere sayısı (tekrarlayan pencerelerin gerçek gerçekleşmeleri
+     * dikkate alınır). Kapsam: tüm izleyiciler ya da seçili izleyici kimlikleri.
+     *
+     * @param  list<int>  $monitorIds
+     */
+    public function overlappingCount(CarbonImmutable $from, CarbonImmutable $to, bool $appliesToAll, array $monitorIds, ?MaintenanceWindow $except = null): int
+    {
+        return $this->occurrences($from, $to)
+            ->map(fn (MaintenanceOccurrence $occurrence): MaintenanceWindow => $occurrence->window)
+            ->unique(fn (MaintenanceWindow $window): int => $window->getKey())
+            ->reject(fn (MaintenanceWindow $window): bool => $except !== null && $window->is($except))
+            ->filter(fn (MaintenanceWindow $window): bool => $window->applies_to_all
+                || $appliesToAll
+                || $window->monitors->pluck('id')->intersect($monitorIds)->isNotEmpty())
+            ->count();
+    }
+
     /** Pencere bu izleyiciyi kapsıyor mu? (`monitors` ilişkisi yüklü olmalıdır) */
     private function covers(MaintenanceWindow $window, InstallationMonitor $monitor): bool
     {
@@ -113,7 +174,7 @@ class MaintenanceWindowService
      */
     private function occurrences(CarbonImmutable $from, CarbonImmutable $to): Collection
     {
-        $lookback = $from->subMinutes(self::MAX_DURATION_MINUTES);
+        $lookback = $from->subMinutes(MaintenanceWindow::MAX_DURATION_MINUTES);
 
         $windows = MaintenanceWindow::query()
             ->where('is_active', true)

@@ -15,6 +15,7 @@ use App\Services\Billing\Pricing\QuoteRequest;
 use App\Services\Billing\Tax\TaxContext;
 use App\Services\Billing\Tax\TaxIdVerification;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Sepet özetini ve vergi önizlemesini üretir: seçim + alıcı ülkesi/vergi numarası -> sunucuda hesaplanmış teklif.
@@ -22,6 +23,9 @@ use Carbon\CarbonImmutable;
  */
 final class CheckoutPreviewer
 {
+    /** AB KDV doğrulama sonucunun önbellek ömrü (saniye): aynı numaranın tekrar tekrar dış servise sorulmasını önler. */
+    private const VIES_CACHE_SECONDS = 600;
+
     public function __construct(
         private readonly PriceQuoter $quoter,
         private readonly SellerIdentityProvider $seller,
@@ -30,14 +34,37 @@ final class CheckoutPreviewer
         private readonly CheckoutGuard $guard,
     ) {}
 
-    /** Vergi numarasını türüne göre doğrular; numara yoksa doğrulama yapılmaz. */
+    /**
+     * Vergi numarasını türüne göre doğrular; numara yoksa doğrulama yapılmaz. Dış servise (VIES) giden kesin sonuçlar
+     * (geçerli/geçersiz) ülke + numara anahtarıyla kısa süre önbelleğe alınır; `unavailable` önbelleğe alınmaz, böylece
+     * servis düzelince bir sonraki istek yeniden sorar.
+     */
     public function verifyTaxId(string $country, ?string $normalizedTaxId): TaxIdVerification
     {
         if ($normalizedTaxId === null) {
             return new TaxIdVerification(TaxIdStatus::Unchecked, '');
         }
 
-        return $this->verifier->verify($this->classifier->classify($country, $normalizedTaxId), $normalizedTaxId, $country);
+        $type = $this->classifier->classify($country, $normalizedTaxId);
+
+        if ($type !== TaxIdType::EuVat) {
+            return $this->verifier->verify($type, $normalizedTaxId, $country);
+        }
+
+        $key = 'billing:vies:'.hash('sha256', strtoupper($country).'|'.$normalizedTaxId);
+        $cached = Cache::get($key);
+
+        if (is_string($cached) && ($status = TaxIdStatus::tryFrom($cached)) !== null) {
+            return new TaxIdVerification($status, $normalizedTaxId);
+        }
+
+        $verification = $this->verifier->verify($type, $normalizedTaxId, $country);
+
+        if ($verification->status !== TaxIdStatus::Unavailable) {
+            Cache::put($key, $verification->status->value, self::VIES_CACHE_SECONDS);
+        }
+
+        return $verification;
     }
 
     public function preview(CheckoutSelection $selection, string $country, ?string $taxId, string $locale, ?string $ip, ?Customer $customer = null): CheckoutPreview

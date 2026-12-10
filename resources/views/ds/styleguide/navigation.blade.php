@@ -26,8 +26,10 @@
             'label' => $topics[2]['title'],
             'href' => '#header',
             'groups' => [
-                ['label' => $groupNames[0], 'href' => '#header', 'items' => [$entry(0), $entry(1)]],
+                ['label' => $groupNames[0], 'items' => [$entry(0), $entry(1)]],
                 ['label' => $groupNames[1], 'items' => [$entry(2), $entry(3)]],
+                // Görselli öğe "öne çıkan" sütun oluşturur (en sağda, kart olarak).
+                ['label' => $groupNames[0], 'items' => [[...$entry(1), 'image' => route('design-system.media', ['name' => 'dashboard'])]]],
             ],
         ],
         ['label' => $topics[3]['title'], 'href' => '#header'],
@@ -90,10 +92,11 @@
         {{-- Üst çubuğun parçaları tek başına: menü öğesi ve (dar ekranda görünen) mobil menü. --}}
         <div class="ui-container sg-variants">
             @foreach (['dropdown' => $menuItems[1], 'mega' => $menuItems[2]] as $kind => $menuItem)
+                {{-- Başlıkta aynı öğe zaten çizildi: bağlantı farklılaştırılır ki öğenin türetilen kimlikleri sayfada yinelenmesin. --}}
                 <nav class="sg-variant" aria-label="{{ __('ds_styleguide.s.menu_variants.'.$kind) }}">
                     <x-ui.text variant="eyebrow">{{ __('ds_styleguide.s.menu_variants.'.$kind) }}</x-ui.text>
                     <ul class="sg-row">
-                        <li><x-ui.nav-item :item="$menuItem" /></li>
+                        <li><x-ui.nav-item :item="[...$menuItem, 'href' => '#menu-'.$kind]" /></li>
                     </ul>
                 </nav>
             @endforeach
@@ -156,7 +159,7 @@
             ['label' => $topics[1]['title'], 'href' => '#breadcrumb'],
             ['label' => $topics[2]['title']],
         ]" />
-        <x-ui.breadcrumb separator="chevron" :label="__('ds_styleguide.nav_demo.breadcrumb_label')" :items="[
+        <x-ui.breadcrumb separator="chevron" :label="__('ds_styleguide.nav_demo.breadcrumb_label_chevron')" :items="[
             ['label' => __('ds.home'), 'href' => '#breadcrumb'],
             ['label' => $topics[1]['title'], 'href' => '#breadcrumb', 'menu' => [
                 ['label' => $topics[0]['title'], 'href' => '#breadcrumb'],
@@ -173,7 +176,7 @@
             <x-slot:actions><x-ui.button size="sm">{{ __('ds_styleguide.s.action_primary') }}</x-ui.button></x-slot:actions>
         </x-ui.page-header>
         <x-ui.page-header variant="muted" align="center" :title="__('ds_styleguide.s.title')" :description="__('ds_styleguide.s.text')" as="h2" />
-        <x-ui.page-header :title="__('ds_styleguide.s.title')" :description="__('ds_styleguide.s.text')" :breadcrumbs="[['label' => __('ds.home'), 'href' => '#heading'], ['label' => __('ds_styleguide.s.title')]]" as="h2">
+        <x-ui.page-header :title="__('ds_styleguide.s.title')" :description="__('ds_styleguide.s.text')" :breadcrumbs="[['label' => __('ds.home'), 'href' => '#heading'], ['label' => __('ds_styleguide.s.title')]]" :breadcrumb-label="__('ds_styleguide.nav_demo.breadcrumb_label_header')" as="h2">
             <x-slot:actions><x-ui.button>{{ __('ds_styleguide.s.action_continue') }}</x-ui.button></x-slot:actions>
             <x-slot:media>
                 <x-ui.iso-scene :core="__('ds_styleguide.s.iso_core')" :nodes="[

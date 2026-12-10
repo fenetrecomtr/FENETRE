@@ -10,8 +10,8 @@ return [
     'installations_range' => 'Installation Count',
     'min' => 'At Least',
     'max' => 'At Most',
-    'installations_min' => 'At least :count installations',
-    'installations_max' => 'At most :count installations',
+    'installations_min' => 'At least :count installation|At least :count installations',
+    'installations_max' => 'At most :count installation|At most :count installations',
     'from' => ':field (From)',
     'until' => ':field (Until)',
     'tabs' => [

@@ -24,6 +24,9 @@ use Livewire\Component;
  */
 class LiveBoard extends Component
 {
+    /** Bağlantı kopukken yoklama aralığı (sn); görünüm hem metne hem `monitoringLive` bileşenine bu değeri verir. */
+    public const POLL_FALLBACK_SECONDS = 20;
+
     /** Akışta gösterilen son durum geçişi sayısı. */
     private const FEED_SIZE = 25;
 
@@ -52,6 +55,7 @@ class LiveBoard extends Component
             'counts' => $this->counts(),
             'attention' => $this->attention(),
             'feed' => $this->feed(),
+            'pollSeconds' => self::POLL_FALLBACK_SECONDS,
             'openIncidents' => MonitoringIncident::query()->whereIn('status', [IncidentStatus::Open, IncidentStatus::Acknowledged])->count(),
         ]);
     }
@@ -66,7 +70,6 @@ class LiveBoard extends Component
         $byState = InstallationMonitor::query()
             ->toBase()
             ->selectRaw('state, count(*) as total')
-            ->whereNull('deleted_at')
             ->groupBy('state')
             ->pluck('total', 'state');
 
@@ -88,18 +91,27 @@ class LiveBoard extends Component
     {
         $states = [HealthState::Down, HealthState::Flapping, HealthState::Stale, HealthState::Degraded, HealthState::Maintenance];
 
-        // Sıralama ve sınır veritabanında yapılır: toplu kesintide yüzlerce satır belleğe alınmaz.
-        $order = 'CASE state '.collect($states)
-            ->map(fn (HealthState $state): string => "WHEN '{$state->value}' THEN ".(100 - $state->severityRank()))
-            ->implode(' ').' ELSE 100 END';
+        // Sınır veritabanında uygulanır: her durum kalan kontenjan kadar satır çeker, toplu kesintide yüzlerce satır belleğe alınmaz.
+        $monitors = new Collection;
 
-        return InstallationMonitor::query()
-            ->with('installation.customer')
-            ->whereIn('state', array_map(fn (HealthState $state): string => $state->value, $states))
-            ->orderByRaw($order)
-            ->orderByDesc('state_since')
-            ->limit(self::ATTENTION_LIMIT)
-            ->get();
+        foreach ($states as $state) {
+            $remaining = self::ATTENTION_LIMIT - $monitors->count();
+
+            if ($remaining <= 0) {
+                break;
+            }
+
+            $monitors = $monitors->concat(
+                InstallationMonitor::query()
+                    ->with('installation.customer')
+                    ->where('state', $state->value)
+                    ->orderByDesc('state_since')
+                    ->limit($remaining)
+                    ->get(),
+            );
+        }
+
+        return $monitors->values();
     }
 
     /**

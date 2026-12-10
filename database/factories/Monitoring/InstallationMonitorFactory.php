@@ -34,7 +34,6 @@ class InstallationMonitorFactory extends Factory
         ];
     }
 
-    /** Sağlıklı: son denetim başarılı. */
     /**
      * Kurulum gözlemcisi her kurulum için izleyiciyi hemen açar; açık verilen kuruluma fabrika izleyicisi
      * yazılırken önceden açılmış otomatik kayıt kaldırılır (kurulum başına tek satır kuralı).
@@ -50,6 +49,7 @@ class InstallationMonitorFactory extends Factory
         return parent::newModel($attributes);
     }
 
+    /** Sağlıklı: son denetim başarılı. */
     public function up(): static
     {
         return $this->withState(HealthState::Up, StateReason::Healthy, HealthState::Up);

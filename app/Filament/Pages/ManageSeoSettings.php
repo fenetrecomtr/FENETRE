@@ -7,6 +7,7 @@ use App\Auth\Permission;
 use App\Models\SeoTextFile;
 use App\Settings\SeoSettings;
 use App\Site\Seo\IndexNow\IndexNowKey;
+use App\Support\Lang\Locales;
 use App\Support\Seo\Data\AiCrawler;
 use App\Support\Seo\Enums\CrawlerPurpose;
 use App\Support\Seo\Enums\CrawlerRule;
@@ -167,7 +168,7 @@ class ManageSeoSettings extends SettingsPage
                 ),
             ])->description(__('seo.settings.hints.variables', ['variables' => '%site_name%, %brand_name%, %title%, %excerpt%, %category%, %author%, %date%, %year%, %sep%, %page%'])),
             Section::make(__('seo.settings.sections.defaults'))->columns(1)->schema([
-                ...collect(array_keys(config('locales.supported')))->map(
+                ...collect(Locales::codes())->map(
                     fn (string $locale): Textarea => Textarea::make("default_description.{$locale}")
                         ->label(__('seo.settings.fields.default_description').' ('.strtoupper($locale).')')
                         ->rows(2)
@@ -309,7 +310,7 @@ class ManageSeoSettings extends SettingsPage
 
         return Tab::make(__('seo.settings.tabs.llms'))->icon(Heroicon::OutlinedDocumentText)->schema([
             Section::make(__('seo.settings.sections.llms'))->columns(1)->schema([
-                ...collect(array_keys(config('locales.supported')))->map(
+                ...collect(Locales::codes())->map(
                     fn (string $locale): Textarea => Textarea::make("llms_summary.{$locale}")
                         ->label(__('seo.settings.fields.llms_summary').' ('.strtoupper($locale).')')
                         ->rows(2)
@@ -366,7 +367,7 @@ class ManageSeoSettings extends SettingsPage
                 return;
             }
 
-            $result = (new SecurityTxtValidator)->validate((array) $value, data_get($this->data, 'security_expires'));
+            $result = (new SecurityTxtValidator)->validate(array_values(array_filter((array) $value, is_string(...))), data_get($this->data, 'security_expires'));
 
             foreach ($result->errors as $message) {
                 $fail($message);

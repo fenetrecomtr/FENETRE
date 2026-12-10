@@ -12,7 +12,6 @@ return [
     'footer_navigation' => 'Footer Menu',
     'legal_navigation' => 'Legal Links',
     'social_links' => 'Social Media',
-    'all' => 'All',
     'menu' => 'Menu',
     'current_section' => 'current section',
     'badge_unit' => 'new item|new items',

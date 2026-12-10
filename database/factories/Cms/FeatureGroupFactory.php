@@ -12,6 +12,6 @@ class FeatureGroupFactory extends Factory
 
     public function definition(): array
     {
-        return ['name' => [config('locales.default') => ucfirst(fake()->unique()->words(2, true))], 'sort_order' => 0, 'is_active' => true];
+        return ['name' => [config('locales.default') => ucfirst(rtrim(fake()->unique()->sentence(2, false), '.'))], 'sort_order' => 0, 'is_active' => true];
     }
 }

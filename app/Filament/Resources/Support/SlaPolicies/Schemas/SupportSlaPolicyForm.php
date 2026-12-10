@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Support\SlaPolicies\Schemas;
 
 use App\Enums\Support\TicketPriority;
+use App\Models\Support\SupportSlaPolicy;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -31,7 +32,7 @@ class SupportSlaPolicyForm
                     ->label(__('support_panel.sla_policies.warning_percent'))
                     ->helperText(__('support_panel.sla_policies.warning_percent_help'))
                     ->numeric()->integer()->minValue(1)->maxValue(99)->default(80)->suffix('%')->required(),
-                Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true),
+                Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true)->disabled(fn (?SupportSlaPolicy $record): bool => (bool) $record?->is_default),
             ]),
             Section::make(__('support_panel.sla_policies.targets'))->description(__('support_panel.sla_policies.targets_help'))->schema([
                 Repeater::make('targets')

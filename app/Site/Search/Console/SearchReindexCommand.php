@@ -23,7 +23,7 @@ final class SearchReindexCommand extends Command
             return self::FAILURE;
         }
 
-        $this->components->info(__('site_search.console.done', ['count' => $count]));
+        $this->components->info(trans_choice('site_search.console.done', $count));
 
         return self::SUCCESS;
     }

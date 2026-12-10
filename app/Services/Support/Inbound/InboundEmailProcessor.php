@@ -79,6 +79,15 @@ class InboundEmailProcessor
         }
     }
 
+    /**
+     * Boyutu sınırı aştığı için hiç indirilmeyen iletiyi `message_too_large` olarak günlüğe yazar (gövde yok).
+     * Kimlik UID + bildirilen boyuttan türetilir; aynı ileti ikinci kez yazılmaz.
+     */
+    public function rejectOversized(SupportMailbox $mailbox, int $uid, int $bytes): InboundResult
+    {
+        return $this->fail($mailbox, $this->syntheticId('oversized', $uid, (string) $bytes), 'message_too_large');
+    }
+
     private function handle(SupportMailbox $mailbox, InboundMessage $message, string $rawPath, ?InboundEmail $existing): InboundResult
     {
         $route = $this->route($mailbox, $message);
@@ -171,7 +180,7 @@ class InboundEmailProcessor
     {
         $text = trim($message->text) !== '' ? $message->text : $this->sanitizer->toPlainText((string) $message->html);
         $trimmed = $this->trimmer->trim($text);
-        $html = $message->html !== null && $trimmed === trim($text) ? $message->html : null;
+        $html = $message->html !== null && $trimmed === trim(str_replace(["\r\n", "\r"], "\n", $text)) ? $message->html : null;
 
         return [$trimmed === '' ? __('support_inbound.empty_body') : $trimmed, $html];
     }
@@ -203,7 +212,7 @@ class InboundEmailProcessor
         }
 
         $limit = (int) config('support.inbound.flood_limit_per_hour') * ($message->senderAuthenticated() ? 10 : 1);
-        $recent = InboundEmail::query()->where('from_email', $message->fromEmail)->where('received_at', '>=', now()->subHour())->count();
+        $recent = InboundEmail::query()->where('from_email', $message->fromEmail)->where('created_at', '>=', now()->subHour())->count();
 
         if ($recent < $limit) {
             return false;

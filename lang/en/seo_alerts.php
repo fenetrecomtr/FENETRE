@@ -1,10 +1,6 @@
 <?php
 
 return [
-    'validation' => [
-        'jsonld_context' => 'Structured data: @context may only be schema.org.',
-        'contact_invalid' => 'The contact value must be a valid email address, phone number, or https URL, and cannot contain line breaks or spaces.',
-    ],
     'security_expiry' => [
         'soon' => [
             'title' => 'security.txt Is About to Expire',
@@ -18,7 +14,7 @@ return [
     'command' => [
         'disabled' => 'security.txt is not enabled; nothing to check.',
         'ok' => 'The security.txt expiry date is far enough away.',
-        'notified_soon' => 'security.txt is about to expire; :count administrators were notified.',
-        'notified_expired' => 'security.txt has expired; :count administrators were notified.',
+        'notified_soon' => '{0} security.txt is about to expire; no administrators were notified.|{1} security.txt is about to expire; :count administrator was notified.|[2,*] security.txt is about to expire; :count administrators were notified.',
+        'notified_expired' => '{0} security.txt has expired; no administrators were notified.|{1} security.txt has expired; :count administrator was notified.|[2,*] security.txt has expired; :count administrators were notified.',
     ],
 ];

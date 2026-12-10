@@ -3,11 +3,13 @@
 namespace App\Services\Users;
 
 use App\Enums\UserRole;
+use App\Models\Support\Ticket;
 use App\Models\User;
 use App\Notifications\Users\EmailChanged;
 use App\Notifications\Users\MfaResetNotice;
 use App\Notifications\Users\PasswordResetByAdmin;
 use App\Notifications\Users\UserInvitation;
+use App\Services\Support\TicketService;
 use App\Support\Security\SecurityLog;
 use App\Support\Security\SudoMode;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -36,7 +38,7 @@ class UserAdministration
     /** Aynı hedefe iki bağlantı e-postası arasındaki en kısa süre (saniye): posta kutusu bombalamasını önler. */
     private const LINK_COOLDOWN_SECONDS = 60;
 
-    public function __construct(private readonly UserProtection $protection) {}
+    public function __construct(private readonly UserProtection $protection, private readonly TicketService $tickets) {}
 
     /**
      * Oturumdaki kullanıcının atayabileceği roller (rol seçicilerin seçenekleri).
@@ -105,6 +107,14 @@ class UserAdministration
         SecurityLog::security('password_reset_sent', $target);
     }
 
+    /** Adrese bağlı bekleyen parola sıfırlama ve davet belirteçlerini siler (tablo adları auth yapılandırmasından gelir). */
+    public function purgeLinkTokens(string $email): void
+    {
+        foreach ([self::RESET_BROKER, self::INVITATION_BROKER] as $broker) {
+            DB::table(config("auth.passwords.{$broker}.table"))->where('email', $email)->delete();
+        }
+    }
+
     /**
      * Hesabın e-posta adresini değiştirir (kimlik değişikliği: sudo + rütbe kuralı arayüzde uygulanır).
      * Eski adrese kapı açık kalmasın diye bekleyen tüm bağlantı belirteçleri silinir, hedefin oturumları kapanır
@@ -124,9 +134,7 @@ class UserAdministration
         DB::transaction(function () use ($target, $email, $previous): void {
             $target->forceFill(['email' => $email])->save();
 
-            foreach (['password_reset_tokens', 'invitation_tokens'] as $table) {
-                DB::table($table)->where('email', $previous)->delete();
-            }
+            $this->purgeLinkTokens($previous);
         });
 
         $this->revokeSessions($target, null, log: false);
@@ -176,11 +184,18 @@ class UserAdministration
         SecurityLog::security($active ? 'user_activated' : 'user_deactivated', $target);
     }
 
-    /** Silme yumuşaktır: hesap anında oturumunu kaybeder, günlük ve `created_by` bağlantıları korunur. */
+    /**
+     * Silme yumuşaktır: hesap anında oturumunu kaybeder, günlük ve `created_by` bağlantıları korunur.
+     * Hesabın üzerindeki açık destek talepleri atamasız kuyruğa döner; aksi halde ne "Atanmamış" sekmesinde
+     * ne de kimsenin kuyruğunda görünürlerdi.
+     */
     public function delete(User $target): void
     {
         DB::transaction(function () use ($target): void {
             $current = $this->lockTarget($target);
+
+            Ticket::query()->open()->assignedTo($current)->get()
+                ->each(fn (Ticket $ticket) => $this->tickets->assign($ticket, null));
 
             $current->delete();
             $this->syncFrom($target, $current);
@@ -286,7 +301,7 @@ class UserAdministration
     private function guardManage(User $target, ?User $actor): void
     {
         // Rütbe kararı eskimiş bellek kaydına değil güncel satıra göre verilir.
-        $current = User::withTrashed()->find($target->getKey()) ?? $target;
+        $current = User::withTrashed()->whereKey($target->getKey())->first() ?? $target;
 
         if ($actor !== null && ! $this->protection->mayManage($actor, $current)) {
             throw new AuthorizationException(__('users.protection.rank'));
