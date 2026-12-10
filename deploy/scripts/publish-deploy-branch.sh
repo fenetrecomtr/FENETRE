@@ -69,13 +69,14 @@ while read -r pattern _; do
   git rm -rq --ignore-unmatch -- "${pattern#/}"
 done < <(grep -E '[[:space:]]export-ignore$' "$ROOT/.gitattributes")
 # Doğrulama: dışlanan hiçbir yol dağıtım ağacında kalmamalı. Ağaca sonradan dosya eklendiği için (`git add -f`) aynı denetim
-# `write-tree` öncesinde bir kez daha koşar.
+# `write-tree` öncesinde bir kez daha koşar. Paket lisans metinleri yasal gereklilik olduğu için istisnadır.
 assert_no_excluded_paths() {
   local left
   left="$(
     while read -r pattern _; do
       git ls-files -- "${pattern#/}"
-    done < <(grep -E '[[:space:]]export-ignore$' "$ROOT/.gitattributes")
+    done < <(grep -E '[[:space:]]export-ignore$' "$ROOT/.gitattributes") \
+      | { grep -viE '^vendor/.*/(LICENSE|LICENCE|COPYING)[^/]*$' || true; }
   )"
   [ -z "$left" ] || { echo "Dışlanması gereken dosyalar dağıtım ağacında kaldı:" >&2; echo "$left" >&2; exit 1; }
 }
