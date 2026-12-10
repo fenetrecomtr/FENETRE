@@ -92,7 +92,7 @@ return [
         'store' => env('PAGE_CACHE_STORE', 'page'),
         'ttl' => (int) env('PAGE_CACHE_TTL', 86400),
         /* Önbellek nesli: artırılınca tüm eski girdiler geçersiz olur (yanlış üretilmiş sayfaları sunucuya dokunmadan atmak için). */
-        'generation' => 3,
+        'generation' => 4,
         /*
          * Yalnız izleme amaçlı sorgu parametreleri: sayfa gövdesini değiştirmez, bu yüzden önbellek kararında yok sayılır
          * (her farklı `?utm_x=` değeri önbelleği atlayıp sayfayı yeniden çizmesin). Sonu `*` olan öğe önek eşleşmesidir.
