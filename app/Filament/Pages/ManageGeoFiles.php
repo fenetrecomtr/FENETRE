@@ -50,7 +50,7 @@ class ManageGeoFiles extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static ?int $navigationSort = 92;
+    protected static ?int $navigationSort = 94;
 
     protected static ?string $slug = 'geo-files';
 
@@ -64,9 +64,19 @@ class ManageGeoFiles extends Page
     #[Locked]
     public ?int $fileId = null;
 
-    /** Aynı istekte yinelenen üretimi önlemek için son doğrulama sonucu: [girdi özeti, sonuç]. */
-    /** @var array{string, TextFileValidation}|null */
+    /**
+     * Aynı istekte yinelenen üretimi önlemek için son doğrulama sonucu: [girdi özeti, sonuç].
+     *
+     * @var array{string, TextFileValidation}|null
+     */
     private ?array $validationMemo = null;
+
+    /**
+     * Aynı istekte seçili dosyayı tekrar sorgulamamak için bellek kopyası: [dosya kimliği, kayıt]. Her istekte sıfırlanır.
+     *
+     * @var array{int, SeoTextFile|null}|null
+     */
+    private ?array $fileMemo = null;
 
     protected static function requiredPermission(): Permission
     {
@@ -337,22 +347,47 @@ class ManageGeoFiles extends Page
             return $this->validationMemo[1];
         }
 
-        // İstemciden gelen `preview` değerine güvenilmez: denetlenen metin her seferinde sunucuda üretilir.
-        $rendered = app(TextFileRenderer::class)->render($draft);
-
-        $result = match ($draft->key) {
-            TextFileKey::Robots => (new RobotsValidator)->validate($rendered),
-            TextFileKey::Llms, TextFileKey::LlmsFull => (new LlmsValidator)->validate($rendered),
-            TextFileKey::Ads, TextFileKey::AppAds => (new AdsTxtValidator)->validate($rendered),
-            TextFileKey::Security => $draft->is_enabled
-                ? (new SecurityTxtValidator)->validate(app(SeoSettings::class)->security_contacts, app(SeoSettings::class)->security_expires)
-                : new TextFileValidation,
-            default => new TextFileValidation,
-        };
+        $result = $this->validateDraft($draft);
 
         $this->validationMemo = [$digest, $result];
 
         return $result;
+    }
+
+    /** Verilen taslağı (kaydedilmemiş model) dosya türüne uygun doğrulayıcıdan geçirir. */
+    private function validateDraft(SeoTextFile $draft): TextFileValidation
+    {
+        // İstemciden gelen `preview` değerine güvenilmez: denetlenen metin her seferinde sunucuda üretilir.
+        $rendered = app(TextFileRenderer::class)->render($draft);
+
+        return match ($draft->key) {
+            TextFileKey::Robots => (new RobotsValidator)->validate($rendered),
+            TextFileKey::Llms, TextFileKey::LlmsFull => (new LlmsValidator)->validate($rendered),
+            TextFileKey::Ads, TextFileKey::AppAds => (new AdsTxtValidator)->validate($rendered),
+            TextFileKey::Security => $draft->is_enabled
+                ? (new SecurityTxtValidator)->validate(array_values(array_filter(app(SeoSettings::class)->security_contacts, is_string(...))), app(SeoSettings::class)->security_expires)
+                : new TextFileValidation,
+            default => new TextFileValidation,
+        };
+    }
+
+    /**
+     * Sıfırlama ve sürüm geri yükleme, kayıttaki içerik doğrulamasından geçirilir; hatalıysa kayıt yapılmaz.
+     * Kayıt anındaki doğrulayıcı kuralları sürüm alındığı günden farklı olabilir.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function passesValidation(SeoTextFile $file, array $attributes): bool
+    {
+        $validation = $this->validateDraft($file->replicate()->forceFill($attributes));
+
+        if ($validation->passes()) {
+            return true;
+        }
+
+        Notification::make()->danger()->title(__('seo.files.notifications.invalid'))->body(implode(' ', $validation->errors))->send();
+
+        return false;
     }
 
     /** @param  array<string, mixed>  $data */
@@ -366,11 +401,17 @@ class ManageGeoFiles extends Page
             return;
         }
 
-        $file->fill([
+        $defaults = [
             'mode' => $this->defaultMode($file->key),
             'content_before' => null,
             'content_after' => null,
-        ])->save();
+        ];
+
+        if (! $this->passesValidation($file, $defaults)) {
+            return;
+        }
+
+        $file->fill($defaults)->save();
 
         $this->form->fill($this->stateFor($file->refresh()));
 
@@ -386,21 +427,28 @@ class ManageGeoFiles extends Page
             return;
         }
 
-        $version = SeoTextFileVersion::query()
-            ->where('seo_text_file_id', $this->file()?->id)
-            ->find($this->data['restore_version'] ?? null);
+        $versionId = $this->data['restore_version'] ?? null;
+        $version = filled($versionId)
+            ? SeoTextFileVersion::query()->where('seo_text_file_id', $this->file()?->id)->find((int) $versionId)
+            : null;
 
         if ($version === null) {
             return;
         }
 
         $file = $this->file();
-        $file->versionNote = __('seo.files.notifications.restored_note', ['version' => $version->version]);
-        $file->fill([
+        $restored = [
             'mode' => $version->mode,
             'content_before' => $version->content_before,
             'content_after' => $version->content_after,
-        ])->save();
+        ];
+
+        if (! $this->passesValidation($file, $restored)) {
+            return;
+        }
+
+        $file->versionNote = __('seo.files.notifications.restored_note', ['version' => $version->version]);
+        $file->fill($restored)->save();
 
         $this->form->fill($this->stateFor($file->refresh()));
 
@@ -416,7 +464,16 @@ class ManageGeoFiles extends Page
 
         $path = "{$directory}/{$locale}.txt";
 
-        $variant = SeoTextFile::query()->where('path', $path)->first() ?? SeoTextFile::register([
+        $existing = SeoTextFile::query()->where('path', $path)->first();
+
+        // Yol başka bir kayda (ör. aynı adı almış özel dosya) aitse onu dil varyantı gibi açmak yerine durdurulur.
+        if ($existing !== null && ($existing->key !== $base->key || $existing->locale !== $locale)) {
+            Notification::make()->danger()->title(__('seo.validation.path.taken'))->send();
+
+            return;
+        }
+
+        $variant = $existing ?? SeoTextFile::register([
             'key' => $base->key,
             'path' => $path,
             'title' => $path,
@@ -485,9 +542,18 @@ class ManageGeoFiles extends Page
         return $file !== null && Gate::allows('update', $file);
     }
 
+    /** Seçili dosya; form kapanışları çizim başına onlarca kez sorduğu için istek içinde bellekte tutulur. */
     private function file(): ?SeoTextFile
     {
-        return $this->fileId ? SeoTextFile::query()->find($this->fileId) : null;
+        if (! $this->fileId) {
+            return null;
+        }
+
+        if ($this->fileMemo === null || $this->fileMemo[0] !== $this->fileId) {
+            $this->fileMemo = [$this->fileId, SeoTextFile::query()->find($this->fileId)];
+        }
+
+        return $this->fileMemo[1];
     }
 
     private function mode(): TextFileMode

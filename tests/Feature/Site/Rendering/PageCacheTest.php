@@ -3,7 +3,6 @@
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\Menu;
 use App\Models\Cms\PageTranslation;
-use App\Models\TranslationOverride;
 use App\Settings\GeneralSettings;
 use App\Site\Rendering\Cache\PageCache;
 use App\Site\Settings\SiteSettings;
@@ -106,6 +105,15 @@ it('bypasses the cache for unknown query parameters and never stores responses t
         ->and($this->get('/about/')->headers->get('X-Page-Cache'))->toBe('miss');
 });
 
+it('ignores tracking parameters when deciding whether an entry may be served from the cache', function () {
+    SiteFixtures::everywhere(PageKind::About, 'about');
+
+    $this->get('/about/')->assertOk();
+
+    expect($this->get('/about/?utm_source=a&gclid=b&fbclid=c')->assertOk()->headers->get('X-Page-Cache'))->toBe('hit')
+        ->and($this->get('/about/?r=1')->assertOk()->headers->get('X-Page-Cache'))->toBeNull();
+});
+
 it('does nothing when the cache is switched off', function () {
     config(['site.page_cache.enabled' => false]);
     SiteFixtures::everywhere(PageKind::About, 'about');
@@ -171,7 +179,6 @@ it('sends no session cookie on cached public pages', function () {
 it('exposes the translation override store as a counter source', function () {
     $before = SeoEpoch::current();
 
-    TranslationOverride::query()->count();
     app(OverrideStore::class)->flush();
 
     expect(SeoEpoch::current())->toBeGreaterThan($before);
@@ -213,3 +220,7 @@ it('keys entries by application version and speculation rules so a new release n
     'version' => [fn () => config(['version.current' => '999.0.0'])],
     'speculation rules' => [fn () => config(['site.reserved_segments' => [...config('site.reserved_segments'), 'yeni-uc']])],
 ]);
+
+it('rejects an unsupported warm locale before touching the cache', function () {
+    $this->artisan('site:warm', ['--locale' => 'xx', '--fresh' => true])->assertFailed();
+});

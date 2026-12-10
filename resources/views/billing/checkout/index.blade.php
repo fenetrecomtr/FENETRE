@@ -1,12 +1,12 @@
 {{--
     Ödeme formu (JavaScript'siz tam çalışır). Tek <x-ui.form>: plan ve dönem seçimi, fatura bilgisi, kupon ve bot koruması; koşul onayı ile
     düğmeler özet kartındadır ve `form` niteliğiyle bu forma bağlıdır.
-    Fiyat hiçbir zaman istemciden gelmez: özet bloğu ve sipariş tutarı sunucuda hesaplanır. Özet kartındaki düğmeler `form`
-    niteliğiyle bu forma bağlıdır. "Özeti Güncelle" sunucuda yeniden hesaplar (JS'siz); betik varken seçim değişince
+    Fiyat hiçbir zaman istemciden gelmez: özet bloğu ve sipariş tutarı sunucuda hesaplanır. "Özeti Güncelle" sunucuda yeniden hesaplar (JS'siz); betik varken seçim değişince
     parçalar `summary` ucundan kendiliğinden yenilenir (bkz. site-checkout.js).
 
     Veri: $form (`CheckoutForm`), $token (akış belirteci), $renderedAt (şifreli zaman damgası), $captcha, $terms/$privacy (`ResolvedLink`|null),
-          $summary/$blocker/$couponProblem (özet bloğu verisi), $errors.
+          $summary/$blocker/$couponProblem (özet bloğu verisi), $offerLinks (`pricing`/`contact` bağlantıları),
+          $crumbs (ekmek kırıntısı), $errors.
 --}}
 @extends('billing.layouts.app')
 
@@ -154,7 +154,7 @@
                     <x-ui.captcha :site-key="$captcha['siteKey']" :script-url="$captcha['scriptUrl']" :noscript="__('site_checkout.security.captcha_noscript')" />
                 @endif
 
-                <x-ui.honeypot name="website" :label="__('site_checkout.security.trap')" />
+                <x-ui.honeypot :name="\App\Site\Forms\FormToken::HONEYPOT" :label="__('site_checkout.security.trap')" />
             </x-ui.form>
 
             {{-- Özet kartı: formun yanında (geniş ekran) ya da altında; düğmeleri `form` niteliğiyle formu gönderir. --}}

@@ -139,6 +139,14 @@ it('splits a later customer message into a new ticket without notifying the cust
         ->and($ticket->refresh()->messages)->toHaveCount(1);
 });
 
+it('carries the sender verification state of the source over to a split ticket', function () {
+    $ticket = mergeTicket();
+    $ticket->forceFill(['sender_verified' => false])->save();
+    $second = $this->tickets->receiveCustomerMessage($ticket, new MessageData('Different topic'));
+
+    expect($this->merge->split($ticket, $second, $this->agent)->refresh()->sender_verified)->toBeFalse();
+});
+
 it('refuses to split the first or a foreign message', function () {
     $ticket = mergeTicket();
     $other = mergeTicket('b@example.com');

@@ -1,5 +1,8 @@
 <?php
 
+use App\Enums\Billing\LedgerAccount;
+use App\Enums\Currency;
+use App\Filament\Resources\Billing\Support\MoneyDisplay;
 use App\Filament\Resources\Customers\Pages\ViewCustomer;
 use App\Filament\Resources\Customers\RelationManagers\BillingInvoicesRelationManager;
 use App\Filament\Resources\Customers\RelationManagers\BillingLedgerRelationManager;
@@ -11,6 +14,8 @@ use App\Models\Billing\Invoice;
 use App\Models\Billing\LedgerEntry;
 use App\Models\User;
 use App\Services\Billing\Invoicing\InvoiceService;
+use App\Services\Billing\Ledger\LedgerService;
+use Brick\Math\BigDecimal;
 use Livewire\Livewire;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 use Tests\Support\Billing\BillingFixtures;
@@ -35,12 +40,23 @@ it('lists the customer\'s own orders, subscriptions, invoices and ledger rows on
     $stranger = Invoice::factory()->issuedWithLine('INV-2026-000777')->create(['customer_id' => BillingFixtures::customer('DE')->id]);
     $customer = $this->scenario->customer;
 
+    // Başka müşteriye ait sipariş, abonelik ve defter satırı: hiçbir sekmede görünmemeli.
+    $other = BillingFixtures::customer('TR', '9876543210');
+    $this->scenario->customer = $other;
+    $foreign = $this->scenario->purchase();
+    $this->scenario->customer = $customer;
+    $foreignOrder = $foreign['order'];
+    $foreignSubscription = $foreign['subscription'];
+    $foreignLedger = LedgerEntry::query()->where('customer_id', $other->id)->get();
+
     $args = ['ownerRecord' => $customer, 'pageClass' => ViewCustomer::class];
 
-    Livewire::test(BillingOrdersRelationManager::class, $args)->assertCanSeeTableRecords([$order]);
-    Livewire::test(BillingSubscriptionsRelationManager::class, $args)->assertCanSeeTableRecords([$subscription]);
+    Livewire::test(BillingOrdersRelationManager::class, $args)->assertCanSeeTableRecords([$order])->assertCanNotSeeTableRecords([$foreignOrder]);
+    Livewire::test(BillingSubscriptionsRelationManager::class, $args)->assertCanSeeTableRecords([$subscription])->assertCanNotSeeTableRecords([$foreignSubscription]);
     Livewire::test(BillingInvoicesRelationManager::class, $args)->assertCanSeeTableRecords([$invoice])->assertCanNotSeeTableRecords([$stranger]);
-    Livewire::test(BillingLedgerRelationManager::class, $args)->assertCanSeeTableRecords(LedgerEntry::query()->where('customer_id', $customer->id)->get());
+    Livewire::test(BillingLedgerRelationManager::class, $args)
+        ->assertCanSeeTableRecords(LedgerEntry::query()->where('customer_id', $customer->id)->get())
+        ->assertCanNotSeeTableRecords($foreignLedger);
 });
 
 it('shows the receivable balance per currency above the ledger tab', function () {
@@ -48,8 +64,14 @@ it('shows the receivable balance per currency above the ledger tab', function ()
     $order = $this->scenario->placeOrder();
     app(InvoiceService::class)->issueForOrder($order);
 
+    $receivable = app(LedgerService::class)->balance($this->scenario->customer, 'TRY', LedgerAccount::Receivable);
+
+    // Fatura kesilen sipariş alacak doğurur; sekme bu tutarı TRY için tam biçimiyle gösterir.
+    expect(BigDecimal::of($receivable)->isPositive())->toBeTrue();
+
     Livewire::test(BillingLedgerRelationManager::class, ['ownerRecord' => $this->scenario->customer, 'pageClass' => ViewCustomer::class])
-        ->assertSee(__('billing_panel.customer_tab.balance', ['amounts' => '']));
+        ->assertSee(__('billing_panel.customer_tab.balance', ['amounts' => '']))
+        ->assertSee(MoneyDisplay::format($receivable, Currency::TRY));
 });
 
 it('hides the billing tabs from roles without billing permissions', function () {

@@ -38,8 +38,8 @@ return [
     ],
     'commands' => [
         'imap_disabled' => 'IMAP-polling is uitgeschakeld.',
-        'polled' => ':count berichten verwerkt.',
-        'queued' => ':count postvakken in de wachtrij geplaatst voor polling.',
+        'polled' => ':count bericht verwerkt.|:count berichten verwerkt.',
+        'queued' => ':count postvak in de wachtrij geplaatst voor polling.|:count postvakken in de wachtrij geplaatst voor polling.',
     ],
     'alerts' => [
         'mailbox_disabled' => [

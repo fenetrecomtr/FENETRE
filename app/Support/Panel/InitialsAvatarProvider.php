@@ -2,6 +2,7 @@
 
 namespace App\Support\Panel;
 
+use App\Support\Pwa\Color;
 use Filament\AvatarProviders\Contracts\AvatarProvider;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -23,9 +24,13 @@ final class InitialsAvatarProvider implements AvatarProvider
     {
         $initials = $this->initials((string) Filament::getNameForDefaultAvatar($record));
 
+        // Renkler panel paletinden türer: zemin birincil tonun 600'ü, metin zemine göre okunur siyah/beyaz.
+        $background = BlackPalette::shades()[600];
+        $foreground = Color::contrastingText($background);
+
         $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-            .'<rect width="64" height="64" fill="#0a0a0a"/>'
-            .'<text x="32" y="32" fill="#ffffff" font-family="system-ui, sans-serif" font-size="26" '
+            .'<rect width="64" height="64" fill="'.$background.'"/>'
+            .'<text x="32" y="32" fill="'.$foreground.'" font-family="system-ui, sans-serif" font-size="26" '
             .'font-weight="600" text-anchor="middle" dominant-baseline="central">'.e($initials).'</text>'
             .'</svg>';
 

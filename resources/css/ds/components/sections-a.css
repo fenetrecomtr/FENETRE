@@ -823,7 +823,6 @@ a.ui-section-services-index-row:focus-visible {
 .ui-section-metrics-ledger-table thead th {
     padding-block: calc(var(--spacing) * 2);
     border-bottom: var(--border-width) solid var(--color-border-strong);
-    font-variant-numeric: tabular-nums;
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     font-weight: var(--font-weight-medium);
@@ -853,7 +852,6 @@ a.ui-section-services-index-row:focus-visible {
 
 .ui-section-metrics-ledger-index {
     margin-inline-end: calc(var(--spacing) * 2);
-    font-variant-numeric: tabular-nums;
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     font-weight: var(--font-weight-normal);
@@ -1026,6 +1024,81 @@ a.ui-section-services-index-row:focus-visible {
 
 @media (hover: hover) {
     a.ui-section-logo-wall-marquee-mark:hover img {
+        filter: none;
+        opacity: 1;
+    }
+}
+
+/*
+| Hücre ızgarası (`data-variant="grid"`): eşit yükseklikte hücreler ince çizgilerle ayrılır. Her hücre sağ ve alt çizgisini taşır; ızgara kabın yan boşluğu
+| (`--gutter`) kadar dışarı taşar ve sağda/altta bir piksel fazlası kırpılır, böylece kenarda çift çizgi olmaz. Dar kapta iki, geniş kapta beş sütundur; eksik son satır boş kalır, çizgi taşmaz.
+*/
+.ui-section-logo-wall-marquee[data-variant="grid"] .ui-section-logo-wall-marquee-inner {
+    padding-block: 0;
+    overflow: hidden;
+}
+
+.ui-section-logo-wall-marquee-cells {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: calc(100% + 2 * var(--gutter) + var(--border-width));
+    margin-inline: calc(var(--gutter) * -1) calc(var(--border-width) * -1);
+    margin-block-end: calc(var(--border-width) * -1);
+}
+
+@media (width >= theme(--breakpoint-md)) {
+    .ui-section-logo-wall-marquee-cells {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.ui-section-logo-wall-marquee-cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(var(--spacing) * 24);
+    padding-inline: calc(var(--spacing) * 6);
+    box-shadow: inset calc(var(--border-width) * -1) calc(var(--border-width) * -1) 0 var(--color-border);
+    color: var(--color-muted-foreground);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+
+.ui-section-logo-wall-marquee-word {
+    @apply type-title;
+    overflow-wrap: anywhere;
+    text-align: center;
+}
+
+.ui-section-logo-wall-marquee-cell img {
+    width: auto;
+    height: var(--brand-mark-height);
+    max-width: 100%;
+    filter: grayscale(1);
+    opacity: var(--quiet-opacity);
+}
+
+/* Bağlantı oku: köşede sönük; üzerine gelince ya da odaklanınca belirginleşir. */
+.ui-section-logo-wall-marquee-go {
+    position: absolute;
+    top: calc(var(--spacing) * 3);
+    inset-inline-end: calc(var(--spacing) * 3);
+    color: var(--color-muted-foreground);
+    transition: color var(--duration-fast) var(--ease-out);
+}
+
+a.ui-section-logo-wall-marquee-cell:focus-visible {
+    background-color: var(--color-muted);
+    color: var(--color-foreground);
+}
+
+@media (hover: hover) {
+    a.ui-section-logo-wall-marquee-cell:hover {
+        background-color: var(--color-muted);
+        color: var(--color-foreground);
+    }
+
+    a.ui-section-logo-wall-marquee-cell:hover img {
         filter: none;
         opacity: 1;
     }

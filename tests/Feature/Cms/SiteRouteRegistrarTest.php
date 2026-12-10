@@ -17,6 +17,7 @@ use App\Site\Exceptions\InvalidSlugException;
 use App\Site\Exceptions\SlugConflictException;
 use App\Site\Routing\SiteRouteRegistrar;
 use App\Site\Routing\SiteUrlGenerator;
+use App\Support\Seo\SiteIdentity;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Feature\Cms\CmsFixtures;
 
@@ -103,7 +104,7 @@ it('refuses reserved first segments but allows the fixed search page path', func
 });
 
 it('builds blog paths from the blog index slug and per language category segments', function () {
-    $blog = CmsFixtures::page(PageKind::BlogIndex, ['tr' => 'blog', 'de' => 'blog']);
+    CmsFixtures::page(PageKind::BlogIndex, ['tr' => 'blog', 'de' => 'blog']);
     $post = CmsFixtures::post(['tr' => 'ilk-yazi', 'de' => 'erster-beitrag', 'en' => 'first-post']);
     $category = PostCategory::factory()->named(['tr' => 'Duyurular', 'de' => 'Neuigkeiten'])->create();
     $tag = Tag::factory()->create(['name' => ['tr' => 'erp'], 'slug' => ['tr' => 'erp']]);
@@ -113,8 +114,6 @@ it('builds blog paths from the blog index slug and per language category segment
         ->and(currentPaths($category))->toBe(['de' => 'blog/kategorie/neuigkeiten', 'tr' => 'blog/kategori/duyurular'])
         ->and(currentPaths($tag))->toBe(['tr' => 'blog/etiket/erp'])
         ->and(currentPaths($author))->toBe(['de' => 'blog/autor/ayse-yilmaz', 'tr' => 'blog/yazar/ayse-yilmaz']);
-
-    expect($blog->exists)->toBeTrue();
 });
 
 it('moves every dependent when the blog index slug changes', function () {
@@ -170,7 +169,6 @@ it('rebuilds current routes from content and keeps history', function () {
 });
 
 it('generates paths and absolute urls from the route index', function () {
-    config(['app.url' => 'https://example.test']);
     $page = CmsFixtures::page(PageKind::About, ['tr' => 'hakkimizda', 'de' => 'ueber-uns']);
     $urls = app(SiteUrlGenerator::class);
 
@@ -178,8 +176,8 @@ it('generates paths and absolute urls from the route index', function () {
         ->and($urls->path($page, 'tr'))->toBe('/hakkimizda/')
         ->and($urls->path($page, 'fr'))->toBeNull()
         ->and($urls->alternates($page))->toBe(['de' => '/de/ueber-uns/', 'tr' => '/hakkimizda/'])
-        ->and($urls->absolute('tr', 'blog'))->toEndWith('/blog/')
-        ->and($urls->absolute('en', ''))->toEndWith('/en/');
+        ->and($urls->absolute('tr', 'blog'))->toBe(app(SiteIdentity::class)->baseUrl().'/blog/')
+        ->and($urls->absolute('en', ''))->toBe(app(SiteIdentity::class)->baseUrl().'/en/');
 });
 
 it('ignores unrelated saves of a page whose translations are drafts', function () {

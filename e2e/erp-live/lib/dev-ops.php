@@ -15,6 +15,7 @@
 use App\Enums\CustomerType;
 use App\Enums\Licensing\ActivationStatus;
 use App\Enums\Licensing\LicenseStatus;
+use App\Enums\Licensing\SigningKeyStatus;
 use App\Models\Customer;
 use App\Models\License;
 use App\Models\LicenseActivation;
@@ -26,6 +27,7 @@ use App\Services\Licensing\LicenseIssuer;
 use App\Services\Licensing\Release\ReleaseFiles;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\Models\Activity;
 
 require dirname(__DIR__, 3).'/vendor/autoload.php';
 
@@ -122,7 +124,8 @@ $output = match ($operation) {
 
     // Etkin imza anahtarının genel PEM'i (operatörün ERP'ye göm(me)si için ve istemci kopyasının doğrulama yolu).
     'public-key' => (function () use ($options): array {
-        $key = LicenseSigningKey::query()->where('status', 'active')->orderByDesc('id')->first() ?? LicenseSigningKey::query()->orderByDesc('id')->firstOrFail();
+        // Etkin anahtar yoksa en yeni anahtara düşülür (geliştirme sunucusunda anahtar henüz etkinleştirilmemiş olabilir).
+        $key = LicenseSigningKey::query()->where('status', SigningKeyStatus::Active)->orderByDesc('id')->first() ?? LicenseSigningKey::query()->orderByDesc('id')->firstOrFail();
         file_put_contents($options['out'], $key->public_key_pem);
 
         return ['kid' => $key->kid, 'fingerprint' => $key->fingerprint];
@@ -137,6 +140,19 @@ $output = match ($operation) {
         $removed = [];
 
         DB::transaction(function () use ($licenseIds, $customer, $plan, $state, &$removed): void {
+            // Etkinlik günlüğü yalnız bu betiğin işaretli kayıtları için temizlenir (silinen kayıtlara işaret eden artık satır kalmasın).
+            $moduleIds = DB::table('modules')->whereIn('key', (array) ($state['created_modules'] ?? []))->pluck('id')->all();
+            $activationIds = DB::table('license_activations')->whereIn('license_id', $licenseIds)->pluck('id')->all();
+            foreach ([
+                [Customer::class, $customer === null ? [] : [$customer->getKey()]],
+                [Plan::class, $plan === null ? [] : [$plan->getKey()]],
+                [License::class, $licenseIds],
+                [LicenseActivation::class, $activationIds],
+                [Module::class, $moduleIds],
+            ] as [$model, $ids]) {
+                $removed['activity_log'] = ($removed['activity_log'] ?? 0) + Activity::query()->where('subject_type', (new $model)->getMorphClass())->whereIn('subject_id', $ids)->delete();
+            }
+
             foreach (['license_check_logs', 'license_module_requests', 'license_modules', 'license_activations'] as $table) {
                 $removed[$table] = DB::table($table)->whereIn('license_id', $licenseIds)->delete();
             }

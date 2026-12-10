@@ -128,10 +128,14 @@ final class OperatorGuide
                     $lines[] = '';
                 }
 
-                foreach ($block['kind'] === 'steps' ? $block['steps'] : $block['rows'] as $index => $entry) {
-                    $lines[] = $block['kind'] === 'steps'
-                        ? ($index + 1).'. '.$entry
-                        : '- `'.$entry[0].'`'.($entry[1] !== '' ? ' - '.$entry[1] : '');
+                if ($block['kind'] === 'steps') {
+                    foreach ($block['steps'] as $index => $step) {
+                        $lines[] = ($index + 1).'. '.$step;
+                    }
+                } else {
+                    foreach ($block['rows'] as $row) {
+                        $lines[] = '- `'.$row[0].'`'.($row[1] !== '' ? ' - '.$row[1] : '');
+                    }
                 }
 
                 $lines[] = '';

@@ -51,7 +51,7 @@ final class SearchHandler implements PaginatesList, SiteHandler
             throw new NotFoundHttpException;
         }
 
-        $translation = $context->preview ? $page->translationFor($context->locale) : $page->publishedTranslationFor($context->locale);
+        $translation = $page->visibleTranslationFor($context->locale, $context->preview);
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;

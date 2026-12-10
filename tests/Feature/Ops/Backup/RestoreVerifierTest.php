@@ -108,13 +108,17 @@ it('refuses to verify into the live database or into a name that is not disposab
 ])->skip(fn () => ! mysqlToolsAvailable(), 'mysqldump/mysql not installed');
 
 it('does not touch the live database while verifying', function () {
-    $before = DB::table('migrations')->count();
     $run = app(BackupService::class)->run(BackupType::Database);
+
+    // İşaret kaydı dökümden SONRA eklenir: doğrulayıcı yedeği canlı veritabanına yüklerse bu satır kaybolur.
+    $marker = BackupRun::query()->create([
+        'type' => BackupType::Files, 'trigger' => BackupTrigger::Manual, 'status' => BackupStatus::Failed, 'started_at' => now(),
+    ]);
 
     app(RestoreVerifier::class)->verify($run);
 
-    expect(DB::table('migrations')->count())->toBe($before)
-        ->and(BackupRun::query()->count())->toBe(1);
+    expect(BackupRun::query()->whereKey($marker->id)->exists())->toBeTrue()
+        ->and(BackupRun::query()->count())->toBe(2);
 })->skip(fn () => ! mysqlToolsAvailable(), 'mysqldump/mysql not installed');
 
 it('verifies a files archive by listing it', function () {

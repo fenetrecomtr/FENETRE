@@ -73,7 +73,8 @@ it('suspends a mass failure cycle instead of declaring every installation down',
     Http::fake(fn () => throw new ConnectionException('cURL error 6: Could not resolve host'));
     probingMonitors(6);
 
-    $processed = app(ProbeBatchRunner::class)->run(InstallationMonitor::query()->with('installation')->get());
+    // Üretim yolu: tur kimliği ve tur büyüklüğü her zaman verilir (RunProbeBatch).
+    $processed = app(ProbeBatchRunner::class)->run(InstallationMonitor::query()->with('installation')->get(), 1000, 6);
 
     expect($processed)->toBe(0)
         ->and(ProbeResult::query()->count())->toBe(0)
@@ -91,7 +92,7 @@ it('releases the brake after five consecutive suspicious cycles', function (): v
     $processed = [];
 
     foreach (range(1, 6) as $cycle) {
-        $processed[] = $runner->run(InstallationMonitor::query()->with('installation')->get());
+        $processed[] = $runner->run(InstallationMonitor::query()->with('installation')->get(), 2000 + $cycle, 6);
     }
 
     expect($processed)->toBe([0, 0, 0, 0, 0, 6])
@@ -110,11 +111,11 @@ it('resets the brake streak when a healthy cycle follows', function (): void {
         return $healthy ? Http::response('OK') : throw new ConnectionException('cURL error 7: Failed to connect');
     });
 
-    $runner->run($monitors());
+    $runner->run($monitors(), 3001, 6);
     $healthy = true;
-    $runner->run($monitors());
+    $runner->run($monitors(), 3002, 6);
     $healthy = false;
-    $runner->run($monitors());
+    $runner->run($monitors(), 3003, 6);
 
     Event::assertDispatchedTimes(GlobalOutageSuspected::class, 2);
 });

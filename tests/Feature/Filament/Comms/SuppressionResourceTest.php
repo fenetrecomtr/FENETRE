@@ -91,3 +91,13 @@ it('never offers editing or deleting an entry', function () {
         ->and(SuppressionResource::canDelete($row))->toBeFalse()
         ->and(SuppressionResource::canDeleteAny())->toBeFalse();
 });
+
+it('hides lifted entries under the default effective filter', function () {
+    $this->actingAs(User::factory()->admin()->create());
+    $active = Suppression::factory()->create();
+    $lifted = Suppression::factory()->create(['lifted_at' => now()]);
+
+    Livewire::test(ManageSuppressions::class)
+        ->assertCanSeeTableRecords([$active])
+        ->assertCanNotSeeTableRecords([$lifted]);
+});

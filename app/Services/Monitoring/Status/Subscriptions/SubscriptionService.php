@@ -8,8 +8,11 @@ use App\Models\Monitoring\ComponentSubscriber;
 use App\Services\Comms\Address;
 use App\Services\Comms\SuppressionService;
 use App\Support\Ops\ConfiguredUrl;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
+use Throwable;
 
 /**
  * Durum sayfası e-posta aboneliği: kayıt (çift onay), onay, çıkış ve bildirim dağıtımı.
@@ -55,13 +58,18 @@ final class SubscriptionService
             return;
         }
 
-        $subscriber->fill([
-            'email' => $email,
-            'locale' => $locale,
-            'status' => SubscriberStatus::Pending,
-            'confirmation_sent_at' => now(),
-            'unsubscribed_at' => null,
-        ])->save();
+        try {
+            $subscriber->fill([
+                'email' => $email,
+                'locale' => $locale,
+                'status' => SubscriberStatus::Pending,
+                'confirmation_sent_at' => now(),
+                'unsubscribed_at' => null,
+            ])->save();
+        } catch (UniqueConstraintViolationException) {
+            // Aynı yeni adres için eşzamanlı ikinci istek kaydı az önce oluşturdu ve onay iletisini o gönderdi.
+            return;
+        }
 
         $this->send($subscriber, StatusMail::CONFIRM);
     }
@@ -103,22 +111,39 @@ final class SubscriptionService
 
     /**
      * Onaylı tüm abonelere bir bildirim iletisi kuyruğa alır; kuyruğa alınan ileti sayısını döndürür.
+     * Aboneler parça parça gezilir. `$dedupeKey` verilirse her abone için bir işaret konur: iş yarıda kalıp yeniden
+     * denendiğinde bildirim alan aboneye ikinci kez gönderilmez, gönderimi hata veren aboneninki ise yeniden denenir.
      *
      * @param  string  $kind  `StatusMail::INCIDENT_*` ya da `StatusMail::MAINTENANCE`
      */
-    public function notify(string $kind, string $subjectId): int
+    public function notify(string $kind, string $subjectId, ?string $dedupeKey = null): int
     {
         $count = 0;
 
         ComponentSubscriber::query()
             ->where('status', SubscriberStatus::Confirmed)
-            ->each(function (ComponentSubscriber $subscriber) use ($kind, $subjectId, &$count): void {
+            ->eachById(function (ComponentSubscriber $subscriber) use ($kind, $subjectId, $dedupeKey, &$count): void {
                 if ($this->suppressions->isSuppressed(MessageChannel::Mail, $subscriber->email, NotificationCategory::Product)) {
                     return;
                 }
 
-                $this->send($subscriber, $kind, $subjectId);
-                $subscriber->forceFill(['last_notified_at' => now()])->save();
+                $marker = $dedupeKey === null ? null : "{$dedupeKey}:subscriber:{$subscriber->getKey()}";
+
+                if ($marker !== null && ! Cache::add($marker, true, now()->addDay())) {
+                    return;
+                }
+
+                try {
+                    $this->send($subscriber, $kind, $subjectId);
+                    $subscriber->forceFill(['last_notified_at' => now()])->save();
+                } catch (Throwable $exception) {
+                    if ($marker !== null) {
+                        Cache::forget($marker);
+                    }
+
+                    throw $exception;
+                }
+
                 $count++;
             });
 

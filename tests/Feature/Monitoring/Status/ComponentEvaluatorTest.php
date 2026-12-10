@@ -14,7 +14,6 @@ use App\Services\Monitoring\Status\ComponentEvaluator;
 use App\Services\Monitoring\Status\DefaultComponents;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Monitoring\Status\StatusFixtures;
 
 require_once __DIR__.'/StatusFixtures.php';
@@ -175,5 +174,15 @@ it('refreshes through the console command and prunes old counters once a day', f
     $this->artisan('monitoring:status-refresh')->assertSuccessful();
 
     expect($component->daily()->count())->toBe(1);
-    expect(Schema::hasTable('monitoring_component_daily'))->toBeTrue();
+
+    // Aynı gün ikinci çalıştırma temizliği tekrarlamaz: eski sayaç yeniden eklenir ve silinmez.
+    $expired = fn (): int => $component->daily()->where('day', '<', now()->subDays(800)->toDateString())->count();
+    $component->daily()->create(['day' => now()->subDays(901)->toDateString(), 'up_seconds' => 10]);
+    $this->artisan('monitoring:status-refresh')->assertSuccessful();
+    expect($expired())->toBe(1);
+
+    // Ertesi gün kilit değişir ve temizlik yeniden çalışır.
+    $this->travel(1)->days();
+    $this->artisan('monitoring:status-refresh')->assertSuccessful();
+    expect($expired())->toBe(0);
 });

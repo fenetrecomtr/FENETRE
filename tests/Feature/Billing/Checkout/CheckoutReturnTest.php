@@ -116,15 +116,16 @@ it('opens no session on the signed pay link and opens the session on POST', func
 });
 
 it('refuses to open payments after repeated failures for the same customer', function () {
-    foreach (range(1, 5) as $attempt) {
+    foreach (range(1, 5) as $_) {
         $payment = Payment::query()->where('order_id', $this->order->id)->latest('id')->firstOrFail();
         $payment->forceFill(['status' => PaymentStatus::Failed])->save();
-        $this->order->forceFill([])->save();
         $this->post(URL::temporarySignedRoute('billing.pay.start', now()->addHour(), ['order' => $this->order->public_id]));
     }
 
-    $this->post(URL::temporarySignedRoute('billing.pay.start', now()->addHour(), ['order' => $this->order->public_id]))
-        ->assertStatus(422);
+    // Sınırın aşıldığı, reddin başka bir nedenden değil başarısız deneme sayısından geldiği doğrulanır.
+    $this->followingRedirects()->post(URL::temporarySignedRoute('billing.pay.start', now()->addHour(), ['order' => $this->order->public_id]))
+        ->assertStatus(422)
+        ->assertSee(__('billing_checkout.errors.too_many_failures', [], 'tr'));
 });
 
 it('never exposes order data through a sequential identifier', function () {

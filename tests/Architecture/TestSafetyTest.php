@@ -47,6 +47,10 @@ it('refuses a side database that equals the live test database', function () {
         ->and(fn () => TestSafety::assertDistinctFromLive('app_testing_h_restore_check', 'app_testing_h'))->not->toThrow(RuntimeException::class);
 });
 
+it('refuses a side database outside the test family, such as a development database', function () {
+    expect(fn () => TestSafety::assertDistinctFromLive('app_development', 'app_testing_h'))->toThrow(RuntimeException::class);
+});
+
 it('derives the backup verification database from the live test database name', function () {
     require_once base_path('tests/Feature/Ops/Backup/BackupHelpers.php');
 

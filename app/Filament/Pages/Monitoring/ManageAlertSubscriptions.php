@@ -25,8 +25,7 @@ use UnitEnum;
  * Kullanıcının kendi izleme uyarı abonelikleri: kanal başına (yönetici bildirimi, e-posta) en düşük durum ve
  * olay türü seçenekleri. Abonelik satırı olmayan yetkili kullanıcı varsayılanı (tüm uyarılar) alır; bu sayfa
  * kaydedildiğinde seçili kanallar açık satır olur, bu yüzden en az bir kanal seçili olmalıdır.
- */
-/**
+ *
  * @property-read Schema $form
  */
 class ManageAlertSubscriptions extends Page
@@ -35,7 +34,7 @@ class ManageAlertSubscriptions extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
 
-    protected static ?int $navigationSort = 40;
+    protected static ?int $navigationSort = 50;
 
     protected static ?string $slug = 'monitoring-alerts';
 

@@ -93,7 +93,12 @@ it('rejects unknown, suspended, expired, revoked and unbound licenses with the s
     [$license, $activation, $auth] = erpLicense();
     $reference = erpOpen(['key' => 'not-a-real-key', 'domain' => $activation->domain])->assertForbidden()->json();
 
-    expect($reference['error']['code'])->toBe('license_not_entitled');
+    // Sözleşme fikstürü: hata gövdesinin biçimi ve kodu sabittir.
+    $fixture = json_decode((string) file_get_contents(__DIR__.'/fixtures/error_response.json'), true);
+
+    expect($reference['error']['code'])->toBe('license_not_entitled')
+        ->and(array_keys($reference['error']))->toBe(array_keys($fixture['error']))
+        ->and($reference['error']['code'])->toBe($fixture['error']['code']);
 
     $cases = [
         'wrong domain' => [...$auth, 'domain' => 'other.example.test'],
@@ -228,7 +233,7 @@ it('validates input and never echoes the key or domain', function () {
 
     expect($response->json('error.code'))->toBe('validation_failed')
         ->and($response->json('error.fields'))->toEqualCanonicalizing(['subject', 'contact_email', 'priority'])
-        ->and($response->getContent())->not->toContain($auth['key']);
+        ->and($response->getContent())->not->toContain($auth['key'])->not->toContain($auth['domain']);
 
     erpOpen($auth, ['message' => str_repeat('x', 10001)])->assertUnprocessable();
     $this->postJson(ERP_BASE.'/tickets', [])->assertUnprocessable();

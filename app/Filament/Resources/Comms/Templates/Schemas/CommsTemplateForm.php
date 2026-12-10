@@ -43,7 +43,10 @@ class CommsTemplateForm
                     ->columnSpan(['xl' => 2])
                     ->schema([
                         self::localeTabs(),
-                        Toggle::make('is_active')->label(__('comms_panel.templates.fields.is_active')),
+                        Toggle::make('is_active')
+                            ->label(__('comms_panel.templates.fields.is_active'))
+                            ->disabled(fn (?CommsTemplate $record): bool => $record?->mustStayActive() === true)
+                            ->dehydrated(fn (?CommsTemplate $record): bool => $record?->mustStayActive() !== true),
                         Hidden::make('version'),
                     ]),
                 Section::make(__('comms_panel.templates.sections.variables'))

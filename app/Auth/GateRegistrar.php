@@ -8,6 +8,7 @@ use App\Models\Api\WebhookEndpoint;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
 use App\Policies\ApiTokenPolicy;
+use App\Policies\GuardsRecordState;
 use App\Policies\WebhookDeliveryPolicy;
 use App\Policies\WebhookEndpointPolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -30,11 +31,18 @@ final class GateRegistrar
      */
     private const RECORD_STATE_ABILITIES = ['delete', 'restore', 'forceDelete', 'cancel', 'void', 'issueCreditNote', 'linkLegalDocument'];
 
+    /**
+     * Kayıt durumunu denetleyen politikalarda (`GuardsRecordState`) Sahip'e de politika uygulanan yetenekler. Her kaynakta
+     * değil yalnız işaretli politikalarda: durum kuralı olmayan kayıtların düzenlemesi Sahip için serbest kalır.
+     */
+    private const GUARDED_WRITE_ABILITIES = ['update', 'adjust'];
+
     public static function register(): void
     {
         // Yalnızca etkin Sahip tüm yeteneklerden geçer. `false` ASLA dönmez: diğer roller (ve pasif Sahip)
         // için karar `null` ile politikaya/yetenek tanımına bırakılır, böylece hiçbir rol reddedilmeden bypass edilmez.
         // İstisna: kayıt durumu değişmezleri (silme/geri yükleme/kalıcı silme, iptal, fatura geçersiz kılma/kredi notu/resmî belge) Sahip için de politikada değerlendirilir.
+        // İstisna: kayıt durumu denetleyen politikalarda (`GuardsRecordState`) `update`/`adjust` da Sahip için politikada değerlendirilir.
         // İstisna: etkinlik günlüğü salt-eklemedir; yazma yetenekleri Sahip için de politikaya (hep red) bırakılır.
         Gate::before(function (User $user, string $ability, array $arguments): ?bool {
             if (in_array($ability, self::ACTIVITY_WRITE_ABILITIES, true) && self::concernsActivity($arguments[0] ?? null)) {
@@ -42,6 +50,10 @@ final class GateRegistrar
             }
 
             if (in_array($ability, self::RECORD_STATE_ABILITIES, true) && ($arguments[0] ?? null) instanceof Model) {
+                return null;
+            }
+
+            if (in_array($ability, self::GUARDED_WRITE_ABILITIES, true) && self::hasStateGuardedPolicy($arguments[0] ?? null)) {
                 return null;
             }
 
@@ -56,6 +68,12 @@ final class GateRegistrar
         foreach (Permission::cases() as $permission) {
             Gate::define($permission->value, fn (User $user): bool => $user->hasPermission($permission));
         }
+    }
+
+    /** Yetenek bağımsız değişkeni, kayıt durumunu denetleyen bir politikaya sahip model mi? */
+    private static function hasStateGuardedPolicy(mixed $argument): bool
+    {
+        return $argument instanceof Model && Gate::getPolicyFor($argument) instanceof GuardsRecordState;
     }
 
     /** Yetenek bağımsız değişkeni bir etkinlik kaydı mı (nesne veya sınıf adı)? */

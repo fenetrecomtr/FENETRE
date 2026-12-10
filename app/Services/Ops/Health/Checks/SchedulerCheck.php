@@ -12,7 +12,8 @@ final class SchedulerCheck implements HealthCheck
 {
     private const WARNING_AGE = 120;
 
-    private const CRITICAL_AGE = 180;
+    /** Kritik eşik (sn); çeviri metni de bu değerden dakika olarak türetilir (`HealthCheckResult::message`). */
+    public const CRITICAL_AGE = 180;
 
     public function __construct(private readonly SchedulerHeartbeat $heartbeat) {}
 

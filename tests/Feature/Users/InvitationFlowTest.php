@@ -9,6 +9,7 @@ use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
@@ -134,6 +135,16 @@ it('never puts a password into the mail or the log', function () {
     });
 
     expect(json_encode(Activity::query()->get()->toArray()))->not->toContain($user->password);
+
+    // Kullanıcı kendi parolasını belirledikten sonra da ne düz parola ne de yeni özet etkinlik günlüğüne düşer.
+    setPasswordWith($user->email, tokenFrom($user, UserInvitation::class), 'Guclu-Bir-Parola-2026');
+    $user->refresh();
+
+    $log = json_encode(Activity::query()->get()->toArray());
+
+    expect(Hash::check('Guclu-Bir-Parola-2026', $user->password))->toBeTrue()
+        ->and($log)->not->toContain('Guclu-Bir-Parola-2026')
+        ->and($log)->not->toContain($user->password);
 });
 
 it('sends a reset link, ends the sessions and keeps the password hidden from the administrator', function () {

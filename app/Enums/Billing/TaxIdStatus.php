@@ -25,4 +25,15 @@ enum TaxIdStatus: string implements HasColor, HasLabel
             self::Unavailable => 'warning',
         };
     }
+
+    /** Müşteri alanındaki rozetin tasarım sistemi çeşidi (panel rengi `getColor()` ile aynı anlamı taşır). */
+    public function badgeVariant(): string
+    {
+        return match ($this) {
+            self::Valid => 'success',
+            self::Invalid => 'destructive',
+            self::Unavailable => 'warning',
+            self::Unchecked => 'secondary',
+        };
+    }
 }

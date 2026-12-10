@@ -23,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 
 /**
@@ -43,6 +44,9 @@ final class StatusSnapshotBuilder
 
     /** Bu süreyi (saniye) aşan kesinti o günü "kesinti" günü yapar; daha azı "yavaşlama" sayılır. */
     private const OUTAGE_DAY_SECONDS = 300;
+
+    /** Abone bildiriminde bakımın aranacağı ufuk (gün): uzak tarihli bakım da duyurulabilsin. */
+    private const NOTICE_HORIZON_DAYS = 366;
 
     public function __construct(
         private readonly MaintenanceCalendar $calendar,
@@ -93,7 +97,7 @@ final class StatusSnapshotBuilder
      */
     private function overall(array $groups, array $activeIncidents, array $maintenance): PublicStatus
     {
-        $statuses = collect($groups)->flatMap(fn (GroupView $group): array => array_map(fn (ComponentView $c): PublicStatus => $c->status, $group->components))->all();
+        $statuses = array_values(collect($groups)->flatMap(fn (GroupView $group): array => array_map(fn (ComponentView $c): PublicStatus => $c->status, $group->components))->all());
 
         $worst = $this->worst($statuses);
 
@@ -138,11 +142,12 @@ final class StatusSnapshotBuilder
         $components = Component::query()->where('is_public', true)->orderBy('sort')->orderBy('id')->get();
         $daily = $this->dailyRows($components, $now);
 
-        return $components->groupBy('group_key')->map(function (Collection $members, string $key) use ($locale, $now, $daily): GroupView {
-            $views = $members->map(fn (Component $component): ComponentView => $this->componentView($component, $locale, $now, $daily[$component->getKey()] ?? collect()))->values()->all();
+        return array_values($components->groupBy('group_key')->map(function (Collection $members, string $key) use ($locale, $now, $daily): GroupView {
+            $views = $members->map(fn (Component $component): ComponentView => $this->componentView($component, $locale, $now, $daily[$component->getKey()] ?? collect()))->all();
+            $views = array_values($views);
 
             return new GroupView($key, $this->groupName($key, $locale), $this->worst(array_map(fn (ComponentView $view): PublicStatus => $view->status, $views)), $views);
-        })->values()->all();
+        })->all());
     }
 
     /**
@@ -247,38 +252,36 @@ final class StatusSnapshotBuilder
      */
     private function incidents(string $locale, CarbonImmutable $now): array
     {
-        return MonitoringIncident::query()
+        return array_values(MonitoringIncident::query()
             ->where('is_public', true)
             ->where(fn ($query) => $query->whereNull('resolved_at')->orWhere('resolved_at', '>=', $now->subDays(self::RECENT_INCIDENT_DAYS)))
             ->with(['updates' => fn ($query) => $query->where('is_public', true)->orderByDesc('created_at')->orderByDesc('id')])
             ->orderByDesc('started_at')
             ->get()
             ->map(fn (MonitoringIncident $incident): IncidentView => $this->incidentView($incident, $locale))
-            ->values()
-            ->all();
+            ->all());
     }
 
     private function incidentView(MonitoringIncident $incident, string $locale): IncidentView
     {
-        $updates = $incident->updates
+        $updates = array_values($incident->updates
             ->map(fn (IncidentUpdate $update): IncidentUpdateView => new IncidentUpdateView(
                 kind: $update->kind->value,
-                kindLabel: __('monitoring_status.incident.kinds.'.$update->kind->value, [], $locale),
+                kindLabel: Lang::string('monitoring_status.incident.kinds.'.$update->kind->value, [], $locale),
                 body: ($body = $this->text($update, 'body', $locale)) === '' ? null : $body,
                 at: $update->created_at ?? $incident->started_at,
             ))
             // Metni olmayan, yalnızca bir "not" olan halkanın gösterilecek bir şeyi yoktur.
             ->filter(fn (IncidentUpdateView $view): bool => $view->body !== null || $view->kind !== IncidentUpdateKind::Note->value)
-            ->values()
-            ->all();
+            ->all());
 
         $stage = $this->stage($incident, $updates);
 
         return new IncidentView(
             id: $incident->public_id,
-            title: __('monitoring_status.incident.titles.'.$incident->peak_state->value, [], $locale),
+            title: Lang::string('monitoring_status.incident.titles.'.$incident->peak_state->value, [], $locale),
             stage: $stage,
-            stageLabel: __('monitoring_status.incident.stages.'.$stage, [], $locale),
+            stageLabel: Lang::string('monitoring_status.incident.stages.'.$stage, [], $locale),
             impact: PublicStatus::fromHealth($incident->peak_state),
             startedAt: $incident->started_at,
             resolvedAt: $incident->resolved_at,
@@ -320,20 +323,52 @@ final class StatusSnapshotBuilder
         $windows = MaintenanceWindow::query()->where('is_public', true)->where('is_active', true)->whereNull('cancelled_at')->get();
 
         foreach ($windows as $window) {
-            foreach ($this->calendar->occurrencesBetween($window, $now, $now->addDays(self::MAINTENANCE_HORIZON_DAYS)) as $occurrence) {
-                $message = $this->text($window, 'public_message', $locale);
-
-                $views[] = new MaintenanceView(
-                    id: $window->public_id,
-                    message: $message === '' ? __('monitoring_status.maintenance.generic', [], $locale) : $message,
-                    start: $occurrence->start,
-                    end: $occurrence->end,
-                    active: $occurrence->isActiveAt($now),
-                );
-            }
+            array_push($views, ...$this->occurrenceViews($window, $locale, $now, self::MAINTENANCE_HORIZON_DAYS));
         }
 
         usort($views, fn (MaintenanceView $a, MaintenanceView $b): int => $a->start <=> $b->start);
+
+        return $views;
+    }
+
+    /**
+     * Tek bir yayımlanmış bakım penceresinin sıradaki (süren ya da ilk yaklaşan) gerçekleşmesi: abone bildirimi için.
+     * Tüm durum anlık görüntüsünü üretmez; ufuk, sayfadaki 14 günlük yaklaşan listeden uzundur ki uzak tarihli
+     * bakım da duyurulabilsin. Pencere yayında değilse ya da gerçekleşmesi kalmadıysa null.
+     */
+    public function maintenanceNotice(string $publicId, string $locale, ?CarbonImmutable $now = null): ?MaintenanceView
+    {
+        $now ??= CarbonImmutable::now();
+
+        $window = MaintenanceWindow::query()
+            ->where('public_id', $publicId)->where('is_public', true)->where('is_active', true)->whereNull('cancelled_at')
+            ->first();
+
+        if ($window === null) {
+            return null;
+        }
+
+        $views = $this->occurrenceViews($window, $locale, $now, self::NOTICE_HORIZON_DAYS);
+        usort($views, fn (MaintenanceView $a, MaintenanceView $b): int => $a->start <=> $b->start);
+
+        return $views[0] ?? null;
+    }
+
+    /** @return list<MaintenanceView> Pencerenin ufuk içindeki gerçekleşmeleri */
+    private function occurrenceViews(MaintenanceWindow $window, string $locale, CarbonImmutable $now, int $horizonDays): array
+    {
+        $message = $this->text($window, 'public_message', $locale);
+        $views = [];
+
+        foreach ($this->calendar->occurrencesBetween($window, $now, $now->addDays($horizonDays)) as $occurrence) {
+            $views[] = new MaintenanceView(
+                id: $window->public_id,
+                message: $message === '' ? __('monitoring_status.maintenance.generic', [], $locale) : $message,
+                start: $occurrence->start,
+                end: $occurrence->end,
+                active: $occurrence->isActiveAt($now),
+            );
+        }
 
         return $views;
     }

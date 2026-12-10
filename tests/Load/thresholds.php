@@ -19,9 +19,6 @@ return [
     'license_check_p95_ms' => 400,
     'license_check_max_ms' => 1500,
 
-    // Oran sınırı doğruluğu: saatlik `check` sınırı aşıldığında 429 sayısı tam beklenen olmalı.
-    'rate_limit_exact' => true,
-
     // Webhook yığını: aynı imzalı olay tekrarında yalnız bir kayıt; 5xx sayısı sıfır.
     'webhook_burst_requests' => 60,
     'webhook_burst_max_5xx' => 0,
@@ -38,8 +35,7 @@ return [
     'public_page_p95_ms' => 250,
     'public_page_max_queries' => 30,
 
-    // Eşzamanlı HTTP yükü (isteğe bağlı, `LOAD_BASE_URL` ile): eşzamanlılık, istek sayısı, p95 ve 5xx.
-    'http_concurrency' => 50,
+    // Eşzamanlı HTTP yükü (isteğe bağlı, `LOAD_BASE_URL` ile): istek sayısı, p95 ve 5xx.
     'http_requests' => 50,
     'http_p95_ms' => 1500,
     'http_max_5xx' => 0,

@@ -40,7 +40,7 @@ class ReportCsatChart extends ChartWidget
 
         return [
             'datasets' => [['label' => __('support_portal.reports.charts.tickets'), 'data' => array_values($distribution), 'backgroundColor' => ['#dc2626', '#f97316', '#eab308', '#65a30d', '#16a34a']]],
-            'labels' => array_map(fn (int $rating): string => __('support_portal.reports.charts.rating', ['n' => $rating]), array_keys($distribution)),
+            'labels' => array_map(fn (int $rating): string => trans_choice('support_portal.reports.charts.rating', $rating, ['n' => $rating]), array_keys($distribution)),
         ];
     }
 

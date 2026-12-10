@@ -74,7 +74,7 @@ it('answers unknown tokens without revealing anything', function () {
     expect(CsatResponse::query()->count())->toBe(0);
 });
 
-it('truncates and cleans long comments', function () {
+it('rejects over-long comments and strips control characters from accepted ones', function () {
     $raw = $this->csat->issue($this->ticket);
 
     $this->post(route('support.portal.csat.store', ['token' => $raw]), ['rating' => 3, 'comment' => str_repeat('x', 1001)])->assertSessionHasErrors('comment');
@@ -109,4 +109,4 @@ it('says that the comment is optional only once and writes its limit in the loca
 
     $this->get(route('support.portal.csat', ['token' => $raw]), ['Accept-Language' => $locale])->assertOk()
         ->assertSee(__('site_support_status.support.csat.comment_help', ['max' => $limit], $locale));
-})->with([['tr', '1.000'], ['en', '1,000'], ['de', '1.000'], ['nl', '1.000']]);
+})->with([['tr', '1.000'], ['en', '1,000'], ['de', '1.000'], ['fr', "1\u{202F}000"], ['nl', '1.000']]);

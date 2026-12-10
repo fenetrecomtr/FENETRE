@@ -7,6 +7,7 @@ use Filament\Facades\Filament;
 use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Navigation\NavigationManager;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Menü bütünlüğü: gruplar sabit sırada ve çevrilmiş, her kaynak/sayfa bildirilmiş bir grupta, hiçbir rol kendi
@@ -35,7 +36,8 @@ function integrationNavigation(UserRole $role): array
 it('translates every navigation group in all locales', function () {
     foreach (array_keys(config('locales.supported')) as $locale) {
         foreach (AdminPanelProvider::NAVIGATION_GROUPS as $group) {
-            expect(__("navigation.{$group}", [], $locale))->not->toBe("navigation.{$group}");
+            // Yedek dile düşmeden: grup adı bu dilin kendi dosyasında bulunmalıdır.
+            expect(Lang::hasForLocale("navigation.{$group}", $locale))->toBeTrue("navigation.{$group} eksik: {$locale}");
         }
     }
 });

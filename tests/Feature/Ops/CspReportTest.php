@@ -61,3 +61,16 @@ it('points both policies at the in-app report endpoint by default and honours ex
     expect($public)->toContain('report-uri /csp-report')->toContain("form-action 'self' https://pay.example")
         ->and($panel)->toContain('report-uri /csp-report')->toContain("form-action 'self' https://pay.example");
 });
+
+it('derives the panel realtime origin from the Reverb client options and omits it when realtime is off', function () {
+    config([
+        'panel.realtime.enabled' => true,
+        'broadcasting.connections.reverb.options' => ['host' => 'rt.example.test', 'port' => 8443, 'scheme' => 'https'],
+    ]);
+
+    expect(ContentSecurityPolicy::forPanel())->toContain('wss://rt.example.test:8443');
+
+    config(['panel.realtime.enabled' => false]);
+
+    expect(ContentSecurityPolicy::forPanel())->not->toContain('rt.example.test');
+});

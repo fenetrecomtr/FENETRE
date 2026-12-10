@@ -4,7 +4,7 @@
 
     Props:  items  [['name' => ..., 'href' => ...|null]]
             label  Listenin adı (zorunlu)
-            more   Kalan madde sayacı metni (`:count` ile çağıran verir, örn. "+:count Modül Daha"; sayı yerel biçimlenir; yalnız kalan varsa basılır)
+            more   Kalan madde sayacı metni (`:count` ile çağıran verir, örn. "+:count modül daha"; sayı yerel biçimlenir; yalnız kalan varsa basılır)
             limit  Ayrı ayrı yazılan en çok madde sayısı (null = hepsi)
 --}}
 @use('Illuminate\Support\Number')

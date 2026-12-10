@@ -16,7 +16,7 @@ final class FormTokenController extends Controller
     public function __invoke(FormToken $tokens, string $siteLocale, string $form): JsonResponse
     {
         return response()
-            ->json(['token' => $tokens->issueFresh(FormKey::from($form), $siteLocale)])
+            ->json(['token' => $tokens->issue(FormKey::from($form), $siteLocale)])
             ->header('Cache-Control', 'no-store')
             ->header('X-Robots-Tag', 'noindex');
     }

@@ -15,6 +15,9 @@ trait HasSeo
     /** @var array<string, SeoMeta|null> İstek içinde dil başına okunmuş SEO satırı. */
     private array $seoCache = [];
 
+    /** Dil başına SEO satırları tek sorguyla yüklendi mi. */
+    private bool $seoLoaded = false;
+
     public static function bootHasSeo(): void
     {
         $purge = static fn (self $model) => $model->seo()->delete();
@@ -39,10 +42,12 @@ trait HasSeo
     {
         $locale ??= app()->getLocale();
 
-        if (! array_key_exists($locale, $this->seoCache)) {
-            $this->seoCache[$locale] = $this->seo()->where('locale', $locale)->first();
+        // Sayfa hreflang/dil değiştirici için birçok dilin SEO satırını okur: ilk okumada tüm diller TEK sorguyla yüklenir.
+        if (! $this->seoLoaded) {
+            $this->seoCache = $this->seo()->get()->keyBy('locale')->all();
+            $this->seoLoaded = true;
         }
 
-        return $this->seoCache[$locale];
+        return $this->seoCache[$locale] ?? null;
     }
 }

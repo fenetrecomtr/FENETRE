@@ -28,12 +28,13 @@
 @php
     $listId = $id.'-list';
     $statusId = $id.'-status';
+    $safeAction = \App\Support\DesignSystem\SafeHref::clean($action);
 @endphp
 
 <div
     {{ $attributes->class(['ui-command-root']) }}
     x-data="uiCommand"
-    @if ($suggest) data-suggest-url="{{ $suggest }}" @endif
+    @if ($suggest) data-suggest-url="{{ \App\Support\DesignSystem\SafeHref::clean($suggest) }}" @endif
     data-min-chars="{{ $minChars }}"
     data-loading-label="{{ __('ds_overlays.command_loading') }}"
     data-empty-label="{{ __('ds_overlays.command_empty') }}"
@@ -41,7 +42,7 @@
     data-all-label="{{ __('ds_overlays.command_all_results') }}"
 >
     @if ($trigger)
-        <a href="{{ \App\Support\DesignSystem\SafeHref::clean($action) }}" class="ui-command-trigger chrome press hit-area" data-ui-command-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+        <a href="{{ $safeAction }}" class="ui-command-trigger chrome press hit-area" data-ui-command-open aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
             <x-ui.icon name="magnifying-glass" size="md" />
             <span class="ui-command-trigger-label">{{ __('ds_overlays.command_trigger') }}</span>
             <x-ui.kbd class="ui-command-trigger-keys" aria-hidden="true" :keys="[['label' => __('ds_overlays.key_ctrl'), 'attributes' => ['data-ui-command-mod' => true]], 'K']" />
@@ -50,7 +51,7 @@
 
     <dialog id="{{ $id }}" class="ui-dialog ui-command" data-dismissible="true" aria-label="{{ __('ds_overlays.command_title') }}" x-data="uiDialog">
         <div class="ui-dialog-panel ui-command-panel">
-            <form method="get" action="{{ $action }}" role="search" class="ui-command-form">
+            <form method="get" action="{{ $safeAction }}" role="search" class="ui-command-form">
                 <x-ui.icon name="magnifying-glass" size="md" class="ui-command-form-icon" />
                 <input
                     type="search"

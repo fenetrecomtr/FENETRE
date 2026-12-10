@@ -4,7 +4,9 @@
 ;
 ; Notlar:
 ;   - Çalışma kullanıcısı kodu değiştiremez: kod dizinleri 0755, yazılabilir alan yalnız shared/storage.
-;   - pm.max_children = (kullanılabilir RAM x 0.6) / (süreç başına ~80 MB RSS). 16 GB için başlangıç 32.
+;   - pm.max_children = (PHP-FPM'e ayrılan RAM x 0.6) / (süreç başına ~80 MB RSS).
+;     Ayrılan RAM, toplam RAM'den işletim sistemi, MySQL, kuyruk işçileri ve Meilisearch payı düşülerek bulunur;
+;     16 GB'lık sunucuda ~4 GB ayrılırsa (4096 x 0.6) / 80 ≈ 30, başlangıç 32.
 ;   - Dağıtımda `systemctl reload php8.5-fpm` ile OPcache sıfırlanır (validate_timestamps=0).
 ; =============================================================================
 

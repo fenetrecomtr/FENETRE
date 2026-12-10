@@ -4,10 +4,10 @@ namespace App\Filament\Resources\Licensing\Licenses\RelationManagers;
 
 use App\Enums\Billing\GrantSource;
 use App\Enums\Licensing\ModuleGrantEffect;
-use App\Filament\Actions\Licensing\LicenseAudit;
 use App\Models\License;
 use App\Models\LicenseModule;
 use App\Models\Module;
+use App\Services\Licensing\LicenseAudit;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;

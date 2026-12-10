@@ -52,9 +52,11 @@
                         $href = $item['href'] ?? null;
                         $rowTag = filled($href) ? 'a' : 'div';
                         $rowId = $uid.'-item-'.$loop->iteration;
+                        // Satırın adı başlıktır; açıklama ve rozet (meta) bilgisi ek tanım olarak ekran okuyucuya ulaşır.
+                        $describedBy = collect([filled($item['description'] ?? null) ? $rowId.'-text' : null, filled($item['meta'] ?? null) ? $rowId.'-meta' : null])->filter()->implode(' ');
                     @endphp
                     <li>
-                        <{{ $rowTag }} class="ui-section-services-index-row" @if (filled($href)) href="{{ \App\Support\DesignSystem\SafeHref::clean($href) }}" aria-labelledby="{{ $rowId }}-title" @if (filled($item['description'] ?? null)) aria-describedby="{{ $rowId }}-text" @endif @endif>
+                        <{{ $rowTag }} class="ui-section-services-index-row" @if (filled($href)) href="{{ \App\Support\DesignSystem\SafeHref::clean($href) }}" aria-labelledby="{{ $rowId }}-title" @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif @endif>
                             {{-- Damga: modül ikonu, yoksa sıra numarası; süs olduğu için okuyucudan gizlidir. --}}
                             <span class="ui-section-services-index-mark" aria-hidden="true">
                                 @if (filled($item['icon'] ?? null))
@@ -68,7 +70,7 @@
                                 <span class="ui-section-services-index-text" id="{{ $rowId }}-text">{{ $item['description'] }}</span>
                             @endif
                             @if (filled($item['meta'] ?? null))
-                                <x-ui.badge variant="outline" class="ui-section-services-index-meta">{{ $item['meta'] }}</x-ui.badge>
+                                <x-ui.badge variant="outline" class="ui-section-services-index-meta" id="{{ $rowId }}-meta">{{ $item['meta'] }}</x-ui.badge>
                             @endif
                         </{{ $rowTag }}>
                     </li>

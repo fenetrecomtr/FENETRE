@@ -24,9 +24,9 @@ final class SearchTextFolder
         $text = strtr($text, self::LETTERS);
 
         $decomposed = Normalizer::normalize($text, Normalizer::FORM_D);
-        $text = preg_replace('/\p{Mn}+/u', '', $decomposed === false ? $text : $decomposed) ?? $text;
+        $text = preg_replace('/\p{Mn}+/u', '', is_string($decomposed) ? $decomposed : $text) ?? $text;
 
-        return trim((string) preg_replace('/\s+/u', ' ', $text));
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? $text);
     }
 
     /** Telefon benzeri sorgular için yalnız rakamlar (E.164 ve yerel yazımlar aynı biçime iner). */

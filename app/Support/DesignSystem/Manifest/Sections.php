@@ -7,6 +7,7 @@ use App\Support\DesignSystem\ComponentProp;
 use App\Support\DesignSystem\ComponentStatus;
 use App\Support\DesignSystem\DeclaresProps;
 use App\Support\DesignSystem\ProvidesComponentContracts;
+use App\Support\DesignSystem\SectionHeading;
 use App\Support\DesignSystem\SectionVariants;
 
 /**
@@ -56,11 +57,16 @@ final class Sections implements ProvidesComponentContracts
                     self::array('image', null), self::string('caption'), ...self::heading('hero-product'),
                 ],
                 ['media']),
+            self::stable('hero-system',
+                [
+                    self::required('title'), self::string('eyebrow'), self::string('description'), self::array('actions'), self::string('core'),
+                    self::array('nodes'), self::array('labels'), self::string('mapLabel'), self::string('caption'), self::string('wordmark'), ...self::heading('hero-system'),
+                ]),
             self::stable('intro', [self::required('title'), self::string('eyebrow'), self::string('description'), ...self::heading()]),
             self::stable('logo-wall-marquee',
                 [
                     self::required('title'), self::array('items'), new ComponentProp('rows', 'int', default: 1), self::option('speed', 'logo-wall-marquee.speed'),
-                    self::bool('static', false), ...self::heading(),
+                    self::bool('static', false), self::bool('grid', false), ...self::heading(),
                 ],
                 keyboard: ['Tab' => 'focus-pause', 'Enter / Space' => 'toggle-marquee']),
             self::reserve('changelog',
@@ -124,7 +130,7 @@ final class Sections implements ProvidesComponentContracts
     private static function heading(?string $hero = null): array
     {
         $tag = $hero === null
-            ? new ComponentProp('headingTag', 'enum', ['h2', 'h3'], 'h2')
+            ? new ComponentProp('headingTag', 'enum', SectionHeading::TAGS, SectionHeading::TAGS[0])
             : self::option('headingTag', $hero.'.headingTag');
 
         return [$tag, self::string('id')];

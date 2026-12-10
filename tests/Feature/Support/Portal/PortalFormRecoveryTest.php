@@ -194,14 +194,15 @@ it('gives every inner support page a breadcrumb that starts at the site home', f
 
 it('shows the support phone in the brand display format with a dialable link', function () {
     $general = app(GeneralSettings::class);
-    $general->phone = '+905550000000';
+    $general->phone = '+905551234567';
     $general->save();
 
     $html = $this->get(route('support.portal.home'))->assertOk()->getContent();
     $visible = trim((string) preg_replace('/\s+/', ' ', strip_tags($html)));
 
-    expect($html)->toContain('href="tel:+905550000000"')
-        ->and($visible)->not->toContain('+905550000000');
+    expect($html)->toContain('href="tel:+905551234567"')
+        ->and($visible)->toContain('+90 555 123 45 67')
+        ->and($visible)->not->toContain('+905551234567');
 });
 
 it('submits the satisfaction survey errors into a linked summary', function () {

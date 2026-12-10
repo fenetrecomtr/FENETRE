@@ -41,7 +41,10 @@ it('splits the same day per queue', function () {
 it('never counts spam tickets', function () {
     $this->fixture->tickets['t4']->forceFill(['first_responded_at' => $this->day->setTime(13, 5), 'first_response_due_at' => $this->day->setTime(14, 0)])->save();
 
-    expect($this->aggregator->compute($this->day)[DailyStatsAggregator::ALL]['created'])->toBe(3);
+    $all = $this->aggregator->compute($this->day)[DailyStatsAggregator::ALL];
+
+    // Spam talebin ilk yanıtı SLA içinde olsa da ne sayıma ne de SLA/yanıt süresi ölçümlerine girer.
+    expect($all)->toMatchArray(['created' => 3, 'sla_first_met' => 1, 'sla_first_total' => 3, 'first_response_p50_seconds' => 1800]);
 });
 
 it('persists idempotently and keeps one row per queue and day', function () {
@@ -77,4 +80,13 @@ it('runs from the console command for a date range', function () {
     $this->artisan('support:aggregate-stats', ['--from' => ReportFixture::DAY, '--to' => '2026-11-11'])->assertSuccessful();
 
     expect(DailyStat::query()->whereNull('queue_id')->count())->toBe(2);
+});
+
+it('recomputes a wider window with --settle so SLA targets that fell due later are counted', function () {
+    config(['support.reports.settle_days' => 5]);
+    $this->travelTo($this->day->addDays(3)->setTime(9, 0));
+
+    $this->artisan('support:aggregate-stats', ['--settle' => true])->assertSuccessful();
+
+    expect(DailyStat::query()->whereNull('queue_id')->whereDate('date', $this->day->toDateString())->exists())->toBeTrue();
 });

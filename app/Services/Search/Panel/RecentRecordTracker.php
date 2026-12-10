@@ -48,14 +48,13 @@ final class RecentRecordTracker
         $urls = [];
 
         foreach ($items->groupBy(fn (SearchRecentItem $item): string => $item->entity_type->value) as $type => $group) {
-            $urls[$type] = $this->search->visibleUrls($user, SearchEntityType::from($type), $group->pluck('entity_public_id')->all());
+            $urls[$type] = $this->search->visibleUrls($user, SearchEntityType::from($type), array_values($group->map(fn (SearchRecentItem $item): string => $item->entity_public_id)->all()));
         }
 
-        return $items
+        return array_values($items
             ->filter(fn (SearchRecentItem $item): bool => isset($urls[$item->entity_type->value][$item->entity_public_id]))
             ->map(fn (SearchRecentItem $item): SearchHit => new SearchHit($item->entity_type, $item->entity_public_id, $item->title, $item->subtitle, $urls[$item->entity_type->value][$item->entity_public_id]))
             ->take(self::DISPLAY_LIMIT)
-            ->values()
-            ->all();
+            ->all());
     }
 }

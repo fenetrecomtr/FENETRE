@@ -5,6 +5,7 @@ use App\Enums\Billing\PaymentStatus;
 use App\Models\Billing\Invoice;
 use App\Models\Billing\Order;
 use App\Models\License;
+use App\Services\Accounts\CustomerAreaUrls;
 use App\Services\Billing\Checkout\CheckoutLinks;
 use App\Services\Billing\Gateways\FakeGateway;
 use Illuminate\Support\Facades\URL;
@@ -36,6 +37,12 @@ beforeEach(function () {
     $this->order = ($this->place)();
 });
 
+/** Müşteri alanındaki imzalı fatura indirme yolunun öneki; yapılandırmadan türetilir (sabit yazılmaz). */
+function downloadPath(): string
+{
+    return app(CustomerAreaUrls::class)->path('download', 'tr');
+}
+
 it('shows the success page with order data, the license key once and the portal link', function () {
     FakeGateway::settle(CheckoutHelpers::sessionOf($this->order), PaymentStatus::Succeeded);
 
@@ -45,7 +52,7 @@ it('shows the success page with order data, the license key once and the portal 
     $response->assertSee($this->order->number)
         ->assertSee($license->key)
         ->assertSee(__('site_checkout.result.success.title', [], 'tr'))
-        ->assertSee('/giris/', false)
+        ->assertSee(Accounts::path('login', 'tr'), false)
         ->assertSee('1.200,00');
 
     expect($response->headers->get('X-Robots-Tag'))->toContain('noindex')
@@ -59,7 +66,7 @@ it('offers the signed invoice download once the invoice exists', function () {
     $invoice = Invoice::query()->where('order_id', $this->order->id)->firstOrFail();
 
     expect($html)->toContain($invoice->number)
-        ->and($html)->toContain('/hesabim/indir/'.$invoice->public_id);
+        ->and($html)->toContain(downloadPath().$invoice->public_id);
 });
 
 it('keeps the success page safe to refresh: no second key, invoice or order', function () {
@@ -93,13 +100,14 @@ it('waits for a pending payment and refreshes itself without JavaScript', functi
         ->assertSee(__('site_checkout.result.processing.title', [], 'tr'));
 });
 
-it('stops refreshing and promises an e-mail when the result is overdue', function () {
+it('stops refreshing and offers the incomplete state when the pending payment is overdue', function () {
     $this->travel(5)->minutes();
     $this->order->refresh();
 
     $response = $this->get(CheckoutHelpers::returnUrl($this->order))->assertOk();
 
-    $response->assertDontSee('http-equiv="refresh"', false);
+    $response->assertDontSee('http-equiv="refresh"', false)
+        ->assertSee(__('site_checkout.result.incomplete.title', [], 'tr'));
 });
 
 it('offers a retry and a new order after a declined payment', function () {
@@ -219,7 +227,7 @@ it('gives no customer session or invoice to someone who only holds the return li
 
     $html = $this->get($url)->assertOk()->assertSee(__('site_checkout.result.success.title', [], 'tr'))->getContent();
 
-    expect($html)->not->toContain('/hesabim/indir/')
+    expect($html)->not->toContain(downloadPath())
         ->not->toContain('/pdf')
         ->toContain(Accounts::url('login'));
 });
@@ -228,10 +236,10 @@ it('stops handing out the invoice download an hour after the payment, even to th
     FakeGateway::settle(CheckoutHelpers::sessionOf($this->order), PaymentStatus::Succeeded);
     $url = CheckoutHelpers::returnUrl($this->order);
 
-    $this->get($url)->assertOk()->assertSee('/hesabim/indir/', false);
+    $this->get($url)->assertOk()->assertSee(downloadPath(), false);
     $this->travel(61)->minutes();
 
-    $this->get($url)->assertOk()->assertDontSee('/hesabim/indir/', false);
+    $this->get($url)->assertOk()->assertDontSee(downloadPath(), false);
 });
 
 it('does not turn a paid payment link into a customer session or an invoice download', function () {
@@ -243,6 +251,6 @@ it('does not turn a paid payment link into a customer session or an invoice down
 
     expect($html)->toContain(Accounts::url('login'))
         ->not->toContain('/checkout/return/')
-        ->not->toContain('/hesabim/indir/');
+        ->not->toContain(downloadPath());
     $this->get(Accounts::area('home'))->assertRedirect();
 });

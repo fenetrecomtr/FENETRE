@@ -66,7 +66,7 @@ class RawMessageParser
      */
     private function headers(string $raw): array
     {
-        $block = preg_split("/\r?\n\r?\n/", $raw, 2)[0];
+        $block = (preg_split("/\r?\n\r?\n/", $raw, 2) ?: [$raw])[0];
         $unfolded = preg_replace("/\r?\n[ \t]+/", ' ', $block) ?? $block;
         $headers = [];
 
@@ -115,13 +115,13 @@ class RawMessageParser
         preg_match_all('/(?:"([^"]*)"|([^,<>"]*?))\s*<([^<>\s]+@[^<>\s]+)>|([^\s,<>"]+@[^\s,<>"]+)/u', $header, $matches, PREG_SET_ORDER);
 
         foreach ($matches as $match) {
-            $email = strtolower(trim($match[3] !== '' ? $match[3] : ($match[4] ?? '')));
+            $email = strtolower(trim(($match[3] ?? '') !== '' ? $match[3] : ($match[4] ?? '')));
 
             if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 continue;
             }
 
-            $name = trim(($match[1] !== '' ? $match[1] : ($match[2] ?? '')));
+            $name = trim((($match[1] ?? '') !== '' ? $match[1] : ($match[2] ?? '')));
             $found[] = ['email' => $email, 'name' => $name !== '' ? $this->cleanLine($this->decodeMime($name)) : null];
         }
 

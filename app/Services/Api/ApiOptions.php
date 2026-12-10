@@ -31,7 +31,7 @@ final class ApiOptions
         return $snapshot[$key] ?? null;
     }
 
-    /** API kapalıysa tüm uçlar 503 döner. */
+    /** API kapalıysa kimlik doğrulamalı tüm uçlar 503 döner; kimliksiz `ping` ve `openapi.json` bilinçli olarak açık kalır (durum yoklaması ve belge). */
     public static function enabled(): bool
     {
         return (bool) (self::stored('enabled') ?? config('api.enabled', true));

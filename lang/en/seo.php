@@ -202,6 +202,7 @@ return [
             'expires_past' => 'The expiry date must be in the future.',
             'expires_too_far' => 'The expiry date may be at most one year ahead.',
             'expires_soon' => 'The expiry date is less than 30 days away; remember to renew it.',
+            'contact_invalid' => 'The contact value must be a valid email address, phone number, or https URL, and cannot contain line breaks or spaces.',
         ],
         'ads' => [
             'unknown_variable' => 'Line :line: unknown variable.',
@@ -219,6 +220,7 @@ return [
             'script_tag' => 'JSON-LD must not contain </script>.',
             'invalid_json' => 'A valid JSON object is required.',
             'context_required' => 'The @context field is required in JSON-LD.',
+            'context_schema' => 'Structured data: @context may only be schema.org.',
         ],
     ],
 ];

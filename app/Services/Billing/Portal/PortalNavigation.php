@@ -7,7 +7,7 @@ use App\Models\CustomerAccount;
 use App\Services\Accounts\CustomerAreaUrls;
 
 /**
- * Müşteri alanının gezintisi: altı sekme. Aynı liste lg üstünde kenar çubuğuna, lg altında alt sekme
+ * Müşteri alanının gezintisi: yedi sekme. Aynı liste lg üstünde kenar çubuğuna, lg altında alt sekme
  * çubuğuna basılır (mobil uygulama düzeni). Etkin sekme `aria-current` ile işaretlenir.
  * Dar sekme hücresine sığmayan adlar için `site_customer_area.tab_labels` içindeki kısa ad yalnız sekme çubuğunda kullanılır.
  */

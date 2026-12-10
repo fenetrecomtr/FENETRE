@@ -18,7 +18,7 @@ class RefundFactory extends Factory
     {
         return [
             'payment_id' => Payment::factory()->succeeded(),
-            'order_id' => fn (array $attributes): int => Payment::query()->findOrFail($attributes['payment_id'])->order_id,
+            'order_id' => fn (array $attributes): int => Payment::query()->whereKey($attributes['payment_id'])->firstOrFail()->order_id,
             'amount' => '50.0000',
             'currency' => Currency::TRY,
             'reason' => RefundReason::CustomerRequest,

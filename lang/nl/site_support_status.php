@@ -7,7 +7,7 @@
 
 return [
     'support' => [
-        'script_wait' => 'Het formulier wordt voorbereid. Blijft de knop uitgeschakeld, controleer dan uw verbinding en laad de pagina opnieuw.',
+        'script_wait' => 'Het formulier wordt voorbereid. Blijft de knop uitgeschakeld, controleer dan uw verbinding en laad de pagina opnieuw; uw invoer blijft op deze pagina staan.',
         'request_error' => [
             'network' => 'Het verzoek kon niet worden verzonden. Controleer uw verbinding en probeer het opnieuw; uw invoer blijft staan.',
             'offline' => 'U bent offline. Probeer het opnieuw zodra de verbinding terug is; uw invoer blijft staan.',
@@ -40,6 +40,7 @@ return [
                 'description' => 'Deze artikelen over uw onderwerp lossen het probleem mogelijk op.',
                 'dismiss' => 'Niet nuttig',
             ],
+            'aside_label' => 'Hulp en contact',
             'lookup' => [
                 'title' => 'Mijn verzoeken zoeken',
                 'description' => 'Voer uw e-mailadres in; wij sturen u een link naar uw recente verzoeken.',
@@ -113,7 +114,6 @@ return [
                 'title' => 'Gesprek',
                 'you' => 'U',
                 'redacted' => 'Dit bericht is om privacyredenen verwijderd.',
-                'attachments' => 'Bijlagen',
                 'empty' => 'Dit verzoek bevat nog geen berichten om te tonen.',
             ],
             'reply' => [
@@ -155,7 +155,7 @@ return [
             'invalid' => [
                 'title' => 'Link ongeldig',
                 'description' => 'Deze onderzoekslink is ongeldig of verlopen.',
-                'badge' => 'Ongeldige Link',
+                'badge' => 'Ongeldige link',
             ],
         ],
         'denied' => [

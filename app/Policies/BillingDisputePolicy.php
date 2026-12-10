@@ -5,7 +5,7 @@ namespace App\Policies;
 /** Ödeme itirazları: görüntüleme ve (elle açma/kanıt notu için) güncelleme. */
 class BillingDisputePolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected array $actions = ['create' => 'update'];
 

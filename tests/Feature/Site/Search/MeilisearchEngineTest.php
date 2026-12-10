@@ -74,12 +74,17 @@ it('rebuilds the index with settings, synonyms and stop words from the site sett
     app(MeilisearchEngine::class)->rebuild([$this->document]);
 
     Http::assertSent(fn (Request $request): bool => $request->method() === 'PATCH'
-        && str_ends_with($request->url(), '/settings')
+        && str_ends_with($request->url(), '/qa_site_documents_tmp/settings')
         && $request['searchableAttributes'] === ['title', 'headings', 'tags', 'excerpt', 'body']
         && $request['filterableAttributes'] === ['locale', 'doc_type']
         && $request['synonyms'] === ['fiyat' => ['ucret'], 'ucret' => ['fiyat']]
         && $request['stopWords'] === ['ve', 'ile']);
-    Http::assertSentCount(3);
+    // Önce geçici dizin kurulur, sonra canlı dizinle takas edilir ve geçici dizin silinir: canlı arama hiçbir an boş kalmaz.
+    Http::assertSent(fn (Request $request): bool => $request->method() === 'POST'
+        && str_ends_with($request->url(), '/swap-indexes')
+        && $request->data()[0]['indexes'] === ['qa_site_documents', 'qa_site_documents_tmp']);
+    Http::assertNotSent(fn (Request $request): bool => $request->method() === 'DELETE' && str_ends_with($request->url(), '/qa_site_documents'));
+    Http::assertSentCount(6);
 
     expect(app(SearchSettingsApplier::class)->payload()['typoTolerance'])->toBe(['enabled' => true]);
 });
@@ -93,4 +98,6 @@ it('does not break publishing when the search server is down', function () {
     app(SearchIndexer::class)->sync($page, 'en');
 
     expect(SiteSearchDocument::query()->where('title', 'Resilient Page')->exists())->toBeTrue();
+
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/indexes/qa_site_documents/documents'));
 });

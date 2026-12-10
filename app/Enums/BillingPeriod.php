@@ -14,7 +14,13 @@ enum BillingPeriod: string implements HasColor, HasLabel
 
     public function getLabel(): string
     {
-        return __('catalog.periods.'.$this->value);
+        return $this->labelIn(app()->getLocale());
+    }
+
+    /** Etiketi uygulama dilinden bağımsız, verilen dilde döndürür (makine-okur çıktılar için). */
+    public function labelIn(string $locale): string
+    {
+        return __('catalog.periods.'.$this->value, [], $locale);
     }
 
     public function getColor(): string

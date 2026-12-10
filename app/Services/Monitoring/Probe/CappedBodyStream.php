@@ -5,6 +5,7 @@ namespace App\Services\Monitoring\Probe;
 use GuzzleHttp\Psr7\StreamDecoratorTrait;
 use GuzzleHttp\Psr7\Utils;
 use Psr\Http\Message\StreamInterface;
+use RuntimeException;
 
 /**
  * Yanıt gövdesini en çok `$limit` bayt saklayan akış: fazlası sessizce atılır ve `truncated()` işaretlenir.
@@ -24,7 +25,13 @@ final class CappedBodyStream implements StreamInterface
 
     public function __construct(private readonly int $limit)
     {
-        $this->stream = Utils::streamFor(fopen('php://temp', 'w+'));
+        $buffer = fopen('php://temp', 'w+');
+
+        if ($buffer === false) {
+            throw new RuntimeException('Yanıt gövdesi için geçici bellek akışı açılamadı.');
+        }
+
+        $this->stream = Utils::streamFor($buffer);
     }
 
     public function write(string $string): int

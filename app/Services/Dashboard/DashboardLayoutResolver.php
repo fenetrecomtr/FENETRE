@@ -38,6 +38,13 @@ final class DashboardLayoutResolver
 
         foreach ($keys as $key) {
             $definition = $definitions[$key];
+            $class = $definition->resolveClass();
+
+            // Bileşeni henüz yazılmamış tanımlar yerleşime girmez (kayıt defteri de bunları zaten eler).
+            if ($class === null) {
+                continue;
+            }
+
             $isHidden = $definition->hideable && in_array($key, $hidden, true);
 
             if ($isHidden && ! $includeHidden) {
@@ -47,7 +54,7 @@ final class DashboardLayoutResolver
             $span = (int) ($spans[$key] ?? $definition->defaultSpan);
             $span = in_array($span, $definition->allowedSpans, true) ? $span : $definition->defaultSpan;
 
-            $placements[] = new WidgetPlacement($key, (string) $definition->resolveClass(), $span, $isHidden, $definition->hideable);
+            $placements[] = new WidgetPlacement($key, $class, $span, $isHidden, $definition->hideable);
         }
 
         return $placements;

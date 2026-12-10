@@ -12,7 +12,9 @@ use App\Site\Publishing\PublishingService;
 use App\Support\Cms\SeedBlogContent;
 use App\Support\Cms\SeedSeo;
 use App\Support\Cms\SeedText;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Blog tohumu: yazar, kategoriler, etiketler ve 5 dilde yayımlanmış yazılar (kapak çizimiyle). Taksonomi öğeleri
@@ -23,7 +25,7 @@ class CmsBlogSeeder extends Seeder
 {
     public function run(SeedText $text, SeedBlogContent $blog, PublishingService $publishing, SeedSeo $seo, GeneralSettings $general): void
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
         $source = (string) config('locales.source');
 
         $author = $this->author($text, $locales, $general);
@@ -39,31 +41,34 @@ class CmsBlogSeeder extends Seeder
                 continue;
             }
 
-            $post = Post::query()->create([
-                'category_id' => $categories[$definition['category']]->getKey(),
-                'author_id' => $author->getKey(),
-                'is_featured' => $definition['featured'],
-            ]);
-            $post->tags()->sync(array_map(fn (string $tag): int => $tags[$tag]->getKey(), $definition['tags']));
-
-            $alt = array_combine($locales, array_map(fn (string $locale): string => $text->get('cms_seed_blog.posts.'.$key.'.headline', $locale), $locales));
-            $coverId = $blog->cover($key, $cover, $alt)->getKey();
-
-            foreach ($locales as $locale) {
-                $data = $blog->post($key, $locale, $coverId);
-
-                $post->translations()->create([
-                    'locale' => $locale,
-                    'title' => $data['title'],
-                    'slug' => $data['slug'],
-                    'excerpt' => $data['excerpt'],
-                    'blocks' => $data['blocks'],
+            // Yazı, çevirileri ve yayımı tek işlemdir: yarıda kalırsa yetim kayıt kalmaz ve yeniden çalıştırma yazıyı baştan yazar.
+            DB::transaction(function () use ($categories, $definition, $author, $tags, $text, $key, $locales, $blog, $cover, $seo, $publishing): void {
+                $post = Post::query()->create([
+                    'category_id' => $categories[$definition['category']]->getKey(),
+                    'author_id' => $author->getKey(),
+                    'is_featured' => $definition['featured'],
                 ]);
+                $post->tags()->sync(array_map(fn (string $tag): int => $tags[$tag]->getKey(), $definition['tags']));
 
-                $seo->write($post, $locale, $data['title'], $data['excerpt'], 'BlogPosting', 'article');
+                $alt = array_combine($locales, array_map(fn (string $locale): string => $text->get('cms_seed_blog.posts.'.$key.'.headline', $locale), $locales));
+                $coverId = $blog->cover($key, $cover, $alt)->getKey();
 
-                $publishing->publish($post, $locale, now()->subDays($definition['days_ago']));
-            }
+                foreach ($locales as $locale) {
+                    $data = $blog->post($key, $locale, $coverId);
+
+                    $post->translations()->create([
+                        'locale' => $locale,
+                        'title' => $data['title'],
+                        'slug' => $data['slug'],
+                        'excerpt' => $data['excerpt'],
+                        'blocks' => $data['blocks'],
+                    ]);
+
+                    $seo->write($post, $locale, $data['title'], $data['excerpt'], 'BlogPosting', 'article');
+
+                    $publishing->publish($post, $locale, now()->subDays($definition['days_ago']));
+                }
+            });
         }
     }
 

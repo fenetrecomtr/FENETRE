@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Billing\Concerns\HasLangLabel;
+use Illuminate\Support\Facades\Lang;
 
 /** Faturalama enum'larının her durumu, her desteklenen dilde gerçek bir etikete sahiptir. */
 function billingEnums(): array
@@ -23,10 +24,11 @@ it('has a translated label for every case in every locale', function (string $lo
 
     foreach (billingEnums() as $name => $class) {
         foreach ($class::cases() as $case) {
-            $label = $case->getLabel();
+            // Yedek dil kapalıyken sorgulanır: aksi halde eksik çeviri sessizce Türkçe yedeğe düşer.
+            $key = 'billing.enums.'.$class::langGroup().'.'.str_replace('.', '_', $case->value);
 
-            expect($label)->not->toStartWith('billing.enums.', "{$name}::{$case->name} için {$locale} etiketi yok")
-                ->and($label)->not->toBe('');
+            expect(Lang::has($key, $locale, false))->toBeTrue("{$name}::{$case->name} için {$locale} etiketi yok")
+                ->and($case->getLabel())->not->toBe('');
         }
     }
 })->with(['tr', 'en', 'de', 'fr', 'nl']);

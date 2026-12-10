@@ -43,7 +43,7 @@ test.describe('dokunma hedefleri (R3-301)', () => {
             await page.goto(url, { waitUntil: 'networkidle' });
             // Sabit katmanlar (onay, kurulum, sekme çubuğu) ölçümü örtmesin: hedefin kendi alanı sınanır.
             // İçerik güvenlik politikası satır içi stil etiketini engeller; katmanlar nesne modeli üzerinden gizlenir.
-            await page.evaluate(() => document.querySelectorAll('.ui-consent, .ui-install, .ui-language-suggestion, .ui-tabbar, .ui-header')
+            await page.evaluate(() => document.querySelectorAll('.ui-consent, .ui-install, .ui-lang-suggest, .ui-tabbar, .ui-header')
                 .forEach((layer) => layer.style.setProperty('display', 'none', 'important')));
 
             expect(await page.locator(selector).count()).toBeGreaterThan(0);
@@ -61,7 +61,7 @@ test.describe('müşteri kabuğu hizası (R3-302)', () => {
         return page.evaluate(() => {
             // Katalog örneği çerçevesinden çıkarılıp gövdeye konur: kabuk portaldaki gibi tam genişlikte ölçülür.
             const shell = document.querySelector('#appshell .ui-app-shell');
-            const footer = document.querySelector('body > footer.ui-footer');
+            const footer = document.querySelector('.ui-page-frame > footer.ui-footer');
             footer.before(shell);
             const start = (node) => (node && node.getClientRects().length ? node.getBoundingClientRect().left + parseFloat(getComputedStyle(node).paddingLeft) : null);
 
@@ -94,7 +94,7 @@ test.describe('müşteri kabuğu hizası (R3-302)', () => {
                 return {
                     brand: document.querySelector('.ui-header-brand').getBoundingClientRect().left,
                     sidebar: start(document.querySelector('.ui-app-shell .ui-sidebar')),
-                    footer: start(document.querySelector('body > footer.ui-footer .ui-footer-inner')),
+                    footer: start(document.querySelector('.ui-page-frame > footer.ui-footer .ui-footer-inner')),
                 };
             });
 

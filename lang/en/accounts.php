@@ -16,16 +16,13 @@ return [
     ],
     'common' => [
         'back_home' => 'Back to Home',
-        'show_password' => 'Show Password',
-        'caps_lock' => 'Caps Lock is on.',
-        'submitting' => 'Sending',
         'trap' => 'Leave this field empty',
         'password_hint' => 'At least 12 characters, with uppercase and lowercase letters and a number.',
         'captcha_noscript' => 'Bot protection requires JavaScript. Enable JavaScript to send this form.',
         'closed' => 'Security verification is unavailable right now, so this form cannot be sent. Please try again later.',
     ],
     'errors' => [
-        'throttled' => 'Too many attempts. Please try again in :seconds seconds.',
+        'throttled' => '{1} Too many attempts. Please try again in :seconds second.|[2,*] Too many attempts. Please try again in :seconds seconds.',
         'verification_failed' => 'Security verification could not be completed. Please try again.',
         'stale' => 'The page was open for too long, so nothing was saved. Please send the form again.',
         'area_closed' => 'Your customer record is closed. Please contact us.',
@@ -35,7 +32,7 @@ return [
         'intro' => 'Enter your email address and password to continue.',
         'submit' => 'Sign In',
         'forgot' => 'Forgot Password?',
-        'no_account' => 'Do not have an account?',
+        'no_account' => 'Don’t have an account?',
         'register' => 'Create Account',
         'failed' => 'The email address or password is incorrect.',
     ],
@@ -95,7 +92,6 @@ return [
     'visual' => [
         'title' => 'One Account, Your Whole Business',
         'text' => 'Your subscription, licenses and invoices live in one place.',
-        'modules' => 'Modules',
         'secure' => 'Secure Session',
         'license' => 'License',
         'invoice' => 'Invoice',
@@ -116,6 +112,13 @@ return [
             'button' => 'Set Password',
             'expires' => 'The link is valid for :minutes minutes and works only once.',
             'ignore' => 'If you did not request this, you can ignore this message; your password stays the same.',
+        ],
+        'locked' => [
+            'subject' => 'Your account is temporarily locked',
+            'heading' => 'Your Account Is Temporarily Locked',
+            'body' => 'There were too many failed sign-in attempts on your account in a short time. For your security, your :brand account is locked for :minutes minutes.',
+            'button' => 'Reset My Password',
+            'ignore' => 'If these attempts were not yours, we recommend resetting your password; no other action is needed for this message.',
         ],
         'exists' => [
             'subject' => 'You already have a :brand account',

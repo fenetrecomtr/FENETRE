@@ -11,7 +11,6 @@ enum IncidentType: string implements HasLabel
     case Degraded = 'degraded';
     case Stale = 'stale';
     case Flapping = 'flapping';
-    case Certificate = 'certificate';
     case Manual = 'manual';
 
     public function getLabel(): string

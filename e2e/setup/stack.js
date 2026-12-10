@@ -90,16 +90,23 @@ export async function start() {
   const router = path.join(PROJECT_ROOT, 'e2e/setup/router.php');
   const appPid = spawnDetached('node', [
     path.join(PROJECT_ROOT, 'e2e/setup/supervisor.js'), String(PORTS.app), router,
+    // Yerleşik sunucuda $_ENV boş kalmasın: LARAVEL_STORAGE_PATH gibi yalıtım değişkenleri okunabilsin.
+    '-d', 'variables_order=EGPCS',
     '-d', 'upload_max_filesize=64M', '-d', 'post_max_size=64M', '-d', 'memory_limit=512M',
   ], { env, cwd: path.join(PROJECT_ROOT, 'public'), logFile: path.join(RUN_DIR, 'app.log') });
   fs.writeFileSync(PID_FILE, JSON.stringify([puppetPid, appPid]));
 
   await waitFor(`${PUPPET_URL}/health`, 'Kukla sağlayıcı');
-  await waitFor(`${BASE_URL}/up`, 'Uygulama (1116)');
+  await waitFor(`${BASE_URL}/up`, `Uygulama (${PORTS.app})`);
   return run;
 }
 
-/** Yıkım: süreçleri durdurur, veritabanını ilk haline döndürür ve artık veri olmadığını sayımla doğrular. */
+/**
+ * Yıkım: süreçleri durdurur ve test veritabanını `migrate:fresh` ile ilk haline döndürür. Sıfırlamanın işe yaradığını
+ * (şema taze kurulumla aynı satır sayılarına döndü) sayımla doğrular; koşunun bıraktığı veri zaten bu sıfırlamayla silinir.
+ * Geliştirme veritabanı kıyası yalnız bilgi verir: eşzamanlı geliştirici etkinliği satır sayısını meşru biçimde değiştirebilir,
+ * bu yüzden değişim uyarı olarak yazılır; ana yönetim hesabının parmak izi değişirse koşu düşer.
+ */
 export async function stop() {
   const run = loadRun();
   killRecorded();
@@ -122,6 +129,8 @@ export async function stop() {
 
   const verdict = { database: TEST_DATABASE, residueTables: residue, adminAccountUnchanged: adminUnchanged, devTablesChangedDuringRun: devChanged, devDatabaseUnavailable: devBefore.unavailable ?? devAfter.unavailable ?? null };
   console.log(`[e2e] Artık veri doğrulaması: ${JSON.stringify(verdict)}`);
+  if (devChanged === null) console.warn('[e2e] UYARI: geliştirme veritabanına erişilemedi; ana yönetim hesabı ve tablo sayımı DOĞRULANAMADI.');
+  else if (devChanged.length > 0) console.warn(`[e2e] UYARI: koşu sırasında geliştirme veritabanında satır sayısı değişen tablolar: ${devChanged.join(', ')} (eşzamanlı geliştirici etkinliği olabilir; koşu bunları yazmaz).`);
   if (residue.length > 0) throw new Error(`Koşu sonrası artık veri var: ${residue.join(', ')}`);
   if (adminUnchanged === false) throw new Error('Ana yönetim hesabı koşu sırasında değişti.');
 }

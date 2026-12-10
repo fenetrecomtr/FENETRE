@@ -14,7 +14,7 @@ test.describe('karşılaştırma seçici şeridi', () => {
         test(`seçiciler hizalı ve matristen boşlukla ayrılır: ${width}px`, async ({ page }) => {
             await page.setViewportSize({ width, height: 900 });
             await page.goto('/karsilastirma/', { waitUntil: 'networkidle' });
-            test.skip(await page.locator('.site-compare-toolbar').count() === 0, 'Test verisinde seçilecek ikinci para birimi ya da dönem yok.');
+            test.skip(await page.locator('.site-compare-form').count() === 0, 'Test verisinde seçilecek ikinci para birimi ya da dönem yok.');
 
             const layout = await page.evaluate(() => {
                 const box = (element) => element.getBoundingClientRect();
@@ -80,7 +80,7 @@ test.describe('Markdown ikizi ve arama', () => {
             expect(response.status(), path).toBe(200);
             const lines = (await response.text()).split('\n').filter((text) => text.trim() !== '');
             expect(lines.length, path).toBeGreaterThan(3);
-            expect(lines, path).not.toContain('v1');
+            expect(lines.filter((line) => /\bv1\b/.test(line)), path).toEqual([]);
         }
     });
 

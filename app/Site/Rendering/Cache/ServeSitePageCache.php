@@ -7,12 +7,13 @@ use App\Site\Rendering\ResolveSiteLocale;
 use App\Site\Seo\Markdown\MarkdownNegotiator;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Sayfa yakalayıcı ve Markdown ikizi için sunucu tarafı önbellek ara katmanı (`ResolveSiteLocale`'den SONRA çalışır).
- * Yalnız çerezsiz, sorgusuz (ikinci ve sonraki liste sayfasının `?page=N` sorgusu hariç) GET ve HEAD isteklerinde ve yalnız 200
- * yanıtlarda devreye girer. Girdiyi yalnız GET yazar (HEAD yanıtının gövdesi boştur); HEAD var olan girdiden sunulur.
+ * Yalnız sorgusuz (ikinci ve sonraki liste sayfasının `?page=N` sorgusu ve izleme parametreleri hariç) GET ve HEAD isteklerinde ve yalnız 200
+ * yanıtlarda devreye girer. Çerez denetlenmez: güvenlik, bu rota grubunun oturumsuz olmasındandır (yanıt çereze bağlı değildir). Girdiyi yalnız GET yazar (HEAD yanıtının gövdesi boştur); HEAD var olan girdiden sunulur.
  * Yönlendirme, 404/410, önizleme ve alan uçları (form, arama, akış) önbelleğe alınmaz. İsabette
  * tarayıcı doğrulayıcıları (ETag/Last-Modified) yine işler ve 304 döner. `X-Page-Cache: hit|miss` başlığı hata ayıklama içindir.
  *
@@ -75,13 +76,29 @@ final class ServeSitePageCache
             return false;
         }
 
-        $query = $request->query();
+        $query = $this->significantQuery($request);
 
         if (! array_key_exists('page', $query)) {
             return $query === [];
         }
 
         return count($query) === 1 && is_string($query['page']) && preg_match(self::CACHEABLE_PAGE, $query['page']) === 1;
+    }
+
+    /**
+     * Sorgu dizesinden izleme parametreleri (`site.page_cache.ignored_query`) çıkarılmış hâli.
+     *
+     * @return array<string, mixed>
+     */
+    private function significantQuery(Request $request): array
+    {
+        $ignored = (array) config('site.page_cache.ignored_query', []);
+
+        return array_filter(
+            $request->query(),
+            fn (string|int $name): bool => ! Str::is($ignored, (string) $name),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     private function isMarkdown(Request $request): bool

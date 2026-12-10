@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schedule;
 
 /*
-| Zamanlanmış görevler: faturalama veri çekirdeği.
-| Abonelik yenileme, dunning ve ödeme uzlaştırma görevleri ilgili servisleri yazan görevler tarafından eklenir.
+| Zamanlanmış görevler: faturalama.
+| Sipariş süre aşımı, kur senkronizasyonu, abonelik yenileme, dunning, hatırlatma, ödeme uzlaştırma ve olay temizliği.
 */
 
 // Süresi dolan bekleyen/başarısız siparişleri kapatır ve kupon kullanım haklarını geri verir.
@@ -42,5 +42,11 @@ Schedule::command('billing:send-reminders')->dailyAt('09:00')->onOneServer()->wi
 // Kaybolan webhook'lara karşı sonuçlanmamış ödemeler sağlayıcıdan sorgulanır; karşılanmamış ödenmiş siparişler yeniden denenir.
 Schedule::command('billing:reconcile-pending-payments')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();
 
+// Defter uzlaştırması: bakiye kolon değil defter toplamıdır; günlük salt okunur kontrol, sapma yöneticiye bildirilir.
+Schedule::command('billing:reconcile-ledger')->dailyAt('04:15')->onOneServer()->withoutOverlapping();
+
 // Saklama süresi dolan olay yükleri haftalık boşaltılır.
 Schedule::command('billing:prune-events')->weeklyOn(0, '03:45')->onOneServer()->withoutOverlapping();
+
+// Kesilmiş faturaların PDF'i CLI'de önceden üretilir: üretim FPM'inde Chromium başlatılamaz, indirme yalnız diskteki dosyayı okur.
+Schedule::command('billing:render-invoice-pdfs')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();

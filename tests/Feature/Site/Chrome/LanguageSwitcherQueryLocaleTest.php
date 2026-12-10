@@ -38,6 +38,8 @@ it('keeps the plan selection of the checkout across languages', function () {
 
     $links = switcherLinks($this->get(route('billing.checkout', ['plan' => $plan->code, 'period' => 'yearly'], false))->assertOk()->getContent());
 
+    expect(array_keys($links))->toEqualCanonicalizing(['tr', 'en', 'de', 'fr', 'nl']);
+
     foreach ($links as $locale => $href) {
         expect($href)->toStartWith('/checkout?')->toContain('plan='.$plan->code)->toContain('period=yearly')->toContain('lang='.$locale);
     }
@@ -56,6 +58,8 @@ it('keeps the status page switcher on the status page', function () {
     $settings->save();
 
     $links = switcherLinks($this->get('/status')->assertOk()->getContent());
+
+    expect(array_keys($links))->toEqualCanonicalizing(['tr', 'en', 'de', 'fr', 'nl']);
 
     foreach ($links as $locale => $href) {
         expect($href)->toBe('/status?lang='.$locale);

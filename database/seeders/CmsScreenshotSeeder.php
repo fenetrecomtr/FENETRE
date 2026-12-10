@@ -8,6 +8,7 @@ use App\Support\Cms\SeedMedia;
 use App\Support\Cms\SeedPlaceholderArt;
 use App\Support\Cms\SeedStarterLibrary;
 use App\Support\Cms\SeedText;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
 
 /**
@@ -35,7 +36,7 @@ class CmsScreenshotSeeder extends Seeder
 
     public function run(SeedText $text, SeedMedia $media, SeedStarterLibrary $starter): void
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
         $order = 0;
 
         foreach (self::SCREENSHOTS as $key => $definition) {

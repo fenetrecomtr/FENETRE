@@ -29,7 +29,7 @@ final class SudoMode
     {
         $confirmedAt = session(self::SESSION_KEY);
 
-        return is_int($confirmedAt) && now()->timestamp - $confirmedAt < self::ttlSeconds();
+        return is_int($confirmedAt) && now()->getTimestamp() - $confirmedAt < self::ttlSeconds();
     }
 
     /**
@@ -66,7 +66,7 @@ final class SudoMode
         }
 
         RateLimiter::clear($throttleKey);
-        session([self::SESSION_KEY => now()->timestamp]);
+        session([self::SESSION_KEY => now()->getTimestamp()]);
         SecurityLog::security('sudo_confirmed', $user);
 
         return true;

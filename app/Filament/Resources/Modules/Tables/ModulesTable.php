@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Modules\Tables;
 
+use App\Support\Search\TranslatedColumnSearch;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -12,6 +13,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ModulesTable
 {
@@ -19,7 +21,8 @@ class ModulesTable
     {
         return $table
             ->columns([
-                TextColumn::make('name')->label(__('catalog.fields.name'))->searchable(),
+                TextColumn::make('name')->label(__('catalog.fields.name'))
+                    ->searchable(query: fn (Builder $query, string $search): Builder => TranslatedColumnSearch::apply($query, 'name', $search)),
                 TextColumn::make('key')->label(__('catalog.fields.key'))->fontFamily(FontFamily::Mono)->searchable()->sortable(),
                 IconColumn::make('is_active')->label(__('catalog.fields.is_active'))->boolean(),
                 IconColumn::make('is_purchasable')->label(__('billing_panel.catalog.is_purchasable'))->boolean(),

@@ -4,6 +4,7 @@ use App\Support\Lang\LangAudit;
 use App\Support\Lang\LangFiles;
 use App\Support\Lang\Locales;
 use Illuminate\Support\Arr;
+use Symfony\Component\Finder\Finder;
 
 // Diller yalnızca config/locales.php'den okunur; lang/ klasörü bu listeyle birebir örtüşür.
 it('keeps the language directories in line with the configured locales', function () {
@@ -29,27 +30,36 @@ it('keeps every language file in sync with the source locale', function () {
     }
 });
 
-it('has no empty values or placeholder mismatches in any language file', function () {
-    $blocking = collect(app(LangAudit::class)->run(scanUsages: false))
-        ->map(fn (array $issue): string => implode('/', array_filter([$issue['type'], $issue['locale'], $issue['group'], $issue['key']])))
-        ->all();
+/** Verilen dizinlerdeki PHP/Blade dosyalarında desene uyan dosyaların proje köküne göre yolları. */
+function filesMatching(array $directories, string $pattern, array $excludedDirectories = []): array
+{
+    $finder = Finder::create()->files()->in(array_map(fn (string $dir): string => base_path($dir), $directories))->ignoreUnreadableDirs();
 
-    expect($blocking)->toBe([]);
-});
-
-it('does not hardcode the list of locales in application code', function () {
-    foreach (['app', 'resources', 'routes', 'database'] as $dir) {
-        $hits = shell_exec('grep -rIlE "[\'\"]tr[\'\"][[:space:]]*,[[:space:]]*[\'\"]en[\'\"]" '.escapeshellarg(base_path($dir)).' 2>/dev/null');
-        expect(trim((string) $hits))->toBe('', "{$dir}/ içinde dil listesi sabitlenmemeli");
+    foreach ($excludedDirectories as $excluded) {
+        $finder->exclude($excluded);
     }
+
+    $hits = [];
+
+    foreach ($finder as $file) {
+        if (preg_match($pattern, (string) file_get_contents($file->getPathname())) === 1) {
+            $hits[] = str_replace(base_path().'/', '', $file->getPathname());
+        }
+    }
+
+    return $hits;
+}
+
+// Yerel kodları yan yana tırnaklı dizilmiş (['tr', 'en', ...]) hiçbir uygulama dosyası olmamalı.
+it('does not hardcode the list of locales in application code', function () {
+    $codes = implode('|', array_map('preg_quote', Locales::codes()));
+
+    expect(filesMatching(['app', 'resources', 'routes', 'database'], "/[\[(]\s*['\"](?:{$codes})['\"]\s*,\s*['\"](?:{$codes})['\"]/"))->toBe([]);
 });
 
 // Tek istisna: ilk kurulum varsayılanları database/settings migration'larında durur ve panelden düzenlenir.
 it('contains no hardcoded brand or domain in application code', function () {
-    foreach (['app', 'resources', 'config', 'routes', 'database', 'lang'] as $dir) {
-        $hits = shell_exec('grep -rIli --exclude-dir=settings "fenetre" '.escapeshellarg(base_path($dir)).' 2>/dev/null');
-        expect(trim((string) $hits))->toBe('', "{$dir}/ içinde marka adı geçmemeli");
-    }
+    expect(filesMatching(['app', 'resources', 'config', 'routes', 'database', 'lang'], '/fenetre/i', excludedDirectories: ['settings']))->toBe([]);
 });
 
 it('resolves missing translations through the documented fallback chain', function () {
@@ -77,8 +87,12 @@ it('gives different validation texts per locale', function () {
 });
 
 // lang:check çıkış kodu 0 olmalı: dosya tutarlılığında (eksik/fazla dosya ve anahtar, boş değer, yer tutucu) hiç sorun yok.
-it('has a clean language file audit including framework groups', function () {
-    expect(app(LangAudit::class)->run(scanUsages: false))->toBe([]);
+it('has no empty values, placeholder mismatches or missing keys in any language file, framework groups included', function () {
+    $issues = collect(app(LangAudit::class)->run(scanUsages: false))
+        ->map(fn (array $issue): string => implode('/', array_filter([$issue['type'], $issue['locale'], $issue['group'], $issue['key']])))
+        ->all();
+
+    expect($issues)->toBe([]);
 });
 
 // Dil ayarlarının tek kaynağı config/locales.php'dir; app.php ve .env.example onu çoğaltmaz.
@@ -94,10 +108,10 @@ it('defines an Open Graph region for every supported locale', function () {
         ->and(Locales::region('xx'))->toBe('XX');
 });
 
-// B-26: Türkçe başlıklarda her sözcük büyük harfle başlar ("ve" bağlacı dahil).
-it('capitalizes the conjunction in turkish seo headings', function () {
+// docs/15-turkce-yazim.md: başlıkta sözcükler büyük harfle başlar, "ve" bağlacı küçük kalır.
+it('keeps the conjunction lowercase in turkish seo headings', function () {
     $seo = require lang_path('tr/seo.php');
 
-    expect($seo['settings']['tabs']['organization'])->toBe('Kuruluş Ve Yapısal Veri')
-        ->and($seo['settings']['tabs']['social'])->toBe('Sosyal Ve Doğrulama');
+    expect($seo['settings']['tabs']['organization'])->toBe('Kuruluş ve Yapısal Veri')
+        ->and($seo['settings']['tabs']['social'])->toBe('Sosyal ve Doğrulama');
 });

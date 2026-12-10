@@ -32,7 +32,12 @@ final class GatewayRouter
         return null;
     }
 
-    /** Para birimini tahsil edecek sağlayıcı anahtarı (sürücü örneği oluşturmadan; yönlendirme yoksa ilk kullanılabilir sürücü). */
+    /**
+     * Para birimini tahsil edecek sağlayıcı anahtarı (sürücü örneği oluşturmadan; para birimine yönlendirilmiş
+     * kullanılabilir sürücü yoksa hata verir).
+     *
+     * @throws LogicException
+     */
     public function keyForCurrency(string $currency): GatewayKey
     {
         foreach ((array) config('billing.gateway_routes') as $key => $currencies) {
@@ -62,15 +67,21 @@ final class GatewayRouter
         return isset(self::DRIVERS[$key]) && ($key !== 'fake' || app()->environment(['local', 'testing']));
     }
 
-    /** Canlı olmayan modda canlı anahtar kullanımını engeller. */
+    /** Anahtar ortamı mod ile uyuşmalı: canlı olmayan modda canlı anahtar, canlı modda test/sandbox anahtarı kullanılamaz. */
     private function guardLiveKeys(GatewayKey $key): void
     {
+        $secret = (string) config($key === GatewayKey::Stripe ? 'billing.gateways.stripe.secret_key' : 'billing.gateways.iyzico.secret_key');
+        $isSandboxEndpoint = str_contains((string) config('billing.gateways.iyzico.base_url'), 'sandbox');
+
         if (config('billing.live_mode')) {
+            if (($key === GatewayKey::Stripe && str_starts_with($secret, 'sk_test_')) || ($key === GatewayKey::Iyzico && $isSandboxEndpoint)) {
+                throw new LogicException('Canlı modda test/sandbox ödeme anahtarı kullanılamaz (BILLING_LIVE_MODE).');
+            }
+
             return;
         }
 
-        $secret = (string) config($key === GatewayKey::Stripe ? 'billing.gateways.stripe.secret_key' : 'billing.gateways.iyzico.secret_key');
-        $iyzicoLive = $key === GatewayKey::Iyzico && ! str_contains((string) config('billing.gateways.iyzico.base_url'), 'sandbox');
+        $iyzicoLive = $key === GatewayKey::Iyzico && ! $isSandboxEndpoint;
 
         if (($key === GatewayKey::Stripe && str_starts_with($secret, 'sk_live_')) || $iyzicoLive) {
             throw new LogicException('Canlı olmayan modda canlı ödeme anahtarı kullanılamaz (BILLING_LIVE_MODE).');

@@ -2,7 +2,7 @@
 
 namespace App\Site\Blocks;
 
-/** Blok alanı türü: doğrulama kurallarını ve panel bileşenini (yönetim dalgasında) belirler. */
+/** Blok alanı türü: doğrulama kurallarını ve panel bileşenini (`BlockFieldComponents`) belirler. */
 enum FieldType: string
 {
     case Text = 'text';
@@ -18,6 +18,8 @@ enum FieldType: string
     case Number = 'number';
     /** Medya kütüphanesi kaydı kimliği. */
     case Media = 'media';
+    /** Belge koleksiyonundaki (PDF, ZIP, Excel, Word, CSV) medya kütüphanesi kaydı kimliği. */
+    case Document = 'document';
     /** Tek bir veritabanı kaydının kimliği. */
     case Reference = 'reference';
     /** Veritabanı kayıtlarının kimlik listesi. */

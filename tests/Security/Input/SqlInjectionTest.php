@@ -40,18 +40,21 @@ it('keeps API list parameters bound: no 500, no SQL error text, no row changes',
     $token = apiToken($owner, [ApiScope::Access, ApiScope::CustomersRead, ApiScope::LicensesRead, ApiScope::TicketsRead, ApiScope::PaymentsRead]);
     Customer::query()->create(['type' => 'organization', 'name' => 'Visible', 'email' => 'v@example.test', 'locale' => 'tr']);
     $before = rowCounts();
-    $started = microtime(true);
+    $slowest = 0.0;
 
     foreach (['customers', 'licenses', 'tickets', 'payments'] as $resource) {
         foreach (['status', 'type', 'updated_since', 'cursor', 'per_page', 'sort', 'filter[name]', 'q'] as $parameter) {
+            $started = microtime(true);
             $response = $this->getJson('/api/v1/'.$resource.'?'.http_build_query([$parameter => $payload]), apiHeaders($token));
+            $slowest = max($slowest, microtime(true) - $started);
 
             expect($response->getStatusCode())->toBeLessThan(500, "{$resource}?{$parameter}")
                 ->and($response->getContent())->not->toMatch('/SQLSTATE|syntax error|mysql|QueryException/i');
         }
     }
 
-    expect(rowCounts())->toBe($before)->and(microtime(true) - $started)->toBeLessThan(15.0);
+    // Zaman tabanlı yük (`SLEEP(5)`) çalışsaydı tek istek bile 5 sn'yi aşardı; sınır istek başınadır.
+    expect(rowCounts())->toBe($before)->and($slowest)->toBeLessThan(4.0);
 })->with('sql');
 
 it('keeps panel table search, sort and filter state bound', function (string $page, string $payload) {
@@ -63,12 +66,8 @@ it('keeps panel table search, sort and filter state bound', function (string $pa
     $component->assertSuccessful();
 
     foreach (['name', 'status', 'created_at', $payload] as $column) {
-        try {
-            $component->call('sortTable', $column)->assertSuccessful();
-        } catch (Throwable $exception) {
-            // Tanımsız sütun adı reddedilebilir; reddin SQL hatası olmaması gerekir.
-            expect($exception->getMessage())->not->toMatch('/SQLSTATE|syntax error/i');
-        }
+        // Tanımsız sütun adı yok sayılır; hiçbir sütun adı için istisna ya da başarısız yanıt kabul edilmez.
+        $component->call('sortTable', $column)->assertSuccessful();
     }
 
     expect(rowCounts())->toBe($before);
@@ -135,7 +134,7 @@ it('contains no raw SQL fragment built from request input (static scan)', functi
     expect($violations)->toBe([]);
 });
 
-it('uses only literal table names in DB::unprepared and DB::statement outside migrations', function () {
+it('passes only literal SQL strings to DB::unprepared and DB::statement outside migrations', function () {
     $hits = [];
 
     foreach ((new Finder)->files()->in(app_path())->name('*.php') as $file) {

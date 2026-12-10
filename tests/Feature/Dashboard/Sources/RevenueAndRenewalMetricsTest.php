@@ -11,11 +11,10 @@ use App\Models\Billing\Payment;
 use App\Models\Billing\Refund;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionItem;
-use App\Models\License;
 use App\Support\Dashboard\DashboardFilter;
 use App\Support\Dashboard\DashboardRangePreset;
 use App\Support\Dashboard\Direction;
-use App\Support\Dashboard\Sources\EloquentRevenueMetrics;
+use Brick\Math\BigDecimal;
 
 function dashPaid(string $amount, Currency $currency = Currency::TRY, ?string $paidAt = null): Payment
 {
@@ -92,14 +91,6 @@ it('ignores removed subscription items in MRR', function () {
     expect($mrr['TRY']->amount)->toBe('200.0000');
 });
 
-it('counts active licenses that have no live subscription as unpriced', function () {
-    $priced = License::factory()->create();
-    License::factory()->create();
-    dashLiveSubscription(BillingPeriod::Monthly, '10.0000', attributes: ['license_id' => $priced->id]);
-
-    expect(app(EloquentRevenueMetrics::class)->unpricedLicenseCount()->value)->toBe(1);
-});
-
 it('builds a gap-free-enough series per currency with the requested grain', function () {
     dashPaid('10.0000', Currency::TRY, now()->subDays(2)->toDateTimeString());
     dashPaid('5.0000', Currency::TRY, now()->subDays(2)->toDateTimeString());
@@ -113,7 +104,7 @@ it('builds a gap-free-enough series per currency with the requested grain', func
     expect(array_keys($daily))->toEqualCanonicalizing(['TRY', 'EUR'])
         ->and($daily['TRY'])->toHaveCount(2)
         ->and($daily['TRY'][0]->amount)->toBe('15.0000')
-        ->and(array_sum(array_map(fn ($p) => (float) $p->amount, $monthly['TRY'])))->toBe(22.0)
+        ->and((string) array_reduce($monthly['TRY'], fn (BigDecimal $sum, $point): BigDecimal => $sum->plus($point->amount), BigDecimal::zero())->toScale(4))->toBe('22.0000')
         ->and(app(RevenueMetrics::class)->series(DashboardFilter::forPreset(DashboardRangePreset::Last7Days, Currency::USD), 'week')->isEmpty())->toBeTrue();
 });
 
@@ -132,16 +123,17 @@ it('lists failed payments with the failure code only and counts them', function 
 
 it('lists upcoming renewals with item totals in the subscription currency and flags amounts at risk', function () {
     $due = dashLiveSubscription(BillingPeriod::Monthly, '100.0000', attributes: ['current_period_end' => now()->addDays(5)]);
-    dashLiveSubscription(BillingPeriod::Monthly, '10.0000', Currency::EUR, SubscriptionStatus::PastDue, ['current_period_end' => now()->addDays(2)]);
+    $pastDue = dashLiveSubscription(BillingPeriod::Monthly, '10.0000', Currency::EUR, SubscriptionStatus::PastDue, ['current_period_end' => now()->addDays(2)]);
     dashLiveSubscription(BillingPeriod::Monthly, '10.0000', attributes: ['current_period_end' => now()->addDays(90)]); // çok uzak
-    dashLiveSubscription(BillingPeriod::Monthly, '10.0000', attributes: ['current_period_end' => now()->addDays(3), 'cancel_at_period_end' => true]); // yenilenmeyecek
+    $cancelling = dashLiveSubscription(BillingPeriod::Monthly, '10.0000', attributes: ['current_period_end' => now()->addDays(3), 'cancel_at_period_end' => true]); // yenilenmeyecek
 
     $metrics = app(RenewalMetrics::class);
     $rows = $metrics->upcoming(30, 8)->value;
     $atRisk = $metrics->atRiskAmount(30)->value;
 
     expect($rows)->toHaveCount(2)
-        ->and($rows[0]->publicId)->toBe(Subscription::query()->where('current_period_end', '<=', now()->addDays(3))->first()->public_id)
+        ->and($rows[0]->publicId)->toBe($pastDue->public_id)
+        ->and(array_map(fn ($row) => $row->publicId, $rows))->not->toContain($cancelling->public_id)
         ->and($rows[1]->publicId)->toBe($due->public_id)
         ->and($rows[1]->amount->amount)->toBe('200.0000')
         ->and($atRisk['EUR']->amount)->toBe('20.0000')

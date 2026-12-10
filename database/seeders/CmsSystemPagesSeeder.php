@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\Cms\PageKind;
 use App\Enums\Cms\PublishStatus;
 use App\Models\Cms\Page;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
 
 /**
@@ -16,7 +17,7 @@ class CmsSystemPagesSeeder extends Seeder
 {
     public function run(): void
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
 
         foreach (PageKind::system() as $order => $kind) {
             $page = Page::query()->firstOrCreate(

@@ -15,7 +15,6 @@ class SuppressionPolicy extends PermissionPolicy
 {
     protected array $actions = [
         'create' => 'manage',
-        'update' => 'manage',
     ];
 
     protected function group(): string

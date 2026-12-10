@@ -100,7 +100,8 @@ describe('billing portal', function () {
     it('rejects an invoice id that is numeric, an internal key or a guessed ulid without leaking existence', function (string $invoice) {
         $response = $this->get(Accounts::area('invoice', params: ['invoice' => $invoice]));
 
-        expect($response->getStatusCode())->toBeIn([404, 403, 301, 302]);
+        // Yönlendirme ya da 403 varlık hakkında ipucu verir; yalnız "yok" yanıtı (404) kabul edilir.
+        $response->assertNotFound();
         $response->assertDontSee($this->foreignInvoice->number);
     })->with(['numeric' => '1', 'guess' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'traversal' => '..%2F..%2F.env']);
 
@@ -156,9 +157,11 @@ describe('erp support api', function () {
 
     it('answers a wrong key, a wrong domain and a foreign domain with the same refusal', function () {
         $alice = erpIdentity('alice2.example.test');
+        $bob = erpIdentity('bob2.example.test');
         $bodies = [
             'wrong key' => ['key' => 'AAAAA-BBBBB-CCCCC-DDDDD-EEEEE', 'domain' => $alice['domain']],
             'wrong domain' => ['key' => $alice['key'], 'domain' => 'attacker.example.test'],
+            'foreign domain' => ['key' => $alice['key'], 'domain' => $bob['domain']],
         ];
 
         $answers = collect($bodies)->map(fn (array $auth) => $this->postJson('/api/support/v1/tickets/status', $auth));

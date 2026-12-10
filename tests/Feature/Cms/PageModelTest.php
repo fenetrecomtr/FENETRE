@@ -40,6 +40,18 @@ it('limits the page hierarchy depth and rejects cycles', function () {
         ->and(fn () => $a->update(['parent_id' => $a->getKey()]))->toThrow(InvalidArgumentException::class);
 });
 
+it('counts the moved page subtree when checking the hierarchy depth', function () {
+    $root = Page::factory()->create();
+    $child = Page::factory()->childOf($root)->create();
+    $grandchild = Page::factory()->childOf($child)->create();
+    $target = Page::factory()->create();
+    $targetChild = Page::factory()->childOf($target)->create();
+
+    // `child` (alt ağacı 1 seviye) üçüncü seviyeye taşınırsa dördüncü seviye oluşur.
+    expect($grandchild->depth())->toBe(3)
+        ->and(fn () => $child->update(['parent_id' => $targetChild->getKey()]))->toThrow(InvalidArgumentException::class);
+});
+
 it('rejects unsupported locales on translations', function () {
     expect(fn () => PageTranslation::factory()->locale('xx')->create())->toThrow(InvalidArgumentException::class);
 });

@@ -54,12 +54,13 @@ class SubscriptionItem extends Model
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(Plan::class);
+        // Kalem fiyatı dondurulmuştur; plan sonradan çöp kutusuna taşınsa da geçmiş kalem okunabilir kalır.
+        return $this->belongsTo(Plan::class)->withTrashed();
     }
 
     /** @return BelongsTo<Module, $this> */
     public function module(): BelongsTo
     {
-        return $this->belongsTo(Module::class);
+        return $this->belongsTo(Module::class)->withTrashed();
     }
 }

@@ -14,6 +14,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Lang;
 
 /** Olay eylemleri (tablo satırı ve detay sayfası ortak). Yayın eylemleri `incidents.publish`, diğerleri `incidents.manage` (politika `update`) ister. */
 final class IncidentActions
@@ -160,7 +161,7 @@ final class IncidentActions
             ->authorize('update')
             ->visible(fn (MonitoringIncident $record): bool => $record->isActive())
             ->modalHeading(__('monitoring_panel.actions.resolve'))
-            ->modalDescription(fn (MonitoringIncident $record): ?string => self::stillUnhealthy($record) ? __('monitoring_panel.actions.resolve_warning') : null)
+            ->modalDescription(fn (MonitoringIncident $record): ?string => self::stillUnhealthy($record) ? Lang::string('monitoring_panel.actions.resolve_warning') : null)
             ->schema([
                 Textarea::make('note')->label(__('monitoring_panel.fields.resolve_note'))->required()->rows(3)->maxLength(2000),
             ])

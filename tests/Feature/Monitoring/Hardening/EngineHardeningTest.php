@@ -113,7 +113,7 @@ describe('batch time budget (B-09)', function (): void {
     it('defers monitors it could not reach within the time budget to the next round', function (): void {
         Http::fake(['*' => Http::response('OK')]);
         config(['monitoring.batch_budget_seconds' => 0]);
-        $monitors = fleet(3);
+        fleet(3);
         InstallationMonitor::query()->update(['next_probe_at' => now()->addHour()]);
 
         // Bütçe 0: ilk denetim sonrası kalanlar ertelenmez ise tüm tur kaybolurdu; burada hiçbiri yapılmaz, hepsi hemen yeniden planlanır.
@@ -121,7 +121,6 @@ describe('batch time budget (B-09)', function (): void {
 
         expect($processed)->toBe(0)
             ->and(InstallationMonitor::query()->where('next_probe_at', '<=', now())->count())->toBe(3);
-        expect($monitors)->toHaveCount(3);
     });
 });
 
@@ -182,7 +181,7 @@ describe('critical administrator alerts (B-06)', function (): void {
 
         MonitoringEngineStopped::dispatch(null, 'worker');
 
-        expect($owner->notifications()->first()->data['body'])->toBe(__('monitoring_engine.critical.stopped_body_worker'));
+        expect($owner->notifications()->first()->data['body'])->toBe(__('monitoring_engine.critical.stopped_body_worker', ['queue' => (string) config('monitoring.queues.probe')]));
     });
 
     it('does not notify users without monitoring access', function (): void {
@@ -237,14 +236,23 @@ describe('dead man switch and worker pulse (B-06, B-07)', function (): void {
 
         $engine->markDispatched($this->now);
         $engine->markWorkerActive($this->now->subMinutes(10));
+        $later = $this->now->addMinutes(10);
 
-        expect($engine->workerHealthy())->toBeFalse()
-            ->and($engine->isHealthy())->toBeFalse()
-            ->and($engine->stoppedCause())->toBe('worker');
+        expect($engine->workerHealthy($later))->toBeFalse()
+            ->and($engine->isHealthy($later))->toBeFalse()
+            ->and($engine->stoppedCause($later))->toBe('worker');
 
-        $engine->markWorkerActive($this->now);
+        $engine->markWorkerActive($this->now->addMinutes(1));
 
-        expect($engine->isHealthy())->toBeTrue();
+        expect($engine->workerHealthy($later))->toBeTrue();
+    });
+
+    it('does not call the worker stopped right after dispatch, before it picked the jobs up', function (): void {
+        $engine = app(EngineHealth::class);
+
+        $engine->markDispatched($this->now);
+
+        expect($engine->workerHealthy($this->now->addSeconds(5)))->toBeTrue();
     });
 
     it('announces a stopped engine once from the independent watchdog', function (): void {

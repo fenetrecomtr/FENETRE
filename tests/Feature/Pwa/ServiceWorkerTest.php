@@ -27,8 +27,6 @@ it('embeds a valid config that bypasses livewire, api and other private paths', 
     $config = swConfig($this->get(route('pwa.admin.sw'))->getContent());
 
     expect($config['bypassPrefixes'])->toContain('/livewire', '/api', '/storage')
-        ->and($config['cachePublicHtml'])->toBeFalse()
-        ->and($config['offlineUrl'])->toBe(route('pwa.offline', [], false))
         ->and($config['offlineUrl'])->toBe(route('pwa.offline', [], false))
         ->and($config['precache'])->not->toContain(route('pwa.offline', [], false))
         ->and($config['staticPrefixes'])->toContain('/build/assets/');

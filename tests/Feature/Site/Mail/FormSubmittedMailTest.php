@@ -62,13 +62,14 @@ it('fills the plain-text alternative with the same information and no markup', f
     $mail->assertDontSeeInText('&copy;');
 });
 
-it('sets the sender as reply-to, sends to the default language and keeps the subject format', function () {
-    $submission = submission();
+it('sets the sender as reply-to, writes in the default language even for a visitor in another one and keeps the subject format', function () {
+    $submission = submission(['locale' => 'de']);
     $mail = new FormSubmittedMail($submission);
 
     $mail->assertHasReplyTo('ayse@example.com');
     $mail->assertHasSubject(__('site_ops.mail.subject', ['brand' => app(GeneralSettings::class)->brand_name, 'form' => $submission->form_key->label()], 'tr'));
-    expect($mail->locale)->toBe(config('locales.default'));
+    expect($mail->locale)->toBe(config('locales.default'))
+        ->and($mail->render())->toContain(__('site_ops.mail.reply_hint', [], 'tr'))->not->toContain(__('site_ops.mail.reply_hint', [], 'de'));
 });
 
 it('escapes visitor content so it cannot turn into markup, links or table breaks', function () {
@@ -95,7 +96,7 @@ it('keeps line breaks and paragraphs of the message', function () {
 it('omits empty optional fields instead of printing blank rows', function () {
     $html = (new FormSubmittedMail(submission(['phone' => null, 'company' => null, 'subject' => null])))->render();
 
-    expect($html)->not->toContain(__('site_ops.mail.fields.phone', [], 'tr'))->not->toContain(__('site_ops.mail.fields.company', [], 'tr'));
+    expect($html)->not->toContain(__('site_ops.mail.fields.phone', [], 'tr'))->not->toContain(__('site_ops.mail.fields.company', [], 'tr'))->not->toContain(__('site_ops.mail.fields.subject', [], 'tr'));
 });
 
 it('strips control characters from plain values and collapses blank lines', function () {

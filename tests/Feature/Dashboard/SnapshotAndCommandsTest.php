@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Dashboard\DailySnapshotCapturer;
 use App\Support\Dashboard\Security\SecurityAlertKey;
 use Illuminate\Console\Scheduling\Schedule;
+use Symfony\Component\Console\Exception\InvalidOptionException;
 
 it('writes one row per metric and currency and stays idempotent for the same day', function () {
     Customer::query()->create(['type' => 'organization', 'name' => 'Acme', 'locale' => 'tr']);
@@ -40,10 +41,10 @@ it('never rewrites history: an existing day keeps its original value', function 
     expect(DashboardDailySnapshot::query()->where('metric_key', 'customers_total')->value('count'))->toBe(0);
 });
 
-it('writes a requested past date', function () {
-    $this->artisan('dashboard:snapshot', ['--date' => '2026-01-15'])->assertSuccessful();
+it('offers no way to write a snapshot for another day', function () {
+    expect(fn () => $this->artisan('dashboard:snapshot', ['--date' => '2026-01-15']))->toThrow(InvalidOptionException::class);
 
-    expect(DashboardDailySnapshot::query()->whereDate('snapshot_date', '2026-01-15')->count())->toBe(6);
+    expect(DashboardDailySnapshot::query()->count())->toBe(0);
 });
 
 it('treats snapshots as append-only', function () {

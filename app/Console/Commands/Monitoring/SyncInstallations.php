@@ -14,7 +14,7 @@ class SyncInstallations extends Command
 
     public function handle(MonitorProvisioner $provisioner): int
     {
-        $this->info(__('monitoring_engine.sync.done', ['count' => $provisioner->syncAll()]));
+        $this->info(trans_choice('monitoring_engine.sync.done', $provisioner->syncAll()));
 
         return self::SUCCESS;
     }

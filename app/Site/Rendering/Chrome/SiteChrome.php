@@ -23,6 +23,8 @@ use Illuminate\Support\Str;
  * olanı (etkin öge, dil karşılıkları) ekler.
  *
  * `resources/views/site/chrome/*.blade.php` bu veriyi tasarım sistemi bileşenlerine basar.
+ *
+ * @phpstan-import-type Node from ChromeCatalog
  */
 final class SiteChrome
 {
@@ -36,6 +38,7 @@ final class SiteChrome
         private readonly TabBarBuilder $tabs,
         private readonly LanguageList $languages,
         private readonly AnnouncementBar $announcement,
+        private readonly SearchSurfaces $search,
         private readonly SiteLinks $links,
         private readonly SiteUrlGenerator $urls,
         private readonly SiteUrlPolicy $policy,
@@ -68,6 +71,8 @@ final class SiteChrome
                 'customerArea' => $this->customerArea($locale),
                 'search' => $this->searchHref($locale),
             ],
+            'palette' => $this->search->palette($header['items'], $locale),
+            'emptyLinks' => $this->search->emptyStateLinks($header['items']),
             'tabs' => $this->tabs->build($catalog['menus'][MenuKey::Header->value], $catalog['menus'][MenuKey::MobileExtra->value], $locale, $current),
             'languages' => $languages,
             'languageCookie' => (string) config('site_chrome.language_cookie'),
@@ -140,7 +145,7 @@ final class SiteChrome
     /**
      * Alt bilgi sütunları: ürün ve şirket menüleri; boş sütun basılmaz. Sütun başlıkları `site.chrome` çevirilerindendir.
      *
-     * @param  array<string, list<array<string, mixed>>>  $menus
+     * @param  array<string, list<Node>>  $menus
      * @return list<array{label: string, items: list<array<string, mixed>>}>
      */
     private function footerColumns(array $menus, string $locale, string $current): array

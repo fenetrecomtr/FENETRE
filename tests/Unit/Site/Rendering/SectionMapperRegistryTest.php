@@ -25,6 +25,6 @@ it('rejects two mappers that claim the same block key', function () {
     $registry->all();
 })->throws(LogicException::class);
 
-it('starts with an empty default registry that other tasks extend by adding classes only', function () {
-    expect(app(SectionMapperRegistry::class))->toBeInstanceOf(SectionMapperRegistry::class);
+it('discovers the shipped section mappers in the default registry', function () {
+    expect(array_keys(app(SectionMapperRegistry::class)->all()))->toContain('rich_text', 'faq', 'plan_cards');
 });

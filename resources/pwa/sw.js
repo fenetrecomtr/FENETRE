@@ -1,7 +1,7 @@
 'use strict';
 
 /*
- * Service worker (yönetim ve site yüzeyleri ortak).
+ * Yönetim paneli service worker'ı (site yüzeyinin işçisi: `site-sw.js`).
  *
  * PWA_BUILD ve PWA_CONFIG sunucu tarafından bu dosyanın başına eklenir (ServiceWorkerController).
  *

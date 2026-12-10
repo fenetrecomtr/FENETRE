@@ -24,6 +24,7 @@ use App\Services\Ops\Health\HealthCheckKey;
 use App\Services\Ops\Health\HealthResult;
 use App\Services\Ops\Health\HealthRunner;
 use App\Services\Ops\Health\HealthStatus;
+use App\Services\Ops\Health\HealthSummary;
 use App\Services\Ops\Health\SchedulerHeartbeat;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -112,8 +113,17 @@ it('round-trips the cache and storage', function () {
 it('reads free disk percentage and applies the thresholds', function () {
     $result = app(DiskSpaceCheck::class)->run();
 
-    expect($result->status)->toBeIn([HealthStatus::Ok, HealthStatus::Warning, HealthStatus::Critical])
-        ->and($result->metrics['free_percent'])->toBeFloat();
+    $free = $result->metrics['free_percent'];
+    $expected = match (true) {
+        $free < 5.0 => HealthStatus::Critical,
+        $free < 15.0 => HealthStatus::Warning,
+        default => HealthStatus::Ok,
+    };
+
+    // Durum, ölçülen en düşük boş yüzdeden eşiklere göre türetilmelidir (%5 kritik, %15 uyarı).
+    expect($free)->toBeFloat()
+        ->and($free)->toBe(min(array_filter([$result->metrics['application_free_percent'], $result->metrics['backup_free_percent']], fn (?float $value): bool => $value !== null)))
+        ->and($result->status)->toBe($expected);
 });
 
 it('is not applicable for reverb and search unless they are the configured drivers', function () {
@@ -252,8 +262,20 @@ it('stores one row per check per run and summarizes the worst status', function 
 
     expect(HealthCheckResult::query()->count())->toBe(2 * count(HealthCheckKey::cases()))
         ->and($runner->latest())->toHaveCount(count(HealthCheckKey::cases()))
-        ->and($runner->summarize($runner->latest())->overall)->toBeIn([HealthStatus::Warning, HealthStatus::Critical, HealthStatus::Ok]);
+        ->and($runner->summarize($runner->latest())->overall)->toBe(
+            $runner->latest()->contains(fn ($result): bool => $result->status === HealthStatus::Critical) ? HealthStatus::Critical
+                : ($runner->latest()->contains(fn ($result): bool => $result->status === HealthStatus::Warning) ? HealthStatus::Warning : HealthStatus::Ok),
+        );
 });
+
+it('summarizes the worst status of a set of statuses', function (array $statuses, HealthStatus $overall) {
+    expect(HealthSummary::fromStatuses(collect($statuses))->overall)->toBe($overall);
+})->with([
+    'critical beats warning and ok' => [[HealthStatus::Ok, HealthStatus::Warning, HealthStatus::Critical], HealthStatus::Critical],
+    'warning beats ok' => [[HealthStatus::Ok, HealthStatus::Warning], HealthStatus::Warning],
+    'unknown next to ok stays ok' => [[HealthStatus::Ok, HealthStatus::Unknown], HealthStatus::Ok],
+    'all unknown is unknown' => [[HealthStatus::Unknown, HealthStatus::Unknown], HealthStatus::Unknown],
+]);
 
 it('prunes results older than the retention window', function () {
     HealthCheckResult::query()->create(['check_key' => HealthCheckKey::Cache, 'status' => HealthStatus::Ok, 'message_code' => 'ok', 'checked_at' => now()->subDays(15)]);
@@ -263,3 +285,14 @@ it('prunes results older than the retention window', function () {
 
     expect(HealthCheckResult::query()->count())->toBe(1);
 });
+
+it('turns the measured free disk percentage into status at the threshold boundaries', function (float $free, HealthStatus $expected) {
+    $check = new DiskSpaceCheck(fn (string $path): float => $free);
+
+    expect($check->run()->status)->toBe($expected);
+})->with([
+    'exactly 15 is healthy' => [15.0, HealthStatus::Ok],
+    'just under 15 warns' => [14.9, HealthStatus::Warning],
+    'exactly 5 only warns' => [5.0, HealthStatus::Warning],
+    'just under 5 is critical' => [4.9, HealthStatus::Critical],
+]);

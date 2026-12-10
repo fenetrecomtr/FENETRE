@@ -27,7 +27,8 @@ class EditLicenseRelease extends EditRecord
         /** @var LicenseRelease $record */
         $record = $this->getRecord();
 
-        return $data + [
+        return [
+            ...$data,
             'channel' => ReleaseAttributes::channel($record)->value,
             'changelog' => ReleaseAttributes::changelog($record),
         ];
@@ -39,6 +40,7 @@ class EditLicenseRelease extends EditRecord
         $record->fill([
             'min_from_version' => filled($data['min_from_version'] ?? null) ? $data['min_from_version'] : null,
             'release_notes' => filled($data['release_notes'] ?? null) ? $data['release_notes'] : null,
+            'rollout_percent' => (int) ($data['rollout_percent'] ?? $record->rollout_percent),
         ]);
         $record->forceFill(ReleaseAttributes::columns(
             ChannelInput::from($data['channel'] ?? null) ?? ReleaseChannel::Stable,

@@ -5,6 +5,7 @@ namespace App\Support\Ops\Logging;
 use App\Support\Ops\ExceptionContextSanitizer;
 use Monolog\LogRecord;
 use Monolog\Processor\ProcessorInterface;
+use Throwable;
 
 /**
  * Günlük kaydındaki gizli verileri maskeler.
@@ -25,7 +26,7 @@ final class SensitiveDataProcessor implements ProcessorInterface
     public static function fromConfig(): self
     {
         return new self(
-            array_map('strtolower', (array) config('ops.logging.masked_keys')),
+            array_values(array_map('strtolower', (array) config('ops.logging.masked_keys'))),
             (string) config('ops.logging.mask'),
         );
     }
@@ -48,6 +49,8 @@ final class SensitiveDataProcessor implements ProcessorInterface
         foreach ($values as $key => $value) {
             if (is_string($key) && $this->isSensitiveKey($key)) {
                 $values[$key] = $this->mask;
+            } elseif ($value instanceof Throwable) {
+                $values[$key] = $this->maskThrowable($value);
             } elseif (is_array($value)) {
                 $values[$key] = $this->maskArray($value);
             } elseif (is_string($value)) {
@@ -56,6 +59,24 @@ final class SensitiveDataProcessor implements ProcessorInterface
         }
 
         return $values;
+    }
+
+    /**
+     * Bağlamdaki istisna nesnesi biçimleyiciye ham gider ve iletisi/izi gizli değer taşıyabilir (bağlantı dizgisi,
+     * Authorization başlığı): maskelenmiş, düz bir diziye çevrilir (önceki istisna zinciri dahil).
+     *
+     * @return array<string, mixed>
+     */
+    private function maskThrowable(Throwable $exception): array
+    {
+        return [
+            'class' => $exception::class,
+            'code' => $exception->getCode(),
+            'message' => $this->maskString($exception->getMessage()),
+            'location' => $exception->getFile().':'.$exception->getLine(),
+            'trace' => $this->maskString($exception->getTraceAsString()),
+            'previous' => $exception->getPrevious() === null ? null : $this->maskThrowable($exception->getPrevious()),
+        ];
     }
 
     private function maskString(string $value): string

@@ -6,6 +6,7 @@ use App\Enums\Billing\InvoiceLegalKind;
 use App\Filament\Resources\Billing\Support\BillingAudit;
 use App\Filament\Resources\Billing\Support\CriticalAction;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
+use App\Filament\Support\PanelUser;
 use App\Models\Billing\Invoice;
 use App\Services\Billing\Invoicing\InvoiceException;
 use App\Services\Billing\Invoicing\InvoiceService;
@@ -42,14 +43,16 @@ final class InvoiceActions
             ->schema([
                 Select::make('kind')->label(__('billing_panel.fields.legal_kind'))->required()
                     ->options([InvoiceLegalKind::EArchive->value => InvoiceLegalKind::EArchive->getLabel(), InvoiceLegalKind::EInvoice->value => InvoiceLegalKind::EInvoice->getLabel()]),
-                TextInput::make('document_no')->label(__('billing_panel.fields.e_document_no'))->required()->maxLength(40)->extraInputAttributes(['class' => 'font-mono']),
-                TextInput::make('uuid')->label(__('billing_panel.fields.e_document_uuid'))->maxLength(64)->extraInputAttributes(['class' => 'font-mono']),
+                TextInput::make('document_no')->label(__('billing_panel.fields.e_document_no'))->required()->maxLength(40)
+                    ->unique(table: Invoice::class, column: 'e_document_no', ignorable: fn (Invoice $record): Invoice => $record)
+                    ->extraInputAttributes(['class' => 'font-mono']),
+                TextInput::make('uuid')->label(__('billing_panel.fields.e_document_uuid'))->uuid()->maxLength(64)->extraInputAttributes(['class' => 'font-mono']),
             ]);
 
         return CriticalAction::wrap($action, function (array $data, Invoice $invoice): void {
             abort_unless(Gate::allows('linkLegalDocument', $invoice), 403);
 
-            app(InvoiceService::class)->linkLegalDocument($invoice, InvoiceLegalKind::from($data['kind']), $data['document_no'], $data['uuid'] ?? null, auth()->id());
+            app(InvoiceService::class)->linkLegalDocument($invoice, InvoiceLegalKind::from($data['kind']), $data['document_no'], $data['uuid'] ?? null, PanelUser::id());
 
             BillingAudit::record($invoice, 'invoice_legal_document_linked', ['kind' => $data['kind'], 'document_no' => $data['document_no']]);
             Notification::make()->success()->title(__('billing_panel.invoices.notifications.linked'))->send();
@@ -69,7 +72,7 @@ final class InvoiceActions
                 'remaining' => MoneyDisplay::format(app(InvoiceService::class)->creditableAmount($record), $record->currency),
             ]))
             ->schema(fn (): array => [
-                TextInput::make('amount')->label(__('billing_panel.invoices.actions.credit_amount'))->numeric()->minValue(0.0001)->rule('decimal:0,4')->helperText(__('billing_panel.invoices.actions.credit_amount_hint')),
+                TextInput::make('amount')->label(__('billing_panel.invoices.actions.credit_amount'))->numeric()->minValue(0.0001)->maxValue(999999999999999)->rule('decimal:0,4')->helperText(__('billing_panel.invoices.actions.credit_amount_hint')),
                 Textarea::make('reason')->label(__('billing_panel.fields.reason'))->required()->rows(2)->maxLength(250),
                 ...CriticalAction::sudoFields(),
             ]);

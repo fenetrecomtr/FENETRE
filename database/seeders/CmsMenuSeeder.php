@@ -4,7 +4,7 @@ namespace Database\Seeders;
 
 use App\Enums\Cms\MenuKey;
 use App\Models\Cms\Menu;
-use App\Site\Rendering\Chrome\StarterMenu;
+use App\Site\Publishing\StarterMenu;
 use Illuminate\Database\Seeder;
 
 /**

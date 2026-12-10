@@ -9,8 +9,8 @@ kodda yazılmaz; ayarlardan ve `.env` dosyasından gelir. Dağıtım planı: `..
 
 ## Hızlı Başlangıç
 
-1. `composer setup` bağımlılıkları kurar, `.env` dosyasını `.env.example` şablonundan oluşturur ve veritabanını hazırlar.
-2. `.env` içine kendi veritabanı bilgilerinizi girin (ayrı veritabanı ve kullanıcı). Sırlar yalnızca `.env` dosyasında durur. Test veritabanını ayrı açıp adını `DB_TEST_DATABASE` ile verin (`_testing` ile bitmelidir).
+1. `.env.example` dosyasını `.env` olarak kopyalayın ve veritabanı bilgilerinizi girin (ayrı veritabanı ve kullanıcı). Sırlar yalnızca `.env` dosyasında durur. Test veritabanını ayrı açıp adını `DB_TEST_DATABASE` ile verin (`_testing` ile bitmelidir).
+2. `composer setup` bağımlılıkları kurar, `.env` yoksa şablondan oluşturur, anahtarı üretir ve veritabanını hazırlar (migration, `.env` içindeki veritabanı bilgilerine ihtiyaç duyar).
 3. `composer dev` geliştirme süreçlerini birlikte başlatır: web sunucusu, Vite, ana/izleme/uzun iş kuyruğu işçileri ve zamanlayıcı (`schedule:work`); Reverb de kuruluysa onunla gelir. Tek tek: `php artisan serve --port=1113`, `npm run dev`.
 4. Sistem verisi (sistem sayfaları, menü, vergi oranı, destek varsayılanları, bildirim kuralları) için `php artisan db:seed` çalıştırın.
 
@@ -49,11 +49,16 @@ Geliştirirken %100 design system kullanılır, istisna yok. Görünümler yaln�
 
 ## Dağıtım
 
-Canlıya yalnızca üretilmiş paket gider. `*.md` dosyaları, `.claude`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`,
-`boost.json`, `auth.json`, `tests/`, `e2e/`, `deploy/` ve geliştirme yapılandırmaları pakete girmez: `.gitattributes`
-içindeki `export-ignore` listesi `config/ops.php` ile birebir aynıdır ve `composer hygiene` bunu denetler.
+Canlıya geliştirme dosyaları gitmez: `*.md`, `.claude`, `AGENTS.md`, `CLAUDE.md`, `.mcp.json`, `boost.json`, `auth.json`, `tests/`, `e2e/`, `deploy/` ve geliştirme yapılandırmaları pakete girmez;
+`.gitattributes` `export-ignore` listesi `config/ops.php` ile birebir aynıdır ve `composer hygiene` bunu denetler.
 
-### Paket üretimi (tek yol)
+### Canlı yayın (cPanel, SSH yok)
+
+Canlı site paylaşımlı cPanel hosting üzerindedir. `main` çalışma dalıdır; canlıya giden `deploy` dalı = main + üretim `vendor/` + yüklenmiş görseller (cPanel'de yalnız `deploy` seçili kalır).
+Akış: `main`e commit (arayüz değiştiyse önce `npm run build`) → `deploy/scripts/publish-deploy-branch.sh` → cPanel'de Update from Remote. `deploy` dalına force-push yapılmaz.
+Sunucuda yerel kalanlar: `.env`, kök `.htaccess` cPanel blokları, canlıda yüklenen görseller, sayfa önbelleği. Canlıda `migrate` çalıştırılamaz; şema/ayar değişikliği SQL ya da panel adımıdır.
+
+### Paket üretimi (VPS/Nginx kurulumu için alternatif)
 
 `php artisan ops:package --staging` projeyi geçici bir kopyaya alır, `composer install --no-dev` ve `npm ci && npm run build`
 çalıştırır, paketi ve SHA-256 özetini `dist/` altına yazar. Geliştirme bağımlılığı (Pest, Boost, PHPUnit ...) taşıyan bir
@@ -63,8 +68,7 @@ ağaçtan doğrudan paket üretimi reddedilir. Çıktı: `dist/release-YYYYMMDDH
 
 - Nginx + PHP-FPM 8.5 (şablonlar: `deploy/nginx`, `deploy/php`), Supervisor (`deploy/supervisor`), cron (`deploy/cron`), MySQL 8, Meilisearch, HTTPS.
 - Node.js ve Chromium (Browsershot ile PDF üretimi) sunucuda kurulu olmalıdır; PDF ve yedek işleri komut satırı işçisinde çalışır.
-- FPM havuzunda `proc_open`, `popen` ve `exec` kapalıdır (`disable_functions`). Süreç çalıştıran her iş (yedek, doğrulama, PDF)
-  kuyruk işçisinde (CLI) çalışır; panelden istenen yedek/doğrulama `ops` kuyruğuna bırakılır ve sonuç bildirim olarak gelir.
+- FPM havuzunda `proc_open`, `popen`, `exec` kapalıdır; süreç çalıştıran işler (yedek, doğrulama, PDF) kuyruk işçisinde (CLI) çalışır, sonuç bildirim olarak gelir.
 - Kuyruk: `--timeout=60`, `DB_QUEUE_RETRY_AFTER=90` (en az 30 sn fazla); uzun işler `ops_long` bağlantısında (`retry_after` 7200).
 
 ### İlk kurulum sırası
@@ -76,18 +80,15 @@ Anahtar listesi, sağlayıcı geri çağrı adresleri ve kontrol listesi için `
 3. Lisans imza anahtar dizini: `deploy/scripts/keys-setup.sh {KEYS_DIR}` (0700, sürüm dizinlerinin dışında).
 4. Yedek şifreleme anahtarı: `php -r "echo 'base64:'.base64_encode(random_bytes(32));"` çıktısını `BACKUP_ENCRYPTION_KEY` yapın ve kopyasını çevrimdışı saklayın.
 5. Nginx, FPM havuzu, Supervisor ve cron şablonlarını yerleştirin; sertifikayı bağlayın.
-6. Paketi üretin ve sunucuya kopyalayın: `deploy/scripts/deploy.sh dist/release-....tar.gz --first`.
-   İlk dağıtım sistem verisini ve ilk yöneticiyi tohumlar; duman testi yalnız canlılığa bakar. Başarısız olursa `current` bağı bırakılmaz.
-7. `.env` içinden `ADMIN_PASSWORD` satırını silin; `php artisan ops:backup --type=full` ile ilk yedeği alın; `php artisan ops:health` çalıştırın.
-8. `schedule:run` cron kaydını ve `ops` kuyruk işçisini doğrulayın; sağlık sayfasında hiçbir denetim kritik olmamalıdır.
+6. Paketi üretin ve kopyalayın: `deploy/scripts/deploy.sh dist/release-....tar.gz --first` (sistem verisini ve ilk yöneticiyi tohumlar; duman testi başarısızsa `current` bağı bırakılmaz).
+7. `.env` içinden `ADMIN_PASSWORD` satırını silin; `ops:backup --type=full` ile ilk yedeği alın; `schedule:run` cron ve `ops` kuyruk işçisini doğrulayıp `ops:health` çalıştırın (hiçbir denetim kritik olmamalı).
 
 ### Sonraki dağıtımlar ve geri alma
 
 `deploy.sh PAKET.tar.gz`: kilit, özet, disk, açma, bağlar, ortam denetimi, ÖNCEKİ sürümün koduyla yedek, (yıkıcı migration varsa bakım
 modu), migration, önbellekler, atomik `current` geçişi, hizmet kancaları, duman testi (başarısızsa önceki sürüme dönüş). Elle geri alma:
 `deploy/scripts/rollback.sh [SURUM]`. Veritabanı otomatik geri alınmaz; şema geriye uyumlu ilerler (kolon ekleme önce, kaldırma iki sürüm sonra).
-Sunucu kullanıcısı için `sudo` yalnız şu komutlara gerekir (`PRIVILEGE_CMD=sudo`): `systemctl reload <fpm>` ve `supervisorctl restart <grup>:<grup>-reverb`;
-sudoers dosyasında bu iki komutu parolasız izinleyin, başka komut vermeyin.
+`sudo` yalnız `systemctl reload <fpm>` ve `supervisorctl restart <grup>:<grup>-reverb` için gerekir (`PRIVILEGE_CMD=sudo`); sudoers'ta yalnız bu ikisini parolasız izinleyin.
 
 ### Felaket kurtarma (özet)
 

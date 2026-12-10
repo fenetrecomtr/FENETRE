@@ -10,6 +10,7 @@ use App\Models\Monitoring\AlertSubscription;
 use App\Models\Monitoring\InstallationMonitor;
 use App\Models\Monitoring\MaintenanceWindow;
 use App\Models\Monitoring\MonitoringIncident;
+use App\Models\Monitoring\ProbeResult;
 use App\Models\User;
 use App\Services\Comms\DispatchResult;
 use App\Services\Comms\NotificationDispatcher;
@@ -19,6 +20,7 @@ use App\Services\Monitoring\Engine\MonitoringNotifier;
 use App\Services\Monitoring\Incidents\IncidentManager;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Mockery\MockInterface;
 use Tests\Feature\Monitoring\Engine\EngineFixtures;
@@ -80,11 +82,22 @@ it('sends the placeholders the catalog templates expect', function (): void {
     expect($event)->toBe(NotificationEvent::MonitoringInstallationDown)
         ->and($context['data']['installation.name'])->toBe('Main Site')
         ->and($context['data']['installation.domain'])->toBe('main.example.org')
-        ->and($context['data']['reason'])->toBe(StateReason::Timeout->getLabel())
+        ->and((string) $context['data']['reason'])->toBe(StateReason::Timeout->getLabel())
         ->and($context['data']['since'])->toBeInstanceOf(CarbonImmutable::class)
         ->and($context['subject']->is($this->monitor->installation))->toBeTrue()
         ->and($context['recipients'])->toHaveCount(1)
         ->and($context['recipients'][0]->is($this->owner))->toBeTrue();
+});
+
+it('counts the up/down flips of the recent probes in the flapping notification', function (): void {
+    foreach ([true, false, true, true, false] as $offset => $ok) {
+        $factory = ProbeResult::factory()->state(['monitor_id' => $this->monitor->getKey(), 'checked_at' => $this->now->subMinutes(10 - $offset)]);
+        ($ok ? $factory : $factory->failed())->create();
+    }
+
+    app(MonitoringNotifier::class)->stateChanged(stateChange($this->monitor, HealthState::Up, HealthState::Flapping));
+
+    expect($this->sent[0][1]['data']['transitions'])->toBe(3);
 });
 
 it('stays silent for monitors with notifications switched off', function (): void {
@@ -121,10 +134,20 @@ it('applies alert subscription preferences', function (): void {
     $notifier->stateChanged(stateChange($this->monitor, HealthState::Up, HealthState::Flapping));
     $notifier->stateChanged(stateChange($this->monitor, HealthState::Down, HealthState::Up));
 
-    $recipientCounts = array_map(fn (array $pair): int => count($pair[1]['recipients']), $this->sent);
+    // Her çağrı (olay => alıcı kimlikleri): varsayılanlı sahip dört olayın hepsini alır; abonelikli kullanıcı yalnız
+    // "kapalı" bildirimini (kendi kanal grubuyla ayrı çağrıda) alır.
+    $deliveries = array_map(
+        fn (array $pair): array => [$pair[0], array_map(fn (User $user): int => $user->getKey(), $pair[1]['recipients'])],
+        $this->sent,
+    );
 
-    // Abonelikli kullanıcı yalnız "kapalı" bildirimini alır (kendi kanal grubuyla ayrı çağrı); varsayılanlı sahip hepsini alır.
-    expect($recipientCounts)->toBe([1, 1, 1, 1, 1]);
+    expect($deliveries)->toBe([
+        [NotificationEvent::MonitoringInstallationDegraded, [$this->owner->getKey()]],
+        [NotificationEvent::MonitoringInstallationDown, [$this->owner->getKey()]],
+        [NotificationEvent::MonitoringInstallationDown, [$quiet->getKey()]],
+        [NotificationEvent::MonitoringInstallationFlapping, [$this->owner->getKey()]],
+        [NotificationEvent::MonitoringInstallationRecovered, [$this->owner->getKey()]],
+    ]);
 });
 
 it('does not notify when nobody wants the alert', function (): void {
@@ -144,15 +167,17 @@ it('reports the downtime when a monitor recovers', function (): void {
 
     app(MonitoringNotifier::class)->stateChanged(stateChange($this->monitor, HealthState::Down, HealthState::Up, StateReason::Healthy, $incident));
 
-    expect($this->sent[0][1]['data']['duration'])->toContain('1');
+    expect($this->sent[0][1]['data']['duration'])->toBe('1 saat');
 });
 
 it('is wired to the evaluator through the queued listener', function (): void {
     Event::fake([MonitorStateChanged::class]);
     $monitor = EngineFixtures::monitor();
 
+    // İlk başarılı denetim (Pending -> Up) durum değişikliği olayını yayınlar; dinleyici kuyruklu bağlıdır.
     app(HealthEvaluator::class)->onProbe($monitor, EngineFixtures::ok($this->now));
 
+    Event::assertDispatched(MonitorStateChanged::class);
     Event::assertListening(MonitorStateChanged::class, NotifyOnStateChange::class);
     expect((new NotifyOnStateChange(app(MonitoringNotifier::class)))->viaQueue())->toBe('monitoring-notify');
 });
@@ -180,4 +205,19 @@ it('does not remind about degraded or recovered monitors', function (): void {
     app(IncidentManager::class)->open($degraded, HealthState::Degraded, null, $this->now->subHours(5));
 
     expect(app(IncidentReminders::class)->sweep($this->now))->toBe(0);
+});
+
+it('loads recipients and maintenance once per reminder sweep instead of once per incident', function (): void {
+    foreach (range(1, 3) as $ignored) {
+        $monitor = InstallationMonitor::factory()->down()->create(['state_since' => $this->now->subHours(3)]);
+        app(IncidentManager::class)->open($monitor, HealthState::Down, StateReason::ConnectionFailed, $this->now->subHours(3));
+    }
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    app(IncidentReminders::class)->sweep($this->now);
+    $subscriptionQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'monitoring_alert_subscriptions'))->count();
+    DB::disableQueryLog();
+
+    expect($subscriptionQueries)->toBe(1);
 });

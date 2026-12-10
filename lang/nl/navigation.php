@@ -12,7 +12,7 @@ return [
     'support' => 'Support',
     'monitoring' => 'Monitoring',
     'content' => 'Inhoud',
-    'services' => 'Onze Diensten',
+    'services' => 'Onze diensten',
     'communications' => 'Communicatie',
     'developer' => 'Ontwikkelaars',
     'system' => 'Systeem',

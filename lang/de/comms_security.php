@@ -1,7 +1,7 @@
 <?php
 
 /*
-| İletişim ve API güvenlik metinleri: ayar doğrulamaları, tercih sayfası, test gönderimi, özetler ve sürücü uyarıları.
+| İletişim güvenlik metinleri: bağlantı ayarı doğrulamaları, e-posta tercih sayfası ve test SMS sınırı.
 */
 
 return [

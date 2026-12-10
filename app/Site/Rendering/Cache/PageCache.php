@@ -8,12 +8,13 @@ use App\Support\Pwa\BuildFingerprint;
 use App\Support\Seo\SeoEpoch;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Vite;
 
 /**
  * Genel sitenin sunucu tarafı sayfa önbelleği: çizilmiş yanıtı (gövde + doğrulayıcı başlıklar) ayrı `page` deposunda tutar.
  *
  * Anahtar; biçim (html/markdown), kaynak (şema + sunucu adı), dil, yol, sayfa numarası, uygulama sürümü (`VERSION`), derleme
- * kimliği, gömülü duyuru betiğinin ve ön getirme kurallarının özeti (gövde ile CSP başlığı ayrışmasın) ve `SeoEpoch` sayacından türer. İçerik, menü, ayar
+ * kimliği, gömülü duyuru betiğinin ve ön getirme kurallarının özeti (gövde ile CSP başlığı ayrışmasın), Vite sıcak kipi (geliştirme sunucusu) ve `SeoEpoch` sayacından türer. İçerik, menü, ayar
  * ya da çeviri değişince sayaç artar (`BumpsSeoEpoch`, ayar dinleyicisi) ve eski girdiler erişilemez kalır: elle silme
  * gerekmez, bayat sayfa sunulamaz. `ttl` yalnız depo temizliği içindir; zamanlanmış bloğu olan sayfanın girdisi ise
  * bloğun bir sonraki pencere anında sona erer.
@@ -39,6 +40,8 @@ final class PageCache
         return 'page:'.sha1(implode('|', [
             $format, $origin, $locale, $path, $page,
             (string) config('version.current'), (string) config('site.page_cache.generation'), $this->fingerprint->buildId(),
+            // Vite sıcak kipinde (geliştirme sunucusu) varlık adresleri dev sunucusuna gider; derlenmiş sayfayla karışmasın.
+            Vite::isRunningHot() ? 'hot' : 'built',
             AnnouncementBoot::cspSource(), SpeculationRules::cspSource(),
             SeoEpoch::current(),
         ]));
@@ -53,13 +56,25 @@ final class PageCache
     {
         $entry = $this->store()->get($key);
 
-        if (! is_array($entry) || ! isset($entry['body'], $entry['headers'])) {
+        if (! is_array($entry) || ! is_string($entry['body'] ?? null) || ! is_array($entry['headers'] ?? null)) {
             return null;
         }
 
-        $expires = $entry['expires'] ?? null;
+        $expires = is_int($entry['expires'] ?? null) ? $entry['expires'] : null;
 
-        return $expires !== null && $expires <= now()->getTimestamp() ? null : [...$entry, 'expires' => $expires];
+        if ($expires !== null && $expires <= now()->getTimestamp()) {
+            return null;
+        }
+
+        $headers = [];
+
+        foreach ($entry['headers'] as $name => $value) {
+            if (is_string($name) && is_string($value)) {
+                $headers[$name] = $value;
+            }
+        }
+
+        return ['body' => $entry['body'], 'headers' => $headers, 'expires' => $expires];
     }
 
     /**

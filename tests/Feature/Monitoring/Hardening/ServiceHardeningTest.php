@@ -89,16 +89,25 @@ describe('alert subscription channels (B-08)', function (): void {
     });
 
     it('resolves recipients without a query per user', function (): void {
-        User::factory()->owner()->count(6)->create();
-        $queries = 0;
-        DB::listen(function () use (&$queries): void {
-            $queries++;
-        });
+        $countQueries = function (): int {
+            $queries = 0;
+            DB::listen(function () use (&$queries): void {
+                $queries++;
+            });
 
-        app(MonitoringNotifier::class)->stateChanged(downChange($this->monitor));
+            app(MonitoringNotifier::class)->stateChanged(downChange($this->monitor));
 
-        // Kullanıcı, rol ve izinler toplu yüklenir; kullanıcı sayısıyla büyüyen sorgu yoktur.
-        expect($queries)->toBeLessThan(25);
+            return $queries;
+        };
+
+        User::factory()->owner()->count(3)->create();
+        $few = $countQueries();
+
+        // Kullanıcı, rol ve izinler toplu yüklenir; kullanıcı sayısı artınca sorgu sayısı artmaz.
+        User::factory()->owner()->count(9)->create();
+        $many = $countQueries();
+
+        expect($many)->toBeLessThanOrEqual($few);
     });
 });
 

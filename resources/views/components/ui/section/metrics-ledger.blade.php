@@ -85,7 +85,7 @@
                                 @endif
                             </dt>
                             <dd class="ui-section-metrics-ledger-value">
-                                @if (isset($trendIcons[$trend]))
+                                @if ($trend !== null && isset($trendIcons[$trend]))
                                     <x-ui.icon :name="$trendIcons[$trend]" size="sm" class="ui-section-metrics-ledger-trend" data-trend="{{ $trend }}" data-sentiment="{{ $sentiment }}" :label="$trendLabel($trend, $sentiment)" />
                                 @endif
                                 <span class="ui-section-metrics-ledger-figure">{{ $row['value'] ?? '' }}</span>
@@ -124,7 +124,7 @@
                                 <td class="ui-section-metrics-ledger-note">{{ $row['note'] ?? '' }}</td>
                             @endif
                             <td class="ui-section-metrics-ledger-value">
-                                @if (isset($trendIcons[$trend]))
+                                @if ($trend !== null && isset($trendIcons[$trend]))
                                     <x-ui.icon :name="$trendIcons[$trend]" size="sm" class="ui-section-metrics-ledger-trend" data-trend="{{ $trend }}" data-sentiment="{{ $sentiment }}" :label="$trendLabel($trend, $sentiment)" />
                                 @endif
                                 <span class="ui-section-metrics-ledger-figure">{{ $row['value'] ?? '' }}</span>

@@ -23,7 +23,7 @@ final class PaletteNavigation
 
     private const EXTRA_SETTINGS_PAGES = [TranslationManager::class];
 
-    /** @var array<string, list<PaletteEntry>>|null */
+    /** @var array{navigation: list<PaletteEntry>, settings: list<PaletteEntry>}|null */
     private ?array $cache = null;
 
     /** @return list<PaletteEntry> Ayar olmayan gezinme girişleri. */
@@ -52,7 +52,7 @@ final class PaletteNavigation
         $settings = [];
 
         foreach ($panel->getResources() as $resource) {
-            if ($resource::shouldRegisterNavigation() && $resource::canViewAny() && array_key_exists('index', $resource::getPages())) {
+            if (is_subclass_of($resource, Resource::class) && $resource::shouldRegisterNavigation() && $resource::canViewAny() && array_key_exists('index', $resource::getPages())) {
                 $navigation[] = $this->entry('resource-'.Str::kebab(class_basename($resource)), $resource, $resource::getUrl('index'));
             }
         }
@@ -60,7 +60,7 @@ final class PaletteNavigation
         foreach ($panel->getPages() as $page) {
             $isExtra = in_array($page, self::EXTRA_SETTINGS_PAGES, true);
 
-            if (! $page::canAccess() || (! $page::shouldRegisterNavigation() && ! $isExtra)) {
+            if (! is_subclass_of($page, Page::class) || ! $page::canAccess() || (! $page::shouldRegisterNavigation() && ! $isExtra)) {
                 continue;
             }
 

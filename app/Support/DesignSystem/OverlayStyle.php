@@ -14,6 +14,9 @@ final class OverlayStyle
     /** Yüzen panelin (popover, dropdown menü) tetikleyiciye göre yerleşimleri; ilki varsayılandır. */
     public const FLOATING_PLACEMENTS = ['bottom-start', 'bottom-end', 'bottom', 'top-start', 'top-end', 'top', 'right', 'left'];
 
+    /** `x-ui.overlay-trigger` türleri; ilki varsayılandır. */
+    public const TRIGGER_TYPES = ['dialog', 'popover'];
+
     /** Yüzen panel tetikleyicisinin açtığı yüzey türü (`aria-haspopup`). */
     public const POPUPS = ['dialog', 'menu'];
 
@@ -49,6 +52,12 @@ final class OverlayStyle
     public static function toast(): ComponentVariants
     {
         return new ComponentVariants('x-ui.toast', ['default', 'info', 'success', 'warning', 'destructive']);
+    }
+
+    /** Katman tetikleyicisinin türü; bilinmeyen değerin davranışı `ComponentVariants::pick`'tedir. */
+    public static function triggerType(?string $type): string
+    {
+        return ComponentVariants::pick('x-ui.overlay-trigger', 'type', $type, self::TRIGGER_TYPES, self::TRIGGER_TYPES[0]);
     }
 
     /** Çekmece kenarı; verilmemişse null (ortadaki pencere). */

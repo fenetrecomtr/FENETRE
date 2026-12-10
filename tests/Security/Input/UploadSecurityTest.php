@@ -1,8 +1,8 @@
 <?php
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Services\Support\Inbound\AttachmentGuard;
 use App\Services\Support\Inbound\InboundAttachment;
+use App\Support\Media\MediaUploader;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -107,7 +107,12 @@ it('does not trust a client-supplied extension on an image upload (extension mus
     $alt = array_fill_keys(array_keys(config('locales.supported')), 'alt');
     $file = realUpload('shell.php', tinyPng());
 
-    $stored = rescue(fn () => app(MediaUploader::class)->store($file, $alt), null, false);
+    // Yalnız bilinen reddetme istisnası kabul edilir; ilgisiz bir hata "reddedildi" sayılmaz.
+    try {
+        $stored = app(MediaUploader::class)->store($file, $alt);
+    } catch (InvalidArgumentException) {
+        $stored = null;
+    }
 
     // Beklenen: yürütülebilir uzantılı ad ya reddedilir ya da algılanan türe göre yeniden adlandırılır.
     expect($stored === null || ! str_ends_with(strtolower($stored->file_name), '.php'))->toBeTrue('an image was stored under a .php name');

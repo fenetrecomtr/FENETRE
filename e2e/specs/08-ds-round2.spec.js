@@ -122,12 +122,12 @@ test.describe('ölçülen yerleşim', () => {
 
     test('360px: metrik defteri yetim hücre bırakmaz', async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 800 });
-        await page.goto('/', { waitUntil: 'networkidle' });
+        // Ana sayfa artık rakam bloğu taşımaz; defter örnekleri stil rehberindedir.
+        await page.goto('/_design/sections', { waitUntil: 'networkidle' });
         const columns = await page.locator('[data-section="metrics-ledger"]').first().evaluate((section) => {
-            const heading = section.querySelector('h2');
             const values = [...section.querySelectorAll('dd, [class*="metrics-ledger-value"]')];
 
-            return { left: heading.getBoundingClientRect().left, edges: [...new Set(values.map((value) => Math.round(value.getBoundingClientRect().right)))] };
+            return { edges: [...new Set(values.map((value) => Math.round(value.getBoundingClientRect().right)))] };
         });
 
         expect(columns.edges).toHaveLength(1);
@@ -159,10 +159,12 @@ test.describe('ölçülen yerleşim', () => {
         const boxes = await page.locator('.ui-footer-columns > *').evaluateAll((columns) => columns.map((column) => {
             const box = column.getBoundingClientRect();
 
-            return { x: box.x, width: box.width };
+            return { y: box.y, width: box.width };
         }));
 
         expect(boxes.length).toBeGreaterThanOrEqual(2);
+        // Başa hizalı: tüm sütunların üst kenarı aynı çizgidedir.
+        expect(Math.max(...boxes.map((box) => box.y)) - Math.min(...boxes.map((box) => box.y))).toBeLessThanOrEqual(1);
 
         if (boxes.length === 2) {
             expect(Math.abs(boxes[0].width - boxes[1].width)).toBeLessThanOrEqual(1);
@@ -208,7 +210,7 @@ test.describe('ölçülen yerleşim', () => {
                 for (const url of ['/', '/de/', '/erp/', '/de/erp/', '/fiyatlandirma/', '/de/preise/', '/moduller/', '/iletisim/', '/de/kontakt/', '/support?lang=de', '/giris/']) {
                     const response = await page.goto(url, { waitUntil: 'load' });
 
-                    if (response.status() === 404) continue;
+                    expect(response.status(), url).toBe(200);
                     if (await overflow(page) > 1) wide.push(url);
                 }
 

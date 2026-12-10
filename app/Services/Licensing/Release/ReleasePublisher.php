@@ -6,6 +6,7 @@ use App\Enums\Licensing\ReleaseStatus;
 use App\Jobs\Licensing\ProcessReleasePackage;
 use App\Models\LicenseRelease;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,9 +18,9 @@ use Illuminate\Support\Facades\DB;
  */
 final class ReleasePublisher
 {
-    private const MAX_NOTES_LENGTH = 2000;
+    public const MAX_NOTES_LENGTH = 2000;
 
-    private const MAX_CHANGELOG_LENGTH = 20000;
+    public const MAX_CHANGELOG_LENGTH = 20000;
 
     private const MAX_REASON_LENGTH = 255;
 
@@ -47,11 +48,15 @@ final class ReleasePublisher
             throw ReleaseException::because('file_missing');
         }
 
-        $release = $this->replaceableRelease($version);
-        $previousPath = $release->package_path;
-        $relative = $this->files->store($version, $sourcePath, $originalName);
+        $previousPath = null;
 
-        $release = DB::transaction(function () use ($release, $version, $draft, $relative): LicenseRelease {
+        // Okuma, dosya yazımı ve kayıt tek işlemde ve satır kilidi altında yapılır: eşzamanlı yayımlama ya da ikinci yükleme
+        // ile yarışan bir yükleme, yayımlanmış sürümün paketini ezemez.
+        $release = DB::transaction(function () use ($version, $sourcePath, $originalName, $draft, &$previousPath): LicenseRelease {
+            $release = $this->replaceableRelease($version);
+            $previousPath = $release->package_path;
+            $relative = $this->files->store($version, $sourcePath, $originalName);
+
             $release->forceFill([
                 'version' => $version,
                 'status' => ReleaseStatus::Processing,
@@ -77,7 +82,7 @@ final class ReleasePublisher
             return $release;
         });
 
-        if ($previousPath !== null && $previousPath !== $relative) {
+        if ($previousPath !== null && $previousPath !== $release->package_path) {
             $this->files->disk()->delete($previousPath);
         }
 
@@ -86,7 +91,11 @@ final class ReleasePublisher
         return $release->refresh();
     }
 
-    /** Paketi inceler ve sürümü `draft` ya da `failed` yapar (kuyruk işinin gövdesi; yinelenmesi zararsızdır). */
+    /**
+     * Paketi inceler ve sürümü `draft` ya da `failed` yapar (kuyruk işinin gövdesi; yinelenmesi zararsızdır).
+     * Sonuç kilitli ve taze okunan kayda yazılır: inceleme sürerken paket yeniden yüklendiyse (ya da kayıt başka
+     * duruma geçtiyse) bayat sonuç yazılmaz; yeniden yükleme kendi işiyle incelenir.
+     */
     public function process(LicenseRelease $release): LicenseRelease
     {
         if ($release->status !== ReleaseStatus::Processing) {
@@ -98,23 +107,33 @@ final class ReleasePublisher
         }
 
         $inspection = $this->inspector->inspect($this->files->absolutePath((string) $release->package_path), $release->version);
-        $relative = $release->package_path;
 
-        if (! $inspection->passed()) {
-            $this->files->disk()->delete((string) $relative);
-            $relative = null;
-        }
+        return DB::transaction(function () use ($release, $inspection): LicenseRelease {
+            $locked = LicenseRelease::query()->whereKey($release->getKey())->lockForUpdate()->first();
 
-        $release->forceFill([
-            'status' => $inspection->passed() ? ReleaseStatus::Draft : ReleaseStatus::Failed,
-            'package_path' => $relative,
-            'package_size' => $inspection->size,
-            'sha256' => $inspection->sha256,
-            'inspection' => $inspection->toArray(),
-            'failure_reason' => $inspection->failureCode(),
-        ])->save();
+            if ($locked === null || $locked->status !== ReleaseStatus::Processing
+                || $locked->package_path !== $release->package_path || ! $locked->updated_at?->equalTo($release->updated_at)) {
+                return $locked ?? $release;
+            }
 
-        return $release;
+            $relative = $locked->package_path;
+
+            if (! $inspection->passed()) {
+                $this->files->disk()->delete((string) $relative);
+                $relative = null;
+            }
+
+            $locked->forceFill([
+                'status' => $inspection->passed() ? ReleaseStatus::Draft : ReleaseStatus::Failed,
+                'package_path' => $relative,
+                'package_size' => $inspection->size,
+                'sha256' => $inspection->sha256,
+                'inspection' => $inspection->toArray(),
+                'failure_reason' => $inspection->failureCode(),
+            ])->save();
+
+            return $locked;
+        });
     }
 
     /** İncelenemeyen (işi çöken ya da dosyası kaybolan) paketi `failed` yapar. */
@@ -136,30 +155,46 @@ final class ReleasePublisher
      */
     public function publish(LicenseRelease $release, ?User $by = null): LicenseRelease
     {
-        if ($release->status !== ReleaseStatus::Draft) {
-            throw ReleaseException::because('not_draft');
-        }
+        // Kilitli ve taze okuma: yayımlama ile yeniden yükleme yarışında yayımlanan paket, özeti doğrulanan pakettir.
+        $locked = DB::transaction(function () use ($release, $by): LicenseRelease {
+            $locked = LicenseRelease::query()->whereKey($release->getKey())->lockForUpdate()->first();
 
-        $this->approval->assertMayPublish($by ?? auth()->user(), $release);
+            if ($locked === null || $locked->status !== ReleaseStatus::Draft) {
+                throw ReleaseException::because('not_draft');
+            }
 
-        if (! $this->files->exists($release)) {
-            throw ReleaseException::because('package_missing');
-        }
+            $actor = $by ?? auth()->user();
 
-        $actual = hash_file('sha256', $this->files->absolutePath((string) $release->package_path));
+            // Yayımı yalnız personel hesabı (ya da konsol) yapabilir; başka türden bir oturum sessizce "sistem" sayılmaz.
+            if ($actor !== null && ! $actor instanceof User) {
+                throw new AuthorizationException;
+            }
 
-        if ($actual === false || ! hash_equals((string) $release->sha256, $actual)) {
-            throw ReleaseException::because('hash_changed');
-        }
+            $this->approval->assertMayPublish($actor, $locked);
 
-        $signed = $this->signer->sign($release);
+            if (! $this->files->exists($locked)) {
+                throw ReleaseException::because('package_missing');
+            }
 
-        $release->forceFill([
-            'status' => ReleaseStatus::Published,
-            'published_at' => now(),
-            'signature' => $signed['signature'],
-            'signature_kid' => $signed['kid'],
-        ])->save();
+            $actual = hash_file('sha256', $this->files->absolutePath((string) $locked->package_path));
+
+            if ($actual === false || ! hash_equals((string) $locked->sha256, $actual)) {
+                throw ReleaseException::because('hash_changed');
+            }
+
+            $signed = $this->signer->sign($locked);
+
+            $locked->forceFill([
+                'status' => ReleaseStatus::Published,
+                'published_at' => now(),
+                'signature' => $signed['signature'],
+                'signature_kid' => $signed['kid'],
+            ])->save();
+
+            return $locked;
+        });
+
+        $release->setRawAttributes($locked->getAttributes(), true);
 
         return $release;
     }
@@ -200,7 +235,7 @@ final class ReleasePublisher
     /** Aynı sürüm için yeniden yüklenebilen kayıt (taslak/başarısız) ya da yeni kayıt; diğer durumlarda reddeder. */
     private function replaceableRelease(string $version): LicenseRelease
     {
-        $existing = LicenseRelease::withTrashed()->where('version', $version)->first();
+        $existing = LicenseRelease::withTrashed()->where('version', $version)->lockForUpdate()->first();
 
         if ($existing === null) {
             return new LicenseRelease;

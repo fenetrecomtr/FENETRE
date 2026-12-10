@@ -1,0 +1,256 @@
+/*
+| Sistem haritalı giriş: `x-ui.system-map` ve `x-ui.section.hero-system` stilleri. Yalnız bu bileşenleri çizen sayfalara (ana sayfa girişi,
+| stil rehberi) yüklenir; genel paketin (`ds.css`) içinde değildir.
+*/
+
+/* ==========================================================================
+   1b. hero-system: ortalanmış üst yazı + geniş sistem haritası (`x-ui.system-map`)
+   ========================================================================== */
+
+.ui-section-hero-system {
+    border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.ui-hero-system-inner {
+    display: grid;
+    gap: calc(var(--spacing) * 10);
+    justify-items: center;
+}
+
+.ui-hero-system-inner > .ui-hero-system-wordmark {
+    display: block;
+    width: 50%;
+    height: auto;
+    margin-block-end: calc(var(--spacing) * -8);
+    overflow: visible;
+    pointer-events: none;
+    user-select: none;
+    mask-image: linear-gradient(to bottom, var(--color-foreground) 8%, transparent 92%);
+}
+
+@media (width < theme(--breakpoint-md)) {
+    .ui-hero-system-inner > .ui-hero-system-wordmark {
+        width: 60%;
+    }
+}
+
+.ui-hero-system-wordmark text {
+    fill: var(--color-foreground);
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-hero-system-copy strong {
+    color: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-hero-system-copy {
+    display: grid;
+    justify-items: center;
+    max-width: var(--container-article);
+    text-align: center;
+}
+
+.ui-hero-system-title {
+    text-wrap: balance;
+}
+
+.ui-hero-system-copy .ui-sb-actions {
+    justify-content: center;
+}
+
+/* Sahne: çerçeve içinde harita nokta ızgarası üstünde durur. */
+.ui-hero-system-stage {
+    width: 100%;
+    margin: 0;
+}
+
+.ui-hero-system-frame {
+    padding: calc(var(--spacing) * 6) calc(var(--spacing) * 2);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-card);
+    background-image: radial-gradient(var(--color-scene-dot) var(--dot-radius), transparent var(--dot-radius));
+    background-size: var(--dot-pitch) var(--dot-pitch);
+}
+
+.ui-hero-system-caption {
+    margin-top: calc(var(--spacing) * 3);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--color-muted-foreground);
+}
+
+/*
+| Sistem haritası (`x-ui.system-map`): koddan çizilen süs. Merkez vurgu renginde, düğümler kart yüzeyinde; yollar kesikli iz, parçacıklar
+| SVG animasyonudur. Çizim 1000 birimlik görünüm alanındadır ve en çok o genişlikte (1 birim = 1 piksel) çizilir; kap daraldıkça yazı
+| `--sm-text` ile aynı oranda büyür (tür ayrımlı bölme desteklenmeyen tarayıcıda sabit çarpan). Çizim her genişlikte masaüstündeki gibi görünür;
+| çok dar kapta yalnız alt yazılar gizlenir. Aynı düğümleri kenar başlığıyla sıralayan metin listesi yalnız ekran okuyucuya açıktır.
+| Hareket azaltma istenince parçacıklar ve nabız durur; yollar ve düğümler sabit kalır.
+*/
+.ui-system-map {
+    position: relative;
+    container-type: inline-size;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+}
+
+.ui-sm-svg {
+    --sm-text: 1;
+
+    display: block;
+    width: min(100%, var(--system-map-view-width));
+    height: auto;
+    overflow: visible;
+}
+
+/* Kap daraldıkça yazı çizimle birlikte küçülür ama okunur kalsın diye en çok %20 büyütülür (daha fazlası düğümlerin yazısını üst üste bindirir);
+   en dar kapta (40rem altı) yazı 1.85 katına çıkar ve alt yazılar gizlenir (aşağıda). Çizim her genişlikte görünür; metin ikizi yalnız
+   ekran okuyucuya açıktır. Tür ayrımlı bölmeyi destekleyen tarayıcı oranı aşağıda hesaplar. */
+@container (width < 62.5rem) {
+    .ui-sm-svg {
+        --sm-text: 1.1;
+    }
+}
+
+@container (width < 50rem) {
+    .ui-sm-svg {
+        --sm-text: 1.2;
+    }
+}
+
+@supports (width: calc(1px / 1px)) {
+    .ui-sm-svg {
+        --sm-text: min(1.2, max(1, calc(var(--system-map-view-width) / 100cqw)));
+    }
+}
+
+.ui-sm-stop {
+    stop-color: var(--color-primary);
+
+    &[data-level="0"] {
+        stop-opacity: 0;
+    }
+
+    &[data-level="1"] {
+        stop-opacity: 0.45;
+    }
+
+    &[data-level="2"] {
+        stop-opacity: 0.22;
+    }
+}
+
+.ui-sm-aura {
+    pointer-events: none;
+}
+
+.ui-sm-track {
+    fill: none;
+    stroke: var(--color-muted-foreground);
+    stroke-opacity: 0.45;
+    stroke-width: var(--border-width);
+    stroke-dasharray: 3 5;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-capsule {
+    fill: var(--color-card);
+    stroke: var(--color-primary);
+    stroke-opacity: 0.45;
+    stroke-width: var(--border-width);
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-particle {
+    fill: var(--color-primary);
+}
+
+.ui-sm-core-ring {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-opacity: 0.35;
+    stroke-width: var(--border-width);
+    stroke-dasharray: 2 5;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-core-disc {
+    fill: var(--color-primary);
+    stroke: var(--color-scene-core-top);
+    stroke-width: calc(var(--border-width) * 4);
+    paint-order: stroke;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-core-label {
+    fill: var(--color-primary-foreground);
+    font-size: calc(var(--text-base) * min(var(--sm-text), 1.2));
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-label);
+}
+
+.ui-sm-node-disc {
+    fill: var(--color-card);
+    stroke: var(--color-border-strong);
+    stroke-width: var(--border-width);
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-pulse {
+    fill: none;
+    stroke: var(--color-primary);
+    stroke-width: var(--border-width);
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-sm-icon {
+    fill: none;
+    stroke: var(--color-foreground);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ui-sm-group,
+.ui-sm-label,
+.ui-sm-caption {
+    font-size: calc(var(--text-xs) * var(--sm-text));
+}
+
+.ui-sm-group {
+    fill: var(--color-muted-foreground);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+}
+
+.ui-sm-label {
+    fill: var(--color-foreground);
+    font-weight: var(--font-weight-medium);
+}
+
+.ui-sm-caption {
+    fill: var(--color-muted-foreground);
+}
+
+/* Metin ikizi (`.ui-sm-groups`) bileşende `ui-sr-only` sınıfını taşır: her genişlikte yalnız ekran okuyucuya açıktır, görsel stili yoktur. */
+
+/* Dar kapta çizim masaüstündeki gibi tam görünür; küçülen ölçeğe karşı yazı büyütülür, sığmayan alt yazılar gizlenir (anlam metin ikizindedir). */
+@container (width < 40rem) {
+    .ui-sm-svg {
+        --sm-text: 1.85;
+    }
+
+    .ui-sm-caption {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-sm-motion,
+    .ui-sm-pulse {
+        display: none;
+    }
+}

@@ -7,6 +7,7 @@ use App\Services\Billing\Gateways\Exceptions\GatewayUnavailable;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
+use Illuminate\Http\Request;
 
 /**
  * Sağlayıcı HTTP çağrılarının ortak hata sözleşmesi: iletişim kopması, zaman aşımı, 429 ve 5xx geçici
@@ -46,13 +47,13 @@ trait CallsProvider
     /** Sağlayıcının hata alanını kırpılmış, kart verisi içermeyen kısa metne çevirir. */
     abstract protected function providerError(Response $response): string;
 
-    /** Webhook isteğinden ham gövdeyi ve başlığı okur (HTTP katmanı sınıfına bağımlı kalmadan). */
-    protected function rawBody(object $request): string
+    /** Webhook isteğinden ham gövdeyi ve başlığı okur. */
+    protected function rawBody(Request $request): string
     {
         return (string) $request->getContent();
     }
 
-    protected function headerValue(object $request, string $name): ?string
+    protected function headerValue(Request $request, string $name): ?string
     {
         $value = $request->header($name);
 

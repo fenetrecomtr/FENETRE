@@ -33,7 +33,8 @@ it('ships the generic page handler as the lowest priority fallback', function ()
     $handlers = app(HandlerRegistry::class)->all();
 
     expect(collect($handlers)->map(fn ($handler): string => $handler::class))->toContain(PageHandler::class)
-        ->and(collect($handlers)->last()->priority())->toBe(0);
+        ->and(collect($handlers)->last())->toBeInstanceOf(PageHandler::class)
+        ->and(collect($handlers)->filter(fn ($handler): bool => $handler->priority() === 0)->count())->toBe(1);
 });
 
 it('answers null when no handler supports the context', function () {

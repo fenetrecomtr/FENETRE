@@ -16,6 +16,7 @@ return [
         'referanslar' => 'Referenties',
         'projeler' => 'Projecten',
         'blog' => 'Blog',
+        'belgeler' => 'Documenten',
     ],
 
     'command' => [
@@ -23,9 +24,9 @@ return [
         'collection' => 'Collectie',
         'from' => 'Huidig pad',
         'to' => 'Nieuw pad',
-        'meaningless' => ':count bestanden hebben een naam die alleen uit cijfers bestaat; upload ze opnieuw met een zinvolle naam.',
-        'dry_run' => ':count records worden verplaatst. Voer de opdracht uit met --apply om het plan toe te passen.',
-        'applied' => ':count records zijn verplaatst.',
+        'meaningless' => ':count bestand heeft een naam die alleen uit cijfers bestaat; upload het opnieuw met een zinvolle naam.|:count bestanden hebben een naam die alleen uit cijfers bestaat; upload ze opnieuw met een zinvolle naam.',
+        'dry_run' => ':count record wordt verplaatst. Voer de opdracht uit met --apply om het plan toe te passen.|:count records worden verplaatst. Voer de opdracht uit met --apply om het plan toe te passen.',
+        'applied' => ':count record is verplaatst.|:count records zijn verplaatst.',
     ],
 
     'alt' => [

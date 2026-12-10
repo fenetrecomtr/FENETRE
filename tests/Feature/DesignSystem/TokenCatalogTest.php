@@ -10,6 +10,9 @@ function temporaryCatalog(string $css): TokenCatalog
     $path = (string) tempnam(sys_get_temp_dir(), 'tokens');
     file_put_contents($path, $css);
 
+    // Okuyucu dosyayı geç (ilk sorguda) okur; bu yüzden geçici dosya süreç sonunda silinir.
+    register_shutdown_function(static fn (): bool => @unlink($path));
+
     return new TokenCatalog($path);
 }
 
@@ -47,7 +50,7 @@ it('fails loudly on an alias cycle', function () {
 
 it('resolves every color token of the real file', function () {
     foreach (app(TokenCatalog::class)->group('color') as $name => $value) {
-        expect($value)->not->toContain('var(')->not->toContain('color-mix', $name);
+        expect(str_contains($value, 'var(') || str_contains($value, 'color-mix'))->toBeFalse($name);
     }
 });
 

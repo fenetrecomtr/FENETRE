@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 interface PublishableContent
 {
-    /** @return HasMany<covariant Model, covariant Model> Dil başına içerik satırları. */
+    /** @return HasMany<covariant ContentTranslation, covariant Model> Dil başına içerik satırları. */
     public function translations(): HasMany;
 
     /** @return MorphMany<SeoMeta, covariant Model> Dil başına SEO satırları. */

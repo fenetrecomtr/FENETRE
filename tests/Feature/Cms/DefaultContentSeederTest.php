@@ -58,6 +58,9 @@ it('is idempotent and never overwrites edited or withdrawn content', function ()
 });
 
 it('is part of the default database seeder', function () {
+    // Yönetici hesabı ortam değişkenlerinden gelir; geliştiricinin .env dosyasına bağlı kalmamak için sahte değer atanır.
+    config(['provisioning.admin.email' => 'owner@example.test', 'provisioning.admin.password' => 'Seeder-Test-Pass-1!']);
+
     $this->seed(DatabaseSeeder::class);
 
     $this->get('/')->assertOk();

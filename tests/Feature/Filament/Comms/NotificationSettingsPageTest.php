@@ -81,6 +81,17 @@ it('rejects a maximum token lifetime shorter than the default', function () {
         ->assertHasFormErrors(['token_max_days']);
 });
 
+it('accepts a maximum token lifetime on its own when the default lifetime is left to the environment', function () {
+    $this->actingAs(User::factory()->owner()->create());
+
+    Livewire::test(ManageApiSettings::class)
+        ->fillForm(['token_default_days' => null, 'token_max_days' => 60])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(app(ApiSettings::class)->token_max_days)->toBe(60);
+});
+
 it('blocks users without the API settings permission', function () {
     $this->actingAs(User::factory()->viewer()->create());
 

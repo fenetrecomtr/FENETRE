@@ -103,7 +103,11 @@ it('reports per-agent workload, first response and satisfaction', function () {
 });
 
 it('ignores spam tickets everywhere', function () {
-    expect(app(SupportReportService::class)->breakdown($this->filter, 'queue'))->toHaveCount(2)
+    $queues = app(SupportReportService::class)->breakdown($this->filter, 'queue');
+
+    // Kuyruk A'daki spam talep sayılsaydı toplam 4 olurdu.
+    expect($queues)->toHaveCount(2)
+        ->and(array_sum(array_column($queues, 'count')))->toBe(3)
         ->and(app(SupportReportService::class)->overview($this->filter)['created'])->toBe(3);
 });
 

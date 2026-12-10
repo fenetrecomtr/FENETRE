@@ -10,20 +10,18 @@ use App\Services\Monitoring\Status\Subscriptions\SubscriberStatus;
 use App\Services\Monitoring\Status\Subscriptions\SubscriptionService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Monitoring\Status\StatusFixtures;
 
 require_once __DIR__.'/StatusFixtures.php';
 
 /*
 | Durum sitesinin yeni tasarım sistemiyle çizimi: özet şeridi sayıları, 90 günlük çubuklar ve tablo yedeği, olay ayrıntısı,
-| abonelik sayfaları, önbellek/dizinleme başlıkları ve dört dil. Veri gizliliği ve besleme çıktıları `StatusPageTest`te sınanır.
+| abonelik sayfaları, önbellek/dizinleme başlıkları ve beş dil. Veri gizliliği ve besleme çıktıları `StatusPageTest`te sınanır.
 */
 
 beforeEach(function (): void {
     StatusFixtures::enable();
     Cache::flush();
-    RateLimiter::clear('status-page');
     Mail::fake();
 });
 
@@ -157,10 +155,10 @@ it('shows a confirm button page on GET and changes nothing until the button post
     $subscriber = ComponentSubscriber::query()->sole();
     $url = app(SubscriptionService::class)->confirmUrl($subscriber);
 
-    $this->get($url.'')->assertOk()->assertSee('Confirm Your Subscription')->assertSee('method="post"', false);
+    $this->get($url)->assertOk()->assertSee('Confirm Your Subscription')->assertSee('method="post"', false);
     expect($subscriber->fresh()->status)->toBe(SubscriberStatus::Pending);
 
-    $this->post($url.'')->assertOk()->assertSee('Subscription Confirmed');
+    $this->post($url)->assertOk()->assertSee('Subscription Confirmed');
     expect($subscriber->fresh()->status)->toBe(SubscriberStatus::Confirmed);
 });
 
@@ -170,7 +168,7 @@ it('tells the visitor when a confirmation could not be completed', function (): 
     $url = app(SubscriptionService::class)->confirmUrl($subscriber);
     app(SubscriptionService::class)->unsubscribe($subscriber);
 
-    $this->post($url.'')->assertOk()->assertSee('Confirmation Not Completed');
+    $this->post($url)->assertOk()->assertSee('Confirmation Not Completed');
 });
 
 it('unsubscribes through the page button and answers the one-click POST', function (): void {
@@ -179,7 +177,7 @@ it('unsubscribes through the page button and answers the one-click POST', functi
     app(SubscriptionService::class)->confirm($subscriber);
     $url = app(SubscriptionService::class)->unsubscribeUrl($subscriber->fresh());
 
-    $this->get($url.'')->assertOk()->assertSee('Unsubscribe');
+    $this->get($url)->assertOk()->assertSee('Unsubscribe');
     expect($subscriber->fresh()->status)->toBe(SubscriberStatus::Confirmed);
 
     $this->post($url, ['List-Unsubscribe' => 'One-Click'])->assertOk();
@@ -203,4 +201,16 @@ it('renders the status e-mails with the shared mail theme and escapes incident t
     expect($confirm)->toContain('Confirm Subscription')->toContain('confirm')
         ->and($notice)->toContain('See [link](https://evil.example) now')->not->toContain('href="https://evil.example"')
         ->and($notice)->toContain('Unsubscribe');
+});
+
+it('ignores an array-shaped lang parameter instead of failing', function (): void {
+    $this->get('/status?lang[]=en')->assertOk();
+});
+
+it('falls back to the site default locale when the browser sends no matching language', function (): void {
+    config(['locales.default' => 'de']);
+
+    $this->withHeaders(['Accept-Language' => 'ja'])->get('/status')->assertOk();
+
+    expect(app()->getLocale())->toBe('de');
 });

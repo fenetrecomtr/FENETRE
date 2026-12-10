@@ -77,15 +77,26 @@ it('puts urls back when the endpoint refuses them so a retry can resend', functi
     $page = CmsFixtures::page(PageKind::Standard, ['tr' => 'bir'], published: false);
     app(PublishingService::class)->publish($page, 'tr');
 
-    Http::fake(['*' => Http::response('', 500)]);
+    // Http::fake saplamaları birleştirir (ilk eşleşen kazanır): yanıt kodu değişkenle sırayla değiştirilir.
+    $status = 500;
+    Http::fake(function () use (&$status) {
+        return Http::response('', $status);
+    });
+
     $job = new SubmitIndexNowUrls;
     $job->withFakeQueueInteractions();
     app()->call([$job, 'handle']);
 
-    Http::fake(['*' => Http::response('', 202)]);
+    $status = 202;
     app()->call([new SubmitIndexNowUrls, 'handle']);
 
+    Http::assertSentCount(2);
     Http::assertSent(fn ($request): bool => count($request->data()['urlList']) === 1);
+
+    // Başarılı gönderimden sonra kuyruk boşalır: üçüncü çalıştırma yeni istek göndermez.
+    $sent = Http::recorded()->count();
+    app()->call([new SubmitIndexNowUrls, 'handle']);
+    expect(Http::recorded()->count())->toBe($sent);
 });
 
 it('skips noindex sites and pages', function () {
@@ -100,4 +111,24 @@ it('skips noindex sites and pages', function () {
     app(PublishingService::class)->publish($page, 'tr');
 
     Queue::assertNothingPushed();
+});
+
+it('puts every unsent batch back when an earlier batch fails', function () {
+    enableIndexNow();
+    Queue::fake();
+    config(['seo.indexnow.batch_limit' => 1]);
+
+    foreach (['bir', 'iki', 'uc'] as $slug) {
+        app(PublishingService::class)->publish(CmsFixtures::page(PageKind::Standard, ['tr' => $slug], published: false), 'tr');
+    }
+
+    // İlk istek reddedilir, sonrakiler kabul edilir.
+    Http::fake(['*' => Http::sequence()->push('', 500)->push('', 202)->push('', 202)->push('', 202)]);
+    $job = new SubmitIndexNowUrls;
+    $job->withFakeQueueInteractions();
+    app()->call([$job, 'handle']);
+    app()->call([new SubmitIndexNowUrls, 'handle']);
+
+    // 1 reddedilen + yeniden gönderilen üç adres: başarısız ilk parçadan sonraki parçalar kaybolmaz.
+    Http::assertSentCount(4);
 });

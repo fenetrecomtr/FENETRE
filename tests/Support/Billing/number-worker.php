@@ -9,11 +9,20 @@ use App\Enums\Billing\BillingSequenceScope;
 use App\Services\Billing\Numbering\BillingNumberGenerator;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\TestSafety;
 
 require __DIR__.'/../../../vendor/autoload.php';
 
 $app = require __DIR__.'/../../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+
+try {
+    TestSafety::assertTestDatabase((string) DB::connection()->getDatabaseName());
+} catch (RuntimeException $exception) {
+    // Korumayı açıkça başarısız kapatır: geliştirme veritabanına yazılmaz.
+    fwrite(STDERR, $exception->getMessage().PHP_EOL);
+    exit(3);
+}
 
 [, $scope, $year, $count] = $argv;
 $generator = $app->make(BillingNumberGenerator::class);

@@ -4,6 +4,7 @@ namespace App\Site\Forms;
 
 use App\Enums\Cms\FormKey;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -43,7 +44,7 @@ final class FormFailureResponder
             old: $this->old($request),
             errors: $errors,
             notice: $summary ?? $this->notice($errors, $tokenOnly, $locale),
-            token: $this->tokens->issueFresh($form, $locale),
+            token: $this->tokens->issue($form, $locale),
         );
 
         return $this->renderer->render($request, $outcome, $locale, $tokenOnly ? 200 : $status);
@@ -57,14 +58,14 @@ final class FormFailureResponder
     private function notice(array $errors, bool $tokenOnly, string $locale): ?string
     {
         if ($tokenOnly) {
-            return __('site_forms.notices.resubmit', [], $locale);
+            return Lang::string('site_forms.notices.resubmit', [], $locale);
         }
 
         if (isset($errors['captcha'])) {
             return $errors['captcha'][0];
         }
 
-        return $errors === [] ? null : __('site_forms.notices.invalid', [], $locale);
+        return $errors === [] ? null : Lang::string('site_forms.notices.invalid', [], $locale);
     }
 
     /**

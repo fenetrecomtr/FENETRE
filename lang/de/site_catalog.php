@@ -38,8 +38,8 @@ return [
         'contact' => 'Kontakt aufnehmen',
         'details' => 'Mehr erfahren',
         'includes' => 'Enthaltene Module',
-        'trial' => ':days Tage kostenlos testen',
-        'more_modules' => '+:count weitere Module',
+        'trial' => '{1} :days Tag kostenlos testen|[2,*] :days Tage kostenlos testen',
+        'more_modules' => '{1} +:count weiteres Modul|[2,*] +:count weitere Module',
         'core_label' => 'In jeder Lizenz enthalten',
         /* Her lisansa dahil çekirdek (modül değildir, ayrıca satılmaz). */
         'core' => [

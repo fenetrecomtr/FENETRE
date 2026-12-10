@@ -152,7 +152,7 @@ it('renders the faq block from an active group with rich answers', function () {
         ->and(substr_count($html, 'class="ui-accordion-item"'))->toBe(1);
 });
 
-it('uses the block title instead of the group name and omits an inactive group', function () {
+it('uses the block title instead of the group name', function () {
     $group = ContentFixtures::faqGroup('genel', ContentFixtures::everywhere('Grup Adı'), [
         ['question' => ['tr' => 'Soru?'], 'answer' => ['tr' => '<p>Cevap</p>']],
     ]);

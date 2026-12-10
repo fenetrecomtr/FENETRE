@@ -53,6 +53,11 @@ final class ReleaseApproval
             return;
         }
 
+        // Yükleyeni bilinmeyen paket (komut satırından içe aktarılmış) iki kişi kuralını web'den aşamaz.
+        if ($release->created_by === null && $this->requiresTwoPerson()) {
+            throw ReleaseException::because('offline_signature_required');
+        }
+
         if ($this->forbidsSelfApproval($user, $release)) {
             throw ReleaseException::because('self_approval');
         }

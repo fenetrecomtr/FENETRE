@@ -145,3 +145,32 @@ it('refuses to resend a product message to a recipient who has since unsubscribe
 
     expect(OutboundMessage::query()->count())->toBe(1);
 });
+
+it('does not let the same failed message be resent twice', function () {
+    Queue::fake();
+    $message = OutboundMessage::factory()->status(MessageStatus::Failed)->create([
+        'event' => NotificationEvent::ReleasePublished->value,
+        'category' => NotificationCategory::Product,
+        'recipient_type' => Recipient::TYPE_CUSTOMER,
+        'recipient_id' => $this->customer->getKey(),
+    ]);
+    $actor = User::factory()->owner()->create();
+
+    app(MessageResender::class)->resend($message, $actor);
+
+    expect(fn () => app(MessageResender::class)->resend($message, $actor))->toThrow(ValidationException::class)
+        ->and(OutboundMessage::query()->count())->toBe(2);
+});
+
+it('refuses to resend a message to an administrator account that has since been deactivated', function () {
+    Queue::fake();
+    $recipient = User::factory()->owner()->create(['is_active' => false]);
+    $message = OutboundMessage::factory()->status(MessageStatus::Failed)->create([
+        'event' => NotificationEvent::ReleasePublished->value,
+        'category' => NotificationCategory::Product,
+        'recipient_type' => Recipient::TYPE_USER,
+        'recipient_id' => $recipient->getKey(),
+    ]);
+
+    expect(fn () => app(MessageResender::class)->resend($message, User::factory()->owner()->create()))->toThrow(ValidationException::class);
+});

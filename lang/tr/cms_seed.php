@@ -30,14 +30,6 @@ return [
             'secondary' => 'Bize Ulaşın',
             'image_alt' => 'Kontrol paneli ekranının şematik gösterimi',
         ],
-        'stats' => [
-            'title' => 'Rakamlarla Platform',
-            'items' => [
-                ['value' => '5', 'label' => 'Ayrı Portal'],
-                ['value' => '5', 'label' => 'Arayüz Dili'],
-                ['value' => '4', 'label' => 'Para Birimi'],
-            ],
-        ],
         'features' => [
             'title' => 'İşletmenizin İhtiyaç Duyduğu Her Şey',
             'intro' => 'Günlük işlerin çoğu aynı çekirdekte çalışır; ayrı araçlar arasında veri taşımanız gerekmez.',

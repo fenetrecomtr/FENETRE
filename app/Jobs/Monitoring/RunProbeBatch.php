@@ -21,7 +21,8 @@ class RunProbeBatch implements ShouldQueue
 
     public int $tries = 1;
 
-    public int $timeout = 150;
+    /** Ana kuyruğun `retry_after` değerinin (90 sn) en az 30 sn altında kalmalıdır; `monitoring.batch_budget_seconds` bunun altındadır. */
+    public int $timeout = 60;
 
     /** Bu süreden (saniye) eski iş çalıştırılmaz. */
     public const EXPIRES_AFTER_SECONDS = 120;

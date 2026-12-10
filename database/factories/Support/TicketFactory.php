@@ -36,6 +36,7 @@ class TicketFactory extends Factory
             'queue_id' => SupportQueue::factory(),
             'requester_name' => fake()->name(),
             'requester_email' => fake()->unique()->safeEmail(),
+            'sender_verified' => true,
             'last_activity_at' => now(),
             'message_count' => 0,
             'version' => 1,

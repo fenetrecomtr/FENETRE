@@ -131,7 +131,7 @@ return [
         'user_agent' => 'User Agent',
     ],
     'help' => [
-        'module_key' => 'Starts with a lowercase letter; only lowercase letters, digits and underscores (e.g. service_field). It must match the key ERP knows exactly; “core” is not allowed. A key tied to a license, plan or request cannot be changed.',
+        'module_key' => 'Starts with a lowercase letter; only lowercase letters, digits and underscores (e.g. service_field). It must match the key the ERP knows exactly; “core” is not allowed. A key tied to a license, plan or request cannot be changed.',
         'rollout_percent' => 'The release is offered to only this percentage of licenses (a stable pick per license). Raise it when all looks fine.',
         'plan_change' => 'A plan change reaches the ERP at its next check.',
         'expires_at' => 'Leave empty for a license that never expires.',
@@ -161,7 +161,7 @@ return [
     ],
     'empty' => [
         'activations' => 'No domain bindings',
-        'modules' => 'No module overrides',
+        'modules' => 'No module exceptions',
         'module_requests' => 'No module requests',
         'check_logs' => 'No check calls',
         'licenses' => 'No licenses',
@@ -195,7 +195,7 @@ return [
             'description' => 'The license is suspended; ERP installations switch off their modules at the next check. The customer is notified.',
             'done' => 'License suspended.',
             'bulk' => 'Suspend Selected',
-            'bulk_done' => ':count licenses suspended.',
+            'bulk_done' => ':count license suspended.|:count licenses suspended.',
         ],
         'reactivate' => [
             'label' => 'Reactivate',
@@ -232,7 +232,7 @@ return [
             'label' => 'Start Processing',
             'bulk' => 'Start Processing Selected',
             'done' => 'Request is now in progress.',
-            'bulk_done' => ':count requests moved to in progress.',
+            'bulk_done' => ':count request moved to in progress.|:count requests moved to in progress.',
         ],
         'grant' => [
             'label' => 'Grant Module',
@@ -249,7 +249,7 @@ return [
             'heading' => 'Decline Request',
             'done' => 'Request declined.',
             'bulk' => 'Decline Selected',
-            'bulk_done' => ':count requests declined.',
+            'bulk_done' => ':count request declined.|:count requests declined.',
         ],
         'cancel_request' => [
             'label' => 'Cancel Request',
@@ -284,7 +284,7 @@ return [
             'label' => 'Activate',
             'heading' => 'Activate Key :kid?',
             'description' => 'The key becomes active, the old key is retired and the signatures of draft and published packages are renewed.',
-            'force' => 'Force activation despite :count licenses not yet migrated',
+            'force' => 'Force activation despite :count license not yet migrated|Force activation despite :count licenses not yet migrated',
             'force_reason' => 'Force Reason',
             'done' => 'Key activated.',
         ],
@@ -308,7 +308,7 @@ return [
         'active' => 'Active Licenses',
         'expiring' => 'Expiring Within :days Days',
         'bindings' => 'Active Domain Bindings',
-        'released' => ':count bindings reset',
+        'released' => ':count binding reset|:count bindings reset',
     ],
     'settings' => [
         'title' => 'License Server Settings',
@@ -326,7 +326,7 @@ return [
             'sharing_alert_threshold' => 'Sharing Suspicion Threshold',
             'auto_suspend_on_sharing' => 'Auto-Suspend on Suspected Sharing',
             'download_link_ttl_minutes' => 'Download Link Lifetime (Minutes)',
-            'check_log_retention_days' => 'Request Log Retention (Days)',
+            'check_log_retention_days' => 'Check Log Retention (Days)',
         ],
         'help' => [
             'range' => 'Between :min and :max. If blank, the system default applies: :default.',

@@ -51,11 +51,20 @@ it('splits the invoices without repeating or losing any', function () {
         ->and(array_unique($numbers))->toHaveCount(PortalPages::PER_PAGE + 3);
 });
 
-it('answers a page beyond the end with the last page', function (string $area, string $page) {
-    $this->get(Accounts::area($area, query: ['page' => $page]))->assertOk()->assertSee('ui-pagination', false);
+it('answers a page beyond the end with the last page, and a malformed page with the first', function (string $page, int $expectedPage) {
+    $invoiceIds = function (string $page): array {
+        preg_match_all('#/faturalar/([0-9A-HJKMNP-TV-Z]{26})/pdf#i', (string) $this->get(Accounts::area('invoices', query: ['page' => $page]))->assertOk()->assertSee('ui-pagination', false)->getContent(), $found);
+
+        return array_values(array_unique($found[1]));
+    };
+
+    expect($invoiceIds($page))->toBe($invoiceIds((string) $expectedPage));
 })->with([
-    ['invoices', '999'],
-    ['history', '999'],
-    ['invoices', 'abc'],
-    ['history', '-4'],
+    'beyond the end' => ['999', 2],
+    'not a number' => ['abc', 1],
+    'negative' => ['-4', 1],
 ]);
+
+it('answers a history page beyond the end', function () {
+    $this->get(Accounts::area('history', query: ['page' => '999']))->assertOk()->assertSee('ui-pagination', false);
+});

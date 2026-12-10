@@ -15,7 +15,7 @@ class FeatureRowFactory extends Factory
     {
         return [
             'group_id' => FeatureGroup::factory(),
-            'label' => [config('locales.default') => ucfirst(fake()->unique()->words(3, true))],
+            'label' => [config('locales.default') => ucfirst(rtrim(fake()->unique()->sentence(3, false), '.'))],
             'sort_order' => 0,
             'is_active' => true,
         ];

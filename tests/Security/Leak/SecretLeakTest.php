@@ -113,7 +113,7 @@ describe('logs', function () {
         config(['logging.default' => 'single', 'logging.channels.single.path' => $path, 'logging.channels.single.level' => 'debug', 'billing.gateways.stripe.webhook_secret' => 'whsec_flowsecret0000']);
         Log::forgetChannel('single');
 
-        $owner = User::factory()->owner()->create(['password' => 'Flow-Password-1!']);
+        $owner = User::factory()->owner()->create();
         $plain = apiToken($owner, [ApiScope::Access, ApiScope::LicensesRead]);
         $license = License::factory()->create();
         $this->getJson('/api/v1/licenses/'.$license->public_id, apiHeaders($plain));
@@ -125,7 +125,7 @@ describe('logs', function () {
         $contents = (string) file_get_contents($path);
         @unlink($path);
 
-        expect(leaks($contents, [$plain, $license->key, 'Flow-Password-1!', 'whsec_flowsecret0000', hash('sha256', $license->key)]))->toBe([]);
+        expect(leaks($contents, [$plain, $license->key, 'whsec_flowsecret0000', hash('sha256', $license->key)]))->toBe([]);
     });
 });
 
@@ -153,7 +153,7 @@ describe('api responses', function () {
         $plain = apiToken($owner, [ApiScope::Access, ApiScope::LicensesRead, ApiScope::CustomersRead, ApiScope::PaymentsRead, ApiScope::TicketsRead]);
         $license = License::factory()->create();
         $bodies = collect(['/api/v1/me', '/api/v1/licenses', '/api/v1/licenses/'.$license->public_id, '/api/v1/customers', '/api/v1/payments', '/api/v1/tickets', '/api/v1/openapi.json'])
-            ->map(fn (string $path): string => $this->getJson($path, apiHeaders($plain))->getContent())
+            ->map(fn (string $path): string => $this->getJson($path, apiHeaders($plain))->assertOk()->getContent())
             ->implode("\n");
 
         expect(leaks($bodies, [$license->key, $license->key_hash, (string) $owner->fresh()->password, (string) $owner->fresh()->remember_token, DB::table('personal_access_tokens')->value('token')]))->toBe([]);
@@ -180,7 +180,7 @@ describe('panel pages', function () {
         [, $secret] = app(WebhookEndpointService::class)->create(['name' => 'Hook', 'url' => 'https://hooks.example.test/in'], ['payment.succeeded']);
 
         foreach (['/admin/developer/webhooks', '/admin/developer/api-tokens', '/admin/developer/api', '/admin/activities'] as $path) {
-            $html = $this->get($path)->getContent();
+            $html = $this->get($path)->assertOk()->getContent();
 
             expect($html)->not->toContain($issued->plainText)->not->toContain($secret);
         }

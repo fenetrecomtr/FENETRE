@@ -211,8 +211,15 @@ class OpenApiBuilder
             $responses['422'] = $problem(__('api.openapi.validation_failed'));
         }
 
-        foreach ($operation->errors as $code) {
-            $responses['409'] = $problem($code);
+        // Ek hata kodları HTTP durumuna göre gruplanır: aynı duruma düşen kodlar tek yanıtta birleşir.
+        $codesByStatus = [];
+
+        foreach ($operation->errors as $code => $status) {
+            $codesByStatus[$status][] = $code;
+        }
+
+        foreach ($codesByStatus as $status => $codes) {
+            $responses[(string) $status] = $problem(implode(', ', $codes));
         }
 
         $responses['429'] = $problem(__('api.openapi.rate_limited'));
@@ -314,7 +321,11 @@ class OpenApiBuilder
         return $schema;
     }
 
-    /** `App\Http\Resources\Api\CustomerResource` -> `Customer`. */
+    /**
+     * `App\Http\Resources\Api\CustomerResource` -> `Customer`.
+     *
+     * @param  class-string  $resourceClass
+     */
     private function schemaName(string $resourceClass): string
     {
         return preg_replace('/Resource$/', '', (new ReflectionClass($resourceClass))->getShortName()) ?? 'Resource';

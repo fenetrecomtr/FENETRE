@@ -2,12 +2,15 @@
 
 use App\Enums\Support\InboundOutcome;
 use App\Enums\Support\MailboxDriver;
+use App\Filament\Resources\Support\Mailboxes\Pages\EditSupportMailbox;
 use App\Models\Support\InboundEmail;
 use App\Models\Support\SupportMailbox;
 use App\Models\Support\Ticket;
+use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Livewire\Livewire;
 use Tests\Feature\Support\Inbound\InboundTestHelpers as Mail;
 use Tests\Feature\Support\SupportTestHelpers;
 
@@ -68,7 +71,8 @@ it('rejects wrong signature, stale timestamp and replayed requests', function ()
     genericRequest($mailbox, $raw, now()->subHour()->timestamp)->assertUnauthorized();
     expect(Ticket::query()->count())->toBe(0);
 
-    genericRequest($mailbox, $raw, 1_790_000_000 + 1)->assertUnauthorized();
+    // Tolerans dışı gelecek tarihli damga da (saat farkı ya da sahte damga) reddedilir.
+    genericRequest($mailbox, $raw, now()->addHour()->timestamp)->assertUnauthorized();
 
     $stamp = now()->timestamp;
     genericRequest($mailbox, $raw, $stamp)->assertStatus(202);
@@ -145,8 +149,10 @@ it('authenticates postmark by basic auth password and rebuilds the message from 
 
 it('shows the real webhook URL in the mailbox form', function () {
     $mailbox = webhookMailbox('generic');
+    $this->actingAs(User::factory()->owner()->create());
 
-    expect(route('support.inbound', ['mailbox' => $mailbox->public_id]))->toContain('/support/inbound/'.$mailbox->public_id);
+    Livewire::test(EditSupportMailbox::class, ['record' => $mailbox->getRouteKey()])
+        ->assertFormSet(['webhook_url' => route('support.inbound', ['mailbox' => $mailbox->public_id])]);
 });
 
 it('limits requests per mailbox and address', function () {

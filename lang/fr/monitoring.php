@@ -78,7 +78,6 @@ return [
             'degraded' => 'Dégradé',
             'stale' => 'Obsolète',
             'flapping' => 'Instable',
-            'certificate' => 'Certificat',
             'manual' => 'Manuel',
         ],
         'statuses' => [

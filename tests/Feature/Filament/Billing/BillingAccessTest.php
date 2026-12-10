@@ -63,18 +63,26 @@ it('gives support read access to orders, invoices and the ledger but not to coup
         ->and(PaymentEventResource::canViewAny())->toBeFalse();
 });
 
-it('never allows creating or editing financial records from the panel', function (string $resource) {
+it('never allows creating, editing or deleting financial records from the panel', function (string $resource) {
     $this->actingAs(User::factory()->owner()->create());
+    $record = new ($resource::getModel());
 
-    expect($resource::canCreate())->toBeFalse();
-})->with([OrderResource::class, SubscriptionResource::class, PaymentResource::class, InvoiceResource::class, RefundResource::class, LedgerEntryResource::class, PaymentEventResource::class]);
+    expect($resource::canCreate())->toBeFalse()
+        ->and($resource::canEdit($record))->toBeFalse()
+        ->and($resource::canDelete($record))->toBeFalse()
+        ->and($resource::canDeleteAny())->toBeFalse();
+})->with([OrderResource::class, SubscriptionResource::class, PaymentResource::class, InvoiceResource::class, RefundResource::class, LedgerEntryResource::class, PaymentEventResource::class, PaymentDisputeResource::class, ExchangeRateResource::class]);
 
 it('lets only the owner create or change tax rates', function () {
+    $rate = new (TaxRateResource::getModel());
+
     $this->actingAs(User::factory()->admin()->create());
-    expect(TaxRateResource::canCreate())->toBeFalse();
+    expect(TaxRateResource::canCreate())->toBeFalse()
+        ->and(TaxRateResource::canEdit($rate))->toBeFalse();
 
     $this->actingAs(User::factory()->owner()->create());
-    expect(TaxRateResource::canCreate())->toBeTrue();
+    expect(TaxRateResource::canCreate())->toBeTrue()
+        ->and(TaxRateResource::canEdit($rate))->toBeTrue();
 });
 
 it('shows the billing settings page only to users with the view permission and never prints secrets', function () {

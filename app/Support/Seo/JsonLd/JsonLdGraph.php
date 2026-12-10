@@ -21,7 +21,8 @@ final class JsonLdGraph
             return $this;
         }
 
-        $id = $node['@id'] ?? null;
+        // Panelden girilen özel JSON-LD'de @id dizi/nesne olabilir; yalnız metin kimlikler birleştirme anahtarıdır, diğerleri anonim düğüm sayılır.
+        $id = is_string($node['@id'] ?? null) ? $node['@id'] : null;
 
         if ($id === null) {
             $this->anonymous[] = $node;

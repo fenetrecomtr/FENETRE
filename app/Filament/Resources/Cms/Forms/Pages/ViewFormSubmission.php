@@ -74,7 +74,11 @@ class ViewFormSubmission extends ViewRecord
                         return;
                     }
 
-                    $this->getRecord()->forceDelete();
+                    // Önce yumuşak silme: kalıcı silme yeteneği (`forceDelete`) yalnız silinmiş kayıtta açılır.
+                    $record = $this->getRecord();
+                    $record->delete();
+                    abort_unless(Gate::allows('forceDelete', $record), 403);
+                    $record->forceDelete();
                     Notification::make()->success()->title(__('cms_panel.forms.erased'))->send();
 
                     return redirect(FormSubmissionResource::getUrl('index'));

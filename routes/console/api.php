@@ -15,7 +15,8 @@ use Illuminate\Support\Facades\Schedule;
 */
 
 Artisan::command('api:openapi {path? : Çıktı dosyası (varsayılan: storage/app/openapi.json)}', function (OpenApiBuilder $builder): int {
-    $path = (string) ($this->argument('path') ?: storage_path('app/openapi.json'));
+    $argument = $this->argument('path');
+    $path = is_string($argument) && $argument !== '' ? $argument : storage_path('app/openapi.json');
     File::ensureDirectoryExists(dirname($path));
     File::put($path, json_encode($builder->build(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)."\n");
 
@@ -34,7 +35,7 @@ Artisan::command('api:prune', function (WebhookRetention $retention): int {
 })->purpose('Saklama süresi dolan API günlüğünü, webhook teslimatlarını ve webhook yüklerini temizler');
 
 Artisan::command('webhooks:recover-stale', function (WebhookStaleRecovery $recovery): int {
-    $this->components->info(__('api.console.recover_done', ['count' => $recovery->recover()]));
+    $this->components->info(trans_choice('api.console.recover_done', $recovery->recover()));
 
     return Command::SUCCESS;
 })->purpose('Kuyruktan kaybolan bekleyen ve yeniden denenecek webhook teslimatlarını yeniden kuyruğa alır');

@@ -6,7 +6,7 @@ use App\Site\Seo\Sitemap\SitemapBuilder;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Site\SiteFixtures;
 
-it('answers unknown sitemap parts with 404 without building anything', function (string $part) {
+it('answers unknown sitemap parts with 404', function (string $part) {
     SiteFixtures::everywhere(PageKind::About, 'about');
 
     $this->get("/sitemaps/{$part}.xml")->assertNotFound();
@@ -38,13 +38,22 @@ it('throttles anonymous sitemap part requests', function () {
 
 it('checks thin taxonomy pages with a constant number of queries regardless of how many exist', function () {
     SiteFixtures::everywhere(PageKind::BlogIndex, 'blog');
-    Tag::factory()->count(12)->create();
+    $measure = function (): int {
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        app(SitemapBuilder::class)->parts();
+        $count = count(DB::getQueryLog());
+        DB::disableQueryLog();
 
-    DB::enableQueryLog();
-    app(SitemapBuilder::class)->parts();
-    $queries = count(DB::getQueryLog());
-    DB::disableQueryLog();
+        return $count;
+    };
 
-    // 12 etiket için etiket başına sayım sorgusu olsaydı sorgu sayısı çok daha yüksek olurdu.
-    expect($queries)->toBeLessThan(80);
+    Tag::factory()->create();
+    $measure(); // Isınma: ilk ölçüm soğuk önbellek sorgularını da sayar.
+    $baseline = $measure();
+
+    Tag::factory()->count(11)->create();
+
+    // Etiket başına sayım sorgusu olsaydı 12 etiketle sorgu sayısı artardı.
+    expect($measure())->toBe($baseline);
 });

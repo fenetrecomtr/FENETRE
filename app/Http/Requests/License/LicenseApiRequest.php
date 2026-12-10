@@ -30,12 +30,12 @@ abstract class LicenseApiRequest extends FormRequest
         return is_array($decoded) ? $decoded : [];
     }
 
-    /** @return array<string, list<string>> */
+    /** @return array<string, list<mixed>> */
     public function rules(): array
     {
         return [
             'key' => ['required', 'string', 'max:'.self::KEY_MAX_LENGTH],
-            'domain' => ['required', 'string', 'max:'.DomainName::MAX_LENGTH, 'regex:'.DomainName::PATTERN],
+            'domain' => ['required', 'string', 'max:'.DomainName::MAX_LENGTH, 'regex:'.DomainName::PATTERN, DomainName::bindableRule()],
             'nonce' => ['sometimes', 'nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/D'],
         ];
     }

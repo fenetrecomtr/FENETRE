@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Lang;
 use LogicException;
 
 /**
@@ -37,6 +38,9 @@ class License extends Model
 {
     /** @use HasFactory<LicenseFactory> */
     use HasFactory, HasPublicId, LogsModelActivity, SoftDeletes, TracksAuthors;
+
+    /** Sistemin otomatik askıya alma gerekçesi kod olarak saklanır (`system:sharing_detected`); metni gösterim anında çözülür. */
+    public const SYSTEM_REASON_PREFIX = 'system:';
 
     protected static string $activityLogName = 'licensing';
 
@@ -90,7 +94,8 @@ class License extends Model
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
-        return $this->belongsTo(Plan::class);
+        // Plan çöp kutusuna taşınsa da lisansın modül hakları çözülebilir kalır.
+        return $this->belongsTo(Plan::class)->withTrashed();
     }
 
     /** @return BelongsTo<LicenseSigningKey, $this> */
@@ -121,6 +126,23 @@ class License extends Model
     public function checkLogs(): HasMany
     {
         return $this->hasMany(LicenseCheckLog::class);
+    }
+
+    /**
+     * Durum gerekçesinin okunur hâli: sistem kodları (`system:<kod>`) verilen dilde çevrilir, elle yazılan gerekçe olduğu gibi döner.
+     * Gerekçe isteği yapan kişinin dilinde değil, gösterildiği/bildirildiği kişinin dilinde çözülür.
+     */
+    public function statusReasonLabel(?string $locale = null): ?string
+    {
+        $reason = $this->status_reason;
+
+        if ($reason === null || ! str_starts_with($reason, self::SYSTEM_REASON_PREFIX)) {
+            return $reason;
+        }
+
+        $key = 'license.reasons.'.substr($reason, strlen(self::SYSTEM_REASON_PREFIX));
+
+        return Lang::has($key, $locale) ? __($key, [], $locale) : $reason;
     }
 
     /** Süre dolmuş mu? (`expires_at` boşsa süresizdir.) */

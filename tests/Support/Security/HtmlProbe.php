@@ -12,7 +12,7 @@ use DOMXPath;
  */
 final class HtmlProbe
 {
-    /** Betik gövdesinde işaretçi barındırması beklenmeyen eleman türü dışı: JSON-LD veri bloğu çalıştırılmaz. */
+    /** Çalıştırılmayan veri betiği türleri (JSON-LD vb.): gövdelerindeki işaretçi XSS sayılmaz. */
     private const DATA_SCRIPT_TYPES = ['application/ld+json', 'application/json', 'speculationrules', 'importmap'];
 
     /** İşaretçi çalıştırılabilir bir bağlamda mı? (olay işleyicisi, betik gövdesi, javascript: adresi, enjekte edilmiş eleman) */
@@ -45,7 +45,7 @@ final class HtmlProbe
                     $found[] = "<{$element->nodeName} {$name}>";
                 }
 
-                if (in_array($name, ['href', 'src', 'action', 'formaction', 'xlink:href'], true) && preg_match('/^\s*(javascript|vbscript|data):/i', $value) === 1 && str_contains($value, $marker)) {
+                if (in_array($name, ['href', 'src', 'action', 'formaction', 'xlink:href'], true) && preg_match('/^(javascript|vbscript|data):/i', preg_replace('/[\x00-\x20\x7F]+/', '', $value) ?? '') === 1 && str_contains($value, $marker)) {
                     $found[] = "<{$element->nodeName} {$name}=scheme>";
                 }
             }
@@ -56,7 +56,7 @@ final class HtmlProbe
             }
 
             // Saldırgan yükünün oluşturduğu eleman: üretim şablonlarında `x-probe` işaretçili `src` hiç bulunmaz.
-            if (in_array(strtolower($element->nodeName), ['img', 'svg', 'iframe'], true) && str_contains($element->getAttribute('src').$element->getAttribute('onload'), $marker.'')) {
+            if (in_array(strtolower($element->nodeName), ['img', 'svg', 'iframe'], true) && str_contains($element->getAttribute('src').$element->getAttribute('onload'), $marker)) {
                 $found[] = "<{$element->nodeName}> injected";
             }
         }

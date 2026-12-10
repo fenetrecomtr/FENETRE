@@ -68,7 +68,7 @@ it('keeps the nonce out of cached site pages and out of the panel policy', funct
         ->and($panel)->not->toContain('nonce-')->toContain("'unsafe-inline'");
 });
 
-it('allows script evaluation only on the routes that run Livewire', function () {
+it('keeps script evaluation out of the policy on the offline page', function () {
     $offline = (string) $this->get('/pwa/offline')->headers->get('Content-Security-Policy');
 
     expect($offline)->toContain('nonce-')->not->toContain('unsafe-eval');
@@ -164,7 +164,7 @@ it('adds Server-Timing only for debug mode or an administrator with the health p
     expect($this->get('/')->headers->get('Server-Timing'))->toStartWith('app;dur=');
 });
 
-it('does not give the browser a nonce for the cached site pages even when a stylesheet hash is present', function () {
+it('does not give the site home page a script nonce, even with the page cache disabled', function () {
     config(['site.page_cache.enabled' => false]);
 
     $nonceFree = (string) $this->get('/')->headers->get('Content-Security-Policy');

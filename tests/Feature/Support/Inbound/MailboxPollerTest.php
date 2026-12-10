@@ -7,6 +7,7 @@ use App\Models\Support\SupportMailbox;
 use App\Models\Support\Ticket;
 use App\Models\User;
 use App\Services\Support\Inbound\Exceptions\MailboxReadFailed;
+use App\Services\Support\Inbound\ImapMailboxReader;
 use App\Services\Support\Inbound\MailboxPoller;
 use App\Services\Support\Inbound\MailboxReader;
 use App\Services\Support\Inbound\RawMailboxMessage;
@@ -17,6 +18,8 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Support\Inbound\InboundTestHelpers as Mail;
 use Tests\Feature\Support\SupportTestHelpers;
+use Webklex\PHPIMAP\Connection\Protocols\ImapProtocol;
+use Webklex\PHPIMAP\Connection\Protocols\Response;
 
 /** Sunucuya bağlanmayan okuyucu: UID'leri sırayla verir ve istenen `afterUid`'yi kaydeder. */
 function fakeReader(array $messages, ?Throwable $failure = null): object
@@ -160,4 +163,34 @@ it('queues one job per active IMAP mailbox without --sync', function () {
     Artisan::call('support:poll-mailboxes');
 
     Queue::assertPushed(PollMailbox::class, 1);
+});
+
+it('records a message that exceeds the size limit without downloading it and still advances last_uid', function () {
+    fakeReader([
+        new RawMailboxMessage(3, '', config('support.inbound.max_raw_bytes') + 1),
+        new RawMailboxMessage(4, Mail::fixture('plain_new_ticket.eml')),
+    ]);
+
+    expect(app(MailboxPoller::class)->poll($this->mailbox))->toBe(2);
+
+    expect(InboundEmail::query()->where('outcome', InboundOutcome::Failed)->where('error', 'message_too_large')->count())->toBe(1)
+        ->and(Ticket::query()->count())->toBe(1)
+        ->and($this->mailbox->refresh()->last_uid)->toBe('4');
+});
+
+it('asks the IMAP server for sizes first, skips oversized bodies and respects the batch byte budget', function () {
+    config(['support.inbound.max_raw_bytes' => 100, 'support.inbound.poll.batch_max_bytes' => 150]);
+
+    $protocol = Mockery::mock(ImapProtocol::class);
+    $protocol->shouldReceive('sizes')->once()->with([1, 2, 3, 4])->andReturn((new Response(0))->setResult([1 => 40, 2 => 5000, 3 => 90, 4 => 60]));
+    // Yalnız 1 ve 3 indirilir: 2 sınırı aşar (indirilmez), 4 ise bütçeyi (40 + 90 + 60 > 150) taşırdığı için sonraya kalır.
+    $protocol->shouldReceive('fetch')->with(['RFC822'], 1)->once()->andReturn((new Response(0))->setResult(str_repeat('a', 40)));
+    $protocol->shouldReceive('fetch')->with(['RFC822'], 3)->once()->andReturn((new Response(0))->setResult(str_repeat('c', 90)));
+
+    $download = new ReflectionMethod(ImapMailboxReader::class, 'download');
+    $messages = $download->invoke(new ImapMailboxReader(app(UidValidityTracker::class)), $protocol, [1, 2, 3, 4]);
+
+    expect(array_map(fn (RawMailboxMessage $m): int => $m->uid, $messages))->toBe([1, 2, 3])
+        ->and($messages[1]->oversizedBytes)->toBe(5000)->and($messages[1]->raw)->toBe('')
+        ->and($messages[2]->oversizedBytes)->toBeNull();
 });

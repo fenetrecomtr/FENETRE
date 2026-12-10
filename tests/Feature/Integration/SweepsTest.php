@@ -1,5 +1,6 @@
 <?php
 
+use App\Contracts\Comms\SmsGateway;
 use App\Enums\Billing\InvoiceStatus;
 use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\MessageStatus;
@@ -15,6 +16,8 @@ use App\Models\SeoTextFile;
 use App\Models\User;
 use App\Services\Api\ApiScope;
 use App\Services\Api\TokenService;
+use App\Services\Comms\Transport\SmsGatewayManager;
+use App\Services\Integration\Signals\SystemSignals;
 use App\Services\Integration\Sweeps\ApiTokenAbuseSweep;
 use App\Services\Integration\Sweeps\ApiTokenExpirySweep;
 use App\Services\Integration\Sweeps\InvoiceOverdueSweep;
@@ -117,7 +120,7 @@ it('detects a license check failure spike only above the minimum volume and rate
     LicenseCheckLog::factory()->count(50)->create(['outcome' => CheckOutcome::RateLimited]);
 
     expect(app(LicenseCheckFailureSweep::class)->run(sweepNow()))->toBe(1)
-        ->and($recorder->contextOf(NotificationEvent::LicenseCheckFailureSpike)['data'])->toBe(['failure_rate' => '45%', 'window_minutes' => '15']);
+        ->and($recorder->contextOf(NotificationEvent::LicenseCheckFailureSpike)['data'])->toBe(['failure_rate' => '45', 'window_minutes' => '15']);
 });
 
 it('stays quiet on a handful of failing calls', function () {
@@ -161,8 +164,8 @@ it('measures mail bounce and sms failure rates on settled, non-test messages onl
     $recorder = RecordingDispatcher::install();
 
     expect(app(MessageHealthSweep::class)->run(sweepNow()))->toBe(2)
-        ->and($recorder->contextOf(NotificationEvent::SystemMailBounceRateHigh)['data']['bounce_rate'])->toBe('10%')
-        ->and($recorder->contextOf(NotificationEvent::SystemSmsFailureSpike)['data']['failure_rate'])->toBe('40%');
+        ->and($recorder->contextOf(NotificationEvent::SystemMailBounceRateHigh)['data']['bounce_rate'])->toBe('10')
+        ->and($recorder->contextOf(NotificationEvent::SystemSmsFailureSpike)['data']['failure_rate'])->toBe('40');
 });
 
 it('does not read an sms balance from drivers that cannot report one', function () {
@@ -170,6 +173,27 @@ it('does not read an sms balance from drivers that cannot report one', function 
 
     expect(app(SmsBalanceSweep::class)->run(sweepNow()))->toBe(0)->and($recorder->calls)->toBe([]);
 });
+
+it('warns once the sms balance falls below the threshold and stays quiet at or above it', function (?string $balance, int $expected) {
+    $gateway = Mockery::mock(SmsGateway::class);
+    $gateway->shouldReceive('balance')->andReturn($balance);
+    $manager = Mockery::mock(SmsGatewayManager::class);
+    $manager->shouldReceive('driver')->andReturn($gateway);
+    $recorder = RecordingDispatcher::install();
+
+    expect((new SmsBalanceSweep($manager, app(SystemSignals::class)))->run(sweepNow()))->toBe($expected);
+
+    if ($expected === 1) {
+        expect($recorder->contextOf(NotificationEvent::SystemSmsBalanceLow)['data'])->toBe(['balance' => $balance, 'threshold' => '100']);
+    } else {
+        expect($recorder->calls)->toBe([]);
+    }
+})->with([
+    'below threshold' => ['42', 1],
+    'at threshold' => ['100', 0],
+    'above threshold' => ['5000', 0],
+    'not numeric' => ['n/a', 0],
+]);
 
 it('warns when the published security.txt is about to expire and stays quiet otherwise', function () {
     $recorder = RecordingDispatcher::install();

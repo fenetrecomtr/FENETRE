@@ -63,13 +63,17 @@ it('removes the override when the choice matches the system rule again', functio
 it('ignores attempts to change locked cells and critical events', function () {
     $user = User::factory()->owner()->create();
     $this->actingAs($user);
-    $critical = UserPreferenceMatrix::stateKey(NotificationEvent::SecuritySentinelTamper);
 
     $rule = NotificationRule::query()->where('event', NotificationEvent::LicenseModuleRequested->value)->where('channel', 'mail')->where('audience_role', 'owner')->firstOrFail();
     $rule->forceFill(['is_locked' => true])->save();
     $locked = UserPreferenceMatrix::stateKey(NotificationEvent::LicenseModuleRequested);
 
-    Livewire::test(NotificationPreferences::class)->call('save');
+    // Arayüz yolu: kilitli hücreye yazmaya çalışmak kayıt bırakmaz.
+    Livewire::test(NotificationPreferences::class)
+        ->fillForm(['matrix' => [$locked => ['mail' => false]]])
+        ->call('save');
+
+    expect(UserNotificationPreference::query()->count())->toBe(0);
 
     // İstemci disabled alanları göndermez; doğrudan servis çağrısıyla da kilitli hücre yazılamaz.
     app(UserPreferenceMatrix::class)->save($user, [
@@ -79,7 +83,7 @@ it('ignores attempts to change locked cells and critical events', function () {
 
     expect(UserNotificationPreference::query()->count())->toBe(0)
         ->and(channelDecision($user, NotificationEvent::SecuritySentinelTamper, MessageChannel::Mail)->allowed)->toBeTrue()
-        ->and($critical)->not->toBe($locked);
+        ->and(channelDecision($user, NotificationEvent::LicenseModuleRequested, MessageChannel::Mail)->allowed)->toBeTrue();
 });
 
 it('lists only the events the role can receive', function () {

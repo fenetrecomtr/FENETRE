@@ -8,6 +8,8 @@ $licensingFiles = fn (): array => collect([
     base_path('app/Http/Resources/License'),
     base_path('app/Enums/Licensing'),
     base_path('app/Policies'),
+    base_path('app/Models'),
+    base_path('app/Filament'),
     base_path('database/migrations'),
     base_path('config/licensing.php'),
     base_path('routes/license.php'),
@@ -47,7 +49,30 @@ it('never writes private key material to a tracked or served location', function
 
 // Faturalama planı (§ lisans bağlantısı) yetki kaynağı kolonlarını lisans tablolarına ekler; çözümleyici bunlara bakmaz.
 it('keeps the licensing tables free of billing foreign keys except the planned source columns', function () {
-    expect(Schema::hasColumn('license_modules', 'source'))->toBeTrue()
+    $plannedLinks = [
+        'license_modules.subscription_item_id' => 'subscription_items',
+        'license_modules.order_item_id' => 'order_items',
+        'license_module_requests.order_id' => 'orders',
+    ];
+    $billingTables = ['orders', 'order_items', 'subscriptions', 'subscription_items', 'payments', 'invoices'];
+    $unplanned = [];
+
+    foreach (['licenses', 'license_modules', 'license_activations', 'license_module_requests', 'license_releases', 'license_signing_keys', 'license_check_logs'] as $table) {
+        if (! Schema::hasTable($table)) {
+            continue;
+        }
+
+        foreach (Schema::getForeignKeys($table) as $foreignKey) {
+            $link = $table.'.'.implode(',', $foreignKey['columns']);
+
+            if (in_array($foreignKey['foreign_table'], $billingTables, true) && ($plannedLinks[$link] ?? null) !== $foreignKey['foreign_table']) {
+                $unplanned[] = $link.' -> '.$foreignKey['foreign_table'];
+            }
+        }
+    }
+
+    expect($unplanned)->toBe([])
+        ->and(Schema::hasColumn('license_modules', 'source'))->toBeTrue()
         ->and(Schema::hasColumn('license_modules', 'subscription_item_id'))->toBeTrue()
         ->and(Schema::hasColumn('license_modules', 'order_item_id'))->toBeTrue()
         ->and(Schema::hasColumn('license_module_requests', 'order_id'))->toBeTrue()

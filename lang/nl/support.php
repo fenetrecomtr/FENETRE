@@ -81,6 +81,7 @@ return [
         'ticket' => 'Ticket',
         'lookup' => 'Opzoeken',
     ],
+    'default_sla_policy_name' => 'Standaard',
     'sla_state' => [
         'on_track' => 'Op schema',
         'warning' => 'Waarschuwing',
@@ -105,7 +106,7 @@ return [
         'queue_id' => 'Wachtrij',
         'customer_id' => 'Klant',
         'has_customer' => 'Gekoppeld aan klant',
-        'plan_id' => 'Abonnement',
+        'plan_id' => 'Pakket',
         'license_status' => 'Licentiestatus',
         'hour_of_day' => 'Kantooruren',
         'language' => 'Taal',
@@ -138,7 +139,10 @@ return [
         'add_note' => 'Interne notitie toevoegen',
     ],
     'errors' => [
-        'queue_not_deletable' => 'De standaardwachtrij of een wachtrij met tickets kan niet worden verwijderd. Deactiveer de wachtrij in plaats daarvan.',
+        'queue_not_deletable' => 'Een wachtrij met tickets kan niet worden verwijderd. Deactiveer de wachtrij in plaats daarvan.',
+        'queue_default_locked' => 'De standaardwachtrij kan niet worden verwijderd of gedeactiveerd. Stel eerst een andere wachtrij in als standaard.',
+        'sla_policy_default_not_deletable' => 'Het standaard SLA-beleid kan niet worden verwijderd. Stel eerst een ander beleid in als standaard.',
+        'sla_policy_default_not_deactivatable' => 'Het standaard SLA-beleid kan niet worden gedeactiveerd. Stel eerst een ander beleid in als standaard.',
         'category_depth' => 'Categorieën kunnen maximaal twee niveaus hebben en kunnen niet hun eigen bovenliggende categorie zijn.',
         'invalid_transition' => 'Een ticket kan niet van “:from” naar “:to” gaan.',
         'use_merge' => 'De status “Samengevoegd” wordt alleen ingesteld bij het samenvoegen van tickets.',
@@ -171,7 +175,7 @@ return [
     'system_author' => 'Systeem',
     'merged_notice' => 'Ticket :number is met dit ticket samengevoegd.',
     'commands' => [
-        'prune' => 'Bewaaropschoning voltooid: :anonymized tickets geanonimiseerd, :raw_deleted ruwe e-mailbestanden verwijderd.',
+        'prune' => 'Bewaaropschoning voltooid. Tickets geanonimiseerd: :anonymized; ruwe e-mailbestanden verwijderd: :raw_deleted.',
         'sla_sweep' => 'SLA-controle voltooid: :warned waarschuwingen, :breached overschrijdingen.',
         'automate' => 'Automatisering voltooid: :closed gesloten, :reminded herinnerd, :resolved opgelost.',
     ],

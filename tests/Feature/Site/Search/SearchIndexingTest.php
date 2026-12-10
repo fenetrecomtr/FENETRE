@@ -78,3 +78,15 @@ it('rebuilds the index idempotently and removes stale rows', function () {
 
     $this->artisan('site:search-reindex')->assertSuccessful();
 });
+
+it('removes a deleted page from the index and restores it with the page', function () {
+    $page = SearchFixtures::page('en', 'gone', 'Gone Page', 'Alpha.');
+    SearchFixtures::index();
+    expect(SiteSearchDocument::query()->where('locale', 'en')->count())->toBe(1);
+
+    $page->delete();
+    expect(SiteSearchDocument::query()->count())->toBe(0);
+
+    $page->restore();
+    expect(SiteSearchDocument::query()->where('locale', 'en')->pluck('url_path')->all())->toBe(['/en/gone/']);
+});

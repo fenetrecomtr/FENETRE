@@ -2,6 +2,8 @@
 
 use App\Services\Ops\Deploy\PackageBuilder;
 use App\Services\Ops\Deploy\PackageFilter;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\OpsDeployFixtures;
 
@@ -37,6 +39,12 @@ beforeEach(function () {
 });
 
 afterEach(fn () => OpsDeployFixtures::cleanup($this->work));
+
+/** Betiğin standart ve hata çıktısı birlikte (hata iletileri `die` ile stderr'e gider). */
+function scriptMessages(ProcessResult $result): string
+{
+    return $result->output().$result->errorOutput();
+}
 
 it('has syntactically valid shell scripts', function (string $script) {
     expect(Process::run(['bash', '-n', base_path('deploy/scripts/'.$script)])->successful())->toBeTrue();
@@ -98,7 +106,9 @@ it('rolls back automatically when the smoke test fails', function () {
 
 it('aborts before touching anything when the checksum or env check fails', function () {
     file_put_contents($this->package.'.sha256', str_repeat('0', 64).'  '.basename($this->package).PHP_EOL);
-    expect(($this->run)('deploy.sh', [$this->package, '--first'])->failed())->toBeTrue()
+    $mismatch = ($this->run)('deploy.sh', [$this->package, '--first']);
+    expect($mismatch->failed())->toBeTrue()
+        ->and(scriptMessages($mismatch))->toContain('Paket özeti uyuşmuyor')
         ->and(is_link($this->root.'/current'))->toBeFalse();
 
     $good = hash_file('sha256', $this->package);
@@ -113,13 +123,18 @@ it('aborts before touching anything when the checksum or env check fails', funct
 it('refuses a concurrent deployment while the lock is held', function () {
     mkdir($this->root.'/.deploy.lock.d');
 
-    expect(($this->run)('deploy.sh', [$this->package, '--first'])->failed())->toBeTrue()
-        ->and(is_link($this->root.'/current'))->toBeFalse();
+    $result = ($this->run)('deploy.sh', [$this->package, '--first']);
+
+    expect($result->failed())->toBeTrue()
+        ->and(scriptMessages($result))->toContain('Başka bir dağıtım')
+        ->and(is_link($this->root.'/current'))->toBeFalse()
+        // Başkasının kilidi bu çalıştırma tarafından silinmemelidir.
+        ->and(is_dir($this->root.'/.deploy.lock.d'))->toBeTrue();
 });
 
 it('rolls back with rollback.sh and records it', function () {
     foreach (['20261201000000', '20261202000000'] as $stamp) {
-        ($this->run)('deploy.sh', [$this->package], ['RELEASE_STAMP' => $stamp, 'FAKE_PHP_FAIL' => 'zzz', 'SKIP_BACKUP' => '1'])->throw();
+        ($this->run)('deploy.sh', [$this->package], ['RELEASE_STAMP' => $stamp, 'SKIP_BACKUP' => '1'])->throw();
     }
     expect(($this->current)())->toBe('release-20261202000000');
 
@@ -142,8 +157,20 @@ it('supports rollback.sh with an explicit target and rejects invalid names', fun
 
     expect(($this->run)('rollback.sh', ['release-20261201000000'])->successful())->toBeTrue()
         ->and(($this->current)())->toBe('release-20261201000000')
-        ->and(($this->run)('rollback.sh', ['../../etc'])->failed())->toBeTrue()
-        ->and(($this->run)('rollback.sh', ['release-29990101000000'])->failed())->toBeTrue();
+        ->and(scriptMessages(($this->run)('rollback.sh', ['../../etc'])))->toContain('Geçersiz sürüm adı')
+        ->and(scriptMessages(($this->run)('rollback.sh', ['release-29990101000000'])))->toContain('Hedef sürüm yok');
+});
+
+it('skips an already rolled back release when choosing the default rollback target', function () {
+    foreach (['20261201000000', '20261202000000', '20261203000000'] as $stamp) {
+        ($this->run)('deploy.sh', [$this->package], ['RELEASE_STAMP' => $stamp, 'KEEP_RELEASES' => '5'])->throw();
+    }
+    // 02 daha önce bozuk bulunup terk edilmiş: argümansız geri alma onu atlayıp 01'e dönmelidir.
+    touch($this->root.'/releases/release-20261202000000/.rolled-back');
+
+    expect(($this->run)('rollback.sh')->successful())->toBeTrue()
+        ->and(($this->current)())->toBe('release-20261201000000')
+        ->and(file_exists($this->root.'/releases/release-20261203000000/.rolled-back'))->toBeTrue();
 });
 
 it('creates a private key directory and rejects paths inside releases', function () {
@@ -209,10 +236,24 @@ it('smoke-tests only liveness on the first deployment and cleans up a dangling c
 });
 
 it('verifies TLS during the smoke test unless explicitly told otherwise', function () {
-    $common = (string) file_get_contents(base_path('deploy/scripts/common.sh'));
+    $bin = OpsDeployFixtures::fakeCurl($this->work);
+    $curlLog = $this->work.'/curl.log';
+    $env = ['SMOKE_CMD' => '', 'SMOKE_BASE_URL' => 'https://site.invalid', 'PATH' => $bin.':'.getenv('PATH'), 'FAKE_CURL_LOG' => $curlLog, 'FAKE_CURL_BODY' => '{"status":"ok","checks":{}}'];
 
-    expect($common)->not->toMatch('/curl\s+-k/')
-        ->and($common)->toContain('SMOKE_INSECURE');
+    ($this->run)('deploy.sh', [$this->package, '--first'], [...$env, 'RELEASE_STAMP' => '20261201000000'])->throw();
+    $secureCalls = (string) file_get_contents($curlLog);
+
+    expect($secureCalls)->not->toBe('')
+        ->and($secureCalls)->not->toMatch('/(^|\s)(-\w*k\w*|--insecure)(\s|$)/m');
+
+    // İkinci koşu: kök temizlenir (sahte PHP derin sağlık yanıtını okuyamadığı için ilk kurulum yolu yinelenir).
+    unlink($curlLog);
+    OpsDeployFixtures::cleanup($this->root);
+    mkdir($this->root.'/shared', 0o755, true);
+    file_put_contents($this->root.'/shared/.env', "APP_URL=https://example.test\n");
+    ($this->run)('deploy.sh', [$this->package, '--first'], [...$env, 'SMOKE_INSECURE' => '1', 'RELEASE_STAMP' => '20261202000000'])->throw();
+
+    expect((string) file_get_contents($curlLog))->toMatch('/(^|\s)-k(\s|$)/m');
 });
 
 it('empties the shared page cache before warming it, after a deploy and after a rollback', function () {
@@ -224,4 +265,28 @@ it('empties the shared page cache before warming it, after a deploy and after a 
 
     expect(($this->run)('rollback.sh')->successful())->toBeTrue()
         ->and(($this->phpCalls)())->toContain('release-20261201000000 :: artisan site:warm --fresh');
+});
+
+it('publishes the static 503 page and prunes vendor documentation on the cPanel deploy branch', function () {
+    $script = (string) file_get_contents(base_path('deploy/scripts/publish-deploy-branch.sh'));
+    $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+    expect($script)->toContain('ops:errors:build')->toContain('git add -f public/errors/503.html')
+        ->and($script)->toContain('git rm -q --cached')->toContain('docs?/')
+        ->and($htaccess)->toContain('ErrorDocument 503 /errors/503.html');
+});
+
+it('schedules queue workers every minute only when the scheduled queue worker is enabled', function () {
+    $queueWorkers = fn () => collect(app(Schedule::class)->events())
+        ->filter(fn ($event) => str_contains((string) $event->command, 'queue:work'));
+
+    $before = $queueWorkers()->count();
+
+    config(['ops.deploy.scheduled_queue_worker' => true]);
+    require base_path('routes/console/ops.php');
+    $added = $queueWorkers()->slice($before);
+
+    expect($added)->toHaveCount(2)
+        ->and($added->every(fn ($event) => $event->expression === '* * * * *' && $event->withoutOverlapping))->toBeTrue()
+        ->and($added->first()->command)->toContain('--queue=critical,messages');
 });

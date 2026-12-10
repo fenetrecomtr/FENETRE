@@ -31,14 +31,16 @@ final class ServiceNavigation
             $items[] = self::item($root)->icon(Heroicon::OutlinedRectangleStack)->sort($sort++);
 
             foreach ($root['children'] as $branch) {
+                $leaves = [];
+
+                foreach ($branch['children'] as $index => $leaf) {
+                    $leaves[] = self::item($leaf)->sort($index + 1);
+                }
+
                 $items[] = self::item($branch)
                     ->icon(Heroicon::OutlinedFolder)
                     ->sort($sort++)
-                    ->childItems(array_map(
-                        fn (array $leaf, int $index): NavigationItem => self::item($leaf)->sort($index + 1),
-                        $branch['children'],
-                        array_keys($branch['children']),
-                    ));
+                    ->childItems($leaves);
             }
         }
 
@@ -66,14 +68,14 @@ final class ServiceNavigation
         return Cache::remember(
             'panel.service-tree.'.app()->getLocale().'.'.SeoEpoch::current(),
             now()->addMinutes(10),
-            fn (): array => Page::query()
+            fn (): array => array_values(Page::query()
                 ->where('kind', PageKind::Service->value)
                 ->whereNull('parent_id')
                 ->with('translations:id,page_id,locale,title,slug')
                 ->orderBy('sort_order')->orderBy('id')
                 ->get()
                 ->map(fn (Page $root): array => self::node($root, 1))
-                ->all(),
+                ->all()),
         );
     }
 
@@ -82,9 +84,9 @@ final class ServiceNavigation
     {
         $children = $depth >= (int) config('site.max_page_depth')
             ? []
-            : $page->children()->where('kind', PageKind::Service->value)->with('translations:id,page_id,locale,title,slug')->get()
+            : array_values($page->children()->where('kind', PageKind::Service->value)->with('translations:id,page_id,locale,title,slug')->get()
                 ->map(fn (Page $child): array => self::node($child, $depth + 1))
-                ->all();
+                ->all());
 
         return ['key' => $page->admin_route_key, 'title' => self::titleOf($page), 'children' => $children];
     }

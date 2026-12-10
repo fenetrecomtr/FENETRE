@@ -9,8 +9,10 @@ use App\Services\Billing\Orders\OrderService;
 use App\Services\Billing\Orders\PlaceOrderRequest;
 use App\Services\Billing\Pricing\PriceUnavailable;
 use App\Services\Billing\Tax\TaxBlocked;
+use App\Services\Billing\Tax\TaxIdVerification;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Ödeme akışının tek giriş noktası: özet -> sipariş yerleştirme -> sağlayıcı oturumu.
@@ -122,20 +124,25 @@ final class CheckoutService
 
         $normalized = $this->classifier->normalize($buyer->taxId);
         $type = $this->classifier->classify($buyer->country, $normalized);
-        $verification = $this->previewer->verifyTaxId($buyer->country, $normalized);
-        $customer = $this->customers->resolve($buyer, $normalized, $type, $verification, $selection->currency);
+        // Önizlemenin doğrulama sonucu yeniden kullanılır: ikinci bir dış çağrı yapılmaz ve iki sonuç birbirinden ayrışamaz.
+        $verification = new TaxIdVerification($preview->taxIdStatus, $normalized ?? '');
 
         try {
-            $order = $this->orders->place(new PlaceOrderRequest(
-                $customer,
-                $selection->currency,
-                $selection->period,
-                $selection->items(),
-                couponCode: $selection->coupon !== null && $selection->coupon !== '' ? $selection->coupon : null,
-                locale: $buyer->locale,
-                ip: $context->ip,
-                userAgent: $context->userAgent,
-            ));
+            // Müşteri kaydı ve sipariş birlikte işlenir: sipariş yerleştirilemezse yetim müşteri kaydı kalmaz.
+            $order = DB::transaction(function () use ($buyer, $normalized, $type, $verification, $selection, $context): Order {
+                $customer = $this->customers->resolve($buyer, $normalized, $type, $verification, $selection->currency);
+
+                return $this->orders->place(new PlaceOrderRequest(
+                    $customer,
+                    $selection->currency,
+                    $selection->period,
+                    $selection->items(),
+                    couponCode: $selection->coupon !== null && $selection->coupon !== '' ? $selection->coupon : null,
+                    locale: $buyer->locale,
+                    ip: $context->ip,
+                    userAgent: $context->userAgent,
+                ));
+            });
         } catch (TaxBlocked $blocked) {
             throw new CheckoutRejected('form', 'billing.enums.tax_block_reason.'.$blocked->reason->value);
         } catch (CouponRejected $rejected) {

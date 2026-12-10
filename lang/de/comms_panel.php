@@ -41,7 +41,7 @@ return [
             'hint' => 'Klicken Sie auf eine Variable, um sie zu kopieren, und fügen Sie sie in den Text ein. Variablen, die nicht in dieser Liste stehen, lassen sich nicht speichern.',
             'copy' => 'Kopieren',
         ],
-        'sms_counter' => ':length Zeichen · :segments SMS-Segment(e) · :encoding-Kodierung',
+        'sms_counter' => ':length Zeichen · SMS-Segmente: :segments · :encoding-Kodierung',
         'validation' => [
             'unknown_variables' => 'Diese Variablen werden für dieses Ereignis nicht unterstützt: :variables',
             'version_conflict' => 'Die Vorlage wurde während Ihrer Bearbeitung von jemand anderem geändert. Laden Sie die Seite neu und übernehmen Sie Ihre Änderungen erneut.',
@@ -56,17 +56,18 @@ return [
             'inactive' => 'Diese Vorlage ist inaktiv; dieser Kanal wird erst nach der Aktivierung gesendet.',
             'empty' => 'Für die gewählte Sprache gibt es keinen anzuzeigenden Inhalt.',
             'plain_text' => 'Nur Text',
-            'sms_info' => ':segments SMS-Segment(e) · :encoding-Kodierung',
+            'sms_info' => 'SMS-Segmente: :segments · :encoding-Kodierung',
         ],
         'test' => [
             'heading' => 'Testversand',
             'description_mail' => 'Eine mit Beispieldaten gefüllte Test-E-Mail wird an :email gesendet. Die Nachricht wird im Nachrichtenprotokoll als Test gekennzeichnet.',
             'description_sms' => 'Eine mit Beispieldaten gefüllte Test-SMS wird an die eingegebene Nummer gesendet. Die Nachricht wird im Nachrichtenprotokoll als Test gekennzeichnet.',
             'phone' => 'Telefonnummer',
+            'phone_placeholder' => '+4915112345678',
             'sent' => 'Die Testnachricht wurde in die Warteschlange gestellt',
             'sent_hint' => 'Den Status können Sie im Nachrichtenprotokoll verfolgen.',
             'inactive' => 'Es wurde keine Testnachricht gesendet, weil die Vorlage inaktiv ist.',
-            'invalid_phone' => 'Geben Sie eine gültige Telefonnummer ein (zum Beispiel +905000000000).',
+            'invalid_phone' => 'Geben Sie eine gültige Telefonnummer ein (zum Beispiel +4915112345678).',
             'rate_limited' => 'Sie können pro Stunde höchstens :count Tests senden. Bitte versuchen Sie es später erneut.',
         ],
         'reset' => [
@@ -139,10 +140,12 @@ return [
             'sensitive' => 'Nachrichten mit einem Einmal-Link können aus Sicherheitsgründen nicht erneut gesendet werden; starten Sie den zugehörigen Vorgang erneut.',
             'suppressed' => 'Die Empfängeradresse steht derzeit auf der Sperrliste; die Nachricht wurde nicht gesendet.',
             'unsubscribed' => 'Der Empfänger hat diese Kategorie abbestellt; die Nachricht wurde nicht erneut gesendet.',
+            'already_resent' => 'Diese Nachricht wurde bereits erneut gesendet; dieselbe Nachricht wird nicht ein zweites Mal gesendet.',
+            'recipient_unavailable' => 'Das Empfängerkonto ist nicht mehr aktiv oder darf diese Benachrichtigung nicht mehr erhalten; die Nachricht wurde nicht erneut gesendet.',
         ],
         'reveal' => [
             'heading' => 'Empfänger anzeigen',
-            'description' => 'Die vollständige Empfängeradresse sind personenbezogene Daten. Jede Anzeige wird im Aktivitätsprotokoll festgehalten.',
+            'description' => 'Bei der vollständigen Empfängeradresse handelt es sich um personenbezogene Daten. Jede Anzeige wird im Aktivitätsprotokoll festgehalten.',
             'title' => 'Empfängeradresse',
         ],
         'suppress' => [
@@ -255,6 +258,12 @@ return [
             'ssl' => 'SSL (implizites TLS)',
             'none' => 'Keine',
         ],
+        'imap_encryptions' => [
+            'ssl' => 'SSL (implizites TLS)',
+            'tls' => 'TLS',
+            'starttls' => 'STARTTLS',
+            'none' => 'Keine',
+        ],
         'sections' => [
             'sender' => 'Absender',
             'primary' => 'Primärer SMTP',
@@ -262,6 +271,9 @@ return [
             'imap' => 'Posteingang (IMAP)',
             'sms' => 'SMS-Anbieter',
             'dns' => 'E-Mail-DNS-Status',
+        ],
+        'units' => [
+            'seconds' => 'Sek.',
         ],
         'fields' => [
             'from_address' => 'Absenderadresse',

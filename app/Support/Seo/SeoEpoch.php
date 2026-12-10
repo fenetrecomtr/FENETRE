@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Cache;
  *
  * Çıktıya girdi olan her şey (planlar, modüller, fiyatlar, metin dosyaları, genel ve SEO ayarları) değişince
  * sayaç artar; üretilmiş gövdelerin önbellek anahtarı sayacı içerir. Böylece önbellek isabeti tek bir
- * okumayla çözülür, elle temizleme gerekmez. Sayacın son artış anı `Last-Modified` başlığının kaynağıdır.
+ * okumayla çözülür, elle temizleme gerekmez. Sayaç istek başına bir kez okunur (`SeoEpochMemo`; `bump()` kopyayı da günceller).
+ * Sayacın son artış anı `Last-Modified` başlığının kaynağıdır.
  */
 final class SeoEpoch
 {
@@ -21,7 +22,9 @@ final class SeoEpoch
     /** Geçerli sayaç değeri. */
     public static function current(): int
     {
-        return (int) Cache::get(self::COUNTER_KEY, 0);
+        $memo = app(SeoEpochMemo::class);
+
+        return $memo->value ??= (int) Cache::get(self::COUNTER_KEY, 0);
     }
 
     /** Sayacı artırır ve değişiklik anını kaydeder. */
@@ -32,6 +35,8 @@ final class SeoEpoch
         $value = (int) Cache::increment(self::COUNTER_KEY);
 
         Cache::forever(self::CHANGED_AT_KEY, now()->getTimestamp());
+
+        app(SeoEpochMemo::class)->value = $value;
 
         return $value;
     }

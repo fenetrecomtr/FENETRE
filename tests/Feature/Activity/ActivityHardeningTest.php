@@ -82,7 +82,8 @@ it('lists the activity of a record read-only', function () {
 });
 
 it('audits a finished customer export without personal data', function () {
-    $user = User::factory()->support()->create();
+    // Dışa aktaran kullanıcının e-postası bilinen bir değerdir; denetim kaydının özelliklerine hiçbir biçimde sızmamalıdır.
+    $user = User::factory()->support()->create(['email' => 'denetim@example.com']);
     $export = Export::create(['user_id' => $user->id, 'exporter' => CustomerExporter::class, 'file_disk' => 'local', 'file_name' => 'export-1', 'total_rows' => 12, 'successful_rows' => 11]);
 
     CustomerExporter::getCompletedNotificationBody($export);
@@ -94,7 +95,7 @@ it('audits a finished customer export without personal data', function () {
         ->and($log->getProperty('rows'))->toBe(12)
         ->and($log->getProperty('rows_exported'))->toBe(11)
         ->and($log->getProperty('filters'))->toBe([])
-        ->and(json_encode($log->properties))->not->toContain('@');
+        ->and(json_encode($log->properties))->not->toContain('denetim@example.com')->not->toContain('@');
 });
 
 it('audits a finished customer import and credits the importing user', function () {

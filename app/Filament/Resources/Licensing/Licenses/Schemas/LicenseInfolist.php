@@ -33,7 +33,7 @@ class LicenseInfolist
                 TextEntry::make('grace_days')->label(__('license_panel.fields.grace_days'))->placeholder(__('license_panel.default_value')),
                 TextEntry::make('max_activations')->label(__('license_panel.fields.max_activations')),
                 TextEntry::make('update_channel')->label(__('license_panel.fields.update_channel'))->badge()->formatStateUsing(fn (string $state): string => ReleaseChannel::tryFrom($state)?->getLabel() ?? $state),
-                TextEntry::make('status_reason')->label(__('license_panel.fields.status_reason'))->placeholder('—'),
+                TextEntry::make('status_reason')->label(__('license_panel.fields.status_reason'))->formatStateUsing(fn ($state, License $record): ?string => $record->statusReasonLabel())->placeholder('—'),
                 TextEntry::make('public_id')->label(__('license_panel.fields.public_id'))->fontFamily(FontFamily::Mono)->copyable(),
                 TextEntry::make('creator.name')->label(__('license_panel.fields.created_by'))->placeholder(__('license_panel.system')),
                 TextEntry::make('updater.name')->label(__('license_panel.fields.updated_by'))->placeholder(__('license_panel.system')),

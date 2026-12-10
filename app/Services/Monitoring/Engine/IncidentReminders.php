@@ -24,24 +24,15 @@ class IncidentReminders
     {
         $now ??= CarbonImmutable::now();
         $threshold = $now->subMinutes($this->settings->reminder_minutes);
-        $sent = 0;
-
-        MonitoringIncident::query()
+        $incidents = MonitoringIncident::query()
             ->where('status', IncidentStatus::Open)
             ->whereHas('monitor', fn ($query) => $query->whereIn('state', [HealthState::Down->value, HealthState::Stale->value]))
-            ->get()
-            ->each(function (MonitoringIncident $incident) use ($threshold, $now, &$sent): void {
-                $lastSignal = $incident->last_notified_at ?? $incident->started_at;
+            ->get();
 
-                if ($lastSignal->greaterThan($threshold)) {
-                    return;
-                }
-
-                if ($this->notifier->remind($incident, $now) !== null) {
-                    $sent++;
-                }
-            });
-
-        return $sent;
+        return $this->notifier->remindMany(
+            $incidents,
+            $now,
+            fn (MonitoringIncident $incident): bool => ($incident->last_notified_at ?? $incident->started_at)->lessThanOrEqualTo($threshold),
+        );
     }
 }

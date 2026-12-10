@@ -40,11 +40,12 @@ return [
 
     /* Artisan komutları (`site:warm`, `site:starter-menu`). */
     'commands' => [
-        'warm_disabled' => 'Le cache des pages est désactivé ; rien à préchauffer.',
+        'warm_invalid_locale' => 'Langue non prise en charge : :locale',
+        'warm_disabled' => 'Le cache des pages est désactivé ; rien à préchauffer.',
         'warmed' => 'Cache des pages préchauffé : :warmed pages réussies, :failed pages en échec.',
-        'starter_menu_filled' => 'Le menu principal contient déjà des éléments ; le menu de départ n’a pas été installé et rien n’a changé.',
+        'starter_menu_filled' => 'Le menu principal contient déjà des éléments ; le menu de départ n’a pas été installé et rien n’a changé.',
         'starter_menu_dry' => 'Le menu principal est vide. Lancez la commande avec --apply pour installer le menu de départ.',
         'starter_menu_unavailable' => 'Impossible d’installer le menu de départ : créez d’abord les pages système et les emplacements de menu.',
-        'starter_menu_installed' => 'Menu de départ installé : :count éléments ajoutés.',
+        'starter_menu_installed' => 'Menu de départ installé : :count élément ajouté.|Menu de départ installé : :count éléments ajoutés.',
     ],
 ];

@@ -1,10 +1,11 @@
 <?php
 
-use App\Console\Commands\Licensing\KeysReencryptCommand;
 use App\Filament\Pages\ManageLicenseServerSettings;
 use App\Filament\Resources\Licensing\LicenseCheckLogs\LicenseCheckLogExporter;
 use App\Filament\Resources\Licensing\LicenseCheckLogs\Pages\ListLicenseCheckLogs;
 use App\Models\License;
+use App\Models\LicenseModule;
+use App\Models\LicenseModuleRequest;
 use App\Models\Plan;
 use App\Models\User;
 use App\Services\Licensing\Health\LicenseServerHealth;
@@ -13,6 +14,7 @@ use App\Services\Licensing\LicenseOptions;
 use App\Services\Licensing\ModuleKeyRules;
 use App\Services\Licensing\Release\DownloadLinkIssuer;
 use App\Settings\LicenseServerSettings;
+use App\Support\Security\EncryptedColumns;
 use Filament\Actions\ExportAction;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
@@ -64,19 +66,40 @@ it('rejects unsafe purchase urls', function (string $url) {
     expect(app(LicenseOptions::class)->purchaseUrl())->toBeNull();
 })->with(['http://shop.example.test', 'https://user:secret@shop.example.test', 'https://shop.example.test/buy#frag', 'ftp://x']);
 
-it('lets only authorized users open and save the license server settings page', function (string $role, bool $canView) {
+it('lets only authorized users open the license server settings page and refuses saving without the update permission', function (string $role, bool $canView, bool $canSave) {
     test()->actingAs(User::factory()->{$role}()->create());
 
     expect(ManageLicenseServerSettings::canAccess())->toBe($canView);
-})->with([['owner', true], ['admin', true], ['viewer', true], ['editor', false]]);
 
-it('saves the settings page values and clamps blanks to the system default', function () {
+    if ($canView && ! $canSave) {
+        // Görme izni kaydetme izni değildir: salt okunur rol doğrudan çağırsa bile 403 alır.
+        Livewire::test(ManageLicenseServerSettings::class)->fillForm(['default_grace_days' => 11])->call('save')->assertForbidden();
+
+        app()->forgetInstance(LicenseServerSettings::class);
+        expect(app(LicenseServerSettings::class)->default_grace_days)->not->toBe(11);
+    }
+})->with([['owner', true, true], ['admin', true, true], ['viewer', true, false], ['editor', false, false]]);
+
+it('saves the settings page values behind the password check and falls back to the system default for blanks', function () {
     test()->actingAs(User::factory()->owner()->create());
+    config(['licensing.defaults.max_activations' => 2]);
 
+    // Kritik alan (otomatik askı) formda ilk kez belirlendiği için kayıt parola penceresi ister.
     Livewire::test(ManageLicenseServerSettings::class)
-        ->fillForm(['default_grace_days' => 12, 'default_max_activations' => null, 'purchase_url' => 'https://shop.example.test/buy', 'sharing_alert_threshold' => 5])
-        ->call('save', ['sudo_password' => 'password'])
+        ->fillForm(['default_grace_days' => 12, 'default_max_activations' => null, 'sharing_alert_threshold' => 5])
+        ->call('save')
+        ->assertActionMounted('confirmSudo')
+        ->setActionData(['sudo_password' => 'password'])
+        ->callMountedAction()
         ->assertHasNoFormErrors();
+
+    app()->forgetInstance(LicenseServerSettings::class);
+    app()->forgetInstance(LicenseOptions::class);
+    $options = app(LicenseOptions::class);
+
+    expect($options->defaultGraceDays())->toBe(12)
+        ->and($options->sharingAlertThreshold())->toBe(5)
+        ->and($options->defaultMaxActivations())->toBe(2);
 });
 
 it('refuses out-of-range values on the settings page', function () {
@@ -107,7 +130,8 @@ it('flags a non-https or local APP_URL only in production', function () {
     expect($codes)->toContain('app_url_not_https', 'app_url_local');
 
     config(['app.url' => 'https://license.example.com']);
-    expect(collect(app(LicenseServerHealth::class)->issues())->pluck('code')->all())->not->toContain('app_url_not_https', 'app_url_local');
+    $codes = collect(app(LicenseServerHealth::class)->issues())->pluck('code')->all();
+    expect($codes)->not->toContain('app_url_not_https')->not->toContain('app_url_local');
 });
 
 it('raises the proxy signal when proxy headers arrive while TRUSTED_PROXIES is empty', function () {
@@ -145,7 +169,8 @@ it('accepts a clock within tolerance', function () {
     config(['licensing.health.time_source_url' => 'https://time.example.test/']);
     Http::fake(['time.example.test/*' => Http::response('', 200, ['Date' => gmdate('D, d M Y H:i:s', time() - 2).' GMT'])]);
 
-    expect(collect(app(LicenseServerHealth::class)->issues())->pluck('code')->all())->not->toContain('clock_skew', 'clock_source_unreachable');
+    $codes = collect(app(LicenseServerHealth::class)->issues())->pluck('code')->all();
+    expect($codes)->not->toContain('clock_skew')->not->toContain('clock_source_unreachable');
 });
 
 it('warns when the time source cannot be reached', function () {
@@ -177,8 +202,7 @@ it('leaves a license untouched when its stored hash does not match the decrypted
 
     $this->artisan('licensing:keys:reencrypt')->assertFailed();
 
-    expect(DB::table('licenses')->where('id', $license->getKey())->value('key'))->toBe($before)
-        ->and(class_exists(KeysReencryptCommand::class))->toBeTrue();
+    expect(DB::table('licenses')->where('id', $license->getKey())->value('key'))->toBe($before);
 });
 
 it('validates module keys against the ERP wire format and forbids core', function (string $key, bool $valid) {
@@ -192,23 +216,46 @@ it('validates module keys against the ERP wire format and forbids core', functio
 
 it('locks a module key that is already attached to a plan, a grant or a request', function () {
     $free = $this->makeModule('free_one');
-    $used = $this->makeModule('used_one');
+    $inPlan = $this->makeModule('plan_one');
+    $granted = $this->makeModule('grant_one');
+    $requested = $this->makeModule('request_one');
     $plan = Plan::create(['code' => 'p1', 'name' => ['en' => 'P'], 'is_active' => true]);
-    $this->attachToPlan($plan, [$used]);
+    $this->attachToPlan($plan, [$inPlan]);
+    LicenseModule::factory()->create(['module_id' => $granted->getKey()]);
+    LicenseModuleRequest::factory()->create(['module_id' => $requested->getKey()]);
 
     expect(ModuleKeyRules::isInUse($free))->toBeFalse()
-        ->and(ModuleKeyRules::isInUse($used))->toBeTrue()
+        ->and(ModuleKeyRules::isInUse($inPlan))->toBeTrue()
+        ->and(ModuleKeyRules::isInUse($granted))->toBeTrue()
+        ->and(ModuleKeyRules::isInUse($requested))->toBeTrue()
         ->and(ModuleKeyRules::isInUse(null))->toBeFalse();
 });
 
 it('masks the last part of exported ip addresses', function () {
     expect(LicenseCheckLogExporter::maskIp('203.0.113.77'))->toBe('203.0.113.x')
-        ->and(LicenseCheckLogExporter::maskIp('2001:db8:85a3:8d3:1319:8a2e:370:7344'))->toBe('2001:db8:85a3:8d3:x:x:x:x');
+        ->and(LicenseCheckLogExporter::maskIp('2001:db8:85a3:8d3:1319:8a2e:370:7344'))->toBe('2001:db8:85a3:8d3:x:x:x:x')
+        ->and(LicenseCheckLogExporter::maskIp('2001:db8::1'))->toBe('2001:db8:0:0:x:x:x:x')
+        ->and(LicenseCheckLogExporter::maskIp('fe80::1'))->toBe('fe80:0:0:0:x:x:x:x')
+        ->and(LicenseCheckLogExporter::maskIp('::ffff:192.0.2.1'))->toBe('192.0.2.x')
+        ->and(LicenseCheckLogExporter::maskIp('not-an-ip'))->toBe('x');
 });
 
 it('offers the request-log export only to roles that can read the log', function (string $role, bool $visible) {
     test()->actingAs(User::factory()->{$role}()->create());
 
     $component = Livewire::test(ListLicenseCheckLogs::class);
-    $visible ? $component->assertActionVisible(ExportAction::class) : $component->assertActionHidden(ExportAction::class);
-})->with([['owner', true], ['admin', true]]);
+    // Günlüğü okuyamayan rol sayfayı hiç açamaz, dolayısıyla dışa aktarma eylemini de göremez.
+    $visible ? $component->assertActionVisible(ExportAction::class) : $component->assertForbidden();
+})->with([['owner', true], ['admin', true], ['support', true], ['viewer', false], ['editor', false]]);
+
+it('re-writes every other encrypted column of the application as well', function () {
+    $user = User::factory()->create(['app_authentication_secret' => 'JBSWY3DPEHPK3PXP']);
+    $before = DB::table('users')->where('id', $user->getKey())->value('app_authentication_secret');
+
+    $this->artisan('licensing:keys:reencrypt')->assertSuccessful();
+
+    $after = DB::table('users')->where('id', $user->getKey())->value('app_authentication_secret');
+    expect($after)->not->toBe($before)
+        ->and(Crypt::decryptString($after))->toBe('JBSWY3DPEHPK3PXP')
+        ->and(EncryptedColumns::map())->toHaveKeys(['licenses', 'users', 'support_mailboxes', 'payment_methods', 'webhook_endpoints']);
+});

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\RequirePrivateBroadcastChannel;
 use App\Services\Dashboard\Console\DashboardPruneCommand;
 use App\Services\Dashboard\Console\DashboardSnapshotCommand;
 use App\Services\Dashboard\Console\DashboardWarmCommand;
@@ -9,6 +10,7 @@ use App\Services\Dashboard\DashboardPreferenceRepository;
 use App\Support\Dashboard\Cache\DashboardEpoch;
 use App\Support\Dashboard\Cache\DashboardInvalidation;
 use Filament\Actions\Imports\Jobs\ImportCsv;
+use Illuminate\Contracts\Queue\Job as JobContract;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
@@ -45,7 +47,8 @@ class DashboardDataServiceProvider extends ServiceProvider
     }
 
     /**
-     * Yayın kanalı yetkilendirme ucuna (`/broadcasting/auth`) kullanıcı/IP başına dakikalık sınır ekler.
+     * Yayın kanalı yetkilendirme ucuna (`/broadcasting/auth`) kullanıcı/IP başına dakikalık sınır ve yalnız `private-`
+     * kanal kuralı ekler.
      * Uç `bootstrap/app.php` içindeki `channels:` kaydıyla yalnız `web` grubuyla gelir; sınır rotalar yüklendikten sonra eklenir.
      */
     private function throttleBroadcastAuth(): void
@@ -53,7 +56,10 @@ class DashboardDataServiceProvider extends ServiceProvider
         $this->app->booted(function (): void {
             foreach (Route::getRoutes()->getRoutes() as $route) {
                 if ($route->uri() === 'broadcasting/auth') {
-                    $route->middleware('throttle:'.(int) config('panel.realtime.auth_attempts_per_minute', 60).',1');
+                    $route->middleware([
+                        'throttle:'.(int) config('panel.realtime.auth_attempts_per_minute', 60).',1',
+                        RequirePrivateBroadcastChannel::class,
+                    ]);
                 }
             }
         });
@@ -65,17 +71,17 @@ class DashboardDataServiceProvider extends ServiceProvider
      */
     private function pauseSignalsDuringImports(): void
     {
-        $isImport = fn (object $event): bool => $event->job->resolveName() === ImportCsv::class;
+        $isImport = fn (JobContract $job): bool => $job->resolveName() === ImportCsv::class;
 
         Event::listen(JobProcessing::class, function (JobProcessing $event) use ($isImport): void {
-            if ($isImport($event)) {
+            if ($isImport($event->job)) {
                 DashboardEpoch::pause();
             }
         });
 
         foreach ([JobProcessed::class, JobFailed::class, JobExceptionOccurred::class] as $finished) {
-            Event::listen($finished, function (object $event) use ($isImport): void {
-                if ($isImport($event)) {
+            Event::listen($finished, function (JobProcessed|JobFailed|JobExceptionOccurred $event) use ($isImport): void {
+                if ($isImport($event->job)) {
                     DashboardEpoch::resume();
                 }
             });

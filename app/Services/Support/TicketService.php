@@ -45,7 +45,7 @@ use Illuminate\Support\Facades\DB;
  */
 class TicketService
 {
-    /** Yanıt/yeniden açma sonrası ajan yanıtının talebi bekletmeye alıp almayacağını belirleyen kanallar dışında, ajan tarafından kaydedilen kanallar. */
+    /** Talebi müşteri adına bir ajanın kaydettiği kanallar: gönderen doğrulanmış sayılır ve "talebiniz alındı" yanıtı gitmez. */
     private const AGENT_RECORDED_CHANNELS = [TicketChannel::Panel, TicketChannel::Phone, TicketChannel::Whatsapp];
 
     /** Birleştirme zincirinde en çok izlenecek derinlik. */
@@ -151,7 +151,12 @@ class TicketService
             return $this->openFollowUp($ticket, $message)->messages()->firstOrFail();
         }
 
-        $created = $this->perform($ticket, function (Ticket $locked) use ($message): SupportMessage {
+        $created = $this->perform($ticket, function (Ticket $locked) use ($message): ?SupportMessage {
+            // Kilitsiz okumadan sonra talep kapanmış ya da birleştirilmiş olabilir: ileti kalıcı talebe yazılmaz.
+            if ($locked->status->isTerminal() || $this->needsFollowUp($locked)) {
+                return null;
+            }
+
             $created = $this->writeMessage($locked, MessageKind::Reply, MessageDirection::Inbound, MessageAuthorType::Requester, null, $message, $locked->requester_name, $locked->requester_email);
             $locked->last_customer_message_at = now();
 
@@ -164,6 +169,11 @@ class TicketService
 
             return $created;
         });
+
+        if ($created === null) {
+            // Güncel durumla (birleştirme zinciri, takip talebi) yeniden karar verilir.
+            return $this->receiveCustomerMessage($ticket, $message);
+        }
 
         $this->notify(SupportNotificationEvent::CustomerReplied, $ticket, ['message_id' => $created->getKey()]);
 
@@ -302,11 +312,22 @@ class TicketService
         });
     }
 
+    /** Kategoriyi değiştirir; değişiklik zaman çizelgesine `category_changed` olarak yazılır. */
     public function setCategory(Ticket $ticket, ?SupportCategory $category, ?User $actor = null): Ticket
     {
-        return $this->mutate($ticket, function (Ticket $locked) use ($category): void {
+        return $this->mutate($ticket, function (Ticket $locked) use ($category, $actor): void {
             $this->guardWritable($locked);
-            $locked->category_id = $category?->getKey();
+
+            $from = $locked->category_id;
+            $to = $category?->getKey();
+
+            if ($from === $to) {
+                return;
+            }
+
+            $locked->category_id = $to;
+
+            TicketActivity::record($locked, 'category_changed', $actor, ['from' => $from, 'to' => $to]);
         });
     }
 
@@ -321,7 +342,7 @@ class TicketService
             $this->guardWritable($locked);
 
             $ids = collect($names)
-                ->map(fn (string $name): string => mb_strtolower(trim($name)))
+                ->map(fn (string $name): string => SupportTag::normalize($name))
                 ->filter()
                 ->unique()
                 ->map(fn (string $name): int => SupportTag::query()->firstOrCreate(['name' => $name])->getKey());
@@ -428,22 +449,43 @@ class TicketService
     /** Çöpe atar (soft delete). Yalnız spam veya kapalı talepler silinebilir; iletiler asla silinmez. */
     public function softDelete(Ticket $ticket, ?User $actor = null): Ticket
     {
-        if (! $ticket->is_spam && $ticket->status !== TicketStatus::Closed) {
-            throw TicketOperationRejected::because('support.errors.delete_restricted');
-        }
+        return DB::transaction(function () use ($ticket, $actor): Ticket {
+            // Diğer yazıcılar gibi satır kilidi altında çalışır; koşul kilitli kayıtta yeniden denetlenir.
+            $locked = Ticket::query()->withTrashed()->whereKey($ticket->getKey())->lockForUpdate()->firstOrFail();
 
-        TicketActivity::record($ticket, 'deleted', $actor);
-        $ticket->delete();
+            if (! $locked->is_spam && $locked->status !== TicketStatus::Closed) {
+                throw TicketOperationRejected::because('support.errors.delete_restricted');
+            }
 
-        return $ticket;
+            $this->bumpVersion($locked);
+            TicketActivity::record($locked, 'deleted', $actor);
+            $locked->delete();
+
+            $ticket->setRawAttributes($locked->getAttributes(), true);
+
+            return $ticket;
+        });
     }
 
     public function restore(Ticket $ticket, ?User $actor = null): Ticket
     {
-        $ticket->restore();
-        TicketActivity::record($ticket, 'restored', $actor);
+        return DB::transaction(function () use ($ticket, $actor): Ticket {
+            $locked = Ticket::query()->withTrashed()->whereKey($ticket->getKey())->lockForUpdate()->firstOrFail();
 
-        return $ticket;
+            $this->bumpVersion($locked);
+            $locked->restore();
+            TicketActivity::record($locked, 'restored', $actor);
+
+            $ticket->setRawAttributes($locked->getAttributes(), true);
+
+            return $ticket;
+        });
+    }
+
+    /** Çöpe atma/geri alma `touchAndSave` üzerinden geçmediğinden sürüm elle artırılır. */
+    private function bumpVersion(Ticket $ticket): void
+    {
+        $ticket->forceFill(['version' => $ticket->version + 1])->saveQuietly();
     }
 
     /*
@@ -640,7 +682,7 @@ class TicketService
         }
 
         if ($outcome->tags !== []) {
-            $ids = array_map(fn (string $name): int => SupportTag::query()->firstOrCreate(['name' => mb_strtolower(trim($name))])->getKey(), $outcome->tags);
+            $ids = array_map(fn (string $name): int => SupportTag::query()->firstOrCreate(['name' => SupportTag::normalize($name)])->getKey(), $outcome->tags);
             $ticket->tags()->syncWithoutDetaching($ids);
         }
 
@@ -672,7 +714,7 @@ class TicketService
     private function perform(Ticket $ticket, Closure $callback): mixed
     {
         return DB::transaction(function () use ($ticket, $callback): mixed {
-            $locked = Ticket::query()->withTrashed()->lockForUpdate()->findOrFail($ticket->getKey());
+            $locked = Ticket::query()->withTrashed()->whereKey($ticket->getKey())->lockForUpdate()->firstOrFail();
             $locked->loadMissing('queue');
 
             $result = $callback($locked);
@@ -711,6 +753,11 @@ class TicketService
             throw InvalidTicketTransition::between($from, $target);
         }
 
+        // Anonim talep yeniden açılamaz (kimliksiz yazışma olurdu); yalnız kapatılabilir.
+        if ($ticket->anonymized_at !== null && ! $target->isTerminal()) {
+            throw TicketOperationRejected::because('support.errors.ticket_locked');
+        }
+
         $now = now();
 
         if ($from->pausesSla()) {
@@ -740,10 +787,10 @@ class TicketService
         TicketActivity::record($ticket, 'status_changed', $actor, ['from' => $from->value, 'to' => $target->value]);
     }
 
-    /** Kalıcı durumdaki (kapalı/birleştirilmiş) talepte yazma işlemi yapılamaz. */
+    /** Kapalı (terminal), birleştirilmiş, anonimleştirilmiş ve çöpteki talepler değiştirilemez; toplu eylemler de bu denetimle atlanır. */
     private function guardWritable(Ticket $ticket): void
     {
-        if ($ticket->status->isTerminal()) {
+        if ($ticket->status->isTerminal() || $ticket->anonymized_at !== null || $ticket->trashed()) {
             throw TicketOperationRejected::because('support.errors.ticket_locked');
         }
     }

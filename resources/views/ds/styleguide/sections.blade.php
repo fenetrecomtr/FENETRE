@@ -13,6 +13,10 @@
     $logos = trans('ds_styleguide.sec.logos');
     $testimonials = trans('ds_styleguide.sec.testimonials');
     $product = trans('ds_styleguide.sec.product');
+    $system = trans('ds_styleguide.sec.system');
+    // Düğüm adları ve alt yazıları çevirilerden gelir; kenar ve simge teknik değerdir, burada eklenir.
+    $systemLayout = [['top', 'cart'], ['top', 'box'], ['top', 'wallet'], ['top', 'users'], ['start', 'receipt'], ['start', 'truck'], ['start', 'wrench'], ['end', 'globe'], ['end', 'cart'], ['end', 'login'], ['bottom', 'chart'], ['bottom', 'document'], ['bottom', 'mail']];
+    $systemNodes = collect($system['nodes'])->map(fn (array $node, int $index): array => $node + ['side' => $systemLayout[$index][0], 'icon' => $systemLayout[$index][1]])->all();
     $pricing = trans('ds_styleguide.sec.pricing');
     $cases = trans('ds_styleguide.sec.cases');
     $faq = trans('ds_styleguide.sec.faq');
@@ -109,6 +113,25 @@
         <x-ui.section.hero-product id="product-plain-section" heading-tag="h2" :title="$variantTitles['product']" :description="$product['description']" :actions="[['label' => $product['actions'][0], 'href' => '#main']]" :caption="$product['caption']" />
     </x-ui.styleguide.specimen>
 
+    <x-ui.styleguide.specimen id="system" :names="['section.hero-system']" :title="__('ds_styleguide.groups.sections.system')" :description="__('ds_styleguide.notes.system')" layout="stack" bleed>
+        <x-ui.section.hero-system
+            id="system-section"
+            heading-tag="h2"
+            :eyebrow="$system['eyebrow']"
+            :title="$system['title']"
+            :description="$system['description']"
+            :actions="[['label' => $system['actions'][0], 'href' => '#main'], ['label' => $system['actions'][1], 'href' => '#main']]"
+            :core="$system['core']"
+            :labels="$system['labels']"
+            :nodes="$systemNodes"
+            :caption="$system['caption']"
+        />
+    </x-ui.styleguide.specimen>
+
+    <x-ui.styleguide.specimen id="system-map" :names="['system-map']" :title="__('ds_styleguide.groups.sections.system-map')" :description="__('ds_styleguide.notes.system_map')" layout="stack" bleed>
+        <x-ui.system-map :core="$system['core']" :labels="$system['labels']" :nodes="array_slice($systemNodes, 0, 9)" />
+    </x-ui.styleguide.specimen>
+
     <x-ui.styleguide.specimen id="services" :names="['section.services-index']" :title="__('ds_styleguide.groups.sections.services')" :description="__('ds_styleguide.notes.services')" layout="stack" bleed>
         <x-ui.section.services-index :eyebrow="$services['eyebrow']" :title="$services['heading']" :description="$services['description']" :items="$withHref($services['items'])" />
     </x-ui.styleguide.specimen>
@@ -143,6 +166,10 @@
 
     <x-ui.styleguide.specimen id="logos-static" :names="['section.logo-wall-marquee']" :title="__('ds_styleguide.groups.sections.logos-static')" :description="__('ds_styleguide.notes.logos_static')" layout="stack" bleed>
         <x-ui.section.logo-wall-marquee id="logos-static-section" static :title="$variantTitles['logos_static']" :items="collect($logos['names'])->map(fn (string $name): array => ['name' => $name, 'href' => '#main'])->all()" />
+    </x-ui.styleguide.specimen>
+
+    <x-ui.styleguide.specimen id="logos-grid" :names="['section.logo-wall-marquee']" :title="__('ds_styleguide.groups.sections.logos-grid')" :description="__('ds_styleguide.notes.logos_grid')" layout="stack" bleed>
+        <x-ui.section.logo-wall-marquee id="logos-grid-section" grid :title="$variantTitles['logos_grid']" :items="collect($logos['names'])->map(fn (string $name, int $index): array => ['name' => $name] + ($index % 2 === 0 ? ['href' => '#main'] : []))->all()" />
     </x-ui.styleguide.specimen>
 
     <x-ui.styleguide.specimen id="testimonials" :names="['section.testimonial-stack']" :title="__('ds_styleguide.groups.sections.testimonials')" :description="__('ds_styleguide.notes.testimonials')" layout="stack" bleed>

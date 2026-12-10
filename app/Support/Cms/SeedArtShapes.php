@@ -102,9 +102,9 @@ final class SeedArtShapes
         $list = implode(' ', array_map(fn (array $point): string => self::n($point[0]).','.self::n($point[1]), $points));
         $svg = '';
 
-        if ($baseline !== null && $areaFill !== null) {
+        if ($baseline !== null && $areaFill !== null && $points !== []) {
             $first = $points[0];
-            $last = $points[array_key_last($points)];
+            $last = array_last($points);
             $svg .= '<polygon points="'.self::n($first[0]).','.self::n($baseline).' '.$list.' '.self::n($last[0]).','.self::n($baseline).'" fill="'.self::paint($areaFill).'"/>';
         }
 

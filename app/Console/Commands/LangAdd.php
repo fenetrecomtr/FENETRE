@@ -25,13 +25,13 @@ class LangAdd extends Command
         $code = strtolower((string) $this->argument('code'));
 
         if (! preg_match('/^[a-z]{2,3}$/', $code)) {
-            $this->error('Dil kodu 2-3 küçük harften oluşmalıdır (örn. es).');
+            $this->error(__('console.lang_add.invalid_code'));
 
             return self::FAILURE;
         }
 
         if (Locales::isSupported($code) || is_dir($langFiles->path($code))) {
-            $this->error("'{$code}' dili zaten mevcut.");
+            $this->error(__('console.lang_add.exists', ['code' => $code]));
 
             return self::FAILURE;
         }
@@ -39,7 +39,7 @@ class LangAdd extends Command
         $name = $this->option('name');
 
         if (is_string($name) && ($name === '' || str_contains($name, "'") || str_contains($name, '\\'))) {
-            $this->error('Dil adı boş olamaz; tırnak ve ters eğik çizgi içeremez.');
+            $this->error(__('console.lang_add.invalid_name'));
 
             return self::FAILURE;
         }
@@ -47,7 +47,7 @@ class LangAdd extends Command
         $region = $this->resolveRegion($code, $name);
 
         if ($region === false) {
-            $this->error('Bölge kodu 2 büyük harften oluşmalıdır (örn. ES).');
+            $this->error(__('console.lang_add.invalid_region'));
 
             return self::FAILURE;
         }
@@ -59,16 +59,22 @@ class LangAdd extends Command
             $filesystem->put($langFiles->path("{$code}/{$group}.php"), "<?php\n\nreturn ".$this->export($skeleton).";\n");
         }
 
-        $this->info("lang/{$code} iskeleti oluşturuldu.");
+        $this->info(__('console.lang_add.created', ['code' => $code]));
 
         if (is_string($name)) {
-            $this->register($filesystem, $code, $name, $region);
-            $this->info("'{$code}' => '{$name}' ({$region}) config/locales.php içine eklendi.");
+            if (! $this->register($filesystem, $code, $name, $region)) {
+                $this->error(__('console.lang_add.config_malformed'));
+                $this->line(__('console.lang_add.config_manual', ['entry' => "'{$code}' => '{$name}'"]));
+
+                return self::FAILURE;
+            }
+
+            $this->info(__('console.lang_add.registered', ['entry' => "'{$code}' => '{$name}'", 'region' => $region]));
         } else {
-            $this->line("config/locales.php 'supported' listesine ekleyin: '{$code}' => 'Dil Adı'");
+            $this->line(__('console.lang_add.config_hint', ['entry' => "'{$code}' => 'Dil Adı'"]));
         }
 
-        $this->line('Değerleri doldurmak için Sistem > Çeviri Yönetimi sayfasını kullanın.');
+        $this->line(__('console.lang_add.fill_hint'));
 
         return self::SUCCESS;
     }
@@ -122,26 +128,33 @@ class LangAdd extends Command
         return preg_match('/^[A-Z]{2}$/', $region) === 1 ? $region : false;
     }
 
-    private function register(Filesystem $filesystem, string $code, string $name, ?string $region): void
+    /** Dili yapılandırmaya yazar; dosya beklenen kalıba uymuyorsa hiçbir şey yazmadan false döner. */
+    private function register(Filesystem $filesystem, string $code, string $name, ?string $region): bool
     {
         $path = config_path('locales.php');
-        $contents = $filesystem->get($path);
 
         $updated = preg_replace_callback(
             "/('supported' => \[\n)/",
             fn (array $match): string => $match[1]."        '{$code}' => '{$name}',\n",
-            $contents,
+            $filesystem->get($path),
             1,
+            $supportedCount,
         );
 
         // Bölge kodu varsa 'regions' listesine de eklenir (liste yoksa Locales::region() dil kodundan türetir).
-        $updated = preg_replace_callback(
+        $updated = $updated === null ? null : preg_replace_callback(
             "/('regions' => \[\n)/",
             fn (array $match): string => $match[1]."        '{$code}' => '{$region}',\n",
             $updated,
             1,
         );
 
+        if ($updated === null || $supportedCount !== 1) {
+            return false;
+        }
+
         $filesystem->put($path, $updated);
+
+        return true;
     }
 }

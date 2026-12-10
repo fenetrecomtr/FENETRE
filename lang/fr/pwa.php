@@ -133,7 +133,7 @@ return [
         'retry' => 'Réessayer',
     ],
     'command' => [
-        'generated' => ':count icônes générées.',
-        'pruned' => ':count anciennes versions d’icônes supprimées.',
+        'generated' => ':count icône générée.|:count icônes générées.',
+        'pruned' => ':count ancienne version d’icône supprimée.|:count anciennes versions d’icônes supprimées.',
     ],
 ];

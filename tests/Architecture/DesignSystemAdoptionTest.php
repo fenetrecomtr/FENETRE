@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\DesignSystem\AdoptionReport;
 use App\Support\DesignSystem\ComponentAttributeGuard;
 use App\Support\DesignSystem\ComponentManifest;
 use Illuminate\Support\Facades\Blade;
@@ -30,30 +31,24 @@ use Tests\Support\ProjectFiles;
 | İstisnalar `ADOPTION_EXCEPTIONS` tablosunda dosya + kural + gerekçeyle yazılır; bayat istisna (artık ihlal yok) testi kırar, böylece tablo yalnız küçülür.
 */
 
-/** Ürün olmayan görünümler (yönetim paneli ve DS'nin kendisi): tarama dışı. Bunun dışındaki her şey otomatik taranır. */
-const ADOPTION_NOT_PRODUCT = [
-    'resources/views/filament', 'resources/views/panel', 'resources/views/ds', 'resources/views/components/ui',
-    'resources/views/livewire/search', 'resources/views/auth/profile-sessions.blade.php', 'resources/views/pwa/settings-',
-    'resources/views/pwa/panel-head.blade.php', 'resources/views/pwa/offline.blade.php',
-    // Bağımsız yüzey ilkelleri: uygulama CSS'i yüklenemeyen sayfalar (`public/errors/errors.css`) için `x-ui.*` karşılığı; ham etiket yalnız burada yazılır.
-    'resources/views/components/sys',
-];
+/** Ürün olmayan görünümler (yönetim paneli ve DS'nin kendisi): tarama dışı. Kümenin tek kaynağı `AdoptionReport`tur. */
+const ADOPTION_NOT_PRODUCT = AdoptionReport::NOT_PRODUCT;
 
-/** Dosya (ya da dizin öneki) => [kural kodları, gerekçe]. */
-const ADOPTION_EXCEPTIONS = [
-    'resources/views/billing/invoices/document.blade.php' => [['R1', 'R2', 'R3', 'R4', 'R10'], 'Yazdırılan/PDF fatura belgesi tek başına çizilir (uygulama CSS\'i yok, <style> ve tablo şart); renkleri OutputPaletteTest ile token\'a bağlıdır'],
-    'resources/views/comms/mail/layout.blade.php' => [['R1', 'R2'], 'E-posta istemcileri CSS değişkeni, sınıf ve <style> okumaz: tablo düzeni ve satır içi stil şart; değerler MailPalette ile token\'dan derlenir (ham renk yok)'],
-    'resources/views/status/feed/atom.blade.php' => [['R1'], 'Atom XML beslemesi (HTML değil): <summary> bir XML öğesidir'],
-];
+/** Dosya (ya da dizin öneki) => [kural kodları, gerekçe]. Tek kaynak `AdoptionReport`tur. */
+const ADOPTION_EXCEPTIONS = AdoptionReport::EXCEPTIONS;
 
-/** `!important` bütçesi: dosya => azami sayı. Yeni kullanım için burada gerekçeli artış gerekir. */
+/**
+ * `!important` bütçesi: dosya => tam sayı (azalan kullanım bütçeyi küçültür). Yeni kullanım için burada gerekçeli artış gerekir.
+ * `resources/js/pwa/pwa.css`: `prefers-reduced-motion` bloğu animasyon ve geçiş süresini her kuralın üstünde sıfırlamak zorundadır;
+ * `resources/views/site/mail/theme.css`: e-posta istemcileri gövde genişliğini kendi kurallarıyla ezer (bağımsız yüzey).
+ */
 const ADOPTION_IMPORTANT_BUDGET = [
     'resources/css/ds/base.css' => 5, 'resources/css/ds/components/content-blocks.css' => 1, 'resources/css/ds/components/data.css' => 2,
-    'resources/css/ds/components/primitives.css' => 2, 'resources/css/ds/components/print.css' => 7, 'public/errors/errors.css' => 1,
+    'resources/css/ds/components/primitives.css' => 2, 'resources/js/pwa/pwa.css' => 8, 'resources/views/site/mail/theme.css' => 1, 'resources/css/ds/components/print.css' => 7, 'public/errors/errors.css' => 1,
 ];
 
 /** HTML'de doğrudan yazılamayan etiketler (DS bileşenleri vardır). */
-const ADOPTION_RAW_TAGS = 'button|input|select|textarea|table|thead|tbody|tfoot|tr|th|td|dialog|details|summary|label|fieldset|legend|img|picture|a|iframe|video|audio|progress|meter|output';
+const ADOPTION_RAW_TAGS = AdoptionReport::RAW_TAGS;
 
 /** Sayfa dosyası ön ekleri (`entries/site-*.css`) ve bağımsız yüzey ön eki; sınıf yalnız ilgili CSS dosyasında tanımlıysa geçerlidir. */
 const ADOPTION_PAGE_PREFIXES = '/^(account|blog|site|status|checkout|support|sys|error)-/';
@@ -87,7 +82,7 @@ function adoptionViews(): array
 {
     return array_values(array_filter(
         ProjectFiles::in(['resources/views'], ['php']),
-        fn (string $file): bool => ! ProjectFiles::under($file, ADOPTION_NOT_PRODUCT) && ! str_starts_with($file, 'resources/views/pwa/settings-'),
+        fn (string $file): bool => ! ProjectFiles::under($file, ADOPTION_NOT_PRODUCT),
     ));
 }
 
@@ -128,7 +123,7 @@ function adoptionRawTags(string $source): array
     foreach ($matches as $match) {
         $tag = strtolower($match[1][0]);
 
-        if ($tag === 'input' && preg_match('/type\s*=\s*["\']hidden["\']/i', $match[2][0]) === 1) {
+        if ($tag === 'input' && preg_match('/(?:^|\s)type\s*=\s*["\']hidden["\']/i', $match[2][0]) === 1) {
             continue;
         }
 
@@ -138,10 +133,10 @@ function adoptionRawTags(string $source): array
     return $found;
 }
 
-/** Satır içi stil: `style=` özniteliği ya da `<style>` bloğu. */
+/** Satır içi stil: `style=` / `:style=` özniteliği, `@style(...)` yönergesi ya da `<style>` bloğu. */
 function adoptionInlineStyle(string $source): bool
 {
-    return preg_match('/(?<![\w:-])style\s*=\s*["\']|<style\b/i', $source) === 1;
+    return preg_match('/(?<![\w:-])style\s*=\s*["\']|(?<![\w-])(?:x-bind)?:style\s*=|@style\s*\(|<style\b/i', $source) === 1;
 }
 
 /**
@@ -426,7 +421,10 @@ it('detects a raw button (rule self-check R1)', function (): void {
     $source = "<div>\n<button class=\"ui-button\">x</button>\n<input type=\"hidden\" name=\"a\">\n<x-ui.button>y</x-ui.button>\n<abbr>z</abbr>\n</div>";
 
     expect(adoptionRawTags($source))->toBe(['2 <button>'])
-        ->and(adoptionRawTags("<input\n type=\"text\">"))->toBe(['1 <input>']);
+        ->and(adoptionRawTags("<input\n type=\"text\">"))->toBe(['1 <input>'])
+        ->and(adoptionRawTags('<form method="post">'))->toBe(['1 <form>'])
+        ->and(adoptionRawTags('<input data-type="hidden" name="a">'))->toBe(['1 <input>'])
+        ->and(adoptionRawTags('<input type="hidden" name="a">'))->toBe([]);
 });
 
 it('writes no inline style in product views (R2)', function (): void {
@@ -440,6 +438,9 @@ it('writes no inline style in product views (R2)', function (): void {
 it('detects inline style (rule self-check R2)', function (): void {
     expect(adoptionInlineStyle('<p style="margin:0">'))->toBeTrue()
         ->and(adoptionInlineStyle('<style>p{}</style>'))->toBeTrue()
+        ->and(adoptionInlineStyle('<p :style="a">'))->toBeTrue()
+        ->and(adoptionInlineStyle('<p x-bind:style="a">'))->toBeTrue()
+        ->and(adoptionInlineStyle('@style([\'a\'])'))->toBeTrue()
         ->and(adoptionInlineStyle('<p data-style="a" wire:style="b">'))->toBeFalse();
 });
 
@@ -487,7 +488,7 @@ it('keeps the Tailwind source scan closed so utility classes cannot leak into th
 });
 
 it('allows no new !important beyond the budget (R8)', function (): void {
-    $files = [...ProjectFiles::in(['resources/css'], ['css']), 'public/errors/errors.css'];
+    $files = [...ProjectFiles::in(['resources/css', 'resources/js'], ['css']), 'public/errors/errors.css', 'resources/views/site/mail/theme.css'];
 
     foreach ($files as $file) {
         if (str_starts_with($file, 'resources/css/filament')) {
@@ -496,7 +497,13 @@ it('allows no new !important beyond the budget (R8)', function (): void {
 
         $count = substr_count((string) preg_replace('#/\*.*?\*/#s', '', ProjectFiles::read($file)), '!important');
 
-        expect($count)->toBeLessThanOrEqual(ADOPTION_IMPORTANT_BUDGET[$file] ?? 0, "[R8] yeni !important: {$file} (bütçe ".(ADOPTION_IMPORTANT_BUDGET[$file] ?? 0).", bulunan {$count}). Kasıtlıysa tabloya gerekçeyle ekleyin.");
+        expect($count)->toBe(ADOPTION_IMPORTANT_BUDGET[$file] ?? 0, "[R8] !important sayısı bütçeyle eşleşmiyor: {$file} (bütçe ".(ADOPTION_IMPORTANT_BUDGET[$file] ?? 0).", bulunan {$count}). Yeni kullanım kasıtlıysa tabloya gerekçeyle ekleyin; azaldıysa bütçeyi küçültün.");
+    }
+});
+
+it('keeps the !important budget table free of files that no longer exist (R8)', function (): void {
+    foreach (array_keys(ADOPTION_IMPORTANT_BUDGET) as $file) {
+        expect(is_file(base_path($file)))->toBeTrue("[R8] bütçe tablosunda olmayan dosya: {$file}");
     }
 });
 
@@ -519,7 +526,7 @@ it('keeps component styles off the primitive colour layer and the duration liter
 });
 
 it('lets design system scripts write only measured --ui-* variables and no raw style or colour (R7)', function (): void {
-    foreach (ProjectFiles::in(['resources/js/ds', 'resources/js/entries', 'resources/js/boot'], ['js']) as $file) {
+    foreach ([...ProjectFiles::in(['resources/js/ds', 'resources/js/entries', 'resources/js/boot'], ['js']), ...ProjectFiles::in(['public/errors', 'public/boot'], ['js'])] as $file) {
         expect(adoptionScriptViolations(adoptionScript($file)))->toBe([], "[R7] betik DS'yi aşıyor: {$file}");
 
         if (! in_array($file, ADOPTION_HTML_ASSIGNMENT, true)) {
@@ -595,10 +602,6 @@ it('builds no DS markup in PHP outside the listed files (R12)', function (): voi
     $found = [];
 
     foreach (ProjectFiles::in(['app'], ['php']) as $file) {
-        if (ProjectFiles::under($file, ['app/Filament', 'app/Support/DesignSystem', 'app/Support/Pwa'])) {
-            continue;
-        }
-
         if (preg_match('/class=\\\\?["\']ui-|setAttribute\(\s*[\'"]class[\'"]\s*,\s*[\'"]ui-/', ProjectFiles::read($file)) === 1) {
             $found[] = $file;
         }

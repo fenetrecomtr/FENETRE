@@ -20,13 +20,13 @@ it('renders prices in the locale default currency with one H1', function (string
     $html = $this->get($url)->assertOk()->getContent();
 
     expect(SiteFixtures::h1Count($html))->toBe(1)
-        ->and(html_entity_decode(strip_tags($html)))->toContain($needle);
+        ->and((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html))))->toContain($needle);
 })->with([
     'tr TRY' => ['/fiyatlar/', '1.000'],
     'en USD' => ['/en/pricing/', '$30.00'],
-    'de EUR falls back' => ['/de/preise/', 'Basic'],
-    'fr' => ['/fr/tarifs/', 'Basic'],
-    'nl' => ['/nl/prijzen/', 'Basic'],
+    'de EUR falls back to TRY' => ['/de/preise/', '1.000,00'],
+    'fr EUR falls back to TRY' => ['/fr/tarifs/', '1 000,00'],
+    'nl EUR falls back to TRY' => ['/nl/prijzen/', '1.000,00'],
 ]);
 
 it('honours a valid currency query and ignores an invalid one', function () {
@@ -74,10 +74,18 @@ it('rounds amounts half up to the currency scale', function () {
     expect($html)->toContain('2.500,00');
 });
 
-it('omits inactive plans and unpriced plans buy button', function () {
+it('omits inactive plans', function () {
     PricingFixtures::plan('hidden', 'Hidden', ['TRY' => ['monthly' => '1.00']], active: false);
 
     $this->get('/fiyatlar/')->assertOk()->assertDontSee('Hidden');
+});
+
+it('renders no buy link for a plan without a price in the selected currency', function () {
+    PricingFixtures::plan('usdless', 'Usdless', ['TRY' => ['monthly' => '5.00']], sort: 3);
+
+    $html = $this->get('/fiyatlar/?currency=USD')->assertOk()->getContent();
+
+    expect($html)->toContain('plan=basic')->not->toContain('plan=usdless');
 });
 
 it('returns 404 when the pricing page is unpublished', function () {

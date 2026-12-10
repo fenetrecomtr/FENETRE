@@ -87,7 +87,12 @@ it('shows every section component of the gallery', function () {
 
     $html = $this->get('/_design/sections')->assertOk()->getContent();
 
-    foreach (glob(resource_path('views/components/ui/section/*.blade.php')) ?: [] as $file) {
+    $files = glob(resource_path('views/components/ui/section/*.blade.php')) ?: [];
+
+    // Dizin taşınırsa döngü sessizce boşa dönmesin.
+    expect($files)->not->toBeEmpty();
+
+    foreach ($files as $file) {
         expect($html)->toContain('ui-section-'.basename($file, '.blade.php'));
     }
 });

@@ -9,12 +9,12 @@ use App\Models\Billing\Order;
 use App\Models\Billing\Subscription;
 use App\Models\Plan;
 use App\Services\Billing\Checkout\CheckoutSelection;
-use App\Services\Billing\Checkout\ConversionFunnel;
 use App\Services\Billing\Checkout\ConversionTracker;
 use App\Services\Billing\Gateways\FakeGateway;
 use App\Support\Dashboard\DashboardFilter;
 use App\Support\Dashboard\DashboardRangePreset;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Models\Activity;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 use Tests\Support\Accounts;
 use Tests\Support\Billing\BillingFixtures;
@@ -104,22 +104,14 @@ it('reports at-risk renewals for subscriptions without a stored payment method',
     expect($atRisk['TRY']->amount)->toBe('1000.0000');
 });
 
-it('computes the conversion funnel from quotes, placed orders and paid orders', function () {
-    purchaseThroughCheckout('f1@example.test');
-    purchaseThroughCheckout('f2@example.test', false);
+it('records the quoted funnel step only once per flow token', function () {
+    $plan = Plan::query()->where('code', 'pro')->firstOrFail();
+    $selection = new CheckoutSelection($plan->id, [], BillingPeriod::Monthly, 'TRY', null);
+    $token = (string) Str::ulid();
 
-    $funnel = app(ConversionFunnel::class)->between(now()->subDay(), now()->addDay());
+    app(ConversionTracker::class)->quoted($token, $selection, 'pro');
+    app(ConversionTracker::class)->quoted($token, $selection, 'pro');
+    app(ConversionTracker::class)->quoted((string) Str::ulid(), $selection, 'pro');
 
-    expect($funnel['quoted'])->toBe(2)
-        ->and($funnel['placed'])->toBe(2)
-        ->and($funnel['paid'])->toBe(1)
-        ->and($funnel['quote_to_order'])->toBe('100.00')
-        ->and($funnel['order_to_paid'])->toBe('50.00')
-        ->and($funnel['overall'])->toBe('50.00');
-});
-
-it('returns null rates instead of dividing by zero for an empty funnel', function () {
-    $funnel = app(ConversionFunnel::class)->between(now()->subDay(), now()->addDay());
-
-    expect($funnel)->toBe(['quoted' => 0, 'placed' => 0, 'paid' => 0, 'quote_to_order' => null, 'order_to_paid' => null, 'overall' => null]);
+    expect(Activity::query()->where('log_name', ConversionTracker::LOG)->where('event', ConversionTracker::QUOTED)->count())->toBe(2);
 });

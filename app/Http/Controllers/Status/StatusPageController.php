@@ -41,6 +41,9 @@ final class StatusPageController extends Controller
     /** Olay ayrıntısı; yayımlanmamış ya da olmayan olay 404 verir (hiçbir ayrıntı sezdirilmez). */
     public function incident(Request $request, string $incident): Response
     {
+        // Kimlik (ULID) kanonik büyük harfle yazılır; küçük harfli varyant aynı olayın ikinci önbellek girdisini açmasın.
+        abort_if(strtoupper($incident) !== $incident, 404);
+
         return $this->renderer->cached($request, 'html:incident:'.$incident, function () use ($incident): StatusPage {
             $view = $this->snapshots->incident($incident, app()->getLocale());
 

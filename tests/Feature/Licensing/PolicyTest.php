@@ -11,7 +11,6 @@ use App\Models\LicenseModuleRequest;
 use App\Models\LicenseRelease;
 use App\Models\LicenseSigningKey;
 use App\Models\User;
-use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Gate;
 
 beforeEach(function () {
@@ -144,7 +143,6 @@ it('treats per license module exceptions as part of the license', function () {
 
 it('hides the encrypted key from serialisation and never mass assigns key columns', function () {
     expect(json_encode($this->license))->not->toContain($this->license->key)->not->toContain('key_hash')
-        ->and(fn () => License::query()->create(['key' => 'x', 'key_hash' => 'y', 'customer_id' => 1, 'plan_id' => 1]))
-        ->toThrow(QueryException::class)
+        ->and(License::query()->getModel()->fill(['key' => 'x', 'key_hash' => 'y'])->getAttributes())->not->toHaveKeys(['key', 'key_hash'])
         ->and(ReleaseStatus::Draft->getLabel())->toBeString();
 });

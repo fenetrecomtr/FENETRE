@@ -7,9 +7,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /** Siparişler: görüntüleme/oluşturma/düzenleme ve iptal; yerleştirilmiş siparişin tutarı zaten model korumalıdır. */
-class BillingOrderPolicy extends PermissionPolicy
+class BillingOrderPolicy extends PermissionPolicy implements GuardsRecordState
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

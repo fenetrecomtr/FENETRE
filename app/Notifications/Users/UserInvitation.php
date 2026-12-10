@@ -5,6 +5,8 @@ namespace App\Notifications\Users;
 use App\Enums\Comms\NotificationEvent;
 use App\Models\User;
 use App\Notifications\Comms\CatalogNotification;
+use App\Support\Ops\ConfiguredUrl;
+use App\Support\Panel\PanelPath;
 use Filament\Facades\Filament;
 
 /**
@@ -27,7 +29,7 @@ class UserInvitation extends CatalogNotification
         return [
             'role' => $notifiable->role->label(),
             'expires_hours' => intdiv((int) config('auth.passwords.invitations.expire'), 60),
-            'action_url' => Filament::getPanel('admin')->getResetPasswordUrl($this->token, $notifiable),
+            'action_url' => ConfiguredUrl::make(fn (): string => Filament::getPanel(PanelPath::PANEL_ID)->getResetPasswordUrl($this->token, $notifiable)),
         ];
     }
 }

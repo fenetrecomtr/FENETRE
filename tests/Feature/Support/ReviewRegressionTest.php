@@ -3,6 +3,8 @@
 use App\Enums\Support\TicketChannel;
 use App\Livewire\Support\TicketForm;
 use App\Models\Customer;
+use App\Models\Support\SupportQueue;
+use App\Models\Support\SupportSlaPolicy;
 use App\Models\Support\Ticket;
 use App\Services\Support\Data\OpenTicketData;
 use App\Services\Support\Exceptions\TicketOperationRejected;
@@ -29,6 +31,9 @@ beforeEach(function () {
     $this->mailbox = Mail::mailbox($this->queue);
     $this->processor = app(InboundEmailProcessor::class);
 });
+
+// Sabitlenen saat test yarıda kesilse bile sonraki testlere sızmaz.
+afterEach(fn () => Carbon::setTestNow());
 
 function reviewReply(Ticket $ticket, string $from, string $extraHeader = ''): string
 {
@@ -96,9 +101,14 @@ it('does not serve attachments of anonymized messages through the portal', funct
     [$ticket, $raw] = PortalTestHelpers::ticketWithToken();
     $message = $ticket->messages()->first();
     $media = $message->addMediaFromString('%PDF-1.4 sample')->usingFileName('rapor.pdf')->toMediaCollection('attachments');
+
+    // Önce çerezli oturum kurulur ve ekin açıldığı doğrulanır; anonimleştirme sonrası aynı oturum 404 almalıdır.
+    PortalTestHelpers::follow($this, PortalTestHelpers::ticketUrl($ticket, $raw));
+    $this->get(route('support.portal.attachment', ['media' => $media->uuid]))->assertOk();
+
     DB::table('support_messages')->where('id', $message->getKey())->update(['redacted_at' => now()]);
 
-    $this->get(route('support.portal.attachment', ['media' => $media->uuid, 'token' => $raw]))->assertNotFound();
+    $this->get(route('support.portal.attachment', ['media' => $media->uuid]))->assertNotFound();
 });
 
 function zipBytes(array $entries): string
@@ -129,7 +139,8 @@ it('inspects zip attachments for executables, path traversal and decompression b
 });
 
 it('shows a friendly error instead of failing when no support queue is configured', function () {
-    $this->queue->forceFill(['is_active' => false])->save();
+    // Model koruması varsayılan kuyruğun pasifleştirilmesini engeller; yapılandırma kaybı toplu güncellemeyle benzetilir.
+    SupportQueue::query()->whereKey($this->queue->getKey())->update(['is_active' => false]);
     Carbon::setTestNow(now());
 
     $component = Livewire::test(TicketForm::class);
@@ -140,4 +151,12 @@ it('shows a friendly error instead of failing when no support queue is configure
 
     Carbon::setTestNow();
     expect(Ticket::query()->count())->toBe(0);
+});
+
+it('refuses to deactivate the default queue and the default SLA policy', function () {
+    $this->queue->forceFill(['is_default' => true]);
+    $policy = SupportSlaPolicy::query()->where('is_default', true)->firstOrFail();
+
+    expect(fn () => $this->queue->forceFill(['is_active' => false])->save())->toThrow(DomainException::class)
+        ->and(fn () => $policy->forceFill(['is_active' => false])->save())->toThrow(DomainException::class);
 });

@@ -48,7 +48,9 @@ enum NotificationEvent: string
     case PaymentRefunded = 'payment.refunded';
     case PaymentWebhookInvalid = 'payment.webhook_invalid';
     case PaymentMismatch = 'payment.mismatch';
+    case PaymentLedgerDrift = 'payment.ledger_drift';
     case SubscriptionRenewalUpcoming = 'subscription.renewal_upcoming';
+    case SubscriptionTrialEnding = 'subscription.trial_ending';
     case SubscriptionRenewalFailed = 'subscription.renewal_failed';
     case SubscriptionRenewed = 'subscription.renewed';
     case SubscriptionCancelled = 'subscription.cancelled';
@@ -57,6 +59,7 @@ enum NotificationEvent: string
 
     // --- Destek ---
     case SupportTicketReceived = 'support.ticket_received';
+    case SupportTicketLookup = 'support.ticket_lookup';
     case SupportTicketCreated = 'support.ticket_created';
     case SupportTicketAssigned = 'support.ticket_assigned';
     case SupportTicketRepliedStaff = 'support.ticket_replied_staff';
@@ -111,7 +114,7 @@ enum NotificationEvent: string
     /** Olay anahtarının alan bölümü (`license.expiring` -> `license`). */
     public function domain(): string
     {
-        return strstr($this->value, '.', true);
+        return explode('.', $this->value, 2)[0];
     }
 
     /** @return list<string> Katalogdaki tüm olay anahtarları */
@@ -153,7 +156,7 @@ enum NotificationEvent: string
             self::ReleasePublished => EventSpec::make('product', 'info', ['staff' => ['database'], 'customer' => ['mail']], vars: ['release.version', 'release.channel', 'release.notes'], permission: Permission::ReleasesView, action: 'open'),
             self::ReleaseWithdrawn => EventSpec::make('account', 'warning', ['staff' => $staff, 'customer' => ['mail']], vars: ['release.version', 'reason'], permission: Permission::ReleasesView),
             self::SigningKeyCheckFailed => EventSpec::make('security', 'critical', ['staff' => [...$staff, 'sms']], locked: true, vars: ['key.fingerprint', 'reason'], roles: $owner),
-            self::SigningKeyRotationDue => EventSpec::make('security', 'warning', ['staff' => ['database', 'mail']], vars: ['key.fingerprint', 'days_left'], roles: $owner),
+            self::SigningKeyRotationDue => EventSpec::make('security', 'warning', ['staff' => ['database', 'mail']], vars: ['key.fingerprint', 'key_age_days'], roles: $owner),
 
             // --- Ödeme, abonelik ve fatura ---
             self::PaymentSucceeded => EventSpec::make('billing', 'notice', ['customer' => ['mail']], locked: true, vars: ['customer.name', 'payment.amount', 'invoice.number', 'order.number'], action: 'open'),
@@ -161,7 +164,9 @@ enum NotificationEvent: string
             self::PaymentRefunded => EventSpec::make('billing', 'notice', ['customer' => ['mail'], 'staff' => ['database']], locked: ['customer'], vars: ['customer.name', 'payment.amount', 'invoice.number'], permission: Permission::PaymentsView),
             self::PaymentWebhookInvalid => EventSpec::make('billing', 'warning', ['staff' => ['database', 'mail']], vars: ['provider'], permission: Permission::PaymentsView, throttle: 15),
             self::PaymentMismatch => EventSpec::make('billing', 'critical', ['staff' => $staff], locked: true, vars: ['provider', 'order.number', 'expected_amount', 'received_amount'], permission: Permission::PaymentsView, action: 'open'),
+            self::PaymentLedgerDrift => EventSpec::make('billing', 'critical', ['staff' => $staff], locked: true, vars: ['customer.name', 'currency', 'expected_amount', 'actual_amount', 'drift'], permission: Permission::PaymentsView, action: 'open', throttle: 60),
             self::SubscriptionRenewalUpcoming => EventSpec::make('billing', 'notice', ['customer' => ['mail']], vars: ['customer.name', 'plan.name', 'subscription.renews_at', 'payment.amount'], action: 'open'),
+            self::SubscriptionTrialEnding => EventSpec::make('billing', 'notice', ['customer' => ['mail']], vars: ['customer.name', 'plan.name', 'subscription.trial_ends_at'], action: 'open'),
             self::SubscriptionRenewalFailed => EventSpec::make('billing', 'warning', ['customer' => ['mail', 'sms'], 'staff' => ['database']], off: ['customer:sms'], locked: ['customer'], vars: ['customer.name', 'plan.name', 'payment.amount', 'reason'], permission: Permission::SubscriptionsView, action: 'update_payment'),
             self::SubscriptionRenewed => EventSpec::make('billing', 'info', ['customer' => ['mail']], vars: ['customer.name', 'plan.name', 'subscription.renews_at', 'payment.amount']),
             self::SubscriptionCancelled => EventSpec::make('billing', 'notice', ['customer' => ['mail'], 'staff' => ['database']], locked: ['customer'], vars: ['customer.name', 'plan.name', 'subscription.ends_at'], permission: Permission::SubscriptionsView),
@@ -170,6 +175,7 @@ enum NotificationEvent: string
 
             // --- Destek ---
             self::SupportTicketReceived => EventSpec::make('account', 'info', ['contact' => ['mail']], locked: true, vars: ['ticket.number', 'ticket.subject'], action: 'view_ticket'),
+            self::SupportTicketLookup => EventSpec::make('account', 'info', ['contact' => ['mail']], locked: true, vars: [], action: 'view_ticket'),
             self::SupportTicketCreated => EventSpec::make('operations', 'notice', ['staff' => ['database', 'broadcast']], vars: ['ticket.number', 'ticket.subject', 'customer.name'], permission: Permission::TicketsView, action: 'open'),
             self::SupportTicketAssigned => EventSpec::make('operations', 'notice', ['user' => $staff], vars: ['ticket.number', 'ticket.subject', 'assigned_by'], action: 'open'),
             self::SupportTicketRepliedStaff => EventSpec::make('account', 'notice', ['contact' => ['mail']], locked: true, vars: ['ticket.number', 'ticket.subject', 'agent.name', 'reply.excerpt'], action: 'view_ticket'),

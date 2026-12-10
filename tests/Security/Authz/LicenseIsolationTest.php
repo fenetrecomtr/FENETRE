@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Licensing\LicenseStatus;
 use App\Models\License;
 use App\Models\LicenseCheckLog;
 use App\Services\Licensing\LicenseKeyGenerator;
@@ -44,6 +45,10 @@ it('does not let license A\'s key act on license B\'s domain binding', function 
 });
 
 it('answers unknown keys, wrong domains and revoked keys without any real license detail', function (string $scenario) {
+    if ($scenario === 'revoked') {
+        $this->license->forceFill(['status' => LicenseStatus::Revoked, 'status_reason' => 'test', 'status_changed_at' => now()])->save();
+    }
+
     $key = $scenario === 'unknown' ? 'AAAAA-BBBBB-CCCCC-DDDDD-EEEEE' : $this->license->key;
     $domain = $scenario === 'wrong-domain' ? 'attacker.example.test' : self::DOMAIN;
 
@@ -53,7 +58,7 @@ it('answers unknown keys, wrong domains and revoked keys without any real licens
     expect($body)->not->toContain($this->license->public_id)
         ->and($body)->not->toContain((string) $this->license->customer_id.'"')
         ->and($body)->not->toContain($this->license->key);
-})->with(['unknown', 'wrong-domain']);
+})->with(['unknown', 'wrong-domain', 'revoked']);
 
 it('gives an unknown key and a known key on a foreign domain the same verdict shape (no existence oracle)', function () {
     $known = $this->callLicense('check', ['key' => $this->license->key, 'domain' => 'attacker.example.test'])->assertOk();
@@ -131,6 +136,9 @@ it('never stores the raw key or control characters in the call log', function ()
     $this->callLicense('check', ['key' => $this->license->key, 'domain' => $domain]);
 
     $rows = LicenseCheckLog::query()->get();
+
+    // Satır yazılmadıysa aşağıdaki döngü hiçbir şey denetlemeden geçerdi.
+    expect($rows)->not->toBeEmpty();
 
     foreach ($rows as $row) {
         $dump = json_encode($row->getAttributes());

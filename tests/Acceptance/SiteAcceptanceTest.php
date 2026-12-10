@@ -200,9 +200,10 @@ it('[S10] makes the public site installable with a dynamic manifest, service wor
 });
 
 it('[C6] ships clean readable source: no debug leftovers', function () {
-    foreach (ProjectFiles::in(['app', 'routes', 'resources/js'], ['php', 'js']) as $file) {
+    // Zincirli (`->dump()`, `::dump()`) ve Blade (`@dump()`) çağrıları da yakalanır; görünümler dahildir.
+    foreach (ProjectFiles::in(['app', 'routes', 'resources/js', 'resources/views'], ['php', 'js']) as $file) {
         $source = ProjectFiles::read($file);
 
-        expect(preg_match('/(?<![\w>:$])(dd|dump|var_dump|ray)\(|console\.log\(|debugger;/', $source))->toBe(0, $file);
+        expect(preg_match('/(?:->|::|@|(?<![\w$]))(?:dd|dump|ddd|var_dump|ray)\s*\(|console\.(?:log|debug)\(|debugger;/', $source))->toBe(0, $file);
     }
 });

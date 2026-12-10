@@ -51,7 +51,7 @@ return [
             'llms_summary' => 'LLMs-samenvatting',
             'llms_sections' => 'Opgenomen secties',
             'extra_sitemaps' => 'Aanvullende sitemaps',
-            'security_contacts' => 'Contact (Contact)',
+            'security_contacts' => 'Contact',
             'security_expires' => 'Vervaldatum (Expires)',
             'security_encryption' => 'Versleutelingssleutel (Encryption)',
             'security_acknowledgments' => 'Dankwoordpagina (Acknowledgments)',
@@ -202,6 +202,7 @@ return [
             'expires_past' => 'De vervaldatum moet in de toekomst liggen.',
             'expires_too_far' => 'De vervaldatum mag maximaal een jaar vooruit liggen.',
             'expires_soon' => 'De vervaldatum ligt binnen 30 dagen; vergeet niet te verlengen.',
+            'contact_invalid' => 'De contactwaarde moet een geldig e-mailadres, telefoonnummer of https-URL zijn en mag geen regeleinden of spaties bevatten.',
         ],
         'ads' => [
             'unknown_variable' => 'Regel :line: onbekende variabele.',
@@ -219,6 +220,7 @@ return [
             'script_tag' => 'JSON-LD mag geen </script> bevatten.',
             'invalid_json' => 'Een geldig JSON-object is vereist.',
             'context_required' => 'Het veld @context is verplicht in JSON-LD.',
+            'context_schema' => 'Gestructureerde data: @context mag alleen schema.org zijn.',
         ],
     ],
 ];

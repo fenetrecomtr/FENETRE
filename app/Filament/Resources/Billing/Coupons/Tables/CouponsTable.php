@@ -20,7 +20,7 @@ class CouponsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('amounts')->withCount(['redemptions as active_redemptions_count' => fn (Builder $q) => $q->whereNull('released_at')]))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('amounts')->withExists('redemptions')->withCount(['redemptions as active_redemptions_count' => fn (Builder $q) => $q->whereNull('released_at')]))
             ->columns([
                 TextColumn::make('code')->label(__('billing_panel.fields.coupon_code'))->fontFamily(FontFamily::Mono)->searchable()->sortable()->copyable(),
                 TextColumn::make('name')->label(__('billing_panel.fields.name'))->searchable(),

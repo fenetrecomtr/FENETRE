@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Licensing\Health\LicenseServerHealth;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Tests\Contract\ContractTestCase;
@@ -37,4 +38,7 @@ it('lets licensing:health report the skew against a time source', function () {
     Http::fake(['time.example.test/*' => Http::response('', 200, ['Date' => gmdate('D, d M Y H:i:s', time() + 7200).' GMT'])]);
 
     $this->artisan('licensing:health')->assertFailed();
+
+    // Başarısızlığın nedeni başka bir sağlık sorunu değil, saat kaymasıdır.
+    expect(array_column(app(LicenseServerHealth::class)->issues(), 'code'))->toContain('clock_skew');
 });

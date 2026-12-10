@@ -1,7 +1,8 @@
 /*
 | Yazdırma katmanı (tüm genel yüzeyler): uygulama kabuğu ve geçici parçalar basılmaz, yapışkan öğeler akışa döner, kart ve satırlar
 | sayfa arasında bölünmez, kod ve anahtarlar sarar, kapalı açılır bölümlerin içeriği basılır.
-| `!important` yalnız burada ve yasal sayfanın yazdırma kurallarında, bilinçlidir: ekran `display` kurallarının her koşulda ezilmesi gerekir.
+| `!important` yalnız yazdırma kurallarında (burada ve yasal sayfanınkilerde: ekran `display` kurallarının her koşulda ezilmesi gerekir)
+| ve azaltılmış hareket istisnalarında (`base.css`, `primitives.css`, `data.css`) bulunur; hepsi bilinçlidir.
 */
 @page {
     margin: 16mm;
@@ -29,8 +30,24 @@
         display: none !important;
     }
 
-    /* Arka plan renkleri varsayılan olarak basılmaz; durum anlamı taşıyan öğeler (rozet, durum çubuğu, uyarı) rengini korur. */
-    :is(.ui-badge, .ui-tracker-day, .ui-alert, .ui-callout, .ui-progress-bar) {
+    /*
+    | Arka plan renkleri varsayılan olarak basılmaz; durum anlamı taşıyan ve yalnız zemin rengiyle çizilen öğeler
+    | (rozet, durum çubuğu, uyarı, işaret kutuları, gösterge işaretleri) rengini korur. Liste tek yerdedir.
+    */
+    :is(
+        .ui-badge,
+        .ui-tracker-day,
+        .ui-tracker-swatch,
+        .ui-timeline-marker,
+        .ui-alert,
+        .ui-callout,
+        .ui-progress-bar,
+        .ui-checkbox,
+        .ui-radio,
+        .ui-switch,
+        .ui-avatar,
+        .ui-chip
+    ) {
         print-color-adjust: exact;
         -webkit-print-color-adjust: exact;
     }

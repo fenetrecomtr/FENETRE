@@ -1,7 +1,7 @@
 <?php
 
 /*
-| Filament paket çevirisi geçersiz kılma: terminoloji tek kelime ("Parola"); lang/vendor mekanizmasıyla birleştirilir.
+| Filament paket çevirisi geçersiz kılma: terminoloji tek kelime ("Parola"), düğme ve etiketlerde Başlık Büyük Harf kuralı (B-26), sıralama/blok/seçim metinleri ve eksik anahtarların tamamlanması; lang/vendor mekanizmasıyla birleştirilir.
 */
 
 return [
@@ -25,10 +25,10 @@ return [
     'key_value' => [
         'actions' => [
             'move_down' => [
-                'label' => 'Aşağı taşı',
+                'label' => 'Aşağı Taşı',
             ],
             'move_up' => [
-                'label' => 'Yukarı taşı',
+                'label' => 'Yukarı Taşı',
             ],
         ],
         'reordering' => [
@@ -47,30 +47,30 @@ return [
     'rich_editor' => [
         'actions' => [
             'close_panel' => [
-                'label' => 'Paneli kapat',
+                'label' => 'Paneli Kapat',
             ],
         ],
         'custom_blocks' => [
             'actions' => [
                 'delete' => [
-                    'label' => 'Bloğu sil',
+                    'label' => 'Bloğu Sil',
                 ],
                 'edit' => [
-                    'label' => 'Bloğu düzenle',
+                    'label' => 'Bloğu Düzenle',
                 ],
             ],
             'no_search_results_message' => 'Aramanızla eşleşen blok yok.',
-            'search_label' => 'Blok ara',
+            'search_label' => 'Blok Ara',
             'search_prompt' => 'Blok ara',
         ],
     ],
     'select' => [
         'actions' => [
             'clear' => [
-                'label' => 'Seçimi temizle',
+                'label' => 'Seçimi Temizle',
             ],
             'remove_option' => [
-                'label' => ':label seçeneğini kaldır',
+                'label' => ':label Seçeneğini Kaldır',
             ],
             'create_option' => [
                 'modal' => [

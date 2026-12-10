@@ -202,6 +202,7 @@ return [
             'expires_past' => 'Das Ablaufdatum muss in der Zukunft liegen.',
             'expires_too_far' => 'Das Ablaufdatum darf höchstens ein Jahr in der Zukunft liegen.',
             'expires_soon' => 'Das Ablaufdatum liegt weniger als 30 Tage entfernt; denken Sie an die Erneuerung.',
+            'contact_invalid' => 'Der Kontaktwert muss eine gültige E-Mail-Adresse, Telefonnummer oder https-URL sein und darf weder Zeilenumbrüche noch Leerzeichen enthalten.',
         ],
         'ads' => [
             'unknown_variable' => 'Zeile :line: unbekannte Variable.',
@@ -219,6 +220,7 @@ return [
             'script_tag' => 'JSON-LD darf kein </script> enthalten.',
             'invalid_json' => 'Ein gültiges JSON-Objekt ist erforderlich.',
             'context_required' => 'Das Feld @context ist in JSON-LD erforderlich.',
+            'context_schema' => 'Strukturierte Daten: @context darf nur schema.org sein.',
         ],
     ],
 ];

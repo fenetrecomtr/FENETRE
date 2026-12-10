@@ -9,6 +9,9 @@
     $demo = trans('ds_styleguide.layout_demo');
     // Sabit tarih: örnek çıktı her açılışta aynıdır.
     $published = \Carbon\CarbonImmutable::create(2026, 3, 14, 9, 30);
+    // Özet satırı örnek tutarları etkin dilin sayı biçiminde; eksi değer gerçek eksi işaretiyle (U+2212; kısa çizgi değil) yazılır.
+    $amount = fn (int $value): string => \Illuminate\Support\Number::format(abs($value), 2, locale: app()->getLocale());
+    $amountLine = fn (int $value): string => ($value < 0 ? "\u{2212}" : '').$amount($value);
 @endphp
 
 @section('page')
@@ -102,9 +105,9 @@
         <p class="ui-strong">{{ $people[0] }}</p>
         <p><x-ui.link variant="plain" class="ui-title-link" href="#patterns">{{ __('ds_styleguide.s.title') }}</x-ui.link></p>
         <div class="ui-reading ui-stack" data-gap="xs">
-            <x-ui.summary-row :label="__('ds_styleguide.s.field_plan')" value="100,00" />
-            <x-ui.summary-row tone="success" :label="__('ds_styleguide.s.caption')" value="-10,00" />
-            <x-ui.summary-row emphasis :label="__('ds_styleguide.s.title')" value="90,00" />
+            <x-ui.summary-row :label="__('ds_styleguide.s.field_plan')" :value="$amountLine(100)" />
+            <x-ui.summary-row tone="success" :label="__('ds_styleguide.s.caption')" :value="$amountLine(-10)" />
+            <x-ui.summary-row emphasis :label="__('ds_styleguide.s.title')" :value="$amountLine(90)" />
         </div>
         <div class="ui-band" data-tone="muted"><div class="ui-container"><p>{{ __('ds_styleguide.s.text') }}</p></div></div>
         <div class="ui-contact-layout ui-split">

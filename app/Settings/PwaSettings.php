@@ -8,8 +8,8 @@ use Spatie\LaravelSettings\Settings;
  * Uygulama (PWA) ayarları: görünüm, renkler, kısayollar ve mağaza (TWA) bilgileri.
  *
  * Marka adı, site adı ve alan adı burada tutulmaz; GeneralSettings'ten okunur.
- * Dizi alanlarının docblock tipleri yalnızca statik analiz içindir (array<int, string>); spatie/laravel-settings docblock'u
- * okumaz, yerel PHP tipi (array) üzerinden çalışır.
+ * spatie/laravel-settings `@var` docblock'unu okur; dizi alanlarındaki iç tip (array<int, string>) yerleşik `string`
+ * olduğundan cast'e dönüşmez ve alan yerel PHP tipi (array) üzerinden çalışır. Sınıf tipli iç tip yazılmaz (bkz. GeneralSettings).
  */
 class PwaSettings extends Settings
 {

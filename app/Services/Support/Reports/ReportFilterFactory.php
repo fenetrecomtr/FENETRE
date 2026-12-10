@@ -3,6 +3,7 @@
 namespace App\Services\Support\Reports;
 
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 
 /** Rapor sayfası süzgeç durumunu (tarih aralığı, kuyruk) `ReportFilter`'a çevirir; boşsa son 30 gün. */
 final class ReportFilterFactory
@@ -19,8 +20,17 @@ final class ReportFilterFactory
         return new ReportFilter($from, $until, filled($queue) ? (int) $queue : null);
     }
 
+    /** Geçersiz ya da metin olmayan değer null döner (varsayılan aralığa düşülür); süzgeç durumu 500 üretmez. */
     private static function date(mixed $value): ?CarbonImmutable
     {
-        return filled($value) ? CarbonImmutable::parse((string) $value) : null;
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        try {
+            return CarbonImmutable::parse($value);
+        } catch (InvalidFormatException) {
+            return null;
+        }
     }
 }

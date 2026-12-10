@@ -11,7 +11,6 @@ use App\Models\Support\DailyStat;
 use App\Models\User;
 use App\Services\Support\Reports\DailyStatsAggregator;
 use Carbon\CarbonImmutable;
-use Filament\Actions\Exports\Models\Export;
 use Livewire\Livewire;
 use Tests\Feature\Support\Reports\ReportFixture;
 
@@ -51,12 +50,16 @@ it('feeds every report widget with the selected filters', function () {
     $this->actingAs(User::factory()->support()->create());
 
     Livewire::test(ReportOverviewStats::class, ['pageFilters' => $this->filters])
-        ->assertSee('33')
+        ->assertSee(__('support_portal.reports.stats.sla_detail', ['met' => 1, 'total' => 3]))
+        ->assertSee(trans_choice('support_portal.reports.stats.csat_detail', 2))
         ->assertSee('4,00 / 5');
 
-    Livewire::test(ReportVolumeChart::class, ['pageFilters' => $this->filters])->assertOk();
-    Livewire::test(ReportCsatChart::class, ['pageFilters' => $this->filters])->assertOk();
-    Livewire::test(ReportQueueChart::class, ['pageFilters' => $this->filters])->assertOk();
+    // Grafik bileşenleri izin ve filtreyle çizilir; her biri kendi başlığını yayar.
+    foreach ([ReportVolumeChart::class, ReportCsatChart::class, ReportQueueChart::class] as $chart) {
+        $component = Livewire::test($chart, ['pageFilters' => $this->filters])->assertOk();
+        $component->assertSee((string) $component->instance()->getHeading());
+    }
+
     Livewire::test(ReportAgentBreakdown::class, ['pageFilters' => $this->filters])->assertSee($this->fixture->agent->name);
 });
 
@@ -79,5 +82,4 @@ it('exports the same columns the table shows', function () {
     $columns = collect(DailyStatExporter::getColumns())->map->getName()->all();
 
     expect($columns)->toContain('date', 'queue', 'created', 'resolved', 'reopened', 'first_response_p50_seconds', 'csat_count');
-    expect(Export::class)->toBeString();
 });

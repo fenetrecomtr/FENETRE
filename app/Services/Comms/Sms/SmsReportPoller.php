@@ -56,7 +56,7 @@ class SmsReportPoller
             ->whereNotNull('provider_message_id')
             ->where('created_at', '>=', now()->subDays(self::LOOKBACK_DAYS))
             ->chunkById(self::CHUNK, function ($messages) use ($gateway, &$totals): void {
-                $ids = $messages->pluck('provider_message_id')->unique()->values()->all();
+                $ids = array_values($messages->map(fn (OutboundMessage $message): string => (string) $message->provider_message_id)->unique()->all());
 
                 foreach ($this->processor->process($gateway->name(), $gateway->fetchReports($ids)) as $result => $count) {
                     $totals[$result] += $count;

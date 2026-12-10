@@ -1,9 +1,9 @@
 <?php
 
 /*
-| Genel site sayfa kabuğu metinleri: alt sekme çubuğu, arama düğmesi, duyuru bandı, dil önerisi, onay (çerez) bandı ve iletişim
-| satırları. Sütun başlıkları ve telif varsayılanı `site.php` içindeki `chrome` grubundadır. Dil önerisi metinleri, önerilen
-| dilin KENDİ dilinde yazılır (bu dosyanın dili = önerilen dil).
+| Genel site sayfa kabuğu metinleri: alt sekme çubuğu, arama düğmesi, duyuru bandı, onay (çerez) bandı, iletişim satırları ve
+| başlangıç menüsü (`starter`, `starter_pages`). Sütun başlıkları ve telif varsayılanı `site.php` içindeki `chrome` grubundadır;
+| dil önerisi metinleri `ds_navigation.php` içindeki `language_suggest` grubundadır.
 */
 
 return [
@@ -47,7 +47,7 @@ return [
         'company' => 'Bedrijf',
         'services' => 'Onze diensten',
         'products' => 'Producten',
-        'plans' => 'Abonnementen',
+        'plans' => 'Pakketten',
         'erp' => 'ERP',
         'crm' => 'CRM',
         'erp_crm' => 'ERP/CRM',

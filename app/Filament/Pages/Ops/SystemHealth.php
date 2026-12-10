@@ -39,6 +39,10 @@ class SystemHealth extends Page
 
     protected string $view = 'filament.ops.health.page';
 
+    /** Bu istekte okunan son sonuçlar: `cards()` ve `overall()` aynı sorguyu iki kez çalıştırmasın. */
+    /** @var Collection<string, HealthCheckResult>|null */
+    protected ?Collection $latestResults = null;
+
     protected static function requiredPermission(): Permission
     {
         return Permission::SystemHealthView;
@@ -88,6 +92,7 @@ class SystemHealth extends Page
 
         $runner = app(HealthRunner::class);
         $summary = $runner->summarize($runner->run());
+        $this->latestResults = null;
 
         Notification::make()
             ->title(__('ops_panel.health.notifications.completed', ['status' => $summary->overall->getLabel()]))
@@ -102,7 +107,7 @@ class SystemHealth extends Page
      */
     public function cards(): array
     {
-        $latest = app(HealthRunner::class)->latest();
+        $latest = $this->latestResults();
 
         return array_map(
             fn (HealthCheckKey $key): array => ['key' => $key, 'result' => $latest->get($key->value)],
@@ -113,7 +118,13 @@ class SystemHealth extends Page
     /** Genel durum (en kötü denetim). */
     public function overall(): HealthStatus
     {
-        return app(HealthRunner::class)->summarize(app(HealthRunner::class)->latest())->overall;
+        return app(HealthRunner::class)->summarize($this->latestResults())->overall;
+    }
+
+    /** @return Collection<string, HealthCheckResult> */
+    private function latestResults(): Collection
+    {
+        return $this->latestResults ??= app(HealthRunner::class)->latest();
     }
 
     /**
@@ -139,7 +150,7 @@ class SystemHealth extends Page
 
         foreach (HealthCheckKey::cases() as $key) {
             $buckets = $byKey->get($key->value, collect())->keyBy('bucket');
-            $timeline[$key->value] = $hours->map(function (string $hour) use ($buckets): ?HealthStatus {
+            $timeline[$key->value] = array_values($hours->map(function (string $hour) use ($buckets): ?HealthStatus {
                 $row = $buckets->get($hour);
 
                 return match (true) {
@@ -149,7 +160,7 @@ class SystemHealth extends Page
                     (int) $row->known === 0 => HealthStatus::Unknown,
                     default => HealthStatus::Ok,
                 };
-            })->all();
+            })->all());
         }
 
         return $timeline;

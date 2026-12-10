@@ -48,6 +48,7 @@ final class StatusFeedController extends Controller
         return $this->feed($request, 'rss', 'application/rss+xml; charset=UTF-8');
     }
 
+    /** @param  'atom'|'rss'  $format */
     private function feed(Request $request, string $format, string $contentType): Response
     {
         $locale = $this->locale($request);

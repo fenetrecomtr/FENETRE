@@ -6,7 +6,6 @@ use App\Models\Cms\FormSubmission;
 use App\Settings\GeneralSettings;
 use App\Site\Forms\FormToken;
 use App\Site\Settings\SiteSettings;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Site\SiteFixtures;
 
 /*
@@ -62,7 +61,7 @@ it('renders the contact page with a default form when no form block exists', fun
         // Sayfa önbelleğe girdiği için belirteç HTML'e basılmaz.
         ->and(formPageToken($html))->toBe('')
         // CSP: satır içi stil ve betik yok.
-        ->and($html)->not->toContain(' style="')->not->toContain('<script>');
+        ->and($html)->not->toMatch('#<script(?![^>]*\bsrc=)(?![^>]*type="application/(?:ld\+)?json")[^>]*>#')->not->toMatch('/\sstyle=/');
 });
 
 it('renders the form block with panel text and honours the phone and company toggles', function () {
@@ -169,7 +168,7 @@ it('serves the whole no-JS flow: first submit is bounced with a fresh token, the
 it('re-renders the page with field errors, 422, preserved input and accessible error wiring', function () {
     SiteFixtures::everywhere(PageKind::Contact, 'contact');
 
-    $token = app(FormToken::class)->issueFresh(FormKey::Contact, 'tr');
+    $token = app(FormToken::class)->issue(FormKey::Contact, 'tr');
     $this->travel(3)->seconds();
 
     $response = $this->post('/forms/contact/', ($this->payload)($token, ['email' => 'gecersiz', 'message' => 'kısa', 'phone' => '', 'cf-turnstile-response' => 'gizli-yanit']))
@@ -195,7 +194,7 @@ it('re-renders the page with field errors, 422, preserved input and accessible e
 it('keeps the consent checkbox state and shows its error when consent is missing', function () {
     SiteFixtures::everywhere(PageKind::Contact, 'contact');
 
-    $token = app(FormToken::class)->issueFresh(FormKey::Contact, 'tr');
+    $token = app(FormToken::class)->issue(FormKey::Contact, 'tr');
     $this->travel(3)->seconds();
 
     $html = $this->post('/forms/contact/', ($this->payload)($token, ['consent' => '']))->assertStatus(422)->getContent();
@@ -209,7 +208,6 @@ it('renders the rate-limit answer inside the form with 429 and Retry-After', fun
     $settings = app(SiteSettings::class);
     $settings->forms_rate_limit = 1;
     $settings->save();
-    RateLimiter::clear('site-form:'.sha1('127.0.0.1|contact'));
 
     $this->post('/forms/contact/', ($this->payload)(''))->assertOk();
 
@@ -343,10 +341,10 @@ it('lays the contact form beside the contact card and prints the page content on
 
 it('answers an invalid submission with a linked error summary and a prefixed title', function () {
     SiteFixtures::everywhere(PageKind::Contact, 'contact');
-    $token = formPageToken($this->get('/contact/')->getContent());
-    $this->travel(10)->seconds();
+    $token = app(FormToken::class)->issue(FormKey::Contact, 'tr');
+    $this->travel(3)->seconds();
 
-    $response = $this->post('/forms/contact/', ($this->payload)($token, ['name' => '', 'consent' => '']));
+    $response = $this->post('/forms/contact/', ($this->payload)($token, ['name' => '', 'consent' => '']))->assertStatus(422);
     $html = $response->getContent();
 
     preg_match_all('/href="#([^"]+-(?:name|consent))"/', $html, $links);

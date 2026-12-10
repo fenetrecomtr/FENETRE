@@ -79,7 +79,9 @@ class TicketsTable
             ->poll('30s')
             ->recordUrl(fn (Ticket $record): string => self::viewUrl($record))
             ->recordActions([ViewAction::make()->iconButton()->url(fn (Ticket $record): string => self::viewUrl($record))])
-            ->toolbarActions(TicketBulkActions::make());
+            ->toolbarActions(TicketBulkActions::make())
+            // Sınır, kayıtlar belleğe yüklenmeden seçim aşamasında uygulanır (`each` denetimi ikinci güvence).
+            ->maxSelectableRecords(TicketBulkActions::LIMIT);
     }
 
     private static function viewUrl(Ticket $record): string

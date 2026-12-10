@@ -53,7 +53,11 @@ final class MetricResultStore
         $rows = [];
 
         foreach (glob(__DIR__.'/../Rows/*.php') ?: [] as $file) {
-            $rows[] = 'App\\Support\\Dashboard\\Rows\\'.basename($file, '.php');
+            $class = 'App\\Support\\Dashboard\\Rows\\'.basename($file, '.php');
+
+            if (class_exists($class)) {
+                $rows[] = $class;
+            }
         }
 
         return self::$allowed = [

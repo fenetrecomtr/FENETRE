@@ -4,6 +4,7 @@ use App\Support\Lang\LangFiles;
 use App\Support\Lang\VendorLangAudit;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Facades\Lang;
 
 // Filament paket çevirileri tr/fr/nl'de eksik kalan anahtarlar lang/vendor altında tamamlanır (ekran okuyucu metinleri dahil).
 it('translates the Filament screen reader texts that upstream leaves out', function (string $locale) {
@@ -15,7 +16,7 @@ it('translates the Filament screen reader texts that upstream leaves out', funct
         'filament-forms::components.repeater.reordering.position',
         'filament-tables::table.reordering.position',
     ] as $key) {
-        expect(__($key, [], $locale))->not->toBe($key, "{$locale}: {$key} çevrilmemiş");
+        expect(Lang::hasForLocale($key, $locale))->toBeTrue("{$locale}: {$key} çevrilmemiş");
     }
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
@@ -58,7 +59,8 @@ it('words the create-another buttons without an ampersand in every locale', func
         'filament-actions::create.single.modal.actions.create_another.label',
         'filament-forms::components.select.actions.create_option.modal.actions.create_another.label',
     ] as $key) {
-        expect(__($key, [], $locale))->not->toBe($key)->not->toContain('&');
+        expect(Lang::hasForLocale($key, $locale))->toBeTrue("{$locale}: {$key} çevrilmemiş")
+            ->and(Lang::get($key, [], $locale, false))->not->toContain('&');
     }
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
@@ -69,14 +71,17 @@ it('uses the exact Turkish create-another label', function () {
 // Başlıklar küçük harfle başlamaz (Inter'de "l" büyük "I" gibi görünür); dosya adı etiketi "llms" yerine "LLMs" yazılır.
 it('writes the llms labels in capitals in every locale', function (string $locale) {
     foreach (['seo.settings.tabs.llms', 'seo.settings.fields.llms_summary'] as $key) {
-        expect(__($key, [], $locale))->toContain('LLMs')->not->toStartWith('llms');
+        expect(Lang::hasForLocale($key, $locale))->toBeTrue("{$locale}: {$key} çevrilmemiş")
+            ->and(Lang::get($key, [], $locale, false))->toContain('LLMs')->not->toStartWith('llms');
     }
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
 it('gives the saved filter dialog action-specific submit labels instead of the generic "Submit"', function (string $locale) {
     foreach (['save_submit', 'apply_submit', 'delete_submit'] as $key) {
-        expect(__("filters.{$key}", [], $locale))->not->toBe("filters.{$key}");
+        expect(Lang::hasForLocale("filters.{$key}", $locale))->toBeTrue("{$locale}: filters.{$key} çevrilmemiş");
     }
-
-    expect(__('filters.save_submit', [], 'tr'))->toBe('Kaydet');
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
+
+it('words the saved filter save button exactly in Turkish', function () {
+    expect(__('filters.save_submit', [], 'tr'))->toBe('Kaydet');
+});

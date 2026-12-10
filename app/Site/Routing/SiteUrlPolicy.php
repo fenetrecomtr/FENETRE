@@ -9,7 +9,8 @@ namespace App\Site\Routing;
  *  - Ana dil (`config('locales.default')`) ÖNEKSİZDİR: `/`, `/iletisim/`. Diğer diller önekli: `/en/`, `/en/contact/`.
  *    `/tr/...` biçimi hiç yoktur; bu adresler sıradan 404'tür (yönlendirme yok).
  *  - Üretilen her sayfa adresi küçük harfli ve sonu `/` ile biter. Dosya benzeri yollar (`feed.xml`, `x.md`) bunun dışındadır.
- *  - Gelen istekte eğik çizgisiz, büyük harfli ya da `//` içeren adres de aynı sayfaya çözülür (`split`).
+ *  - Gelen istekte eğik çizgisiz adres aynı sayfaya çözülür (`split`); büyük harfli ya da `//` içeren adres kanonik olmadığından
+ *    `ResolveSiteLocale` tarafından bilinçli olarak 404 verilir.
  *
  * Ana dil yalnız kurulum yapılandırmasından okunur (`APP_LOCALE`; rota kaydı veritabanına gitmez). Panelde ayrı bir ana dil
  * ayarı tutulmaz: canonical, hreflang, site haritası, `.md` ikizleri, dil değiştirici ve manifest hep bu değere uyar.

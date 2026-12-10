@@ -12,12 +12,10 @@ beforeEach(function (): void {
     $this->window = MaintenanceWindow::factory()->create();
 });
 
-/** Rol -> yetenek matrisi: monitoring, olaylar ve bakım pencereleri izinleri. */
-dataset('roles', ['owner', 'admin', 'editor', 'support', 'viewer']);
-
+/** Verilen role sahip kullanıcıyı üretir (rol -> yetenek matrisi testleri için). */
 function monitoringRoleUser(string $role): User
 {
-    return $role === 'viewer' ? User::factory()->create() : User::factory()->{$role}()->create();
+    return User::factory()->{$role}()->create();
 }
 
 it('lets every role with monitoring.view read monitors, incidents and maintenance windows', function (string $role, bool $canView): void {
@@ -80,15 +78,19 @@ it('gives delete, restore and the heartbeat token only to roles holding the crit
     'viewer' => ['viewer', false],
 ]);
 
-it('never lets anyone delete an incident or force delete a monitor, except through the owner bypass', function (string $role): void {
+it('never lets anyone delete an incident or force delete a monitor, the owner included', function (string $role): void {
     $user = monitoringRoleUser($role);
 
-    expect(Gate::forUser($user)->allows('delete', $this->incident))->toBe($role === 'owner')
-        ->and(Gate::forUser($user)->allows('forceDelete', $this->monitor))->toBe($role === 'owner');
-})->with(['admin', 'editor', 'support', 'viewer']);
+    expect(Gate::forUser($user)->allows('delete', $this->incident))->toBeFalse()
+        ->and(Gate::forUser($user)->allows('forceDelete', $this->monitor))->toBeFalse();
+})->with(['owner', 'admin', 'editor', 'support', 'viewer']);
 
-it('denies inactive-role users everything', function (): void {
-    $user = User::factory()->create(['is_active' => false]);
+it('denies inactive users everything, owners included', function (string $role): void {
+    $user = User::factory()->{$role}()->create(['is_active' => false]);
 
-    expect($user->can('viewAny', InstallationMonitor::class))->toBeFalse();
-});
+    expect($user->can('viewAny', InstallationMonitor::class))->toBeFalse()
+        ->and($user->can('create', InstallationMonitor::class))->toBeFalse()
+        ->and($user->can('update', $this->monitor))->toBeFalse()
+        ->and($user->can('delete', $this->monitor))->toBeFalse()
+        ->and($user->can('manageHeartbeatToken', $this->monitor))->toBeFalse();
+})->with(['owner', 'admin', 'viewer']);

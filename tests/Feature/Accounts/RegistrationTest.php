@@ -4,6 +4,7 @@ use App\Models\Customer;
 use App\Models\CustomerAccount;
 use App\Models\User;
 use App\Services\Accounts\Mail\AccountExistsMail;
+use App\Services\Accounts\Mail\PasswordLinkMail;
 use App\Services\Accounts\Mail\VerifyEmailMail;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -83,6 +84,8 @@ it('applies the project password rules and requires confirmation', function (arr
 it('silently drops honeypot submissions and limits submissions per address', function (): void {
     $this->post(Accounts::path('register'), registration(extra: ['website' => 'x']))->assertRedirect(Accounts::url('verify', 'tr'));
     expect(CustomerAccount::query()->count())->toBe(0);
+    Mail::assertNothingQueued();
+    Mail::assertNothingSent();
 
     config(['accounts.form_attempts_per_hour' => 2]);
     foreach (['a@example.com', 'b@example.com', 'c@example.com'] as $email) {
@@ -172,4 +175,31 @@ it('unlinks the account when staff move the record to another e-mail', function 
     $customer->update(['email' => 'devredildi@example.com']);
 
     expect($account->refresh()->customer_id)->toBeNull();
+});
+
+it('renders every account e-mail in every language with its link and without leftover translation keys', function (string $locale): void {
+    $account = CustomerAccount::factory()->create(['name' => 'Ada Örnek', 'locale' => $locale]);
+    $mails = [
+        [new VerifyEmailMail($account, 'https://example.test/dogrula'), 'https://example.test/dogrula'],
+        [new PasswordLinkMail($account, 'https://example.test/parola'), 'https://example.test/parola'],
+        [new AccountExistsMail('https://example.test/giris', 'https://example.test/unuttum', $locale), 'https://example.test/unuttum'],
+    ];
+
+    foreach ($mails as [$mail, $link]) {
+        $html = $mail->render();
+
+        expect($html)->toContain($link)->and($html)->not->toContain('accounts.mail.');
+    }
+})->with(['tr', 'en', 'de', 'fr', 'nl']);
+
+it('cannot turn a Markdown link in the registered name into a clickable link in the verification mail', function (): void {
+    $account = CustomerAccount::factory()->create(['name' => '[Click to keep your account](https://evil.example/login)']);
+
+    $html = (new VerifyEmailMail($account, 'https://app.example.test/verify/token'))->render();
+
+    expect($html)->not->toContain('href="https://evil.example/login"');
+});
+
+it('rejects control characters in the registered name', function (): void {
+    $this->post(Accounts::path('register'), registration(extra: ['name' => "Ada\r\nBcc: x@example.com"]))->assertSessionHasErrors('name');
 });

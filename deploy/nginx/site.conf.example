@@ -133,7 +133,7 @@ server {
     keepalive_timeout 30s;
     large_client_header_buffers 4 16k;
 
-    # Sıkıştırma: HTML/JSON/CSS/JS yanıtları. `gzip_static`, Vite'ın önceden sıkıştırdığı `.gz` dosyalarını doğrudan sunar.
+    # Sıkıştırma: HTML/JSON/CSS/JS yanıtları. `gzip_static`, yanında `.gz` kopyası varsa onu doğrudan sunar (derleme `.gz` üretmez; yoksa istek başına sıkıştırılır).
     # Brotli modülü kuruluysa (ngx_brotli) aşağıdaki iki satırın yorumunu kaldırın; brotli gzip'ten önceliklidir.
     gzip on;
     gzip_vary on;
@@ -184,7 +184,8 @@ server {
         rewrite ^ /index.php last;
     }
 
-    # Giriş ekranı kaba kuvvete karşı: dakikada 10 istek (kısa ani artış payı 10).
+    # Giriş sayfasının yüklenmesini sınırlar: dakikada 10 istek (kısa ani artış payı 10). Kimlik denemeleri bu
+    # adrese değil Livewire güncelleme ucuna gider; kaba kuvvete karşı asıl koruma uygulamanın kendi giriş sınırıdır.
     # Panel adresi panelden değiştirilebilir (`php artisan panel:path`): değiştirildiyse `admin` bu satırda da
     # güncellenip Nginx yeniden yüklenir (uygulamanın kendi giriş sınırı her adreste çalışmayı sürdürür).
     location = /admin/login {

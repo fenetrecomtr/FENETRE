@@ -48,6 +48,7 @@ class PersonalAccessToken extends SanctumToken
             'last_used_at' => 'datetime',
             'expires_at' => 'datetime',
             'revoked_at' => 'datetime',
+            'renewed_at' => 'datetime',
         ];
     }
 
@@ -100,6 +101,12 @@ class PersonalAccessToken extends SanctumToken
     public function isExpired(): bool
     {
         return $this->expires_at !== null && $this->expires_at->isPast();
+    }
+
+    /** Jeton yenilendi mi? (Eski jeton geçiş süresince geçerli kalır ama yeniden yenilenemez.) */
+    public function isRenewed(): bool
+    {
+        return $this->renewed_at !== null;
     }
 
     /** `active`, `revoked` veya `expired`. */

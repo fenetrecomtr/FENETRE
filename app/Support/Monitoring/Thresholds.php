@@ -15,7 +15,7 @@ final readonly class Thresholds
     /** Aralıklı hata ve düzelme değerlendirmesinde bakılan son sonuç sayısı. */
     public const RECENT_WINDOW = 10;
 
-    /** Yavaşlayan durumdan çıkış için gereken ardışık iyi sonuç sayısı. */
+    /** Kısıtlı durumdan çıkış için gereken ardışık iyi sonuç sayısı. */
     public const RECOVERY_SUCCESSES = 3;
 
     /** Düzelme için gecikmenin eşiğin yüzde kaçının altında olması gerektiği (histerezis). */

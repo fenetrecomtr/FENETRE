@@ -80,8 +80,8 @@ return [
                 'slow' => 'Veritabanı yavaş yanıt veriyor.',
             ],
             'migrations' => [
-                'pending' => 'Çalıştırılmamış migration var.',
-                'repository_missing' => 'Migration kayıt tablosu bulunamadı.',
+                'pending' => 'Çalıştırılmamış şema güncellemesi var.',
+                'repository_missing' => 'Şema güncelleme kayıt tablosu bulunamadı.',
             ],
             'queue' => [
                 'backlog' => 'Kuyruk birikti; işçi çalışmıyor olabilir.',
@@ -91,7 +91,7 @@ return [
             ],
             'scheduler' => [
                 'never_ran' => 'Zamanlayıcı hiç çalışmadı.',
-                'stalled' => 'Zamanlayıcı durdu: son çalışma 3 dakikadan eski.',
+                'stalled' => 'Zamanlayıcı durdu: son çalışma :minutes dakikadan eski.',
                 'late' => 'Zamanlayıcı gecikiyor.',
             ],
             'cache' => [
@@ -200,7 +200,7 @@ return [
         ],
         'run' => [
             'heading' => 'Şimdi Yedekle',
-            'description' => 'Yedek arka planda kuyruk işçisi tarafından alınır. Güvenlik için parolanızı doğrulamanız ve 10 dakikada bir kez yedek almanız gerekir.',
+            'description' => 'Yedek arka planda kuyruk işçisi tarafından alınır. Güvenlik için parolanızı doğrulamanız ve :minutes dakikada bir kez yedek almanız gerekir.',
             'scope' => 'Kapsam',
             'throttled' => 'Yedek yakın zamanda alındı. :minutes dakika sonra yeniden deneyin.',
             'failed' => 'Yedek alınamadı: :reason',
@@ -208,12 +208,12 @@ return [
             'queued' => 'Yedekleme kuyruğa alındı; bittiğinde bildirim alacaksınız.',
         ],
         'checks' => [
-            'checksum' => 'Sağlama toplamı',
-            'restore' => 'Geri yükleme',
-            'tables' => 'Tablo kümesi',
-            'migrations' => 'Migration kaydı',
-            'rows' => 'Satır sayıları',
-            'archive' => 'Arşiv okunabilirliği',
+            'checksum' => 'Sağlama Toplamı',
+            'restore' => 'Geri Yükleme',
+            'tables' => 'Tablo Kümesi',
+            'migrations' => 'Şema Güncelleme Kaydı',
+            'rows' => 'Satır Sayıları',
+            'archive' => 'Arşiv Okunabilirliği',
         ],
         'check_passed' => 'Geçti',
         'check_failed' => 'Başarısız',
@@ -227,6 +227,7 @@ return [
             'pruned' => ':count yedek saklama politikasına göre temizlendi.',
             'production_requires_force' => 'Üretim ortamında geri yükleme için --force bayrağı zorunludur.',
             'restored' => 'Yedek geri yüklendi: :file',
+            'restore_target_empty' => 'Hedef veritabanı (:database) silinip yeniden oluşturulduğu için yükleme hatasından sonra boş kalmış olabilir; yedeği yeniden yükleyin.',
         ],
         'errors' => [
             'unknown' => 'Bilinmeyen hata; ayrıntı günlükte.',
@@ -254,7 +255,7 @@ return [
             'target_unavailable' => 'Hedef veritabanı oluşturulamadı; veritabanı kullanıcısının yetkisini kontrol edin.',
             'restore_failed' => 'Döküm hedef veritabanına yüklenemedi.',
             'table_set_mismatch' => 'Geri yüklenen tablo kümesi yedektekiyle aynı değil.',
-            'migrations_mismatch' => 'Geri yüklenen migration kaydı yedektekiyle uyuşmuyor.',
+            'migrations_mismatch' => 'Geri yüklenen şema güncelleme kaydı yedektekiyle uyuşmuyor.',
             'row_count_mismatch' => 'Geri yüklenen satır sayıları yedek anındaki sayılarla uyuşmuyor.',
             'archive_unreadable' => 'Dosya arşivi okunamadı.',
             'credentials_file_failed' => 'Geçici kimlik dosyası oluşturulamadı.',
@@ -276,7 +277,7 @@ return [
             'version' => 'Sürüm',
             'status' => 'Durum',
             'git_sha' => 'Kaynak Özeti',
-            'migrations' => 'Çalışan Migration',
+            'migrations' => 'Çalışan Şema Güncellemesi',
             'failure_stage' => 'Hata Aşaması',
             'started_at' => 'Başlangıç',
             'finished_at' => 'Bitiş',

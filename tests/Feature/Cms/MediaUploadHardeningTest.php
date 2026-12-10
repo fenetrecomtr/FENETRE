@@ -1,6 +1,7 @@
 <?php
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
+use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -38,4 +39,25 @@ it('strips path separators and double extensions from the stored name', function
     $media = app(MediaUploader::class)->store(UploadedFile::fake()->image('..\\..\\evil.php.png', 40, 40), altTexts());
 
     expect($media->file_name)->toBe('evil-php.png');
+});
+
+it('stores a document in the documents folder without alternative texts or dimensions', function () {
+    $media = app(MediaUploader::class)->store(UploadedFile::fake()->createWithContent('Fiyat Listesi.PDF', '%PDF-1.4 '.str_repeat('x', 2048)), [], MediaFolders::DOCUMENT_COLLECTION);
+
+    expect($media->file_name)->toBe('fiyat-listesi.pdf')
+        ->and($media->collection_name)->toBe('cms-downloads')
+        ->and($media->getCustomProperty('folder'))->toBe('belgeler')
+        ->and($media->getCustomProperty('alt'))->toBe([])
+        ->and($media->getCustomProperty('width'))->toBeNull();
+});
+
+it('rejects scripts, markup and images as documents and documents as images', function () {
+    $uploader = app(MediaUploader::class);
+
+    foreach (['shell.php' => '<?php echo 1;', 'page.html' => '<html><script>alert(1)</script></html>', 'drawing.svg' => '<svg xmlns="http://www.w3.org/2000/svg"></svg>'] as $name => $content) {
+        expect(fn () => $uploader->store(UploadedFile::fake()->createWithContent($name, $content), [], MediaFolders::DOCUMENT_COLLECTION))->toThrow(InvalidArgumentException::class);
+    }
+
+    expect(fn () => $uploader->store(UploadedFile::fake()->createWithContent('kapak.png', pngBytes()), [], MediaFolders::DOCUMENT_COLLECTION))->toThrow(InvalidArgumentException::class)
+        ->and(fn () => $uploader->store(UploadedFile::fake()->createWithContent('liste.pdf', '%PDF-1.4 '.str_repeat('x', 2048)), altTexts()))->toThrow(InvalidArgumentException::class);
 });

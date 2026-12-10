@@ -79,19 +79,24 @@ it('picks the offline language from the address prefix, then the site preference
     expect($html)->toContain('data-language-cookie="'.config('site_chrome.language_cookie').'"');
 
     $input = json_encode(['path' => $path, 'cookie' => $cookie === '' ? '' : config('site_chrome.language_cookie').'='.$cookie, 'browser' => $browser, 'name' => config('site_chrome.language_cookie')]);
-    $probe = tempnam(sys_get_temp_dir(), 'offline-lang-').'.js';
+    $locales = json_encode(array_keys(config('locales.supported')));
+    $default = json_encode(config('locales.default'));
+    $probe = sys_get_temp_dir().'/'.uniqid('offline-lang-', true).'.js';
     file_put_contents($probe, "const input = {$input};\n"
-        ."const section = (code) => ({ code, hidden: code !== 'tr', getAttribute: (name) => name === 'data-locale' ? code : null });\n"
-        ."const sections = ['tr', 'en', 'de', 'fr', 'nl'].map(section); let lang = 'tr';\n"
+        ."const section = (code) => ({ code, hidden: code !== {$default}, getAttribute: (name) => name === 'data-locale' ? code : null });\n"
+        ."const sections = {$locales}.map(section); let lang = {$default};\n"
         ."global.document = { cookie: input.cookie, querySelectorAll: () => sections, querySelector: (selector) => selector === '[data-language-cookie]' ? { getAttribute: () => input.name } : null, documentElement: { getAttribute: () => lang, setAttribute: (name, value) => { lang = value; } } };\n"
         ."global.window = { location: { pathname: input.path }, addEventListener: () => {} };\n"
         ."Object.defineProperty(global, 'navigator', { value: { languages: input.browser } });\n"
         .file_get_contents(public_path('errors/errors.js'))."\n"
         ."console.log(sections.filter((item) => !item.hidden).map((item) => item.code).join(','));\n");
 
-    $process = new Process([$node, $probe]);
-    $process->run();
-    @unlink($probe);
+    try {
+        $process = new Process([$node, $probe]);
+        $process->run();
+    } finally {
+        @unlink($probe);
+    }
 
     expect(trim($process->getOutput()))->toBe($expected, $process->getErrorOutput());
 })->with([

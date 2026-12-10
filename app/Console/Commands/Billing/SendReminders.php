@@ -13,7 +13,7 @@ class SendReminders extends Command
 {
     public function handle(TrialService $trials): int
     {
-        $this->info(__('billing_gateways.commands.reminders', ['count' => $trials->remindEnding()]));
+        $this->info(trans_choice('billing_gateways.commands.reminders', $trials->remindEnding()));
 
         return self::SUCCESS;
     }

@@ -6,8 +6,10 @@
 #   REHEARSAL_DB=<ad>_testing_<ek> deploy/scripts/release-rehearsal.sh
 #
 # Her şey geçici bir dizinde ve geçici bir veritabanında çalışır; canlı sunucuya, geliştirme veritabanına ve
-# ana uygulama portuna dokunulmaz. Sır dosyaya yazılmaz: veritabanı bilgileri ortam değişkeniyle taşınır, prova
-# `.env` dosyası rastgele üretilmiş yer tutucularla kurulur ve tüm geçici dizin sonunda silinir.
+# ana uygulama portuna dokunulmaz. Prova `.env` dosyası rastgele üretilmiş yer tutucularla kurulur; gerçek veritabanı
+# bilgileri süreç ortamından gelir ve (ortam `.env` yer tutucusunu ezdiği için) dağıtımın `config:cache` çıktısına
+# düz metin yazılır. Bu yüzden tüm geçici dizin sonunda silinir; `REHEARSAL_KEEP=1` ile korunan dizinde bile
+# yapılandırma önbellekleri silinir.
 #
 # Ortam değişkenleri:
 #   REHEARSAL_DB            Zorunlu. Boş test veritabanı; adı `_testing` / `_testing_<ek>` ile bitmeli ve geliştirme
@@ -17,6 +19,8 @@
 #   REHEARSAL_SOURCE        Kaynak proje dizini (varsayılan: bu betiğin üst dizinlerindeki proje kökü).
 #   REHEARSAL_PORT          Prova sunucusu portu (varsayılan: ops.ports.e2e_app, 1116). Ana uygulama portu kullanılamaz.
 #   REHEARSAL_PACKAGE_TIMEOUT  `ops:package` için saniye sınırı; aşılırsa sistem `tar` ile yedek paketleme (varsayılan 120).
+#   REHEARSAL_DB_PREFIX     İsteğe bağlı tablo öneki (varsayılan boş = öneksiz kurulum). Verilince kurulum, tohumlama,
+#                           dağıtım ve duman testi aynı önekle koşar (`DB_PREFIX`); önek modu böylece sürüm öncesi sınanır.
 #   REHEARSAL_KEEP=1        Geçici dizini ve tabloları silmez (hata ayıklama).
 #   COMPOSER_AUTH           Özel paket deposu kimliği; verilmezse kaynaktaki `auth.json` okunur (kopyalanmaz).
 #
@@ -29,7 +33,9 @@ SOURCE="${REHEARSAL_SOURCE:-$(cd "$SCRIPT_DIR/../.." && pwd)}"
 PACKAGE_TIMEOUT="${REHEARSAL_PACKAGE_TIMEOUT:-120}"
 RELEASE_VERSION="$(tr -d '[:space:]' < "$SOURCE/VERSION")"
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/release-rehearsal.XXXXXX")"
+# Başarısız/boş sonuç, türetilen yolları kök dizine düşürürdü (`/app`, `/root`): önce doğrulanır.
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/release-rehearsal.XXXXXX")" || { printf '%s\n' "Geçici dizin oluşturulamadı."; exit 2; }
+[ -n "$WORK" ] && [ -d "$WORK" ] || { printf '%s\n' "Geçici dizin oluşturulamadı."; exit 2; }
 APP="$WORK/app"          # temiz kopya (kurulum burada yapılır)
 LOGS="$WORK/logs"
 ROOT="$WORK/root"        # dağıtım kökü: releases/, shared/, current
@@ -76,7 +82,12 @@ with_timeout() { local seconds="$1"; shift; perl -e 'alarm shift; exec @ARGV' "$
 
 cleanup() {
     [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null
-    if [ "${REHEARSAL_KEEP:-0}" = "1" ]; then say "Geçici dizin korundu: $WORK"; return; fi
+    if [ "${REHEARSAL_KEEP:-0}" = "1" ]; then
+        # Yapılandırma önbelleği gerçek veritabanı parolasını düz metin taşır; korunan dizinde bırakılmaz.
+        rm -f "$APP/bootstrap/cache/config.php" "$ROOT"/releases/*/bootstrap/cache/config.php
+        say "Geçici dizin korundu: $WORK (yapılandırma önbellekleri silindi)"
+        return
+    fi
     if [ "$DB_READY" = "1" ] && [ -f "$APP/vendor/autoload.php" ]; then ( cd "$APP" && php artisan db:wipe --force >/dev/null 2>&1 ) || true; fi
     rm -rf "$WORK"
 }
@@ -92,13 +103,18 @@ for tool in git composer npm php curl openssl tar perl; do command -v "$tool" >/
 source_env() { sed -n "s/^$1=//p" "$SOURCE/.env" 2>/dev/null | head -n1 | tr -d '"'; }
 
 [ "$REHEARSAL_DB" != "$(source_env DB_DATABASE)" ] || { say "REHEARSAL_DB geliştirme veritabanıyla aynı olamaz."; exit 2; }
+# Prova `migrate:fresh` ve `db:wipe` çalıştırır: test paketinin (Pest) veritabanı da korunur.
+[ "$REHEARSAL_DB" != "$(source_env DB_TEST_DATABASE)" ] || { say "REHEARSAL_DB test paketinin veritabanıyla (DB_TEST_DATABASE) aynı olamaz."; exit 2; }
 
 export DB_CONNECTION=mysql
 export DB_HOST="${DB_HOST:-$(source_env DB_HOST)}" DB_PORT="${DB_PORT:-$(source_env DB_PORT)}"
 export DB_USERNAME="${DB_USERNAME:-$(source_env DB_USERNAME)}" DB_PASSWORD="${DB_PASSWORD:-$(source_env DB_PASSWORD)}"
 export DB_DATABASE="$REHEARSAL_DB"
+printf '%s' "${REHEARSAL_DB_PREFIX:-}" | grep -Eq '^[A-Za-z0-9_]*$' || { say "REHEARSAL_DB_PREFIX yalnız harf, rakam ve alt çizgi içerebilir."; exit 2; }
+export DB_PREFIX="${REHEARSAL_DB_PREFIX:-}"
 export ADMIN_EMAIL="rehearsal@example.invalid" ADMIN_PASSWORD="$(openssl rand -hex 16)" ADMIN_NAME="Rehearsal"
-if [ -z "${COMPOSER_AUTH:-}" ] && [ -f "$SOURCE/auth.json" ]; then COMPOSER_AUTH="$(cat "$SOURCE/auth.json")"; export COMPOSER_AUTH; fi
+# Özel depo kimliği dışa aktarılmaz; yalnız `composer install` aşamasına verilir.
+if [ -z "${COMPOSER_AUTH:-}" ] && [ -f "$SOURCE/auth.json" ]; then COMPOSER_AUTH="$(cat "$SOURCE/auth.json")"; fi
 
 say "Yayın provası: sürüm $RELEASE_VERSION, geçici dizin $WORK"
 
@@ -117,15 +133,17 @@ run_stage clone "temiz klon (git ls-files ile)" stage_clone || exit 1
 
 # ---------------------------------------------------------------- 2) bağımlılıklar ve derleme
 
-run_stage composer "composer install --no-dev" bash -c "cd '$APP' && cp .env.example .env && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader" || exit 1
-run_stage frontend "npm ci + vite build" bash -c "cd '$APP' && npm ci --no-audit --no-fund && npm run build" || exit 1
+run_stage composer "composer install --no-dev" env COMPOSER_AUTH="${COMPOSER_AUTH:-}" bash -c "cd '$APP' && cp .env.example .env && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader" || exit 1
+run_stage frontend "npm ci + vite build" env -u DB_PASSWORD -u ADMIN_PASSWORD -u COMPOSER_AUTH bash -c "cd '$APP' && npm ci --no-audit --no-fund && npm run build" || exit 1
 check FAIL build_manifest "public/build/manifest.json var" "derleme manifesti yok" test -f "$APP/public/build/manifest.json"
 
 # ---------------------------------------------------------------- 3) kurulum: .env, anahtar, sıfırdan migration
 
 run_stage app_key "APP_KEY üretimi" artisan_app key:generate --force --no-interaction
 DB_READY=1
-run_stage migrate_fresh "migrate:fresh --seed (boş veritabanı)" artisan_app migrate:fresh --seed --force --no-interaction || exit 1
+# Tohumsuz kurulum: gerçek ilk dağıtım yalnız `deploy.sh --first` ile sistem verisini ve yönetici hesabını tohumlar;
+# veritabanı provada da aynı yoldan dolar (bkz. deploy_first ve site_content aşamaları).
+run_stage migrate_fresh "migrate:fresh (boş veritabanı, tohumsuz)" artisan_app migrate:fresh --force --no-interaction || exit 1
 
 pending="$(artisan_app migrate:status 2>/dev/null | grep -c 'Pending' || true)"
 [ "$pending" = "0" ] && record PASS migrate_status "bekleyen migration yok" || record FAIL migrate_status "$pending bekleyen migration"
@@ -162,21 +180,22 @@ installed_order() {
         && artisan_app migrate --force --no-interaction
 }
 run_stage installed_order "kurulu sıra: tam geri alma + yeniden kurulum" installed_order
-run_stage migrate_again "migrate:fresh (geri alma sonrası temiz durum)" artisan_app migrate:fresh --seed --force --no-interaction || exit 1
+run_stage migrate_again "migrate:fresh (geri alma sonrası temiz durum, tohumsuz)" artisan_app migrate:fresh --force --no-interaction || exit 1
 
 # ---------------------------------------------------------------- 4) üretim ortamı denetimi
 
 # Üretim benzeri ortam dosyası: rastgele yer tutucular; anahtar dizini kök dışında ve 0700.
 mkdir -p "$ROOT/shared" "$WORK/keys" && chmod 700 "$WORK/keys"
 PROD_ENV="$ROOT/shared/.env"
-PORT="${REHEARSAL_PORT:-$(artisan_app config:show ops.ports.e2e_app 2>/dev/null | tr -dc '0-9')}"
-APP_PORT="$(artisan_app config:show ops.ports.app 2>/dev/null | tr -dc '0-9')"
+# `config:show` değerin yanında anahtar adını da yazar (`ops.ports.e2e_app ... 1116`): yalnız son alan alınır.
+PORT="${REHEARSAL_PORT:-$(artisan_app config:show ops.ports.e2e_app 2>/dev/null | awk '{print $NF}' | tr -dc '0-9')}"
+APP_PORT="$(artisan_app config:show ops.ports.app 2>/dev/null | awk '{print $NF}' | tr -dc '0-9')"
 write_prod_env() {
     sed -e "s#{{DOMAIN}}#rehearsal.example.invalid#g" -e "s#{{KEYS_DIR}}#$WORK/keys#g" "$APP/deploy/env.production.example" > "$PROD_ENV"
     {
         # Veritabanına şifreli yazılan değerler (tohumlama) çalışma zamanında okunabilsin diye kurulumdaki anahtar kullanılır.
         grep -m1 '^APP_KEY=' "$APP/.env"
-        printf 'DB_DATABASE=%s\nDB_USERNAME=placeholder\nDB_PASSWORD=placeholder\n' "$REHEARSAL_DB"
+        printf 'DB_DATABASE=%s\nDB_USERNAME=placeholder\nDB_PASSWORD=placeholder\nDB_PREFIX=%s\n' "$REHEARSAL_DB" "${REHEARSAL_DB_PREFIX:-}"
         printf 'BACKUP_ENCRYPTION_KEY=base64:%s\nSESSION_ENCRYPT=true\nBACKUP_DIRECTORY=%s\n' "$(openssl rand -base64 32)" "$WORK/backups"
         printf 'TRUSTED_PROXIES=127.0.0.1\n'
         printf 'BROADCAST_CONNECTION=log\nPANEL_REALTIME_ENABLED=false\nSCOUT_DRIVER=database\n'
@@ -191,7 +210,7 @@ printf 'placeholder\n' > "$WORK/keys/passphrase" && chmod 600 "$WORK/keys/passph
 export ENV_CHECK_ARGS="--allow-test-database"
 run_stage env_check "ops:env:check (üretim ortamı)" artisan_app ops:env:check --env-file="$PROD_ENV" --root="$ROOT" --allow-test-database
 check FAIL env_example_secrets ".env.example sır içermiyor" ".env.example dolu sır değeri taşıyor" \
-    bash -c "! grep -E '^(APP_KEY|DB_PASSWORD|ADMIN_PASSWORD|[A-Z_]*(SECRET|TOKEN))=.+' '$APP/.env.example'"
+    bash -c "! grep -E '^[A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD|PASSPHRASE)[A-Z0-9_]*=.+' '$APP/.env.example' | grep -vE '^(MAIL_PASSWORD[=]null|VITE_[A-Z0-9_]+=|[A-Z0-9_]*_SITE_KEY=|[A-Z0-9_]*_(DIRECTORY|FILE)=)'"
 
 # ---------------------------------------------------------------- 5) paket
 
@@ -220,7 +239,7 @@ run_stage package_build "dağıtım paketi (.tar.gz + SHA-256)" stage_package ||
 
 # Paket içeriği: yalnız bilinen üst düzey girdiler bulunabilir; yasak adlar hiçbir derinlikte bulunamaz.
 tar -tzf "$PACKAGE" | sed 's#^\./##' > "$WORK/package.contents"
-ALLOWED_TOP='^(app|bootstrap|config|database|lang|public|resources|routes|storage|vendor|artisan|composer\.json|composer\.lock|\.env\.example|VERSION|\.release-manifest\.json)(/|$)'
+ALLOWED_TOP='^(app|bootstrap|config|database|lang|public|resources|routes|storage|vendor|artisan|composer\.json|composer\.lock|\.env\.example|\.htaccess|VERSION|\.release-manifest\.json)(/|$)'
 unexpected="$(grep -Ev "$ALLOWED_TOP" "$WORK/package.contents" | grep -Ev '^$' | cut -d/ -f1 | sort -u | tr '\n' ' ')"
 [ -z "$unexpected" ] && record PASS package_toplevel "yalnız izinli üst düzey girdiler" || record FAIL package_toplevel "pakette beklenmeyen girdiler: $unexpected"
 
@@ -282,21 +301,12 @@ expect_code() {
     case "$got" in $want) record PASS "$name" "HTTP $got";; *) record FAIL "$name" "HTTP $got (beklenen $want)";; esac
 }
 
-# Temiz kurulumda genel site boştur: sistem sayfaları TASLAK olarak tohumlanır ve yayımlanana dek 404 verir
-# (tasarım gereği). Kurulum sonrası içerik adımı burada taklit edilir: sistem tohumları + ana sayfanın yayımı.
-SYSTEM_SEEDERS=(SystemDataSeeder)
-grep -q 'SystemDataSeeder' "$APP/database/seeders/DatabaseSeeder.php" \
-    && record PASS seeders_in_database_seeder "DatabaseSeeder sistem tohumlarını çağırıyor" \
-    || record WARN seeders_in_database_seeder "DatabaseSeeder SystemDataSeeder'ı (CMS sayfaları, destek, faturalama, iletişim) çağırmıyor; yeni kurulum bunlar elle tohumlanana dek boş"
-site_content() {
-    local seeder
-    for seeder in "${SYSTEM_SEEDERS[@]}"; do ( cd "$CURRENT_DIR" && php artisan db:seed --class="Database\\Seeders\\$seeder" --force --no-interaction ) || return 1; done
-    ( cd "$CURRENT_DIR" && php artisan tinker --execute='
-        $page = App\Models\Cms\Page::query()->where("key", "home")->firstOrFail();
-        foreach (array_keys(config("locales.supported")) as $locale) { app(App\Site\Publishing\PublishingService::class)->publish($page, $locale); }
-    ' )
-}
-run_stage site_content "sistem tohumları + ana sayfa yayımı (5 dil)" site_content
+# Gerçek ilk dağıtım yalnız sistem verisini ve yönetici hesabını tohumlar (deploy.sh --first); sistem sayfaları TASLAK
+# olduğundan site kökü yayımlanana dek 404 verir (tasarım gereği). Operatörün kurulum sonrası içerik adımı
+# (`db:seed --class=CmsSiteSeeder`: sayfalar, menüler, varsayılan yayımlı içerik) burada, gerçekte belgelendiği biçimde uygulanır.
+check FAIL first_deploy_seeds "deploy.sh --first sistem verisini tohumluyor" "deploy.sh SystemDataSeeder'ı çağırmıyor" grep -q 'SystemDataSeeder' "$APP/deploy/scripts/deploy.sh"
+site_content() { ( cd "$CURRENT_DIR" && php artisan db:seed --class='Database\Seeders\CmsSiteSeeder' --force --no-interaction ); }
+run_stage site_content "site içeriği (CmsSiteSeeder, 5 dil yayımı)" site_content
 
 # Derin sağlık ucu ilk dağıtımda üç şeyi KRİTİK sayar: zamanlayıcı hiç çalışmadı, henüz yedek yok, e-posta sürücüsü
 # teslim etmiyor. Gerçek kurulumda bunlar cron kaydı, ilk yedek ve SMTP ayarıdır (deploy/cron, ops:backup); prova
@@ -328,19 +338,23 @@ expect_code status_feed "200" "$BASE/status/feed.rss"
 expect_code robots "200" "$BASE/robots.txt"
 expect_code manifest "200" "$BASE/manifest.webmanifest"
 expect_code sitemap "200" "$BASE/sitemap.xml"
-for locale in en de fr nl; do
+# Varsayılan dil kökte, diğer diller kendi önekinde yayımlanır; liste ve iletişim adresi uygulamadan okunur.
+OTHER_LOCALES="$( ( cd "$CURRENT_DIR" && php artisan tinker --execute='echo implode(" ", array_diff(array_keys(config("locales.supported")), [config("locales.default")]));' ) 2>/dev/null | tail -n1)"
+CONTACT_SLUG="$( ( cd "$CURRENT_DIR" && php artisan tinker --execute='echo __("site.system_slugs.contact", [], config("locales.default"));' ) 2>/dev/null | tail -n1)"
+for locale in $OTHER_LOCALES; do
     expect_code "site_home_$locale" "200" "$BASE/$locale/"
 done
 
 # Hız ve erişilebilirlik kapısı (performans >= 90, erişilebilirlik >= 95, CLS <= 0,1). Tarayıcı kurulu değilse uyarı verir.
-lighthouse_gate() { ( cd "$APP" && node deploy/scripts/lighthouse-gate.mjs --upstream="http://127.0.0.1:$PORT" --host="$HOST_NAME" / /en/ /iletisim/ >"$LOGS/lighthouse.log" 2>&1 ); }
+lighthouse_gate() { ( cd "$APP" && node deploy/scripts/lighthouse-gate.mjs --upstream="http://127.0.0.1:$PORT" --host="$HOST_NAME" / /${OTHER_LOCALES%% *}/ /$CONTACT_SLUG/ >"$LOGS/lighthouse.log" 2>&1 ); }
 lighthouse_status=0; lighthouse_gate || lighthouse_status=$?
 case "$lighthouse_status" in
     0) record PASS lighthouse "$(grep -c '^PASS' "$LOGS/lighthouse.log") sayfa eşikleri sağladı" ;;
     3) record WARN lighthouse "tarayıcı kurulu değil; ölçüm atlandı" ;;
     *) record FAIL lighthouse "eşik aşıldı: $(grep -A1 '^FAIL' "$LOGS/lighthouse.log" | tr '\n' ' ' | cut -c1-300)" ;;
 esac
-expect_code health_detailed_unsigned "40[0-9]" "$BASE/health/detailed"
+# İmzasız derin sağlık isteği uygulama tarafından bilerek 404 ile gizlenir; `/health` 200 olduğundan rota bozukluğu ayrıca yakalanır.
+expect_code health_detailed_unsigned "404" "$BASE/health/detailed"
 
 # Lisans ucu: test lisansıyla etkinleştirme + imzalı kontrol cevabı + hatalı anahtar reddi.
 license_setup() {
@@ -385,10 +399,11 @@ fi
 # Webhook imzası: imzasız/yanlış imzalı ödeme olayı kabul edilmez (2xx olamaz) ve sunucu hatası vermez.
 for driver in stripe iyzico; do
     code="$(http_code -X POST "$BASE/hooks/payments/$driver" -H 'Content-Type: application/json' -H 'Stripe-Signature: t=1,v1=bad' -d '{"id":"evt_rehearsal"}')"
-    case "$code" in 40[0-9]|422) record PASS "webhook_$driver" "imzasız olay reddedildi (HTTP $code)";; *) record FAIL "webhook_$driver" "HTTP $code (beklenen 4xx)";; esac
+    # Yalnız imza/erişim reddi sayılır: 404/405 (uç yok, rota bozuk) reddedildi sayılmaz.
+    case "$code" in 400|401|403) record PASS "webhook_$driver" "imzasız olay reddedildi (HTTP $code)";; *) record FAIL "webhook_$driver" "HTTP $code (beklenen 400/401/403)";; esac
 done
 code="$(http_code -X POST "$BASE/hooks/comms/sms/netgsm" -H 'Content-Type: application/json' -d '{}')"
-case "$code" in 40[0-9]|422) record PASS webhook_sms "imzasız SMS olayı reddedildi (HTTP $code)";; *) record FAIL webhook_sms "HTTP $code (beklenen 4xx)";; esac
+case "$code" in 401|403) record PASS webhook_sms "imzasız SMS olayı reddedildi (HTTP $code)";; *) record FAIL webhook_sms "HTTP $code (beklenen 401/403)";; esac
 
 # Güvenlik başlıkları ve sürüm sızıntısı.
 headers="$(curl -sI -m 20 "$BASE/admin/login")"

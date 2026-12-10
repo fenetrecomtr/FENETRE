@@ -15,7 +15,7 @@ test('panel: kısayol paleti açar, kayıtları gruplar halinde bulur, Esc kapat
   await expect(palette.getByText('Gezinme')).toBeVisible();
   await expect(palette.getByText('Müşteriler').first()).toBeVisible();
 
-  // Enter seçili sonuca götürür.
+  // Escape paleti kapatır.
   await page.keyboard.press('Escape');
   await expect(palette).toBeHidden();
 });
@@ -24,7 +24,10 @@ test('panel: arama rol yetkisine uyar (viewer lisans ve kurulum sonucu dışınd
   const page = await asRole('viewer');
   await page.goto('/admin', { waitUntil: 'networkidle' });
   await page.keyboard.press(SHORTCUT);
+  // Sonuçlar Livewire gidiş-dönüşüyle gelir: yanıt beklenmeden yazılan olumsuz iddia her zaman geçerdi.
+  const searched = page.waitForResponse((response) => response.url().includes('/livewire') && response.request().method() === 'POST');
   await page.keyboard.type('kullanıcı');
   await expect(page.locator('.cmdk')).toBeVisible();
+  await searched;
   await expect(page.locator('.cmdk').getByText('e2e-owner@example.test')).toHaveCount(0);
 });

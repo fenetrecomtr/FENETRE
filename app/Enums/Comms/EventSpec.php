@@ -4,6 +4,7 @@ namespace App\Enums\Comms;
 
 use App\Auth\Permission;
 use App\Enums\UserRole;
+use App\Models\User;
 use InvalidArgumentException;
 
 /**
@@ -95,6 +96,16 @@ final readonly class EventSpec
     public function hasAudience(Audience $audience): bool
     {
         return isset($this->audiences[$audience->value]);
+    }
+
+    /** Yönetici kitlesi uygunluğu: rol sınırı ve izin birlikte aranır (dağıtıcı ve tercih matrisi tek kuralı paylaşır). */
+    public function staffEligible(User $user): bool
+    {
+        if ($this->roles !== [] && ! in_array($user->role, $this->roles, true)) {
+            return false;
+        }
+
+        return $this->permission === null || $user->hasPermission($this->permission);
     }
 
     /**

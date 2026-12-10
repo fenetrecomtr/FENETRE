@@ -9,12 +9,13 @@ it('contains no brand, domain or contact constants in the PWA sources', function
         app_path('Filament/Pages/ManagePwaSettings.php'),
         base_path('routes/pwa.php'),
         base_path('config/pwa.php'),
-        resource_path('pwa/sw.js'),
-        resource_path('pwa/sw-kill.js'),
+        ...glob(resource_path('pwa/*.js')),
         ...glob(resource_path('views/pwa/*.blade.php')),
         ...glob(resource_path('js/pwa/*.js')),
         resource_path('js/panel/pwa.js'),
     ];
+
+    expect(glob(resource_path('pwa/*.js')))->not->toBeEmpty();
 
     foreach ($files as $file) {
         expect(file_get_contents($file))->not->toMatch('/fenetre|\.com\.tr|@[a-z0-9-]+\.[a-z]{2,}/i', $file);

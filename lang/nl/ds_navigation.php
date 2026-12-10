@@ -12,7 +12,6 @@ return [
     'footer_navigation' => 'Voettekstmenu',
     'legal_navigation' => 'Juridische links',
     'social_links' => 'Sociale media',
-    'all' => 'Alles',
     'menu' => 'Menu',
     'current_section' => 'huidige sectie',
     'badge_unit' => 'nieuw item|nieuwe items',

@@ -12,7 +12,7 @@ return [
     ],
     'matrix' => ['group' => 'Modüller'],
     'refresh' => [
-        'description' => 'Eski tohum görsellerini ve dokunulmamış tohum sayfalarını yeniler (varsayılan: kuru çalıştırma)',
+        'description' => 'Eski tohum görsellerini ve dokunulmamış tohum sayfalarını yeniler (varsayılan: deneme çalıştırması)',
         'nothing' => 'Yenilenecek eski tohum içeriği yok.',
         'dry_run' => ':count değişiklik planlandı. Uygulamak için --apply ekleyin.',
         'applied' => ':count değişiklik uygulandı.',

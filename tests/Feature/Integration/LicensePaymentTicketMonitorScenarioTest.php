@@ -72,9 +72,12 @@ it('keeps notifications, dashboard metrics and customer tabs consistent for one 
 
     // 3) Modül talebi, ödeme, destek talebi ve izleme olayı.
     LicenseModuleRequest::factory()->create(['license_id' => $license->id]);
-    $payment = Payment::factory()->succeeded()->create(['amount' => '120.0000']);
+    $order = Order::factory()->create(['customer_id' => $customer->id]);
+    $payment = Payment::factory()->succeeded()->create(['order_id' => $order->id, 'amount' => '120.0000']);
     Invoice::factory()->create(['customer_id' => $customer->id, 'number' => 'INV-S1']);
-    Order::factory()->create(['customer_id' => $customer->id]);
+
+    // Ödeme senaryonun müşterisine bağlıdır (sipariş üzerinden).
+    expect($payment->customer_id)->toBe($customer->id);
     Ticket::factory()->create(['customer_id' => $customer->id, 'status' => TicketStatus::Open]);
     $monitor->forceFill(['state' => 'down', 'health' => 'down', 'state_reason' => 'connection_failed', 'state_since' => now()])->saveQuietly();
     $incident = MonitoringIncident::factory()->create(['monitor_id' => $monitor->id]);

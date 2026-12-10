@@ -141,8 +141,8 @@ class MonitorForm
                 ->maxLength(190)
                 ->disabled(fn (Get $get): bool => ! $get('probe_enabled') || $get('probe_method') === 'HEAD')
                 ->columnSpanFull(),
-            self::override('probe_interval_seconds', 'probe_interval_seconds', Rules::INTERVAL, 'seconds'),
-            self::override('probe_timeout_seconds', 'probe_timeout_seconds', Rules::TIMEOUT, 'seconds'),
+            self::override('probe_interval_seconds', Rules::INTERVAL, 'seconds'),
+            self::override('probe_timeout_seconds', Rules::TIMEOUT, 'seconds'),
         ];
     }
 
@@ -154,8 +154,8 @@ class MonitorForm
     public static function thresholdFields(): array
     {
         return [
-            self::override('degraded_latency_ms', 'degraded_latency_ms', Rules::DEGRADED_LATENCY, 'ms'),
-            self::override('stale_after_minutes', 'stale_after_minutes', Rules::STALE_MINUTES, 'minutes'),
+            self::override('degraded_latency_ms', Rules::DEGRADED_LATENCY, 'ms'),
+            self::override('stale_after_minutes', Rules::STALE_MINUTES, 'minutes'),
             TextInput::make('sla_target')
                 ->label(__('monitoring_panel.fields.sla_target'))
                 ->helperText(fn (): string => __('monitoring_panel.help.default_value', ['value' => app(MonitoringSettings::class)->default_sla_target.'%']))
@@ -233,12 +233,12 @@ class MonitorForm
      *
      * @param  array{0: int, 1: int}  $bounds
      */
-    private static function override(string $field, string $setting, array $bounds, string $unit): TextInput
+    private static function override(string $field, array $bounds, string $unit): TextInput
     {
         return TextInput::make($field)
             ->label(__('monitoring_panel.fields.'.$field))
             ->helperText(fn (): string => __('monitoring_panel.help.default_value', [
-                'value' => app(MonitoringSettings::class)->{$setting}.' '.__('monitoring_panel.units.'.$unit),
+                'value' => app(MonitoringSettings::class)->{$field}.' '.__('monitoring_panel.units.'.$unit),
             ]))
             ->numeric()
             ->integer()

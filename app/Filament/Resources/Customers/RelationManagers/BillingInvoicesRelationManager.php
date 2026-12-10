@@ -12,10 +12,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 
-/**
- * Müşteri / Faturalama: faturalar ve kredi notları. Müşteri modelinde fatura ilişkisi bulunmadığından (model başka
- * görevin sahipliğindedir) sorgu doğrudan `customer_id` ile kurulur.
- */
+/** Müşteri / Faturalama: faturalar ve kredi notları. */
 class BillingInvoicesRelationManager extends BillingCustomerTab
 {
     protected static string $relationship = 'invoices';

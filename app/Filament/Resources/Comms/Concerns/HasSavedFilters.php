@@ -21,6 +21,9 @@ trait HasSavedFilters
     /** Kayıtlı filtrelerin ait olduğu liste anahtarı. */
     abstract protected function savedFilterScope(): string;
 
+    /** `hasSavedFilters()` sonucunun istek içi önbelleği; null = henüz hesaplanmadı. */
+    private ?bool $hasSavedFiltersMemo = null;
+
     protected function savedFiltersActions(): ActionGroup
     {
         return ActionGroup::make([
@@ -40,13 +43,15 @@ trait HasSavedFilters
                         return;
                     }
 
+                    $this->hasSavedFiltersMemo = null;
+
                     Notification::make()->title(__('filters.saved'))->success()->send();
                 }),
             Action::make('applySavedFilter')
                 ->label(__('filters.apply'))
                 ->modalSubmitActionLabel(__('filters.apply_submit'))
                 ->icon(Heroicon::OutlinedFunnel)
-                ->visible(fn (): bool => $this->ownSavedFilters()->exists())
+                ->visible(fn (): bool => $this->hasSavedFilters())
                 ->schema([
                     Select::make('filter')->label(__('filters.saved_filter'))->options(fn (): array => $this->savedFilterOptions())->required(),
                 ])
@@ -62,13 +67,14 @@ trait HasSavedFilters
                 ->modalSubmitActionLabel(__('filters.delete_submit'))
                 ->icon(Heroicon::OutlinedTrash)
                 ->color('danger')
-                ->visible(fn (): bool => $this->ownSavedFilters()->exists())
+                ->visible(fn (): bool => $this->hasSavedFilters())
                 ->requiresConfirmation()
                 ->schema([
                     Select::make('filter')->label(__('filters.saved_filter'))->options(fn (): array => $this->savedFilterOptions())->required(),
                 ])
                 ->action(function (array $data): void {
                     $this->ownSavedFilters()->where('public_id', $data['filter'])->delete();
+                    $this->hasSavedFiltersMemo = null;
 
                     Notification::make()->title(__('filters.deleted'))->success()->send();
                 }),
@@ -77,6 +83,12 @@ trait HasSavedFilters
             ->icon(Heroicon::OutlinedBookmarkSquare)
             ->button()
             ->color('gray');
+    }
+
+    /** Kullanıcının bu liste için kayıtlı filtresi var mı; çizim başına bir kez sorgulanır, kaydet/sil sonrası sıfırlanır. */
+    private function hasSavedFilters(): bool
+    {
+        return $this->hasSavedFiltersMemo ??= $this->ownSavedFilters()->exists();
     }
 
     /** @return Builder<SavedFilter> */

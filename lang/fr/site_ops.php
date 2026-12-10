@@ -6,9 +6,9 @@
 
 return [
     'commands' => [
-        'published' => ':published contenu(s) publié(s), :failed en échec.',
-        'pruned' => ':forms envoi(s) de formulaire et :hits ligne(s) de compteur 404 supprimés.',
-        'hits_flushed' => 'Compteurs de visites enregistrés pour :count redirection(s).',
+        'published' => 'Publiés : :published ; en échec : :failed.',
+        'pruned' => 'Supprimés. Envois de formulaire : :forms ; lignes de compteur 404 : :hits.',
+        'pruned_cache' => 'Supprimés. Fichiers du cache de pages : :files ; lignes de cache expirées : :rows.',
     ],
     'scheduled_failed' => [
         'title' => 'Échec de la publication planifiée',
@@ -45,9 +45,11 @@ return [
     ],
     'audit_links' => [
         'clean' => 'Aucun lien interne cassé.',
-        'found' => ':count lien(s) interne(s) cassé(s) trouvé(s).',
+        'found' => ':count lien interne cassé trouvé.|:count liens internes cassés trouvés.',
         'content' => 'Contenu',
         'locale' => 'Langue',
         'link' => 'Lien',
+        'notification_title' => 'Liens internes cassés détectés',
+        'notification_body' => 'L’audit hebdomadaire a détecté des liens internes cassés (:count) ; exécutez la commande `site:audit-links` pour le détail.',
     ],
 ];

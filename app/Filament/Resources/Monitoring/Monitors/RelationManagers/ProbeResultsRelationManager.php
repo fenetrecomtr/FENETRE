@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Monitoring\Monitors\RelationManagers;
 
 use App\Enums\Monitoring\ProbeOutcome;
+use App\Support\Lang\Locales;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Support\Enums\FontFamily;
 use Filament\Support\Icons\Heroicon;
@@ -34,7 +35,7 @@ class ProbeResultsRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('checked_at')
             ->columns([
-                TextColumn::make('checked_at')->label(__('monitoring_panel.fields.checked_at'))->dateTime('d.m.Y H:i:s')->sortable(),
+                TextColumn::make('checked_at')->label(__('monitoring_panel.fields.checked_at'))->dateTime(Locales::dateTimeFormat(withSeconds: true))->sortable(),
                 TextColumn::make('outcome')->label(__('monitoring_panel.fields.outcome'))->badge(),
                 TextColumn::make('http_status')->label(__('monitoring_panel.fields.http_status'))->placeholder('—'),
                 TextColumn::make('latency_ms')->label(__('monitoring_panel.fields.latency'))->suffix(' ms')->placeholder('—'),

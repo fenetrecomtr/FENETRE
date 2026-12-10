@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\Monitoring\HealthState;
+use App\Services\Comms\LocalizedLabels;
 use App\Services\Comms\PlaceholderEngine;
 use App\Services\Comms\RenderMode;
 use App\Support\Money;
@@ -58,4 +60,30 @@ it('formats money and dates in the recipient language', function () {
 
 it('lists unknown placeholders for template validation', function () {
     expect($this->engine->unknownPaths('{{ a }} {{ date:b }} {{ c.d }}', ['a']))->toBe(['b', 'c.d']);
+});
+
+it('writes day counts in the recipient language with singular and plural forms', function (string $locale, int $days, string $expected) {
+    expect($this->engine->render('{{ days:left }}', ['left' => (string) $days], $locale, RenderMode::Plain, ['left']))->toBe($expected);
+})->with([
+    'en singular' => ['en', 1, '1 day'],
+    'en plural' => ['en', 5, '5 days'],
+    'de singular' => ['de', 1, '1 Tag'],
+    'de plural (dative)' => ['de', 5, '5 Tagen'],
+    'fr singular' => ['fr', 1, '1 jour'],
+    'fr zero is singular' => ['fr', 0, '0 jour'],
+    'nl plural' => ['nl', 3, '3 dagen'],
+    'tr single form' => ['tr', 1, '1 gün'],
+]);
+
+it('blanks the day helper for non-numeric values', function () {
+    expect($this->engine->render('{{ days:left }}', ['left' => 'soon'], 'en', RenderMode::Plain, ['left']))->toBe('');
+});
+
+it('translates label lists in the recipient language instead of the sending process language', function () {
+    $labels = new LocalizedLabels([HealthState::Down, null]);
+    $render = fn (string $locale): string => $this->engine->render('{{ summary }}', ['summary' => $labels], $locale, RenderMode::Plain, ['summary']);
+
+    expect($render('en'))->toBe(__('monitoring.states.down', [], 'en'))
+        ->and($render('tr'))->toBe(__('monitoring.states.down', [], 'tr'))
+        ->and($render('en'))->not->toBe($render('tr'));
 });

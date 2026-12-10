@@ -130,11 +130,10 @@ final class CatalogProfilePresenter
      */
     private function features(CatalogProfileTranslation $translation): array
     {
-        return collect((array) $translation->features)
+        return array_values(collect((array) $translation->features)
             ->filter(fn (mixed $feature): bool => is_array($feature) && filled($feature['title'] ?? null))
             ->map(fn (array $feature): array => ['title' => (string) $feature['title'], 'text' => (string) ($feature['text'] ?? '')])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -145,7 +144,7 @@ final class CatalogProfilePresenter
      */
     private function variables(string $nameKey, string $name, CatalogProfileTranslation $translation, ItemKind $kind, int $id, bool $quotable, SiteContext $context): array
     {
-        $default = $this->selector->defaultFor($context->locale);
+        $default = $this->selector->defaultSelection($context);
         $amount = $quotable ? ($this->prices->unitPrices($default->currency, $default->period)[PriceBook::key($kind, $id)] ?? null) : null;
 
         return array_filter([

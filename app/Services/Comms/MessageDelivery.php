@@ -38,8 +38,8 @@ class MessageDelivery
      */
     public function deliverMail(OutboundMessage $message, ?MailEnvelope $envelope = null, bool $allowRetry = true): DeliveryOutcome
     {
-        if (! $this->claim($message)) {
-            return DeliveryOutcome::Skipped;
+        if (($declined = $this->claim($message, $allowRetry)) !== null) {
+            return $declined;
         }
 
         $envelope ??= new MailEnvelope(
@@ -75,8 +75,8 @@ class MessageDelivery
 
     public function deliverSms(OutboundMessage $message, ?SmsMessage $sms = null, bool $allowRetry = true): DeliveryOutcome
     {
-        if (! $this->claim($message)) {
-            return DeliveryOutcome::Skipped;
+        if (($declined = $this->claim($message, $allowRetry)) !== null) {
+            return $declined;
         }
 
         $text = (string) $message->body_text;
@@ -114,27 +114,32 @@ class MessageDelivery
     /**
      * Mesajı bu işçiye ayırır: yalnız kuyruktaki (veya takılı kalmış) mesaj alınır, deneme sayısı artar.
      * Satır kilidi iki işçinin aynı mesajı birlikte göndermesini önler.
+     *
+     * Mesaj taze bir `sending` durumundaysa başka işçi onu işliyor olabilir ya da çökmüş olabilir: kuyruk işi bırakılmaz,
+     * `Retry` ile geri verilir ve takılı kalma süresi dolunca bu işçi mesajı devralır.
+     *
+     * @return DeliveryOutcome|null Mesaj bu işçiye ayrıldıysa null; aksi hâlde işin vereceği sonuç
      */
-    private function claim(OutboundMessage $message): bool
+    private function claim(OutboundMessage $message, bool $allowRetry): ?DeliveryOutcome
     {
-        return DB::transaction(function () use ($message): bool {
-            $fresh = OutboundMessage::query()->lockForUpdate()->find($message->getKey());
+        return DB::transaction(function () use ($message, $allowRetry): ?DeliveryOutcome {
+            $fresh = OutboundMessage::query()->whereKey($message->getKey())->lockForUpdate()->first();
 
             if ($fresh === null || $fresh->isTerminal() || $fresh->status === MessageStatus::Sent) {
-                return false;
+                return DeliveryOutcome::Skipped;
             }
 
-            $stuck = $fresh->status === MessageStatus::Sending
+            $busy = $fresh->status === MessageStatus::Sending
                 && $fresh->status_changed_at?->gt(now()->subMinutes(self::STALE_SENDING_MINUTES));
 
-            if ($stuck) {
-                return false;
+            if ($busy) {
+                return $allowRetry ? DeliveryOutcome::Retry : DeliveryOutcome::Skipped;
             }
 
             $this->recorder->record($fresh, MessageEventType::Sending, attributes: ['attempts' => $fresh->attempts + 1]);
             $message->setRawAttributes($fresh->refresh()->getAttributes(), true);
 
-            return true;
+            return null;
         });
     }
 

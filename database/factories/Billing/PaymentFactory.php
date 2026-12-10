@@ -19,7 +19,7 @@ class PaymentFactory extends Factory
     {
         return [
             'order_id' => Order::factory(),
-            'customer_id' => fn (array $attributes): int => Order::query()->findOrFail($attributes['order_id'])->customer_id,
+            'customer_id' => fn (array $attributes): int => Order::query()->whereKey($attributes['order_id'])->firstOrFail()->customer_id,
             'kind' => PaymentKind::Checkout,
             'gateway' => GatewayKey::Fake,
             'amount' => '120.0000',

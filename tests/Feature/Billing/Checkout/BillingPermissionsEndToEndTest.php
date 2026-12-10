@@ -26,8 +26,11 @@ use Illuminate\Support\Facades\Gate;
 | izin tanımlı ama hiçbir yüzeyde kullanılmıyorsa aşağıdaki "bağlanmamış" listesinde açıkça görünür.
 */
 
-/** İzin değeri => [yetenek, konu üreticisi]. Konu, yeteneğin durum kurallarını sağlayan bir kayıt veya sınıf adıdır. */
-/** @return array<string, array{0: string, 1: string, 2: Closure}> */
+/**
+ * İzin değeri => [izin değeri, yetenek, konu üreticisi]. Konu, yeteneğin durum kurallarını sağlayan bir kayıt veya sınıf adıdır.
+ *
+ * @return array<string, array{0: string, 1: string, 2: Closure}>
+ */
 function billingPermissionSurfaces(): array
 {
     return [

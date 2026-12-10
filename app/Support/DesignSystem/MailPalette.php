@@ -29,6 +29,8 @@ final class MailPalette
             'subdued' => $tokens->color('color-muted-foreground'),
             'accent' => $tokens->color('color-primary'),
             'on-accent' => $tokens->color('color-primary-foreground'),
+            'line-width' => $px('border-width'),
+            'card-width' => $px('container-reading'),
             'radius-card' => $px('radius-lg'),
             'radius-button' => $px('radius-md'),
             // Çift tırnaklı aile adları satır içi `style="..."` içinde tek tırnağa çevrilir.

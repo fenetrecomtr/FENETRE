@@ -39,6 +39,9 @@ final class SeoSitemapController extends Controller
         [$locale, $source, $number] = explode('-', $part);
         $source = SitemapSource::tryFrom($source);
 
+        // Kanonik olmayan yazım (`tr-pages-01`) aynı parçanın ikinci önbellek satırını açmasın: sayı başında sıfırsız olmalı.
+        abort_unless(ctype_digit($number) && (string) (int) $number === $number, 404);
+
         // Rastgele (var olmayan) parça adı pahalı üretime ve önbellek satırına yol açmaz: yalnız dizinde
         // listelenen parçalar üretilir; dizin kendisi SEO sayacına bağlı tek bir önbellek girdisidir.
         abort_unless($source !== null && $this->partExists($builder, $locale, $source, (int) $number), 404);
@@ -82,10 +85,12 @@ final class SeoSitemapController extends Controller
         $document = Cache::get($cacheKey);
 
         // Eski biçimde (tarih nesneli) yazılmış girdi geçersizdir; yeniden üretilir.
-        if (! is_array($document) || ! is_string($document['xml'] ?? null) || ! array_key_exists('modified', $document) || ! (is_int($document['modified']) || $document['modified'] === null)) {
-            $document = $build();
-            Cache::put($cacheKey, $document, (int) config('seo.cache_seconds'));
+        if (is_array($document) && is_string($document['xml'] ?? null) && array_key_exists('modified', $document) && (is_int($document['modified']) || $document['modified'] === null)) {
+            return ['xml' => $document['xml'], 'modified' => $document['modified']];
         }
+
+        $document = $build();
+        Cache::put($cacheKey, $document, (int) config('seo.cache_seconds'));
 
         return $document;
     }

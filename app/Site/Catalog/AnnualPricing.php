@@ -6,9 +6,9 @@ use App\Enums\Billing\ItemKind;
 use App\Enums\BillingPeriod;
 use App\Site\Catalog\Data\AnnualSaving;
 use App\Site\Rendering\SiteContext;
+use App\Support\Money;
 use Brick\Math\BigDecimal;
 use Brick\Math\RoundingMode;
-use NumberFormatter;
 
 /**
  * Bir plan ya da modülün aynı para birimindeki aylık ve yıllık saklı fiyatından yıllık ödemenin değeri (`brick/math`).
@@ -61,12 +61,13 @@ final class AnnualPricing
         );
     }
 
-    /** Para biriminin ondalık basamağı (gösterimle aynı kaynak). */
+    /**
+     * Para biriminin ondalık basamağı (gösterimle aynı kaynak).
+     *
+     * @return int<0, max>
+     */
     private function digits(string $currency, string $locale): int
     {
-        $formatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
-        $formatter->setTextAttribute(NumberFormatter::CURRENCY_CODE, $currency);
-
-        return (int) $formatter->getAttribute(NumberFormatter::FRACTION_DIGITS);
+        return Money::fractionDigits($currency, $locale);
     }
 }

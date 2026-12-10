@@ -22,7 +22,7 @@ return [
         'order_type' => [
             'new_subscription' => 'Neues Abonnement',
             'add_module' => 'Modul hinzufügen',
-            'plan_change' => 'Paketwechsel',
+            'plan_change' => 'Tarifwechsel',
             'renewal' => 'Verlängerung',
             'one_time' => 'Einmalig',
             'manual' => 'Manuell',
@@ -72,7 +72,7 @@ return [
             'send_invoice' => 'Rechnung senden',
         ],
         'item_kind' => [
-            'plan' => 'Paket',
+            'plan' => 'Tarif',
             'module' => 'Modul',
         ],
         'item_status' => [
@@ -116,7 +116,7 @@ return [
             'unchecked' => 'Nicht geprüft',
             'valid' => 'Gültig',
             'invalid' => 'Ungültig',
-            'unavailable' => 'Nicht verfügbar',
+            'unavailable' => 'Prüfung nicht möglich',
         ],
         'tax_treatment' => [
             'domestic_vat' => 'Inländische Umsatzsteuer',
@@ -144,9 +144,9 @@ return [
         ],
         'coupon_scope' => [
             'order' => 'Gesamte Bestellung',
-            'plans' => 'Nur Pakete',
+            'plans' => 'Nur Tarife',
             'modules' => 'Nur Module',
-            'specific' => 'Ausgewählte Pakete und Module',
+            'specific' => 'Ausgewählte Tarife und Module',
         ],
         'coupon_rejection' => [
             'not_found' => 'Dieser Gutscheincode ist ungültig.',
@@ -231,7 +231,7 @@ return [
             'purchase' => 'Kauf',
             'trial' => 'Testphase',
             'goodwill' => 'Kulanz',
-            'plan' => 'Im Paket enthalten',
+            'plan' => 'Im Tarif enthalten',
         ],
         'billing_sequence_scope' => [
             'invoice' => 'Rechnung',

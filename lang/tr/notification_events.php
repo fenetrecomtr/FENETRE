@@ -87,9 +87,9 @@ return [
         ],
         'expiring' => [
             'label' => 'Lisans Süresi Doluyor',
-            'subject' => 'Lisansınızın süresi {{ license.days_left }} gün içinde doluyor',
-            'body' => "{{ customer.name }} için {{ plan.name }} lisansının ({{ license.hint }}) süresi {{ date:license.expires_at }} tarihinde, yani {{ license.days_left }} gün içinde doluyor.\n\nKesinti yaşamamak için lisansı süresi dolmadan yenileyin.",
-            'short' => '{{ customer.name }} lisansı ({{ license.hint }}) {{ license.days_left }} gün içinde sona eriyor.',
+            'subject' => 'Lisansınızın süresi {{ days:license.days_left }} içinde doluyor',
+            'body' => "{{ customer.name }} için {{ plan.name }} lisansının ({{ license.hint }}) süresi {{ date:license.expires_at }} tarihinde, yani {{ days:license.days_left }} içinde doluyor.\n\nKesinti yaşamamak için lisansı süresi dolmadan yenileyin.",
+            'short' => '{{ customer.name }} lisansı ({{ license.hint }}) {{ days:license.days_left }} içinde sona eriyor.',
         ],
         'expired' => [
             'label' => 'Lisans Süresi Doldu',
@@ -128,7 +128,7 @@ return [
             'short' => '{{ customer.name }} “{{ module.name }}” modülünü talep etti ({{ installation.domain }}).',
         ],
         'module_granted' => [
-            'label' => 'Modül Etkinleştirildi',
+            'label' => 'Modül Lisansa Eklendi',
             'subject' => '“{{ module.name }}” modülü lisansınıza eklendi',
             'body' => '{{ customer.name }} lisansına ({{ license.hint }}) “{{ module.name }}” modülü eklendi. Modül, kurulumunuzun bir sonraki lisans denetiminde otomatik olarak etkinleşir.',
         ],
@@ -165,8 +165,8 @@ return [
         'rotation_due' => [
             'label' => 'İmza Anahtarı Yenileme Zamanı',
             'subject' => 'İmza anahtarının yenilenmesi gerekiyor',
-            'body' => 'İmza anahtarının ({{ key.fingerprint }}) planlı yenileme tarihine {{ days_left }} gün kaldı. Kesinti yaşamamak için anahtar rotasyonunu zamanında yapın.',
-            'short' => 'İmza anahtarının ({{ key.fingerprint }}) yenilenmesine {{ days_left }} gün kaldı.',
+            'body' => 'İmza anahtarının ({{ key.fingerprint }}) yaşı {{ days:key_age_days }}; planlı yenileme zamanı geldi. Kesinti yaşamamak için anahtar rotasyonunu zamanında yapın.',
+            'short' => 'İmza anahtarının ({{ key.fingerprint }}) yaşı {{ days:key_age_days }}; yenilenmesi gerekiyor.',
         ],
     ],
 
@@ -200,6 +200,12 @@ return [
             'body' => '{{ provider }} sağlayıcısından gelen ödeme, {{ order.number }} numaralı siparişle uyuşmuyor. Beklenen: {{ expected_amount }}, alınan: {{ received_amount }}. Sipariş otomatik tamamlanmadı; ödemeyi elle inceleyin.',
             'short' => 'Kritik: {{ order.number }} siparişinde tutar uyuşmazlığı (beklenen {{ expected_amount }}, alınan {{ received_amount }}).',
         ],
+        'ledger_drift' => [
+            'label' => 'Defter Bakiyesi Sapması',
+            'subject' => 'Kritik: müşteri defter bakiyesi belgelerle uyuşmuyor',
+            'body' => '{{ customer.name }} müşterisinin {{ currency }} defter bakiyesi belgelerden hesaplanan alacakla uyuşmuyor. Beklenen: {{ expected_amount }}, defterdeki: {{ actual_amount }}, sapma: {{ drift }}. Otomatik düzeltme yapılmadı; defter kayıtlarını ve ilgili belgeleri inceleyin.',
+            'short' => 'Kritik: {{ customer.name }} defter sapması (beklenen {{ expected_amount }}, defterdeki {{ actual_amount }}, sapma {{ drift }}).',
+        ],
     ],
 
     'subscription' => [
@@ -207,6 +213,11 @@ return [
             'label' => 'Yenileme Yaklaşıyor',
             'subject' => 'Aboneliğiniz yakında yenilenecek',
             'body' => "{{ customer.name }} için {{ plan.name }} aboneliği {{ date:subscription.renews_at }} tarihinde {{ money:payment.amount }} tutarıyla yenilenecek.\n\nÖdeme yönteminizin güncel olduğundan emin olun; aboneliği hesabınızdan yönetebilirsiniz.",
+        ],
+        'trial_ending' => [
+            'label' => 'Deneme Süresi Bitiyor',
+            'subject' => 'Deneme süreniz yakında bitiyor',
+            'body' => "{{ customer.name }} için {{ plan.name }} deneme süresi {{ date:subscription.trial_ends_at }} tarihinde sona erecek. Süre dolduğunda abonelik kendiliğinden yenilenmez ve hizmete erişiminiz kapanır.\n\nKesintisiz devam etmek için bitiş tarihinden önce hesabınızdan bir plan satın alın.",
         ],
         'renewal_failed' => [
             'label' => 'Yenileme Başarısız',
@@ -246,6 +257,11 @@ return [
             'label' => 'Talep Alındı',
             'subject' => 'Destek talebiniz alındı (#{{ ticket.number }})',
             'body' => "“{{ ticket.subject }}” konulu destek talebinizi aldık. Talep numaranız: {{ ticket.number }}.\n\nEkibimiz en kısa sürede size dönecektir. Bu e-postayı yanıtlayarak talebinize ek bilgi gönderebilirsiniz.",
+        ],
+        'ticket_lookup' => [
+            'label' => 'Destek Taleplerim Bağlantısı',
+            'subject' => 'Destek taleplerinize erişim bağlantınız',
+            'body' => "Destek taleplerinizi görüntülemek için aşağıdaki bağlantıyı kullanın. Bağlantı sınırlı süre geçerlidir ve yalnızca sizin adresinize gönderildi.\n\nBu isteği siz yapmadıysanız bu e-postayı yok sayabilirsiniz.",
         ],
         'ticket_created' => [
             'label' => 'Yeni Destek Talebi',
@@ -305,7 +321,7 @@ return [
             'short' => '{{ installation.name }} ({{ installation.domain }}) yavaş yanıt veriyor: {{ reason }}',
         ],
         'installation_stale' => [
-            'label' => 'Kurulum Bayat',
+            'label' => 'Kurulumdan Sinyal Yok',
             'subject' => 'Kurulumdan sinyal gelmiyor: {{ installation.name }}',
             'short' => '{{ installation.name }} ({{ installation.domain }}) kurulumundan {{ datetime:last_seen_at }} tarihinden beri sinyal alınamıyor.',
         ],
@@ -338,8 +354,8 @@ return [
         'security_txt_expiring' => [
             'label' => 'security.txt Süresi Doluyor',
             'subject' => 'security.txt dosyasının süresi doluyor',
-            'body' => 'security.txt dosyasının geçerlilik süresi {{ date:expires_at }} tarihinde, yani {{ days_left }} gün içinde doluyor. Güvenlik araştırmacılarının güncel iletişim bilgisine ulaşabilmesi için dosyayı yenileyin.',
-            'short' => 'security.txt dosyasının süresi {{ days_left }} gün içinde doluyor ({{ date:expires_at }}).',
+            'body' => 'security.txt dosyasının geçerlilik süresi {{ date:expires_at }} tarihinde, yani {{ days:days_left }} içinde doluyor. Güvenlik araştırmacılarının güncel iletişim bilgisine ulaşabilmesi için dosyayı yenileyin.',
+            'short' => 'security.txt dosyasının süresi {{ days:days_left }} içinde doluyor ({{ date:expires_at }}).',
         ],
         'audit_regression' => [
             'label' => 'SEO Denetimi Geriledi',
@@ -431,8 +447,8 @@ return [
         'token_expiring' => [
             'label' => 'API Jetonu Süresi Doluyor',
             'subject' => 'API jetonunuzun süresi doluyor: {{ token.name }}',
-            'body' => '“{{ token.name }}” adlı API jetonunun süresi {{ date:token.expires_at }} tarihinde, yani {{ days_left }} gün içinde doluyor. Bu jetonu kullanan entegrasyonların kesilmemesi için yeni bir jeton oluşturun.',
-            'short' => '“{{ token.name }}” API jetonu {{ days_left }} gün içinde sona eriyor.',
+            'body' => '“{{ token.name }}” adlı API jetonunun süresi {{ date:token.expires_at }} tarihinde, yani {{ days:days_left }} içinde doluyor. Bu jetonu kullanan entegrasyonların kesilmemesi için yeni bir jeton oluşturun.',
+            'short' => '“{{ token.name }}” API jetonu {{ days:days_left }} içinde sona eriyor.',
         ],
         'token_abuse_suspected' => [
             'label' => 'API Jetonu Kötüye Kullanımı',

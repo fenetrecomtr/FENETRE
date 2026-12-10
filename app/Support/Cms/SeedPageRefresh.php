@@ -133,10 +133,9 @@ final class SeedPageRefresh
             return [];
         }
 
-        return $page->translations
+        return array_values($page->translations
             ->filter(fn (PageTranslation $translation): bool => $translation->status === PublishStatus::Published)
             ->map(fn (PageTranslation $translation): array => [$page, $translation])
-            ->values()
-            ->all();
+            ->all());
     }
 }

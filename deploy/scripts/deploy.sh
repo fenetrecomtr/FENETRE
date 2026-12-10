@@ -145,6 +145,12 @@ main() {
     log "current -> $RELEASE"
     run_hooks || log "UYARI: bir hizmet kancası başarısız oldu."
 
+    # Bakım penceresi yalnız migrasyonu kapsar: duman testi bakım sayfasını değil gerçek uygulamayı sınamalı.
+    if [ "$MAINTENANCE" = "1" ]; then
+        artisan "$RELEASE_DIR" up || log "UYARI: bakım modu kapatılamadı."
+        MAINTENANCE=0
+    fi
+
     # 9) Duman testi; başarısızsa otomatik geri alma.
     # İlk kurulumda anahtar üretimi, zamanlayıcı ve ilk yedek duman testinden SONRA yapılır: yalnız canlılık sınanır.
     [ "$FIRST" = "1" ] && export SMOKE_LIVENESS_ONLY=1
@@ -161,7 +167,6 @@ main() {
     warm_page_cache "$RELEASE_DIR"
 
     # 10) Bitiş: bakımı kapat, kaydet, eski sürümleri buda.
-    [ "$MAINTENANCE" = "1" ] && artisan "$RELEASE_DIR" up
     record "$RELEASE_DIR" --status=succeeded --release="$RELEASE"
     rm -rf "$RELEASES_DIR"/failed-* 2>/dev/null || true
     # shellcheck disable=SC2012

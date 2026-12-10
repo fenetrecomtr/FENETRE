@@ -149,6 +149,13 @@ describe('the log screen', function () {
             ->assertSee('Sonraki Ad');
     });
 
+    it('shows an entry without changes instead of failing', function () {
+        $this->actingAs(User::factory()->admin()->create());
+        $entry = activity('security')->event('login')->log('login');
+
+        Livewire::test(ViewActivity::class, ['record' => $entry->getKey()])->assertSuccessful();
+    });
+
     it('hides the export until the password is confirmed and only offers it to the owner', function () {
         $this->actingAs(User::factory()->admin()->create());
         Livewire::test(ListActivities::class)->assertActionHidden('unlockExport')->assertActionHidden('export');

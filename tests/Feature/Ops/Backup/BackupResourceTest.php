@@ -72,6 +72,7 @@ it('filters by type and status', function () {
 });
 
 it('lets only the owner run a backup, and requires the sudo password', function () {
+    Queue::fake();
     $this->actingAs(User::factory()->admin()->create());
     Livewire::test(ListBackupRuns::class)->assertActionHidden('runBackup');
 
@@ -82,6 +83,7 @@ it('lets only the owner run a backup, and requires the sudo password', function 
         ->assertActionVisible('runBackup')
         ->callAction('runBackup', ['scope' => 'database', 'sudo_password' => 'wrong-password']);
 
+    Queue::assertNothingPushed();
     expect(BackupRun::query()->count())->toBe(0);
 });
 
@@ -137,7 +139,7 @@ it('rate limits manual backups to one per ten minutes', function () {
     Queue::assertPushed(RunBackupJob::class, 1);
 });
 
-it('verifies a backup from the row action for users with backups.verify only', function () {
+it('offers the verify row action only for backups that still have a file', function () {
     $this->actingAs(User::factory()->owner()->create());
     $run = makeRun();
 

@@ -45,11 +45,18 @@ final class PageContentSource implements ContentSource
     {
         $excluded = array_map(fn (PageKind $kind): string => $kind->value, self::EXCLUDED);
 
-        foreach (Page::query()->whereNotIn('kind', $excluded)->where('noindex_default', false)->orderBy('sort_order')->orderBy('id')->get() as $page) {
+        foreach (Page::query()->whereNotIn('kind', $excluded)->orderBy('sort_order')->orderBy('id')->get() as $page) {
             $translation = $page->publishedTranslationFor($locale);
             $url = $this->urls->url($page, $locale);
 
-            if (! $translation instanceof PageTranslation || $url === null || $page->seoFor($locale)?->robots_index === false) {
+            if (! $translation instanceof PageTranslation || $url === null) {
+                continue;
+            }
+
+            // Dizinlenebilirlik: SEO satırı varsa onun `robots_index` değeri, yoksa sayfanın `noindex_default` varsayılanı.
+            $seo = $page->seoFor($locale);
+
+            if ($seo === null ? $page->noindex_default : ! $seo->robots_index) {
                 continue;
             }
 

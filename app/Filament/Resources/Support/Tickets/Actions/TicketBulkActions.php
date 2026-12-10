@@ -6,6 +6,7 @@ use App\Auth\Permission;
 use App\Enums\Support\TicketPriority;
 use App\Enums\Support\TicketStatus;
 use App\Filament\Resources\Support\Tickets\TicketOperation;
+use App\Filament\Support\PanelUser;
 use App\Models\Support\SupportQueue;
 use App\Models\Support\Ticket;
 use App\Models\User;
@@ -60,10 +61,18 @@ final class TicketBulkActions
                     ->searchable()
                     ->placeholder(__('support_panel.fields.unassigned')),
             ])
-            ->action(fn (Collection $records, array $data) => self::each($records, function (Ticket $ticket, User $actor) use ($data): void {
-                $assignee = filled($data['assignee_id'] ?? null) ? User::query()->findOrFail($data['assignee_id']) : null;
-                app(TicketService::class)->assign($ticket, $assignee, $actor);
-            }));
+            ->action(function (Collection $records, array $data): void {
+                // Hedef kullanıcı döngüden önce bir kez çözülür; bulunamazsa iş başlamadan tek hata gösterilir.
+                $assignee = filled($data['assignee_id'] ?? null) ? User::query()->find((int) $data['assignee_id']) : null;
+
+                if (filled($data['assignee_id'] ?? null) && $assignee === null) {
+                    Notification::make()->danger()->title(__('support_panel.bulk.target_missing'))->send();
+
+                    return;
+                }
+
+                self::each($records, fn (Ticket $ticket, User $actor) => app(TicketService::class)->assign($ticket, $assignee, $actor));
+            });
     }
 
     private static function changeStatus(): BulkAction
@@ -110,8 +119,17 @@ final class TicketBulkActions
                     ->options(fn (): array => SupportQueue::query()->where('is_active', true)->orderBy('sort')->get()->mapWithKeys(fn ($model): array => [$model->getKey() => $model->name])->all())
                     ->required(),
             ])
-            ->action(fn (Collection $records, array $data) => self::each($records, fn (Ticket $ticket, User $actor) => app(TicketService::class)
-                ->moveToQueue($ticket, SupportQueue::query()->findOrFail($data['queue_id']), $actor)));
+            ->action(function (Collection $records, array $data): void {
+                $queue = SupportQueue::query()->find((int) $data['queue_id']);
+
+                if ($queue === null) {
+                    Notification::make()->danger()->title(__('support_panel.bulk.target_missing'))->send();
+
+                    return;
+                }
+
+                self::each($records, fn (Ticket $ticket, User $actor) => app(TicketService::class)->moveToQueue($ticket, $queue, $actor));
+            });
     }
 
     private static function addTags(): BulkAction
@@ -121,8 +139,9 @@ final class TicketBulkActions
             ->icon(Heroicon::OutlinedTag)
             ->authorizeIndividualRecords('update')
             ->schema([TagsInput::make('tags')->label(__('support_panel.fields.tags'))->required()->nestedRecursiveRules(['string', 'max:50'])])
-            ->action(fn (Collection $records, array $data) => self::each($records->load('tags'), fn (Ticket $ticket, User $actor) => app(TicketService::class)
-                ->syncTags($ticket, [...$ticket->tags->pluck('name')->all(), ...$data['tags']], $actor)));
+            // Etiketler sınır denetiminden sonra, talep başına yüklenir (sınır aşılırsa gereksiz sorgu atılmaz).
+            ->action(fn (Collection $records, array $data) => self::each($records, fn (Ticket $ticket, User $actor) => app(TicketService::class)
+                ->syncTags($ticket, array_values([...$ticket->loadMissing('tags')->tags->pluck('name')->all(), ...$data['tags']]), $actor)));
     }
 
     private static function markSpam(): BulkAction
@@ -151,7 +170,7 @@ final class TicketBulkActions
             return;
         }
 
-        $actor = auth()->user();
+        $actor = PanelUser::find();
         $done = 0;
         $skipped = 0;
 

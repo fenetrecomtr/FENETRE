@@ -19,7 +19,7 @@ class RefreshSeedContent extends Command
 {
     protected $signature = 'site:seed-refresh {--apply : Planı uygular (verilmezse yalnız plan gösterilir)}';
 
-    protected $description = 'Eski tohum görsellerini ve dokunulmamış tohum sayfalarını yeniler (varsayılan: kuru çalıştırma)';
+    protected $description = 'Eski tohum görsellerini ve dokunulmamış tohum sayfalarını yeniler (varsayılan: deneme çalıştırması)';
 
     public function handle(SeedArtRefresh $art, SeedPageRefresh $pages, SeedPlanSummaries $plans, SeedCompareRows $matrix, SeedLinkRefresh $links, PageCache $pageCache): int
     {
@@ -53,7 +53,7 @@ class RefreshSeedContent extends Command
             $pageCache->flush();
         }
 
-        $this->components->info(__('cms_seed_catalog.refresh.'.($apply ? 'applied' : 'dry_run'), ['count' => count($rows)]));
+        $this->components->info(trans_choice('cms_seed_catalog.refresh.'.($apply ? 'applied' : 'dry_run'), count($rows)));
 
         return self::SUCCESS;
     }

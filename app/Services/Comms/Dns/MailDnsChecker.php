@@ -2,6 +2,8 @@
 
 namespace App\Services\Comms\Dns;
 
+use Illuminate\Support\Str;
+
 /**
  * Gönderen alan adının e-posta kimlik doğrulama kayıtlarını denetler: SPF, DKIM (her seçici için) ve DMARC.
  * Alan adı `comms.mail.dns.domain` ayarından, yoksa `mail.from.address` alan adından gelir; hiçbir alan adı kodda yazılı değildir.
@@ -22,7 +24,7 @@ class MailDnsChecker
 
         $from = (string) config('mail.from.address');
 
-        return str_contains($from, '@') ? strtolower(substr(strrchr($from, '@'), 1)) : null;
+        return str_contains($from, '@') ? strtolower(Str::afterLast($from, '@')) : null;
     }
 
     /** @return list<DnsCheckItem> */

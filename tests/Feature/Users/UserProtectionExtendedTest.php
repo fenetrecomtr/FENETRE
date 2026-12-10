@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Services\Users\UserAdministration;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
 
 it('does not let an administrator create an owner or another administrator through the service', function () {
@@ -52,12 +53,23 @@ it('keeps the remaining owner protected after one of two owners is removed', fun
 
     app(UserAdministration::class)->delete($second);
 
-    expect(fn () => app(UserAdministration::class)->setActive($actor, false))->toThrow(AuthorizationException::class);
+    // Aktör yokken (komut/kuyruk) kendi-hesap kuralı devreye girmez; yalnız son Sahip kuralı engeller.
+    Auth::logout();
+
+    expect(fn () => app(UserAdministration::class)->setActive($actor, false))
+        ->toThrow(AuthorizationException::class, __('users.protection.last_owner'));
 });
 
 it('never compares literal role names in application code', function () {
+    // Eşitlik/eşitsizlik (iki yönde) ve `hasRole('owner')` biçimleri; yanlışlıkla yazılan her yazım yakalanır.
+    $patterns = [
+        '/role[^;\n]{0,20}[!=]==?\s*[\'"](owner|admin)[\'"]/',
+        '/[\'"](owner|admin)[\'"]\s*[!=]==?\s*[^;\n]{0,30}role/',
+        '/hasRole\(\s*[\'"](owner|admin)[\'"]/',
+    ];
+
     $hits = collect(File::allFiles(app_path()))
-        ->filter(fn ($file): bool => preg_match('/role\s*===?\s*[\'"](owner|admin)[\'"]/', $file->getContents()) === 1)
+        ->filter(fn ($file): bool => collect($patterns)->contains(fn (string $pattern): bool => preg_match($pattern, $file->getContents()) === 1))
         ->count();
 
     expect($hits)->toBe(0);

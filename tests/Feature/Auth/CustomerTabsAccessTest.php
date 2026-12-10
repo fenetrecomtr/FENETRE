@@ -70,7 +70,10 @@ it('hides billing, ledger, support, monitoring and activity tabs from an editor'
 it('never shows the ledger or activity log to support or viewer roles beyond their permissions', function () {
     $customer = Customer::create(['type' => 'organization', 'name' => 'Sekme A.Ş.', 'locale' => 'tr']);
 
-    foreach ([User::factory()->create(), User::factory()->support()->create()] as $user) {
+    foreach ([User::factory()->viewer()->create(), User::factory()->support()->create()] as $user) {
         expect(visibleCustomerTabs($user, $customer))->not->toContain(ActivitiesRelationManager::class);
     }
+
+    // Defter sekmesi izne bağlıdır: izni olmayan görüntüleyici göremez.
+    expect(visibleCustomerTabs(User::factory()->viewer()->create(), $customer))->not->toContain(BillingLedgerRelationManager::class);
 });

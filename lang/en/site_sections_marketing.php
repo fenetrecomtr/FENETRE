@@ -11,7 +11,7 @@ return [
     'features_heading' => 'Features',
     'steps_heading' => 'How It Works',
     'stats_heading' => 'By the Numbers',
-    'logos_heading' => 'References',
+    'logos_heading' => 'Our Clients',
     'testimonial_heading' => 'Customer Testimonial',
     'screenshots_heading' => 'Screenshots',
     'screenshot_alt' => 'Product screen image',

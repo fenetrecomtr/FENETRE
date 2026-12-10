@@ -102,12 +102,18 @@ it('validates redirects and rejects loops and foreign targets', function () {
     Livewire::test(CreateRedirect::class)
         ->fillForm(['from_path' => 'eski', 'to_url' => 'https://evil.example/phish', 'status_code' => 301])
         ->call('create')
-        ->assertHasFormErrors();
+        ->assertHasFormErrors(['to_url']);
 
     Livewire::test(CreateRedirect::class)
         ->fillForm(['from_path' => 'eski', 'to_url' => '/eski/', 'status_code' => 301])
         ->call('create')
-        ->assertHasFormErrors();
+        ->assertHasFormErrors(['to_url']);
 
-    expect(Redirect::query()->count())->toBe(0);
+    // Aynı kaynak yol geçerli bir hedefle hata vermez: yukarıdaki hatalar yalnız hedef kurallarından gelir.
+    Livewire::test(CreateRedirect::class)
+        ->fillForm(['from_path' => 'eski', 'to_url' => '/yeni', 'status_code' => 301])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    expect(Redirect::query()->count())->toBe(1);
 });

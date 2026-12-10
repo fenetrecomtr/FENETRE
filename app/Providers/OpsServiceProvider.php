@@ -17,19 +17,13 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\ServiceProvider;
 
 /**
- * Operasyon: sağlık kontrolü, yedek ve dağıtım servis bağları; günlük bağlamı ve yavaşlık ölçümü.
+ * Operasyon: yavaş sorgu ve yavaş istek günlüğü, hata oranı sayacı ve CSP nonce başlatma.
  *
- * Bu sınıf ortak bir kayıt noktasıdır: ilgili alanın görevi servis bağlarını `register()`, oran sınırlayıcı ve
- * dinleyicilerini `boot()` içine ekler. Böylece `AppServiceProvider` ve `bootstrap/app.php` ortak dosya olarak kalır.
+ * Bu sınıf ortak bir kayıt noktasıdır: ilgili alanın dinleyicileri `boot()` içine eklenir (servis bağı gerekirse
+ * `register()` eklenir). Böylece `AppServiceProvider` ve `bootstrap/app.php` ortak dosya olarak kalır.
  */
 class OpsServiceProvider extends ServiceProvider
 {
-    /** Servis bağlarını kaydeder. */
-    public function register(): void
-    {
-        //
-    }
-
     /** Dinleyici, oran sınırlayıcı ve ara katman kayıtlarını başlatır. */
     public function boot(): void
     {

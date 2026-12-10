@@ -15,6 +15,7 @@ use App\Services\Billing\Subscriptions\DunningService;
 use App\Services\Billing\Subscriptions\RenewalService;
 use App\Services\Billing\Subscriptions\SubscriptionService;
 use App\Services\Licensing\EntitlementResolver;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 
 beforeEach(function () {
@@ -86,9 +87,14 @@ it('walks the full dunning chain: retries on days 1, 3, 5 and 7, final notice, s
         ->and($this->subscription->refresh()->renewal_attempts)->toBe(5);
 
     // Takvim tükendi: ek deneme yok, son uyarı yalnız bir kez gitti.
+    // Beş başarısız deneme + bir son uyarı = tam altı bildirim; ek çalıştırma yenisini üretmez.
+    $failedNotices = fn (): int => count(array_filter($this->sent->getArrayCopy(), fn ($event) => $event === 'subscription.renewal_failed'));
     $this->dunning->run();
-    expect(count(array_filter($this->sent->getArrayCopy(), fn ($event) => $event === 'subscription.renewal_failed')))->toBeGreaterThanOrEqual(6)
+    expect($failedNotices())->toBe(6)
         ->and(FakeGateway::$calls)->toHaveCount(5);
+
+    $this->dunning->run();
+    expect($failedNotices())->toBe(6);
 
     $this->travelTo($end->addDays(15));
     $this->dunning->run();
@@ -185,4 +191,25 @@ it('records a failed 3-D Secure charge as requires action and counts it toward d
     expect($payment->status)->toBe(PaymentStatus::RequiresAction)
         ->and($payment->kind)->toBe(PaymentKind::RenewalAuto)
         ->and($this->subscription->refresh()->status)->toBe(SubscriptionStatus::PastDue);
+});
+
+it('does not suspend or cancel a subscription that was paid after the batch was selected', function () {
+    setMethodToken('fake_fail');
+    $end = $this->subscription->current_period_end;
+    $this->travelTo($end->addMinute());
+    $this->renewals->run();
+
+    // Parça yüklendi (bayat model: past_due), sonra başarılı ödeme aboneliği yeniden etkin yaptı.
+    $stale = $this->subscription->refresh();
+    expect($stale->status)->toBe(SubscriptionStatus::PastDue);
+    DB::table('subscriptions')->where('id', $stale->id)
+        ->update(['status' => SubscriptionStatus::Active->value, 'past_due_since' => null, 'renewal_attempts' => 0]);
+
+    $now = $end->addDays(40);
+    $result = ['retried' => 0, 'suspended' => 0, 'cancelled' => 0, 'notices' => 0];
+    $process = new ReflectionMethod(DunningService::class, 'process');
+    $process->invokeArgs($this->dunning, [$stale, $now, [1, 3, 5, 7], &$result]);
+
+    expect($result['cancelled'])->toBe(0)->and($result['suspended'])->toBe(0)
+        ->and($this->subscription->refresh()->status)->toBe(SubscriptionStatus::Active);
 });

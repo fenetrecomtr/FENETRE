@@ -47,17 +47,21 @@ final class RedirectTargetValidator
     /** @return list<string> */
     private function allowedHosts(): array
     {
-        return array_map('strtolower', (array) config('site.redirect_allowed_hosts'));
+        return array_values(array_map('strtolower', (array) config('site.redirect_allowed_hosts')));
     }
 
-    /** Hedef, kaynağın kendisiyse (dil kapsamlıysa dil önekiyle) yönlendirme sonsuz döngüdür. */
+    /**
+     * Hedef, kuralın eşleştiği (dil, dil köküne göre yol) çiftinin kendisiyse yönlendirme sonsuz döngüdür. Hedef,
+     * kuralın eşleştirmesiyle aynı biçimde (`SiteUrlPolicy::split`: ana dilde önek yok, diğer dillerde `/en/...`) çözülür;
+     * `*` kapsamlı kural her dilde uygulandığından hedefin dili ne olursa olsun yolu eşleşirse döngüdür.
+     */
     private function assertNotLoop(Redirect $redirect, string $target): void
     {
-        $source = $redirect->locale_scope === '*'
-            ? $redirect->from_path
-            : PathNormalizer::normalize($redirect->locale_scope.'/'.$redirect->from_path);
+        [$targetLocale, $targetPath] = app(SiteUrlPolicy::class)->split($target);
 
-        if (PathNormalizer::normalize($target) === $source) {
+        $sameScope = $redirect->locale_scope === '*' || $redirect->locale_scope === $targetLocale;
+
+        if ($sameScope && PathNormalizer::normalize((string) $redirect->from_path) === $targetPath) {
             throw new InvalidArgumentException(__('cms.errors.redirect_loop'));
         }
     }

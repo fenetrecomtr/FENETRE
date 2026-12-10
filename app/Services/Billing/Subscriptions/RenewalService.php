@@ -15,6 +15,7 @@ use App\Enums\Billing\SubscriptionStatus;
 use App\Jobs\Billing\ChargeRenewal;
 use App\Jobs\Billing\FulfillOrder;
 use App\Models\Billing\Order;
+use App\Models\Billing\Payment;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionItem;
 use App\Services\Billing\Coupons\CouponRejected;
@@ -57,21 +58,21 @@ final class RenewalService
 
         Subscription::query()->whereIn('status', [SubscriptionStatus::Active->value, SubscriptionStatus::PastDue->value])
             ->where('cancel_at_period_end', true)->where('current_period_end', '<=', $now)
-            ->each(function (Subscription $subscription) use (&$result): void {
+            ->eachById(function (Subscription $subscription) use (&$result): void {
                 $this->subscriptions->expire($subscription);
                 $result['ended']++;
             });
 
         Subscription::query()->whereIn('status', [SubscriptionStatus::Active->value, SubscriptionStatus::PastDue->value])
             ->where('cancel_at_period_end', false)->whereNotNull('next_invoice_at')->where('next_invoice_at', '<=', $now)
-            ->each(function (Subscription $subscription) use (&$result): void {
+            ->eachById(function (Subscription $subscription) use (&$result): void {
                 $this->prepare($subscription);
                 $result['invoiced']++;
             });
 
         Subscription::query()->where('status', SubscriptionStatus::Active->value)
             ->where('cancel_at_period_end', false)->where('current_period_end', '<=', $now)
-            ->each(function (Subscription $subscription) use (&$result): void {
+            ->eachById(function (Subscription $subscription) use (&$result): void {
                 $result[$this->collect($subscription) ? 'charged' : 'past_due']++;
             });
 
@@ -136,8 +137,20 @@ final class RenewalService
             return false;
         }
 
-        $payment = $this->recorder->open($order, PaymentKind::RenewalAuto, $subscription->gateway, $method);
-        ChargeRenewal::dispatch($payment->id);
+        // Sipariş satırı kilitlenir: dunning ya da webhook işçisiyle eşzamanlı tetiklenmede aynı siparişe ikinci ödeme açılamaz.
+        $payment = DB::transaction(function () use ($order, $subscription, $method): ?Payment {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+
+            if ($locked->status === OrderStatus::Paid || $locked->payments()->exists()) {
+                return null;
+            }
+
+            return $this->recorder->open($locked, PaymentKind::RenewalAuto, $subscription->gateway, $method);
+        });
+
+        if ($payment !== null) {
+            ChargeRenewal::dispatch($payment->id)->afterCommit();
+        }
 
         return true;
     }
@@ -154,10 +167,9 @@ final class RenewalService
 
     private function placeRenewal(Subscription $subscription): Order
     {
-        $items = $subscription->items()->where('status', ItemStatus::Active->value)->get()
+        $items = array_values($subscription->items()->where('status', ItemStatus::Active->value)->get()
             ->filter(fn (SubscriptionItem $item): bool => $item->added_at->lte($subscription->current_period_end))
-            ->map(fn (SubscriptionItem $item): QuoteItem => $this->quoteItem($item, $subscription->current_period_end))
-            ->values()->all();
+            ->map(fn (SubscriptionItem $item): QuoteItem => $this->quoteItem($item, $subscription->current_period_end))->all());
 
         // Yenileme bir "tam dönem" orantısıdır: dönem sınırları sipariş/kalem dönemini doğru yazar, bedel birim fiyattır.
         $end = $this->clock->nextPeriodEnd($subscription);

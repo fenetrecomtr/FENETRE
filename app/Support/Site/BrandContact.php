@@ -168,14 +168,19 @@ final class BrandContact
                 'closes' => $closed ? '' : $this->time((string) $row['closes_at'], $locale),
                 'today' => $day === $today,
             ];
-            $last = array_key_last($rows);
+            $last = array_pop($rows);
 
             // Yalnız takvimde bitişik ve saatleri birebir aynı olan gün öncekine katılır; arada eksik gün varsa yeni satır açılır.
             if ($last !== null && $previous === $position - 1
-                && [$rows[$last]['closed'], $rows[$last]['opens'], $rows[$last]['closes']] === [$entry['closed'], $entry['opens'], $entry['closes']]) {
-                $rows[$last]['label'] = $this->dayLabel($rows[$last]['day'], $locale).self::RANGE.$entry['label'];
-                $rows[$last]['today'] = $rows[$last]['today'] || $entry['today'];
+                && [$last['closed'], $last['opens'], $last['closes']] === [$entry['closed'], $entry['opens'], $entry['closes']]) {
+                $last['label'] = $this->dayLabel($last['day'], $locale).self::RANGE.$entry['label'];
+                $last['today'] = $last['today'] || $entry['today'];
+                $rows[] = $last;
             } else {
+                if ($last !== null) {
+                    $rows[] = $last;
+                }
+
                 $rows[] = $entry;
             }
 
@@ -197,7 +202,7 @@ final class BrandContact
     private function dayLabel(string $day, string $locale): string
     {
         return mb_convert_case(
-            CarbonImmutable::parse('next '.$day)->locale($locale)->isoFormat('dddd'),
+            CarbonImmutable::parse('next '.$day)->settings(['locale' => $locale])->isoFormat('dddd'),
             MB_CASE_TITLE_SIMPLE,
         );
     }

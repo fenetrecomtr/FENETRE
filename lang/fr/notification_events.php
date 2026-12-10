@@ -87,9 +87,9 @@ return [
         ],
         'expiring' => [
             'label' => 'Licence bientôt expirée',
-            'subject' => 'Votre licence expire dans {{ license.days_left }} jours',
-            'body' => "La licence {{ plan.name }} ({{ license.hint }}) de {{ customer.name }} expire le {{ date:license.expires_at }}, soit dans {{ license.days_left }} jours.\n\nRenouvelez la licence avant son expiration afin d’éviter toute interruption.",
-            'short' => 'La licence ({{ license.hint }}) de {{ customer.name }} expire dans {{ license.days_left }} jours.',
+            'subject' => 'Votre licence expire dans {{ days:license.days_left }}',
+            'body' => "La licence {{ plan.name }} ({{ license.hint }}) de {{ customer.name }} expire le {{ date:license.expires_at }}, soit dans {{ days:license.days_left }}.\n\nRenouvelez la licence avant son expiration afin d’éviter toute interruption.",
+            'short' => 'La licence ({{ license.hint }}) de {{ customer.name }} expire dans {{ days:license.days_left }}.',
         ],
         'expired' => [
             'label' => 'Licence expirée',
@@ -128,15 +128,15 @@ return [
             'short' => '{{ customer.name }} a demandé le module « {{ module.name }} » ({{ installation.domain }}).',
         ],
         'module_granted' => [
-            'label' => 'Module activé',
+            'label' => 'Module ajouté à la licence',
             'subject' => 'Le module « {{ module.name }} » a été ajouté à votre licence',
             'body' => 'Le module « {{ module.name }} » a été ajouté à la licence ({{ license.hint }}) de {{ customer.name }}. Il sera activé automatiquement lors du prochain contrôle de licence de votre installation.',
         ],
         'check_failure_spike' => [
             'label' => 'Hausse des échecs de contrôle de licence',
             'subject' => 'Hausse des échecs de contrôle de licence',
-            'body' => 'Au cours des {{ window_minutes }} dernières minutes, {{ failure_rate }} % des contrôles de licence ont échoué. Consultez le journal des contrôles et la clé de signature.',
-            'short' => 'Hausse des échecs de contrôle de licence : {{ failure_rate }} % sur les {{ window_minutes }} dernières minutes.',
+            'body' => 'Au cours des {{ window_minutes }} dernières minutes, {{ failure_rate }} % des contrôles de licence ont échoué. Consultez le journal des contrôles et la clé de signature.',
+            'short' => 'Hausse des échecs de contrôle de licence : {{ failure_rate }} % sur les {{ window_minutes }} dernières minutes.',
         ],
     ],
 
@@ -165,8 +165,8 @@ return [
         'rotation_due' => [
             'label' => 'Rotation de la clé de signature à prévoir',
             'subject' => 'La clé de signature doit être renouvelée',
-            'body' => 'Il reste {{ days_left }} jours avant la rotation planifiée de la clé de signature ({{ key.fingerprint }}). Effectuez la rotation à temps pour éviter toute perturbation.',
-            'short' => 'Il reste {{ days_left }} jours avant la rotation de la clé de signature ({{ key.fingerprint }}).',
+            'body' => 'La clé de signature ({{ key.fingerprint }}) est utilisée depuis {{ days:key_age_days }} ; sa rotation planifiée est donc à prévoir. Effectuez la rotation à temps pour éviter toute perturbation.',
+            'short' => 'La clé de signature ({{ key.fingerprint }}) est utilisée depuis {{ days:key_age_days }} ; rotation à prévoir.',
         ],
     ],
 
@@ -197,8 +197,14 @@ return [
         'mismatch' => [
             'label' => 'Écart de montant de paiement',
             'subject' => 'Critique : le montant ou la devise du paiement ne correspond pas',
-            'body' => 'Le paiement de {{ provider }} ne correspond pas à la commande {{ order.number }}. Attendu : {{ expected_amount }}, reçu : {{ received_amount }}. La commande n’a pas été honorée automatiquement ; examinez le paiement manuellement.',
+            'body' => 'Le paiement de {{ provider }} ne correspond pas à la commande {{ order.number }}. Attendu : {{ expected_amount }}, reçu : {{ received_amount }}. La commande n’a pas été finalisée automatiquement ; examinez le paiement manuellement.',
             'short' => 'Critique : écart de montant sur la commande {{ order.number }} (attendu {{ expected_amount }}, reçu {{ received_amount }}).',
+        ],
+        'ledger_drift' => [
+            'label' => 'Écart de solde du grand livre',
+            'subject' => 'Critique : le solde du grand livre du client ne correspond pas aux documents',
+            'body' => 'Le solde en {{ currency }} du grand livre de {{ customer.name }} ne correspond pas à la créance calculée à partir des documents. Attendu : {{ expected_amount }}, dans le grand livre : {{ actual_amount }}, écart : {{ drift }}. Aucune correction automatique n’a été effectuée ; examinez les écritures et les documents concernés.',
+            'short' => 'Critique : écart du grand livre pour {{ customer.name }} (attendu {{ expected_amount }}, dans le grand livre {{ actual_amount }}, écart {{ drift }}).',
         ],
     ],
 
@@ -207,6 +213,11 @@ return [
             'label' => 'Renouvellement à venir',
             'subject' => 'Votre abonnement sera bientôt renouvelé',
             'body' => "L’abonnement {{ plan.name }} de {{ customer.name }} sera renouvelé le {{ date:subscription.renews_at }} pour {{ money:payment.amount }}.\n\nAssurez-vous que votre moyen de paiement est à jour ; vous pouvez gérer l’abonnement dans votre compte.",
+        ],
+        'trial_ending' => [
+            'label' => 'Fin de période d’essai',
+            'subject' => 'Votre période d’essai se termine bientôt',
+            'body' => "La période d’essai de {{ plan.name }} pour {{ customer.name }} se termine le {{ date:subscription.trial_ends_at }}. À son terme, l’abonnement n’est pas renouvelé automatiquement et votre accès au service est fermé.\n\nPour continuer sans interruption, souscrivez à une offre depuis votre compte avant la date de fin.",
         ],
         'renewal_failed' => [
             'label' => 'Renouvellement échoué',
@@ -247,6 +258,11 @@ return [
             'subject' => 'Nous avons bien reçu votre demande d’assistance (#{{ ticket.number }})',
             'body' => "Nous avons bien reçu votre demande d’assistance « {{ ticket.subject }} ». Votre numéro de ticket est le {{ ticket.number }}.\n\nNotre équipe reviendra vers vous rapidement. Vous pouvez répondre à cet e-mail pour compléter votre demande.",
         ],
+        'ticket_lookup' => [
+            'label' => 'Lien vers les demandes d’assistance',
+            'subject' => 'Votre lien vers vos demandes d’assistance',
+            'body' => "Utilisez le lien ci-dessous pour consulter vos demandes d’assistance. Ce lien est valable pour une durée limitée et n’a été envoyé qu’à votre adresse.\n\nSi vous n’êtes pas à l’origine de cette demande, vous pouvez ignorer cet e-mail.",
+        ],
         'ticket_created' => [
             'label' => 'Nouveau ticket d’assistance',
             'subject' => 'Nouveau ticket d’assistance : #{{ ticket.number }}',
@@ -259,7 +275,7 @@ return [
             'short' => 'Le ticket #{{ ticket.number }} vous a été attribué ({{ assigned_by }}).',
         ],
         'ticket_replied_staff' => [
-            'label' => 'Ticket traité',
+            'label' => 'Réponse au ticket',
             'subject' => 'Votre demande d’assistance a reçu une réponse (#{{ ticket.number }})',
             'body' => "{{ agent.name }} a répondu à votre demande « {{ ticket.subject }} » :\n\n> {{ reply.excerpt }}\n\nUtilisez le lien ci-dessous pour consulter la réponse complète et répondre, ou répondez simplement à cet e-mail.",
         ],
@@ -338,8 +354,8 @@ return [
         'security_txt_expiring' => [
             'label' => 'security.txt bientôt expiré',
             'subject' => 'Le fichier security.txt arrive à expiration',
-            'body' => 'Le fichier security.txt expire le {{ date:expires_at }}, soit dans {{ days_left }} jours. Renouvelez-le afin que les chercheurs en sécurité disposent toujours de coordonnées à jour.',
-            'short' => 'Le fichier security.txt expire dans {{ days_left }} jours ({{ date:expires_at }}).',
+            'body' => 'Le fichier security.txt expire le {{ date:expires_at }}, soit dans {{ days:days_left }}. Renouvelez-le afin que les chercheurs en sécurité disposent toujours de coordonnées à jour.',
+            'short' => 'Le fichier security.txt expire dans {{ days:days_left }} ({{ date:expires_at }}).',
         ],
         'audit_regression' => [
             'label' => 'Régression de l’audit SEO',
@@ -360,7 +376,7 @@ return [
         'digest_daily' => [
             'label' => 'Récapitulatif quotidien',
             'subject' => 'Votre récapitulatif quotidien : {{ digest.count }} notifications',
-            'body' => "Vous avez reçu {{ digest.count }} notifications à faible priorité au cours des dernières 24 heures :\n\n{{ digest.items }}\n\nVous pouvez désactiver ce récapitulatif sur la page « Mes préférences de notification ».",
+            'body' => "Vous avez reçu {{ digest.count }} notifications à faible priorité au cours des 24 dernières heures :\n\n{{ digest.items }}\n\nVous pouvez désactiver ce récapitulatif sur la page « Mes préférences de notification ».",
         ],
         'queue_failures_high' => [
             'label' => 'Nombreux échecs de file d’attente',
@@ -377,8 +393,8 @@ return [
         'mail_bounce_rate_high' => [
             'label' => 'Taux de rebond e-mail élevé',
             'subject' => 'Le taux de rebond des e-mails a dépassé le seuil',
-            'body' => 'Le taux d’e-mails définitivement rejetés a atteint {{ bounce_rate }} % (seuil : {{ threshold }} %). Pour protéger la réputation du domaine expéditeur, vérifiez la liste des destinataires et les enregistrements DNS (SPF, DKIM, DMARC).',
-            'short' => 'Taux de rebond des e-mails : {{ bounce_rate }} % (seuil : {{ threshold }} %).',
+            'body' => 'Le taux d’e-mails définitivement rejetés a atteint {{ bounce_rate }} % (seuil : {{ threshold }} %). Pour protéger la réputation du domaine expéditeur, vérifiez la liste des destinataires et les enregistrements DNS (SPF, DKIM, DMARC).',
+            'short' => 'Taux de rebond des e-mails : {{ bounce_rate }} % (seuil : {{ threshold }} %).',
         ],
         'sms_balance_low' => [
             'label' => 'Solde SMS faible',
@@ -389,8 +405,8 @@ return [
         'sms_failure_spike' => [
             'label' => 'Hausse des échecs SMS',
             'subject' => 'Hausse des échecs d’envoi de SMS',
-            'body' => 'Le taux d’échec des SMS sur les derniers envois est monté à {{ failure_rate }} %. Vérifiez les identifiants du fournisseur, le solde et l’approbation de l’identifiant d’expéditeur.',
-            'short' => 'Le taux d’échec des SMS est monté à {{ failure_rate }} %.',
+            'body' => 'Le taux d’échec des SMS sur les derniers envois est monté à {{ failure_rate }} %. Vérifiez les identifiants du fournisseur, le solde et l’approbation de l’identifiant d’expéditeur.',
+            'short' => 'Le taux d’échec des SMS est monté à {{ failure_rate }} %.',
         ],
         'scheduler_stalled' => [
             'label' => 'Planificateur arrêté',
@@ -413,8 +429,8 @@ return [
         'disk_space_low' => [
             'label' => 'Espace disque faible',
             'subject' => 'L’espace disque du serveur diminue',
-            'body' => 'L’utilisation du disque a atteint {{ usage_percent }} % (seuil : {{ threshold }} %). Si le disque se remplit, les sauvegardes, les envois de fichiers et les écritures en base peuvent s’arrêter ; nettoyez les anciennes sauvegardes et les journaux.',
-            'short' => 'Utilisation du disque : {{ usage_percent }} % (seuil : {{ threshold }} %).',
+            'body' => 'L’utilisation du disque a atteint {{ usage_percent }} % (seuil : {{ threshold }} %). Si le disque se remplit, les sauvegardes, les envois de fichiers et les écritures en base peuvent s’arrêter ; nettoyez les anciennes sauvegardes et les journaux.',
+            'short' => 'Utilisation du disque : {{ usage_percent }} % (seuil : {{ threshold }} %).',
         ],
     ],
 
@@ -431,8 +447,8 @@ return [
         'token_expiring' => [
             'label' => 'Jeton d’API bientôt expiré',
             'subject' => 'Votre jeton d’API arrive à expiration : {{ token.name }}',
-            'body' => 'Le jeton d’API « {{ token.name }} » expire le {{ date:token.expires_at }}, soit dans {{ days_left }} jours. Créez un nouveau jeton afin que les intégrations qui utilisent celui-ci ne soient pas interrompues.',
-            'short' => 'Le jeton d’API « {{ token.name }} » expire dans {{ days_left }} jours.',
+            'body' => 'Le jeton d’API « {{ token.name }} » expire le {{ date:token.expires_at }}, soit dans {{ days:days_left }}. Créez un nouveau jeton afin que les intégrations qui utilisent celui-ci ne soient pas interrompues.',
+            'short' => 'Le jeton d’API « {{ token.name }} » expire dans {{ days:days_left }}.',
         ],
         'token_abuse_suspected' => [
             'label' => 'Usage abusif d’un jeton d’API',

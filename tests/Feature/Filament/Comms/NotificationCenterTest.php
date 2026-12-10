@@ -93,13 +93,15 @@ it('cannot touch another user notification through bulk actions', function () {
 
     $theirs = panelNotification($other);
 
-    try {
-        Livewire::test(NotificationCenter::class)->callAction(TestAction::make('toggleRead')->table($theirs));
-    } catch (Throwable) {
-        // Başkasının kaydı sorguda yoktur; istisna ya da sessiz ret beklenir.
-    }
+    // Başkasının kaydı tablo sorgusunda yoktur: seçilse bile toplu eylemler ona ulaşmaz.
+    Livewire::test(NotificationCenter::class)
+        ->selectTableRecords([$theirs->getKey()])
+        ->callAction(TestAction::make('markRead')->table()->bulk())
+        ->selectTableRecords([$theirs->getKey()])
+        ->callAction(TestAction::make('delete')->table()->bulk());
 
-    expect($theirs->refresh()->read_at)->toBeNull();
+    expect($theirs->refresh()->read_at)->toBeNull()
+        ->and($theirs->exists)->toBeTrue();
 });
 
 it('filters notifications by category and severity', function () {

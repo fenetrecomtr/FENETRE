@@ -37,6 +37,7 @@ use App\Models\Support\SupportTag;
 use App\Models\Support\Ticket;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -101,8 +102,13 @@ it('adds queue members only from roles that can handle tickets', function () {
         ['recordId' => $agent->getKey(), 'is_available' => true, 'max_open_tickets' => 5],
     )->assertHasNoFormErrors();
 
-    expect($queue->members()->whereKey($agent->getKey())->first()->pivot->max_open_tickets)->toBe(5)
-        ->and($queue->members()->whereKey($editor->getKey())->exists())->toBeFalse();
+    expect($queue->members()->whereKey($agent->getKey())->first()->pivot->max_open_tickets)->toBe(5);
+
+    // Bilet yönetemeyen rol (editör) seçenek listesinde yoktur; doğrudan gönderilse bile reddedilir.
+    $component->callAction(TestAction::make('addMember')->table(), ['recordId' => $editor->getKey(), 'is_available' => true])
+        ->assertHasActionErrors(['recordId']);
+
+    expect($queue->members()->whereKey($editor->getKey())->exists())->toBeFalse();
 });
 
 it('keeps queue management read only for the support role', function () {
@@ -168,10 +174,15 @@ it('rejects an SLA target whose resolution is shorter than the first response', 
         'priority' => $priority->value, 'first_response_minutes' => 600, 'resolution_minutes' => 30,
     ])->all();
 
-    Livewire::test(CreateSupportSlaPolicy::class)
+    $component = Livewire::test(CreateSupportSlaPolicy::class)
         ->fillForm(['name' => 'Broken', 'warning_percent' => 80, 'targets' => $targets])
-        ->call('create')
-        ->assertHasFormErrors();
+        ->call('create');
+
+    // Hata, hedef satırının çözüm süresi alanına bağlanır (yalnızca herhangi bir hata değil).
+    $uuids = array_keys($component->get('data.targets'));
+    $component->assertHasFormErrors(['targets.'.$uuids[0].'.resolution_minutes' => 'gte']);
+
+    expect(SupportSlaPolicy::query()->where('name', 'Broken')->exists())->toBeFalse();
 });
 
 it('shows personal canned responses only to their owner', function () {
@@ -193,12 +204,24 @@ it('shows personal canned responses only to their owner', function () {
     expect(Livewire::test(ListCannedResponses::class)->instance()->getTableRecords()->pluck('id')->all())->toContain($mine->getKey());
 });
 
-it('forces personal scope when the creator cannot manage shared responses', function () {
-    $agent = User::factory()->viewer()->create();
-    $this->actingAs($agent);
+it('denies canned response creation to roles without the permission', function () {
+    $this->actingAs(User::factory()->viewer()->create());
 
     // Salt Okunur rolü hazır yanıt oluşturamaz.
     Livewire::test(CreateCannedResponse::class)->assertForbidden();
+});
+
+it('stores a shared canned response without an owner when the creator can manage shared responses', function () {
+    $this->actingAs(User::factory()->support()->create());
+
+    Livewire::test(CreateCannedResponse::class)
+        ->fillForm(['title' => ['tr' => 'Teşekkür'], 'body' => ['tr' => 'Merhaba {{requester_name}}'], 'scope' => 'shared', 'is_active' => true])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $response = CannedResponse::query()->latest('id')->first();
+    expect($response->scope)->toBe(CannedResponseScope::Shared)
+        ->and($response->owner_id)->toBeNull();
 });
 
 it('creates a personal canned response owned by the creator', function () {
@@ -206,12 +229,13 @@ it('creates a personal canned response owned by the creator', function () {
     $this->actingAs($agent);
 
     Livewire::test(CreateCannedResponse::class)
-        ->fillForm(['title' => ['tr' => 'Teşekkür'], 'body' => ['tr' => 'Merhaba {{requester_name}}'], 'scope' => 'shared', 'is_active' => true])
+        ->fillForm(['title' => ['tr' => 'Kişisel'], 'body' => ['tr' => 'Selam'], 'scope' => 'personal', 'is_active' => true])
         ->call('create')
         ->assertHasNoFormErrors();
 
-    $response = CannedResponse::query()->where('shortcut', null)->latest('id')->first();
-    expect($response->scope)->toBe(CannedResponseScope::Shared);
+    $response = CannedResponse::query()->latest('id')->first();
+    expect($response->scope)->toBe(CannedResponseScope::Personal)
+        ->and($response->owner_id)->toBe($agent->getKey());
 });
 
 it('stores assignment rules from form rows and rejects invalid definitions', function () {
@@ -242,7 +266,8 @@ it('stores assignment rules from form rows and rejects invalid definitions', fun
             'condition_rows' => [['field' => 'priority', 'operator' => 'contains', 'value' => 'x']],
             'action_rows' => [['type' => 'mark_spam']],
         ])
-        ->call('create');
+        ->call('create')
+        ->assertNotified(__('support_panel.rules.invalid'));
 
     expect(AssignmentRule::query()->where('name', 'Broken')->exists())->toBeFalse();
 });
@@ -256,7 +281,7 @@ it('dry-runs rules without side effects', function () {
 
     Livewire::test(ListAssignmentRules::class)
         ->callAction('dryRun', ['event' => 'created', 'subject' => 'Invoice question', 'requester_email' => 'a@b.test', 'channel' => 'email', 'priority' => 'normal', 'type' => 'question', 'body' => ''])
-        ->assertNotified(__('support_panel.rules.dry_run_matched', ['count' => 1]));
+        ->assertNotified(trans_choice('support_panel.rules.dry_run_matched', 1));
 
     expect(Ticket::query()->count())->toBe(0);
 });
@@ -307,4 +332,45 @@ it('shows a Support tab with the customer tickets on the customer page', functio
 
     $this->actingAs(User::factory()->editor()->create());
     expect(SupportRelationManager::canViewForRecord($customer, ViewCustomer::class))->toBeFalse();
+});
+
+it('validates blocked sender values against their type and rejects duplicates', function () {
+    BlockedSender::query()->create(['type' => 'email', 'value' => 'abuse@example.com']);
+
+    Livewire::test(ManageBlockedSenders::class)
+        ->callAction('create', ['type' => 'email', 'value' => 'not-an-email'])
+        ->assertHasActionErrors(['value']);
+
+    Livewire::test(ManageBlockedSenders::class)
+        ->callAction('create', ['type' => 'ip', 'value' => '203.0.113.9'])
+        ->assertHasNoActionErrors();
+
+    Livewire::test(ManageBlockedSenders::class)
+        ->callAction('create', ['type' => 'email', 'value' => 'abuse@example.com'])
+        ->assertHasActionErrors(['value']);
+});
+
+it('locks the active toggle of the default queue in the form', function () {
+    $queue = SupportQueue::factory()->default()->create();
+
+    Livewire::test(EditSupportQueue::class, ['record' => $queue->getRouteKey()])
+        ->assertFormFieldDisabled('is_active');
+});
+
+it('limits queue reordering to roles that may manage queues', function () {
+    $this->actingAs(User::factory()->support()->create());
+
+    expect(Gate::allows('reorder', SupportQueue::class))->toBeFalse();
+
+    $this->actingAs($this->owner);
+
+    expect(Gate::allows('reorder', SupportQueue::class))->toBeTrue();
+});
+
+it('keeps the read-only queue member view from adding members', function () {
+    $this->actingAs(User::factory()->support()->create());
+    $queue = SupportQueue::factory()->create();
+
+    Livewire::test(MembersRelationManager::class, ['ownerRecord' => $queue, 'pageClass' => EditSupportQueue::class])
+        ->assertActionHidden(TestAction::make('addMember')->table());
 });

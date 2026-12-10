@@ -145,9 +145,16 @@ it('gives every dispatch a stable dedupe key so retries cannot send twice', func
     [$ticket] = PortalTestHelpers::ticketWithToken();
     app(TicketService::class)->resolve($ticket->refresh());
 
+    $dedupes = array_map(fn (array $call): mixed => $call[1]['dedupe'] ?? null, $this->dispatcher->calls);
     $keys = array_map(fn (array $call): string => $call[0]->value.'|'.$call[1]['dedupe'], $this->dispatcher->calls);
 
-    expect($keys)->each->not->toBeEmpty()->and(array_unique($keys))->toHaveCount(count($keys));
+    expect($dedupes)->not->toBeEmpty();
+
+    foreach ($dedupes as $dedupe) {
+        expect($dedupe)->toBeString()->not->toBe('');
+    }
+
+    expect(array_unique($keys))->toHaveCount(count($keys));
 });
 
 it('stays silent for events without a catalog counterpart', function () {
@@ -184,9 +191,10 @@ it('mails the lookup link only when matching tickets exist', function () {
     expect($this->dispatcher->calls)->toBe([]);
 
     $lookup->request('ADA@example.com', 'tr');
-    $calls = $this->dispatcher->for(NotificationEvent::SupportTicketReceived);
+    $calls = $this->dispatcher->for(NotificationEvent::SupportTicketLookup);
 
     expect($calls)->toHaveCount(1)
+        ->and($this->dispatcher->for(NotificationEvent::SupportTicketReceived))->toBe([])
         ->and($calls[0]['data']['action_url'])->toContain('/support/tickets?token=');
 
     parse_str((string) parse_url($calls[0]['data']['action_url'], PHP_URL_QUERY), $query);

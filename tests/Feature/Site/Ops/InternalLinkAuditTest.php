@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Cms\PageKind;
+use App\Models\User;
 use App\Site\Audit\InternalLinkAuditor;
 use Tests\Feature\Site\SiteFixtures;
 
@@ -70,4 +71,14 @@ it('ignores deleted content whose language rows still say published, in the audi
     $this->artisan('site:seed-refresh', ['--apply' => true])->assertSuccessful();
     expect($page->translations()->firstOrFail()->blocks[0]['data']['link'])->toBe('/tr/iletisim')
         ->and(brokenLinks())->toBe([]);
+});
+
+it('notifies active page editors once per cooldown when broken links are found', function () {
+    $editor = User::factory()->owner()->create();
+    SiteFixtures::page(PageKind::Standard, ['tr' => 'kaynak'], [linkBlock(['/yok/'])]);
+
+    $this->artisan('site:audit-links')->assertFailed();
+    $this->artisan('site:audit-links')->assertFailed();
+
+    expect($editor->notifications()->count())->toBe(1);
 });

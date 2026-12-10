@@ -42,7 +42,7 @@ class DeployRecord extends Command
                 'notes' => $this->option('notes'),
             ]);
         } catch (DeployException $exception) {
-            $this->components->error($exception->getMessage());
+            $this->components->error($exception->translated());
 
             return self::FAILURE;
         }

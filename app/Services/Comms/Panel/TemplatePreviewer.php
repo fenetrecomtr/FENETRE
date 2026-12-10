@@ -73,7 +73,7 @@ class TemplatePreviewer
         }
 
         if (in_array($field, self::MONEY_FIELDS, true)) {
-            return new Money('149.00', 'EUR');
+            return new Money('149.00', (string) config('billing.reporting_currency'));
         }
 
         return '['.$path.']';

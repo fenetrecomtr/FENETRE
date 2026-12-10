@@ -75,8 +75,16 @@ it('puts the full text into content:encoded only when the site setting asks for 
 
     $full = $this->get('/en/blog/feed.xml')->getContent();
 
+    // `content:encoded` HTML taşır (okuyucular alanı HTML yorumlar): blok içeriği düz metne ezilmez.
+    $xml = new DOMDocument;
+    $xml->loadXML($full);
+    $encoded = implode('', array_map(
+        fn (DOMNode $node): string => $node->textContent,
+        iterator_to_array($xml->getElementsByTagNameNS('http://purl.org/rss/1.0/modules/content/', 'encoded')),
+    ));
+
     expect($summary)->not->toContain('content:encoded')
-        ->and($full)->toContain('content:encoded')->toContain('Hello world');
+        ->and($encoded)->toContain('<strong>world</strong>');
 });
 
 it('keeps drafts out of the feed', function () {

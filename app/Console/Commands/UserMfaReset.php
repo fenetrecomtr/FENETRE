@@ -3,9 +3,10 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use App\Notifications\Users\MfaResetNotice;
+use App\Services\Users\UserAdministration;
 use App\Support\Security\SecurityLog;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Kurtarma komutu (yalnızca sunucu erişimiyle): MFA cihazı ve kurtarma kodları kaybolan hesabın
@@ -17,23 +18,25 @@ class UserMfaReset extends Command
 
     protected $description = 'Kurtarma: hesabın MFA kurulumunu ve kurtarma kodlarını siler, oturumlarını kapatır';
 
-    public function handle(): int
+    public function handle(UserAdministration $administration): int
     {
         $user = User::where('email', mb_strtolower((string) $this->argument('email')))->first();
 
         if ($user === null) {
-            $this->error('Bu e-postayla kayıtlı hesap yok.');
+            $this->error(__('console.account_missing'));
 
             return self::FAILURE;
         }
 
         $user->forceFill(['app_authentication_secret' => null, 'app_authentication_recovery_codes' => null])->save();
 
-        DB::table(config('session.table', 'sessions'))->where('user_id', $user->getKey())->delete();
+        // Oturumlar silinir ve "beni hatırla" belirteci yenilenir; hesap sahibine haber gider.
+        $administration->revokeSessions($user, null, log: false);
+        $user->notify(new MfaResetNotice);
 
         SecurityLog::security('mfa_reset', $user);
 
-        $this->info('MFA sıfırlandı; hesap bir sonraki girişte yeniden kurmalıdır.');
+        $this->info(__('console.mfa_reset'));
 
         return self::SUCCESS;
     }

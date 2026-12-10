@@ -71,3 +71,17 @@ it('audits a built package: forbidden paths fail and required paths must exist',
 it('fails cleanly when the package file does not exist', function () {
     $this->artisan('project:hygiene', ['--package' => $this->work.'/nope.tar.gz'])->assertFailed();
 });
+
+it('flags an unknown entry in the project root and ignores the known ones', function () {
+    foreach (['artisan', 'composer.json', '.env.example', '.gitignore', 'README.md', 'package.json'] as $known) {
+        file_put_contents($this->work.'/'.$known, 'x');
+    }
+    mkdir($this->work.'/app');
+    file_put_contents($this->work.'/"', 'stray junk');
+    file_put_contents($this->work.'/scratch.txt', 'x');
+
+    $subjects = collect((new HygieneAuditor(new PackageBuilder(new PackageFilter)))->auditSource($this->work))
+        ->filter(fn ($finding): bool => $finding->rule === 'unknown_root_entry')->pluck('subject')->sort()->values()->all();
+
+    expect($subjects)->toBe(['"', 'scratch.txt']);
+});

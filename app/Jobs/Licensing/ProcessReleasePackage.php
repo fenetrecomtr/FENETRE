@@ -10,6 +10,8 @@ use Illuminate\Foundation\Queue\Queueable;
 /**
  * Yüklenen sürüm paketini kuyrukta inceler (ZIP taraması + SHA-256): büyük paketler web isteğini ve PHP
  * zaman aşımını tüketmesin. Sonuçta sürüm `draft` (geçti) ya da `failed` (reddedildi) olur.
+ * İş, ana kuyruğun `retry_after` değerinden (90 sn) uzun sürebildiğinden yedek işleriyle aynı uzun ömürlü bağlantıda
+ * çalışır; aksi halde tarama bitmeden ikinci işçi işi yeniden alır ve paketi başarısız sayıp siler.
  */
 final class ProcessReleasePackage implements ShouldQueue
 {
@@ -20,7 +22,11 @@ final class ProcessReleasePackage implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public readonly int $releaseId) {}
+    public function __construct(public readonly int $releaseId)
+    {
+        $this->onConnection((string) config('licensing.release_queue.connection'));
+        $this->onQueue((string) config('licensing.release_queue.name'));
+    }
 
     public function handle(ReleasePublisher $publisher): void
     {

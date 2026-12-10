@@ -73,12 +73,16 @@ describe('alert subscriptions', function () {
     });
 
     it('requires at least one channel', function () {
-        $this->actingAs(User::factory()->admin()->create());
+        $user = User::factory()->admin()->create();
+        $this->actingAs($user);
+        AlertSubscription::query()->create(['user_id' => $user->id, 'channel' => AlertChannel::Database, 'min_state' => HealthState::Down->value]);
 
         Livewire::test(ManageAlertSubscriptions::class)
             ->fillForm(['database' => ['enabled' => false], 'mail' => ['enabled' => false]])
-            ->call('save');
+            ->call('save')
+            ->assertNotified(__('monitoring_panel.alerts.need_one_channel'));
 
-        expect(AlertSubscription::query()->count())->toBe(0);
+        // Koruma: tüm kanallar kapalıyken mevcut abonelik silinmez.
+        expect(AlertSubscription::query()->where('user_id', $user->id)->count())->toBe(1);
     });
 });

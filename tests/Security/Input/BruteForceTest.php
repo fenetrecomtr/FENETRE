@@ -1,11 +1,16 @@
 <?php
 
 use App\Filament\Pages\Auth\Login;
+use App\Models\CustomerAccount;
 use App\Models\User;
+use App\Services\Accounts\AccountLockNotifier;
+use App\Services\Accounts\AccountThrottle;
+use App\Services\Accounts\Mail\AccountLockedMail;
 use App\Services\Api\ApiScope;
 use App\Support\Security\LoginGuard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -113,14 +118,14 @@ it('throttles anonymous endpoints that accept an identifier or a token', functio
     'checkout submit' => ['POST', '/checkout', []],
 ]);
 
-it('throttles account unlock links and signed return pages', function () {
+it('throttles account unlock links', function () {
     $user = User::factory()->admin()->create();
     $unlock = URL::signedRoute('security.unlock', ['user' => $user->public_id]);
 
     $statuses = hammer(fn () => $this->get($unlock), 12);
 
     expect($statuses)->toContain(429);
-})->skip(fn (): bool => ! class_exists(URL::class));
+});
 
 it('does not let a different client string bypass the per-ip limiter by spoofing forwarding headers', function () {
     config(['api.auth_failure_limit_per_minute' => 3]);
@@ -134,8 +139,55 @@ it('does not let a different client string bypass the per-ip limiter by spoofing
     expect($statuses)->toContain(429);
 });
 
-it('clears the limiter state between tests so brute-force counters cannot leak', function () {
-    RateLimiter::clear('api-auth-failures:127.0.0.1');
+it('counts brute-force attempts against the limiter and lets them be cleared', function () {
+    $key = 'api-auth-failures:127.0.0.1';
 
-    expect(RateLimiter::attempts('api-auth-failures:127.0.0.1'))->toBe(0);
+    RateLimiter::hit($key);
+    RateLimiter::hit($key);
+    expect(RateLimiter::attempts($key))->toBe(2);
+
+    RateLimiter::clear($key);
+
+    expect(RateLimiter::attempts($key))->toBe(0);
+});
+
+it('locks a customer account after distributed failures from many addresses, whether or not the account exists', function () {
+    config(['accounts.login.account_failures_per_hour' => 5, 'accounts.login.account_lock_minutes' => 15]);
+    $throttle = app(AccountThrottle::class);
+
+    foreach (range(1, 5) as $i) {
+        expect($throttle->login('victim@example.com', '203.0.113.'.$i))->toBeNull();
+        $throttle->loginFailed('victim@example.com', '203.0.113.'.$i);
+    }
+
+    // Yeni bir IP'den bile deneme kilitlidir; kilit süresi kadar beklenir.
+    expect($throttle->login('Victim@Example.com', '198.51.100.7'))->toBeGreaterThan(0)->toBeLessThanOrEqual(900)
+        ->and($throttle->login('other@example.com', '198.51.100.7'))->toBeNull();
+});
+
+it('reports the failure that locks a customer account and asks for a bot check once an email is under attack from many addresses', function () {
+    config(['accounts.login.account_failures_per_hour' => 4, 'accounts.login.captcha_after_failures' => 2]);
+    $throttle = app(AccountThrottle::class);
+
+    expect($throttle->suspicious('203.0.113.1', 'victim@example.com'))->toBeFalse();
+
+    foreach (range(1, 3) as $i) {
+        expect($throttle->loginFailed('victim@example.com', '203.0.113.'.$i))->toBeFalse();
+    }
+
+    // Farklı IP'lerden gelse de e-posta sayacı eşiği aştı: yeni bir IP'den bot doğrulaması istenir.
+    expect($throttle->suspicious('198.51.100.9', 'Victim@Example.com'))->toBeTrue()
+        ->and($throttle->suspicious('198.51.100.9', 'other@example.com'))->toBeFalse()
+        ->and($throttle->loginFailed('victim@example.com', '203.0.113.4'))->toBeTrue();
+});
+
+it('tells only the owner of a locked customer account, and nobody for an unknown address', function () {
+    Mail::fake();
+    $account = CustomerAccount::factory()->create(['email' => 'owner@example.com']);
+
+    app(AccountLockNotifier::class)->notify('unknown@example.com');
+    Mail::assertNothingQueued();
+
+    app(AccountLockNotifier::class)->notify('Owner@Example.com');
+    Mail::assertQueued(AccountLockedMail::class, fn (AccountLockedMail $mail): bool => $mail->hasTo($account->email) && $mail->minutes === (int) config('accounts.login.account_lock_minutes'));
 });

@@ -16,6 +16,7 @@ it('rebuilds the route index from the command', function () {
 });
 
 it('reports a clean link audit when no content links to missing pages', function () {
-    expect(app(InternalLinkAuditor::class)->run())->toBeArray()
-        ->and(Artisan::call('site:audit-links'))->toBeIn([0, 1]);
+    // Kırık bağlantı denetiminin bulduğu durum `Site/Ops/InternalLinkAuditTest` içinde sınanır; burada temiz sonuç beklenir.
+    expect(app(InternalLinkAuditor::class)->run())->toBe([])
+        ->and(Artisan::call('site:audit-links'))->toBe(0);
 });

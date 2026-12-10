@@ -2,6 +2,8 @@
 
 namespace App\Support\Seo\JsonLd;
 
+use Illuminate\Support\Facades\Lang;
+
 /**
  * Ağ gerektirmeyen yapısal veri denetimi: her tür için zorunlu alanları (config/seo.php `schema_required`) kontrol eder.
  * Bulgular bilgilendiricidir; kaydı engellemez.
@@ -55,10 +57,10 @@ final class JsonLdValidator
         }
 
         if (blank($decoded['@context'] ?? null)) {
-            return __('seo.validation.jsonld.context_required');
+            return Lang::string('seo.validation.jsonld.context_required');
         }
 
-        return self::isAllowedContext($decoded['@context']) ? null : __('seo_alerts.validation.jsonld_context');
+        return self::isAllowedContext($decoded['@context']) ? null : Lang::string('seo.validation.jsonld.context_schema');
     }
 
     /**

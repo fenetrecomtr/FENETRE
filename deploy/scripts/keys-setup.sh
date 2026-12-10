@@ -19,7 +19,11 @@ set -euo pipefail
 
 KEYS_DIR="${1:?Kullanım: keys-setup.sh /mutlak/anahtar/dizini}"
 case "$KEYS_DIR" in /*) ;; *) echo "Mutlak yol verin." >&2; exit 1 ;; esac
-case "$KEYS_DIR" in */releases/*) echo "Anahtar dizini releases/ içinde olamaz." >&2; exit 1 ;; esac
+# Sürüm budamasına (releases/, current bağı) ve yedeğe giren alana (shared/storage) girmemeli.
+case "$KEYS_DIR" in
+    */releases/*|*/current|*/current/*|*/shared/storage|*/shared/storage/*)
+        echo "Anahtar dizini releases/, current/ veya shared/storage altında olamaz." >&2; exit 1 ;;
+esac
 
 umask 077
 mkdir -p "$KEYS_DIR"

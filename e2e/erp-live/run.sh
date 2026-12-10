@@ -32,8 +32,6 @@ PW_DIR="${PW_MODULE_DIR:-$ROOT/node_modules}"
 
 # shellcheck source=lib/common.sh
 source "$HERE/lib/common.sh"
-mkdir -p "$RESULTS_DIR" "$WORK"
-chmod 700 "$WORK"
 START_EPOCH="$(date +%s)"
 
 for tool in php mysql mysqldump jq rsync zip unzip curl lsof openssl node shasum; do
@@ -52,7 +50,9 @@ sql() { mysql -u"$RUNNER_USER" -h127.0.0.1 -N -B "$@"; }
 # Kıyas noktaları env'den: ERP geliştirme veritabanı adı (yalnız ad; varsayılan ERP .env'deki DB_DATABASE) ve ERP geliştirme portu.
 ERP_DEV_DB="${ERP_LIVE_DEV_DB:-$(grep '^DB_DATABASE=' "$ERP_SRC/.env" 2>/dev/null | head -1 | cut -d= -f2-)}"
 ERP_DEV_PORT="${ERP_LIVE_DEV_PORT:-}"
-FORBIDDEN_DB_PATTERN="${ERP_DEV_DB:-__none__}${ERP_LIVE_FORBIDDEN_DB_PATTERN:+\|$ERP_LIVE_FORBIDDEN_DB_PATTERN}"
+# Kıyas noktası belirlenemezse koşu başlamaz: boş ad hem INT2'yi anlamsız kılar hem de kopyadaki ad dönüşümünü bozar.
+[ -n "$ERP_DEV_DB" ] || { echo "ERP geliştirme veritabanı adı belirlenemedi: ERP_LIVE_DEV_DB verin ya da ERP kaynağında .env bulunsun."; exit 3; }
+FORBIDDEN_DB_PATTERN="${ERP_DEV_DB}${ERP_LIVE_FORBIDDEN_DB_PATTERN:+\|$ERP_LIVE_FORBIDDEN_DB_PATTERN}"
 
 # --- Bitişte her koşulda temizlik --------------------------------------------------------------------------
 cleanup() {
@@ -60,11 +60,10 @@ cleanup() {
   stop_port "$ERP_PORT"; stop_port "$SERVER_PORT"
   sql -e "DROP DATABASE IF EXISTS \`$ERP_DB\`; DROP DATABASE IF EXISTS \`$ERP_TEST_DB\`; DROP USER IF EXISTS '$ERP_DB_USER'@'localhost';" 2>/dev/null
   # Sunucu test veritabanı: kendi şeması boşaltılır (yalnızca *_testing_* adı, TestSafety ile aynı kural).
-  case "$SERVER_DB" in *_testing_*) (cd "$ROOT" && env ${SERVER_ENV[@]+"${SERVER_ENV[@]}"} php artisan db:wipe --force >/dev/null 2>&1);; esac
+  [ ${#SERVER_ENV[@]} -gt 0 ] && case "$SERVER_DB" in *_testing_*) (cd "$ROOT" && env ${SERVER_ENV[@]+"${SERVER_ENV[@]}"} php artisan db:wipe --force >/dev/null 2>&1);; esac
   [ "$KEEP" = 1 ] || rm -rf "$WORK"
   unset MYSQL_PWD
 }
-trap cleanup EXIT
 
 # --- 1. Korumalar --------------------------------------------------------------------------------------------
 echo "== Korumalar"
@@ -74,6 +73,11 @@ done
 [ -f "$ERP_SRC/artisan" ] || { echo "ERP orijinali bulunamadı" >&2; exit 2; }
 case "$WORK" in "$ERP_SRC"*|"$ROOT"*) echo "Çalışma dizini proje/ERP altında olamaz" >&2; exit 2;; esac
 case "$SERVER_DB" in *_testing_f) ;; *) echo "Sunucu veritabanı beklenen değil" >&2; exit 2;; esac
+# Korumalar geçti: çalışma dizini oluşturulur ve temizlik tuzağı yalnız burada kurulur.
+# Koruma çıkışları temizliği tetiklemez (geliştirme veritabanı ve yabancı süreçler etkilenmez).
+mkdir -p "$RESULTS_DIR" "$WORK"
+chmod 700 "$WORK"
+trap cleanup EXIT
 # ERP geliştirme portu ve veritabanı kıyas noktası: koşu sonunda aynı olmalı.
 ORIG_DB_STAMP="$(sql -e "SELECT IFNULL(MAX(UPDATE_TIME),'none'), COUNT(*) FROM information_schema.tables WHERE table_schema='$ERP_DEV_DB'" 2>/dev/null)"
 ORIG_DEV_PORT="$([ -n "$ERP_DEV_PORT" ] && lsof -ti "tcp:$ERP_DEV_PORT" -sTCP:LISTEN 2>/dev/null | tr '\n' ' ')"
@@ -81,7 +85,7 @@ touch "$WORK/.start-marker"
 sleep 1
 record guard pass "Korumalar" "portlar boş ($ERP_PORT/$SERVER_PORT), çalışma dizini dışarıda, sunucu DB=$SERVER_DB"
 
-# --- 2. Lisans sunucusu test örneği (1116) ------------------------------------------------------------------
+# --- 2. Lisans sunucusu test örneği ($SERVER_PORT) ------------------------------------------------------------------
 echo "== Lisans sunucusu ($SERVER_PORT)"
 mkdir -p "$WORK/keys" "$WORK/srv-storage/app/private" "$WORK/srv-storage/framework/"{cache/data,sessions,views,testing} "$WORK/srv-storage/logs"
 chmod 700 "$WORK/keys"
@@ -321,7 +325,11 @@ echo "== Bütünlük"
 CHANGED="$(find "$ERP_SRC" \( -path "$ERP_SRC/node_modules" -o -path "$ERP_SRC/vendor" \) -prune -o -type f -newer "$WORK/.start-marker" -print 2>/dev/null | head -5)"
 expect_eq INT1 "ERP orijinalinde koşu başlangıcından sonra değişen dosya yok" "" "$CHANGED"
 expect_eq INT2 "ERP dev veritabanı tablo güncelleme damgası değişmedi" "$ORIG_DB_STAMP" "$(sql -e "SELECT IFNULL(MAX(UPDATE_TIME),'none'), COUNT(*) FROM information_schema.tables WHERE table_schema='$ERP_DEV_DB'" 2>/dev/null)"
-expect_eq INT3 "ERP geliştirme portundaki süreç durumu aynı" "$ORIG_DEV_PORT" "$([ -n "$ERP_DEV_PORT" ] && lsof -ti "tcp:$ERP_DEV_PORT" -sTCP:LISTEN 2>/dev/null | tr '\n' ' ')"
+if [ -n "$ERP_DEV_PORT" ]; then
+  expect_eq INT3 "ERP geliştirme portundaki süreç durumu aynı" "$ORIG_DEV_PORT" "$(lsof -ti "tcp:$ERP_DEV_PORT" -sTCP:LISTEN 2>/dev/null | tr '\n' ' ')"
+else
+  record INT3 not-verified "ERP geliştirme portu verilmedi" "ERP_LIVE_DEV_PORT ile kıyas noktası verilirse doğrulanır"
+fi
 
 # --- Özet ---------------------------------------------------------------------------------------------------------
 jq -s --arg run "$RUN_ID" --arg erp_version "$(grep -o "'current' => '[0-9.]*'" "$ERP_SRC/config/version.php" | grep -o '[0-9.]*' | tr -d '\n')" \

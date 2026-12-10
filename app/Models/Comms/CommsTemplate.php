@@ -4,6 +4,7 @@ namespace App\Models\Comms;
 
 use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\NotificationEvent;
+use App\Enums\Comms\NotificationSeverity;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
 use App\Models\Concerns\TracksAuthors;
@@ -89,6 +90,14 @@ class CommsTemplate extends Model
         }
 
         return $version;
+    }
+
+    /** Kilitli kitlesi olan veya kritik düzeydeki olayların şablonu pasifleştirilemez (güvenlik iletisi susturulamaz). */
+    public function mustStayActive(): bool
+    {
+        $spec = $this->event->spec();
+
+        return $spec->lockedAudiences !== [] || $spec->severity === NotificationSeverity::Critical;
     }
 
     /** @param Builder<self> $query */

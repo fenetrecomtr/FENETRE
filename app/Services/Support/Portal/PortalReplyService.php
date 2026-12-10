@@ -31,16 +31,20 @@ class PortalReplyService
     }
 
     /**
+     * Müşteri yanıtını talebe yazar. Yazar verilmezse (jetonlu genel portal: bağlantıyı tutan kişi talebin istekçisidir)
+     * istekçi yazar sayılır; müşteri alanında ise oturumdaki hesap verilir, böylece aynı müşteriye bağlı başka bir
+     * kişinin yanıtı istekçi adına kaydedilmez. İleti türü her durumda "istekçi tarafı"dır; ad/e-posta yalnız gösterimdir.
+     *
      * @param  list<UploadedFile>  $files
      * @return array{message: SupportMessage, rejected: list<array{name: string, reason: string}>}
      */
-    public function reply(Ticket $ticket, string $body, array $files = []): array
+    public function reply(Ticket $ticket, string $body, array $files = [], ?string $authorName = null, ?string $authorEmail = null): array
     {
         $message = $this->tickets->receiveCustomerMessage($ticket, new MessageData(
             body: $body,
             channel: TicketChannel::WebForm,
-            authorName: $ticket->requester_name,
-            authorEmail: $ticket->requester_email,
+            authorName: $authorName ?? $ticket->requester_name,
+            authorEmail: $authorEmail ?? $ticket->requester_email,
         ));
 
         return ['message' => $message, 'rejected' => $files === [] ? [] : $this->attachments->store($message, $files)];

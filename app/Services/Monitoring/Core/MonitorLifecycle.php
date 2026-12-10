@@ -2,20 +2,27 @@
 
 namespace App\Services\Monitoring\Core;
 
+use App\Enums\Monitoring\IncidentResolveReason;
 use App\Enums\Monitoring\MaintenanceRecurrence;
 use App\Models\Monitoring\InstallationMonitor;
 use App\Models\Monitoring\MaintenanceWindow;
+use App\Models\User;
 use App\Services\Monitoring\Engine\HealthEvaluator;
+use App\Services\Monitoring\Incidents\IncidentManager;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * İzleyicinin yaşam döngüsü işlemleri: duraklatma, sürdürme, hızlı bakım ve heartbeat anahtarı üretimi.
+ * İzleyicinin yaşam döngüsü işlemleri: duraklatma, sürdürme, hızlı bakım, silme ve heartbeat anahtarı üretimi.
  * Durum değişen her işlem sonunda sağlık değerlendiricisi çalıştırılır; böylece görünen durum hemen güncellenir.
  */
 class MonitorLifecycle
 {
-    public function __construct(private readonly HealthEvaluator $evaluator) {}
+    public function __construct(
+        private readonly HealthEvaluator $evaluator,
+        private readonly IncidentManager $incidents,
+    ) {}
 
     /** İzleyiciyi duraklatır; isteğe bağlı gerekçe saklanır. */
     public function pause(InstallationMonitor $monitor, ?string $reason = null): void
@@ -54,6 +61,15 @@ class MonitorLifecycle
         $this->evaluate($monitor);
 
         return $window;
+    }
+
+    /** İzleyiciyi yumuşak siler; açık olay aynı işlemde kapatılır (olay kapanıp izleyici açık kalmaz). */
+    public function delete(InstallationMonitor $monitor, ?User $by = null): void
+    {
+        DB::transaction(function () use ($monitor, $by): void {
+            $this->incidents->resolveOpenFor($monitor, IncidentResolveReason::MonitoringDisabled, $by);
+            $monitor->delete();
+        });
     }
 
     /**

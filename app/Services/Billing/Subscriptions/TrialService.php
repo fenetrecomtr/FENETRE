@@ -100,7 +100,7 @@ final class TrialService
         $count = 0;
 
         Subscription::query()->where('status', SubscriptionStatus::Trialing->value)->where('trial_ends_at', '<=', $now ?? now())
-            ->each(function (Subscription $subscription) use (&$count): void {
+            ->eachById(function (Subscription $subscription) use (&$count): void {
                 $this->subscriptions->expire($subscription);
                 $subscription->forceFill(['cancel_reason' => CancelReason::TrialEnded])->save();
                 $count++;
@@ -119,7 +119,7 @@ final class TrialService
             ->whereBetween('trial_ends_at', [$now, $now->addDays(self::REMINDER_LEAD_DAYS)])
             ->each(function (Subscription $subscription) use (&$sent): void {
                 if ($this->reminders->claim($subscription, ReminderKind::TrialEnding)) {
-                    $this->notifier->renewalUpcoming($subscription, $this->subscriptions->planName($subscription), '');
+                    $this->notifier->trialEnding($subscription, $this->subscriptions->planName($subscription));
                     $sent++;
                 }
             });

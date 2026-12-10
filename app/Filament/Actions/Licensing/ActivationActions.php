@@ -4,6 +4,7 @@ namespace App\Filament\Actions\Licensing;
 
 use App\Enums\Licensing\ActivationStatus;
 use App\Models\LicenseActivation;
+use App\Services\Licensing\ActivationService;
 use App\Support\Security\SudoMode;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -42,12 +43,7 @@ final class ActivationActions
 
                 abort_unless($record->status === ActivationStatus::Active, 403);
 
-                $record->update([
-                    'status' => ActivationStatus::Released,
-                    'released_at' => now(),
-                    'released_by' => auth()->id(),
-                    'release_reason' => $data['release_reason'],
-                ]);
+                app(ActivationService::class)->release($record, $data['release_reason']);
 
                 Notification::make()->success()->title(__('license_panel.actions.release.done'))->send();
             });

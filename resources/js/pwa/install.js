@@ -92,6 +92,11 @@ function syncInstallButtons() {
             button.hidden = !available;
         }
     });
+
+    // Kurulum artık mümkün değilse (istem kullanıldı ya da uygulama kuruldu) kart da kalmaz.
+    if (!available) {
+        document.querySelector('.pwa-bar--install')?.remove();
+    }
 }
 
 async function install(config) {
@@ -99,12 +104,16 @@ async function install(config) {
         const prompt = deferredPrompt;
         deferredPrompt = null;
         syncInstallButtons();
-        await prompt.prompt();
+        // İstem açılamazsa (örn. kullanıcı etkileşimi yok) yakalanmamış reddedilmiş söz kalmaz.
+        await prompt.prompt().catch(() => {});
 
         return;
     }
 
-    showGuide(config);
+    // Safari dışı tarayıcıda yönerge anlamsızdır (iOS adımları Chrome'da uygulanamaz): yalnız Safari'de açılır.
+    if (isIos || isMacSafari) {
+        showGuide(config);
+    }
 }
 
 /** Tek seferlik kurulum kartı; kapatılınca belirli gün boyunca yeniden çıkmaz. */

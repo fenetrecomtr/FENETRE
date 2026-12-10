@@ -20,7 +20,7 @@ return [
         'rate_limited' => 'Zu viele Anfragen. Bitte versuchen Sie es später erneut.',
     ],
     'notes' => [
-        'unverified_sender' => 'Diese Nachricht sah wie eine Antwort auf Ticket :ticket_no aus, der Absender konnte jedoch nicht als Anfragender oder Beobachter dieses Tickets bestätigt werden. Sie wurde als neues Ticket angelegt; führen Sie sie bei Bedarf manuell zusammen.',
+        'unverified_sender' => 'Diese Nachricht sah wie eine Antwort auf Ticket :ticket_no aus, der Absender konnte jedoch nicht als Anfragesteller oder Beobachter dieses Tickets bestätigt werden. Sie wurde als neues Ticket angelegt; führen Sie sie bei Bedarf manuell zusammen.',
         'attachments_rejected' => 'Einige Anhänge haben die Sicherheitsprüfung nicht bestanden und wurden nicht gespeichert:',
         'attachment_line' => '- :name (:reason)',
         'erp_diagnostics' => 'ERP-Diagnose:',
@@ -38,8 +38,8 @@ return [
     ],
     'commands' => [
         'imap_disabled' => 'Das IMAP-Abrufen ist deaktiviert.',
-        'polled' => ':count Nachrichten verarbeitet.',
-        'queued' => ':count Postfächer für den Abruf eingereiht.',
+        'polled' => ':count Nachricht verarbeitet.|:count Nachrichten verarbeitet.',
+        'queued' => ':count Postfach für den Abruf eingereiht.|:count Postfächer für den Abruf eingereiht.',
     ],
     'alerts' => [
         'mailbox_disabled' => [

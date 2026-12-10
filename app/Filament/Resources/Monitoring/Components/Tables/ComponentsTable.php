@@ -63,7 +63,10 @@ class ComponentsTable
                             (bool) ($data['public'] ?? false) && (bool) $user?->can(Permission::IncidentsPublish->value),
                         );
 
-                        Notification::make()->success()->title(__('monitoring_panel.notifications.incident_opened'))->body($incident->public_id)->send();
+                        // Açık olay varsa yenisi açılmaz; seçilen tepe durumu ve yayın tercihi uygulanmadığı için kullanıcı uyarılır.
+                        $incident->wasRecentlyCreated
+                            ? Notification::make()->success()->title(__('monitoring_panel.notifications.incident_opened'))->body($incident->public_id)->send()
+                            : Notification::make()->warning()->title(__('monitoring_panel.notifications.incident_already_open'))->body($incident->public_id)->send();
                     }),
                 EditAction::make()->iconButton(),
                 DeleteAction::make()->iconButton(),

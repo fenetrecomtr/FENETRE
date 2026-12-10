@@ -30,14 +30,13 @@ it('has the same keys and no empty values in every language', function () {
 });
 
 it('keeps list lengths identical across languages', function () {
-    $lists = fn (string $locale): array => [
-        count(require lang_path($locale.'/pwa.php')['client']['install_ios_steps'] ?? []),
-    ];
+    // Referans dil (tr) listelerinin uzunluğu: diğer diller aynı sayıda adım içermeli.
+    $reference = require lang_path(config('locales.default').'/pwa.php');
 
     foreach (array_keys(config('locales.supported')) as $locale) {
         $translations = require lang_path($locale.'/pwa.php');
 
-        expect($translations['client']['install_ios_steps'])->toHaveCount(3)
-            ->and($translations['client']['install_mac_steps'])->toHaveCount(2);
+        expect($translations['client']['install_ios_steps'])->toHaveCount(count($reference['client']['install_ios_steps']))
+            ->and($translations['client']['install_mac_steps'])->toHaveCount(count($reference['client']['install_mac_steps']));
     }
 });

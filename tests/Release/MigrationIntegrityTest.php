@@ -86,7 +86,14 @@ it('creates every referenced table before the migration that points to it', func
 
 it('orders license tables before the support and billing links that reference them', function () {
     $names = array_keys(migrationSources());
-    $index = fn (string $needle): int => (int) array_search(true, array_map(fn (string $name): bool => str_contains($name, $needle), $names), true);
+    $index = function (string $needle) use ($names): int {
+        $position = array_search(true, array_map(fn (string $name): bool => str_contains($name, $needle), $names), true);
+
+        // Bulunamayan ad sessizce 0 sayılmaz: yeniden adlandırılan migration sıralama testini sahte geçirmesin.
+        expect($position)->not->toBeFalse("Migration bulunamadı: {$needle}");
+
+        return (int) $position;
+    };
 
     expect($index('create_licenses_table'))->toBeLessThan($index('add_license_to_support_tickets'))
         ->and($index('create_licenses_table'))->toBeLessThan($index('add_billing_links_to_license_tables'))

@@ -12,6 +12,8 @@ use App\Notifications\Users\EmailChanged;
 use App\Notifications\Users\UserInvitation;
 use App\Services\Users\UserAdministration;
 use App\Support\Security\ActiveSessions;
+use Filament\Auth\Events\EmailChangeVerified;
+use Filament\Auth\Notifications\VerifyEmailChange;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Request;
@@ -83,19 +85,34 @@ describe('profile', function () {
         expect($user->refresh()->email)->not->toBe('saldirgan@example.com');
     });
 
-    it('notifies the previous address and drops pending link tokens when the email changes', function () {
+    it('keeps the old email until the new address is verified', function () {
         Notification::fake();
         $user = User::factory()->editor()->create(['email' => 'eski@example.com']);
         $this->actingAs($user);
-        DB::table('password_reset_tokens')->insert(['email' => 'eski@example.com', 'token' => 'x', 'created_at' => now()]);
 
         Livewire::test(EditProfile::class)
             ->fillForm(['email' => 'yeni@example.com', 'currentPassword' => 'password'])
             ->call('save')
             ->assertHasNoFormErrors();
 
-        expect($user->refresh()->email)->toBe('yeni@example.com')
-            ->and(DB::table('password_reset_tokens')->where('email', 'eski@example.com')->exists())->toBeFalse();
+        expect($user->refresh()->email)->toBe('eski@example.com');
+
+        Notification::assertSentOnDemand(VerifyEmailChange::class, fn ($notification, $channels, $notifiable): bool => $notifiable->routes['mail'] === 'yeni@example.com');
+    });
+
+    it('notifies the previous address and drops pending link tokens once the new email is verified', function () {
+        Notification::fake();
+        $user = User::factory()->editor()->create(['email' => 'eski@example.com']);
+        $this->actingAs($user);
+        DB::table('password_reset_tokens')->insert(['email' => 'eski@example.com', 'token' => 'x', 'created_at' => now()]);
+        openSession($user, 'baska-oturum');
+
+        $user->update(['email' => 'yeni@example.com']);
+        event(new EmailChangeVerified($user, 'eski@example.com'));
+
+        expect(DB::table('password_reset_tokens')->where('email', 'eski@example.com')->exists())->toBeFalse()
+            ->and(DB::table('sessions')->where('id', 'baska-oturum')->exists())->toBeFalse()
+            ->and(Activity::query()->where('log_name', 'security')->where('description', 'email_changed')->exists())->toBeTrue();
 
         Notification::assertSentOnDemand(EmailChanged::class, fn ($notification, $channels, $notifiable): bool => $notifiable->routes['mail'] === 'eski@example.com');
     });
@@ -243,8 +260,14 @@ describe('deleted users', function () {
 
         expect(UserResource::canEdit($target))->toBeFalse();
 
-        Livewire::test(ViewUser::class, ['record' => $target->getRouteKey()])->callAction('restoreUser', ['sudo_password' => 'yanlis']);
+        $page = Livewire::test(ViewUser::class, ['record' => $target->getRouteKey()]);
+
+        $page->callAction('restoreUser', ['sudo_password' => 'yanlis']);
         expect($target->refresh()->trashed())->toBeTrue();
+
+        // Doğru parola ile aynı eylem kaydı geri yükler; yani eylem çalışır, yalnız parola engeli tutar.
+        $page->callAction('restoreUser', ['sudo_password' => 'password']);
+        expect($target->refresh()->trashed())->toBeFalse();
     });
 });
 
@@ -325,33 +348,10 @@ describe('idle timeout', function () {
 });
 
 describe('api user endpoint', function () {
-    it('returns only a short summary to an active user', function () {
-        $user = User::factory()->editor()->create();
-        Sanctum::actingAs($user);
-
-        $this->getJson('/api/user')->assertOk()->assertExactJson([
-            'public_id' => $user->public_id,
-            'name' => $user->name,
-            'locale' => $user->locale,
-        ]);
-    });
-
-    it('refuses an inactive or locked account', function () {
-        $inactive = User::factory()->editor()->create();
-        $inactive->forceFill(['is_active' => false])->save();
-        Sanctum::actingAs($inactive);
-        $this->getJson('/api/user')->assertForbidden();
-
-        $locked = User::factory()->editor()->create();
-        $locked->forceFill(['locked_until' => now()->addHour()])->save();
-        Sanctum::actingAs($locked);
-        $this->getJson('/api/user')->assertForbidden();
-    });
-
-    it('carries a rate limit', function () {
+    it('does not exist: token identity is served only by the audited v1 API', function () {
         Sanctum::actingAs(User::factory()->editor()->create());
 
-        $this->getJson('/api/user')->assertHeader('X-RateLimit-Limit', 60);
+        $this->getJson('/api/user')->assertNotFound();
     });
 });
 

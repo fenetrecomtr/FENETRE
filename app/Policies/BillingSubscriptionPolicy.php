@@ -7,9 +7,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 
 /** Abonelikler: düzenleme, iptal ve kritik düzeltmeler (ikram dönem, yeniden fiyat, şimdi yenile). */
-class BillingSubscriptionPolicy extends PermissionPolicy
+class BillingSubscriptionPolicy extends PermissionPolicy implements GuardsRecordState
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected array $actions = ['create' => 'update'];
 

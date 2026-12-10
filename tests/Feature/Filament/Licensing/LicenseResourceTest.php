@@ -108,7 +108,13 @@ describe('create', function () {
         actAs('admin');
         $license = newLicense();
 
-        $this->get(LicenseResource::getUrl('create', ['customer' => $license->customer->public_id]))->assertSuccessful();
+        Livewire::withQueryParams(['customer' => $license->customer->public_id])
+            ->test(CreateLicense::class)
+            ->assertFormSet(['customer_id' => $license->customer->getKey()]);
+
+        Livewire::withQueryParams(['customer' => 'unknown-public-id'])
+            ->test(CreateLicense::class)
+            ->assertFormSet(['customer_id' => null]);
     });
 
     it('forbids creating a license for roles without the create permission', function (string $role) {

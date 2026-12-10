@@ -143,7 +143,7 @@ return [
         'revoke_all' => 'Revoke All',
         'rotate_secret' => 'Rotate Secret',
         'replay' => 'Replay',
-        'dismiss' => 'Dismiss',
+        'dismiss' => 'Snooze',
         'run' => 'Run',
         'verify' => 'Verify',
     ],

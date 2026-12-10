@@ -3,7 +3,9 @@
 use App\Services\Api\Turnstile\TurnstileVerifier;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
+use Illuminate\Log\Events\MessageLogged;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 beforeEach(function (): void {
     config([
@@ -69,6 +71,16 @@ it('fails closed when Cloudflare is unreachable and fails open only when configu
     expect(app(TurnstileVerifier::class)->verify('t', null)->passed)->toBeTrue();
 });
 
+it('rejects in every fail mode when Turnstile is enabled but the secret key is missing', function (string $mode): void {
+    Http::fake();
+    config(['api.turnstile.secret_key' => null, 'api.turnstile.fail_mode' => $mode]);
+
+    $result = app(TurnstileVerifier::class)->verify('t', null);
+
+    expect($result->passed)->toBeFalse()->and($result->reason)->toBe('misconfigured')->and($result->unreachable)->toBeFalse();
+    Http::assertNothingSent();
+})->with(['closed', 'open']);
+
 it('treats a Cloudflare server error as unreachable', function (): void {
     turnstileResponse([], 500);
 
@@ -88,7 +100,12 @@ it('skips verification when disabled and reports the site key', function (): voi
 });
 
 it('never puts the secret key into the result or logs', function (): void {
+    $logged = [];
+    Log::listen(function (MessageLogged $event) use (&$logged): void {
+        $logged[] = $event->message.json_encode($event->context);
+    });
     turnstileResponse(['success' => false, 'error-codes' => ['bad-request']]);
 
-    expect(json_encode(app(TurnstileVerifier::class)->verify('t', null)))->not->toContain('secret-value');
+    expect(json_encode(app(TurnstileVerifier::class)->verify('t', null)))->not->toContain('secret-value')
+        ->and(implode("\n", $logged))->not->toContain('secret-value');
 });

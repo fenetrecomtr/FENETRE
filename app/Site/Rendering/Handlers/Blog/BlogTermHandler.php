@@ -26,6 +26,7 @@ use App\Site\Settings\SiteSettings;
 use App\Support\Seo\SiteIdentity;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Lang;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -83,6 +84,7 @@ final class BlogTermHandler implements PaginatesList, ProvidesMarkdown, SiteHand
             variables: ['excerpt' => $description, 'title' => $name, ...($term instanceof PostCategory ? ['category' => $name] : [])],
             breadcrumbs: [...$this->root->crumbs($locale), ['name' => $name, 'url' => $this->identity->url($path)]],
             thin: $listing->total < $this->minimumPosts($term),
+            thinLocales: $this->thinLocales($term),
         );
         $pageUrl = $this->jsonLd->pageUrl($input);
         $nodes = array_filter([
@@ -169,9 +171,9 @@ final class BlogTermHandler implements PaginatesList, ProvidesMarkdown, SiteHand
     private function eyebrow(Model $term, string $locale): ?string
     {
         return match (true) {
-            $term instanceof PostCategory => __('site_blog.term.category', [], $locale),
-            $term instanceof Tag => __('site_blog.term.tag', [], $locale),
-            $term instanceof Author => ((string) $term->getTranslation('job_title', $locale, false)) ?: __('site_blog.term.author', [], $locale),
+            $term instanceof PostCategory => Lang::string('site_blog.term.category', [], $locale),
+            $term instanceof Tag => Lang::string('site_blog.term.tag', [], $locale),
+            $term instanceof Author => ((string) $term->getTranslation('job_title', $locale, false)) ?: Lang::string('site_blog.term.author', [], $locale),
             default => null,
         };
     }
@@ -196,6 +198,21 @@ final class BlogTermHandler implements PaginatesList, ProvidesMarkdown, SiteHand
         };
 
         return trans_choice("site_blog.term.{$key}", $total, ['name' => $name, 'count' => $total], $locale);
+    }
+
+    /**
+     * Yazı sayısı dizinlenme eşiğinin altında kalan dil sürümleri (hreflang kümesinden düşer).
+     *
+     * @return list<string>
+     */
+    private function thinLocales(Model $term): array
+    {
+        $filter = $this->filter($term);
+
+        return array_values(array_filter(
+            array_keys($this->urls->alternates($term)),
+            fn (string $locale): bool => $this->posts->count($locale, $filter) < $this->minimumPosts($term),
+        ));
     }
 
     /** Dizinlenmek için gereken en az yazı sayısı: etiketlerde ayardaki eşik, diğerlerinde en az bir yazı. */

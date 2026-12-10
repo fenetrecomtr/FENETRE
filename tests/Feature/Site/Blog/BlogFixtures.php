@@ -4,7 +4,6 @@ namespace Tests\Feature\Site\Blog;
 
 use App\Enums\Cms\PageKind;
 use App\Enums\Cms\PublishStatus;
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Models\Cms\Author;
 use App\Models\Cms\Page;
 use App\Models\Cms\Post;
@@ -12,6 +11,7 @@ use App\Models\Cms\PostCategory;
 use App\Models\Cms\PostTranslation;
 use App\Models\Cms\Tag;
 use App\Site\Settings\SiteSettings;
+use App\Support\Media\MediaUploader;
 use Carbon\CarbonInterface;
 use DOMDocument;
 use DOMXPath;

@@ -16,8 +16,8 @@ final class FormCaptcha
     /** Turnstile bileşeninin gönderdiği form alanı. */
     public const FIELD = 'cf-turnstile-response';
 
-    /** Turnstile bileşen betiğinin varsayılan adresi; `config('site.forms.turnstile_script_url')` ile değiştirilebilir. */
-    private const DEFAULT_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    /** Turnstile bileşen betiğinin varsayılan adresi (tek kaynak); `config('site.forms.turnstile_script_url')` ile değiştirilebilir. */
+    public const DEFAULT_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
 
     public function __construct(
         private readonly SiteSettings $settings,
@@ -41,6 +41,15 @@ final class FormCaptcha
      * `CSP_EXTRA_SCRIPT_SOURCES` / `CSP_EXTRA_FRAME_SOURCES` ile izinlenmesi gerekir (`config/ops.php`).
      */
     public function scriptUrl(): string
+    {
+        return self::configuredScriptUrl();
+    }
+
+    /**
+     * Yapılandırılmış betik adresi; yalnız https kabul edilir, aksi halde varsayılan döner. Site formları, destek portalı,
+     * ödeme formu ve İçerik Güvenliği Politikası aynı adresi bu tek noktadan okur.
+     */
+    public static function configuredScriptUrl(): string
     {
         $url = config('site.forms.turnstile_script_url');
 

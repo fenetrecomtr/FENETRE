@@ -62,7 +62,7 @@ it('is part of the health run with a translated label', function () {
 });
 
 it('never lets a failing counter break logging', function () {
-    Cache::shouldReceive('add')->andThrow(new RuntimeException('cache down'));
+    Cache::shouldReceive('add')->atLeast()->once()->andThrow(new RuntimeException('cache down'));
 
     expect(fn () => logAt('error'))->not->toThrow(RuntimeException::class);
 });

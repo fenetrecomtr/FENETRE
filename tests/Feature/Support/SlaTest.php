@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Support\SupportNotificationEvent;
+use App\Enums\Support\TicketPriority;
 use App\Enums\Support\TicketStatus;
 use App\Models\Plan;
 use App\Models\Support\SupportHoliday;
@@ -9,6 +10,7 @@ use App\Models\Support\SupportSlaPolicy;
 use App\Models\Support\Ticket;
 use App\Services\Support\Data\MessageData;
 use App\Services\Support\Sla\BusinessHoursProvider;
+use App\Services\Support\Sla\SlaCalculator;
 use App\Services\Support\Sla\SlaScheduler;
 use App\Services\Support\Sla\SlaSweeper;
 use App\Services\Support\TicketService;
@@ -89,7 +91,7 @@ it('extends the resolution due date when a pending pause ends', function () {
     app(TicketService::class)->changeStatus($ticket, TicketStatus::Open);
 
     expect($ticket->sla_paused_at)->toBeNull()
-        ->and((int) $due->diffInMinutes($ticket->resolution_due_at, false))->toBeGreaterThanOrEqual(120);
+        ->and((int) $due->diffInMinutes($ticket->resolution_due_at, false))->toBe(120);
 });
 
 it('does not stop the clock while on hold', function () {
@@ -131,15 +133,23 @@ it('does not breach paused, answered or spam tickets', function () {
     $answered = slaTicket($this->queue);
     app(TicketService::class)->reply($answered, new MessageData('Hi'), $this->agent);
 
-    slaTicket($this->queue, ['is_spam' => true]);
+    $spam = slaTicket($this->queue, ['is_spam' => true]);
 
-    Carbon::setTestNow('2026-12-09 07:00:00');
+    // Karşılaştırma: duraklatılmamış, yanıtlanmamış, spam olmayan talep aynı süre sonunda ihlal eder.
+    $running = slaTicket($this->queue);
+
+    Carbon::setTestNow('2026-12-21 07:00:00'); // çözüm vadesi (2880 iş dk) de dolmuş olsun
     $stats = app(SlaSweeper::class)->sweep();
 
-    expect($paused->refresh()->first_response_breached_at)->not->toBeNull(); // ilk yanıt saati durmaz
-    expect($answered->refresh()->first_response_breached_at)->toBeNull()
-        ->and($paused->resolution_breached_at)->toBeNull()
-        ->and($stats['breached'])->toBeGreaterThanOrEqual(1);
+    expect($running->refresh()->first_response_breached_at)->not->toBeNull()
+        ->and($running->resolution_breached_at)->not->toBeNull()
+        ->and($paused->refresh()->first_response_breached_at)->not->toBeNull() // ilk yanıt saati durmaz
+        ->and($paused->resolution_breached_at)->toBeNull() // çözüm saati duraklatmada durur
+        ->and($answered->refresh()->first_response_breached_at)->toBeNull()
+        ->and($spam->refresh()->first_response_breached_at)->toBeNull()
+        ->and($spam->resolution_breached_at)->toBeNull()
+        // Saat başına sayım: çalışan talep 2 (ilk yanıt + çözüm), yanıtlanan 1 (çözüm), duraklatılan 1 (ilk yanıt); spam hiç.
+        ->and($stats['breached'])->toBe(4);
 });
 
 it('escalates to the escalation queue on breach', function () {
@@ -156,12 +166,38 @@ it('escalates to the escalation queue on breach', function () {
 
 it('restarts the resolution clock when a ticket is reopened', function () {
     $ticket = slaTicket($this->queue);
+    $originalDue = $ticket->resolution_due_at->copy();
     $service = app(TicketService::class);
     $service->resolve($ticket);
 
     Carbon::setTestNow('2026-12-08 07:00:00');
     $service->reopen($ticket);
 
+    // Yeni vade, yeniden açılış anından hesaplanır; ilk vadeden sonraya düşer.
     expect($ticket->resolved_at)->toBeNull()
+        ->and($ticket->resolution_due_at->gt($originalDue))->toBeTrue()
         ->and($ticket->resolution_due_at->gt(now()))->toBeTrue();
+});
+
+it('keeps the pause extension when the priority changes instead of restarting from creation', function () {
+    $ticket = slaTicket($this->queue);
+    $service = app(TicketService::class);
+    $lowMinutes = $ticket->slaPolicy->targetFor(TicketPriority::Low)->resolution_minutes;
+
+    $service->changeStatus($ticket, TicketStatus::Pending);
+    Carbon::setTestNow('2026-12-07 09:00:00'); // 120 iş dakikası beklendi; bu sürede çözüm saati işlemedi
+    $service->changeStatus($ticket, TicketStatus::Open);
+
+    $service->changePriority($ticket, TicketPriority::Low);
+
+    // Hiç süre harcanmadığı için yeni vade, şimdiden başlayan tam hedeftir (oluşturulma anından değil).
+    $expected = app(SlaCalculator::class)->dueAt(now(), $lowMinutes, true);
+    expect($ticket->resolution_due_at->equalTo($expected))->toBeTrue();
+});
+
+it('refuses to delete the default SLA policy', function () {
+    $default = $this->queue->slaPolicy;
+
+    expect($default->is_default)->toBeTrue()
+        ->and(fn () => $default->delete())->toThrow(DomainException::class);
 });

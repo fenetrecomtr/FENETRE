@@ -14,7 +14,7 @@
                 <livewire:support.ticket-form />
             </div>
 
-            <aside class="ui-split-aside ui-stack" aria-label="{{ __('site_support_status.support.home.lookup.title') }}">
+            <aside class="ui-split-aside ui-stack" aria-label="{{ __('site_support_status.support.home.aside_label') }}">
                 <livewire:support.lookup-form />
 
                 @if ($statusUrl)

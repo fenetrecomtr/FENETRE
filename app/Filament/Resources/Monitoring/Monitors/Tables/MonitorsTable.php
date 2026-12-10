@@ -36,6 +36,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Lang;
 
 /** İzleyici listesi: önem sırasına göre durum, uptime, gecikme ve sinyal zamanları. */
 class MonitorsTable
@@ -74,7 +75,7 @@ class MonitorsTable
                     ->label(__('monitoring_panel.fields.state'))
                     ->badge()
                     ->sortable()
-                    ->description(fn (InstallationMonitor $record): ?string => $record->state_reason === null ? null : __('monitoring.reasons.'.$record->state_reason->value))
+                    ->description(fn (InstallationMonitor $record): ?string => $record->state_reason === null ? null : Lang::string('monitoring.reasons.'.$record->state_reason->value))
                     ->tooltip(fn (InstallationMonitor $record): ?string => $record->state_since?->isoFormat('LLL')),
                 TextColumn::make('uptime_24h')
                     ->label(__('monitoring_panel.fields.uptime_24h'))
@@ -187,7 +188,7 @@ class MonitorsTable
      */
     public static function bySeverity(Builder $query): Builder
     {
-        return $query->orderByRaw(StatePresentation::severityOrder($query->qualifyColumn('state')))->orderBy('state_since');
+        return $query->orderByRaw(StatePresentation::severityOrder($query->getQuery()->getGrammar(), $query->qualifyColumn('state')))->orderBy('state_since');
     }
 
     /** Binde değerini "99.9%" biçimine çevirir; veri yoksa "—". */
@@ -241,7 +242,7 @@ class MonitorsTable
             ])
             ->deselectRecordsAfterCompletion()
             ->action(function (Collection $records, array $data): void {
-                MaintenanceWindow::query()->findOrFail($data['window'])->monitors()->syncWithoutDetaching($records->modelKeys());
+                MaintenanceWindow::query()->findOrFail((int) $data['window'])->monitors()->syncWithoutDetaching($records->modelKeys());
 
                 $evaluator = app(HealthEvaluator::class);
 
@@ -278,7 +279,7 @@ class MonitorsTable
                     RunSingleProbe::dispatch($monitor->getKey());
                 }
 
-                Notification::make()->success()->title(__('monitoring_panel.notifications.bulk_queued', ['count' => count($checkable)]))->send();
+                Notification::make()->success()->title(trans_choice('monitoring_panel.notifications.bulk_queued', count($checkable)))->send();
             });
     }
 

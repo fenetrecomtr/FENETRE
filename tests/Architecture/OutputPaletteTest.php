@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\DesignSystem\TokenCatalog;
+use App\Support\Pwa\Color;
 use Tests\Support\ProjectFiles;
 
 /*
@@ -19,11 +20,29 @@ function outputPaletteColors(string $file): array
     )));
 }
 
+/** Her adlı token'ın çözülmüş opak rengi (renk olmayan ve yarı saydam token'lar dışarıda kalır). */
+function outputPaletteTokenColors(): array
+{
+    $tokens = app(TokenCatalog::class);
+    $colors = [];
+
+    foreach (array_merge(...array_values($tokens->reference())) as $name) {
+        $color = Color::normalize($tokens->value($name));
+
+        if ($color !== null) {
+            $colors[$color] = $name;
+        }
+    }
+
+    return $colors;
+}
+
 it('writes only token colors in the mail theme, the invoice document and the system surfaces', function (string $file) {
-    $tokens = strtolower(ProjectFiles::read('resources/css/ds/tokens.css'));
+    $tokenColors = outputPaletteTokenColors();
 
     foreach (outputPaletteColors($file) as $color) {
-        expect(str_contains($tokens, $color))->toBeTrue("tokens.css içinde olmayan renk {$color}: {$file}");
+        // Yorumda ya da başka bir değerin parçası olarak geçmek yetmez: renk, bir token'ın çözülmüş değerine birebir eşit olmalı.
+        expect(array_key_exists($color, $tokenColors))->toBeTrue("Hiçbir token'ın değeri olmayan renk {$color}: {$file}");
     }
 })->with([
     'resources/views/site/mail/theme.css',
@@ -57,8 +76,7 @@ it('paints the static mail theme and error stylesheet with the accent token', fu
     $accent = app(TokenCatalog::class)->color('color-primary');
     preg_match('/\.button-primary \{(.*?)\}/s', ProjectFiles::read('resources/views/site/mail/theme.css'), $button);
 
-    expect($accent)->toBe('#000000')
-        ->and($button[1] ?? '')->toContain("background-color: {$accent};")
+    expect($button[1] ?? '')->toContain("background-color: {$accent};")
         ->and(ProjectFiles::read('public/errors/errors.css'))->toContain("--primary: {$accent};", "--ring: {$accent};");
 });
 

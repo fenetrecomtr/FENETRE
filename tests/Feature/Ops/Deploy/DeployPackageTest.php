@@ -65,7 +65,7 @@ it('removes the archive when a forbidden file slips through the filter', functio
 });
 
 it('creates the package through the command and supports dry runs', function () {
-    $this->artisan('ops:package', ['--source' => $this->source, '--dry-run' => true])->assertSuccessful();
+    $this->artisan('ops:package', ['--source' => $this->source, '--output' => $this->work.'/out', '--dry-run' => true])->assertSuccessful();
     expect(glob($this->work.'/out/*'))->toBeEmpty();
 
     $this->artisan('ops:package', ['--source' => $this->source, '--output' => $this->work.'/out', '--release-version' => '2.0.0'])->assertSuccessful();
@@ -100,7 +100,7 @@ it('refuses to package a tree that contains development dependencies', function 
     $builder = new PackageBuilder(new PackageFilter);
 
     expect($builder->developmentPackages($this->source))->toBe(['pestphp/pest', 'phpunit/phpunit'])
-        ->and(fn () => $builder->build($this->source, $this->work.'/out', '1.0.0'))->toThrow(DeployException::class, 'geliştirme bağımlılıkları')
+        ->and(fn () => $builder->build($this->source, $this->work.'/out', '1.0.0'))->toThrow(DeployException::class, 'dev_dependencies')
         ->and(glob($this->work.'/out/*.tar.gz') ?: [])->toBe([]);
 
     $this->artisan('ops:package', ['--source' => $this->source, '--output' => $this->work.'/out'])->assertFailed();
@@ -146,8 +146,30 @@ it('stages a clean copy with a production-only install and removes the credentia
 it('aborts staging and cleans up when an install step fails', function () {
     Process::fake(['*' => Process::result(exitCode: 1)]);
 
+    // Paylaşılan temp dizinindeki başka koşuların artıkları sayılmaz: yalnız bu çağrıyla oluşan dizin aranır.
+    $before = glob(sys_get_temp_dir().'/package-stage-*') ?: [];
     $stager = new PackageStager;
 
-    expect(fn () => $stager->stage($this->source))->toThrow(DeployException::class, 'composer')
-        ->and(glob(sys_get_temp_dir().'/package-stage-*') ?: [])->toBe([]);
+    expect(fn () => $stager->stage($this->source))->toThrow(DeployException::class, 'staging_step_failed')
+        ->and(array_diff(glob(sys_get_temp_dir().'/package-stage-*') ?: [], $before))->toBe([]);
+});
+
+it('keeps an unknown top-level file out of the package even though no exclusion rule names it', function () {
+    file_put_contents($this->source.'/"', 'stray junk');
+    file_put_contents($this->source.'/scratch.txt', 'x');
+
+    $selected = (new PackageBuilder(new PackageFilter))->select($this->source);
+
+    expect($selected)->not->toContain('"')->not->toContain('scratch.txt')->toContain('artisan', 'app/Models/Thing.php');
+});
+
+it('renders deploy failures in the active locale while keeping the exception message locale neutral', function () {
+    $exception = DeployException::because('target_missing', ['release' => 'release-20260101000000']);
+
+    app()->setLocale('en');
+    expect($exception->translated())->toBe('Target release not found: release-20260101000000');
+
+    app()->setLocale('de');
+    expect($exception->translated())->toBe('Ziel-Release nicht gefunden: release-20260101000000')
+        ->and($exception->getMessage())->toContain('target_missing');
 });

@@ -3,7 +3,6 @@
 namespace App\Filament\Pages\Auth;
 
 use App\Models\User;
-use App\Notifications\Users\EmailChanged;
 use App\Support\Security\ActiveSessions;
 use App\Support\Security\SecurityLog;
 use App\Support\Security\SudoMode;
@@ -15,15 +14,14 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 /**
  * Profil sayfası: ad, e-posta, parola, arayüz dili ve açık oturumlar.
  *
  * E-posta veya parola değişimi mevcut parolayı ister (Filament'in `currentPassword` alanı; çalınmış açık oturum
- * hesabı kalıcı devralamasın). Değişimden sonra diğer oturumlar kapanır, sudo penceresi sıfırlanır ve olay
- * güvenlik günlüğüne yazılır; e-posta değiştiyse eski adrese bildirim gider.
+ * hesabı kalıcı devralamasın). Yeni e-posta adresi, adrese giden bağlantıyla doğrulanana kadar etkinleşmez
+ * (panelde `emailChangeVerification`); doğrulanınca `FinalizeEmailChange` güvenlik adımlarını işletir. Parola
+ * değişince diğer oturumlar kapanır, sudo penceresi sıfırlanır ve olay güvenlik günlüğüne yazılır.
  */
 class EditProfile extends BaseEditProfile
 {
@@ -44,7 +42,7 @@ class EditProfile extends BaseEditProfile
         ]);
     }
 
-    /** Kaydedilen dil tercihi aynı oturumda hemen uygulanır; kimlik bilgisi değiştiyse güvenlik adımları işler. */
+    /** Kaydedilen dil tercihi aynı oturumda hemen uygulanır; parola değiştiyse güvenlik adımları işler. */
     protected function afterSave(): void
     {
         /** @var User $user */
@@ -52,41 +50,13 @@ class EditProfile extends BaseEditProfile
 
         app()->setLocale($user->locale);
 
-        $passwordChanged = $user->wasChanged('password');
-        $emailChanged = $user->wasChanged('email');
-        // Eski adres, sonraki kayıtlar `previous` değerlerini sıfırlamadan önce okunur.
-        $previousEmail = (string) ($user->getPrevious()['email'] ?? '');
-
-        if (! $passwordChanged && ! $emailChanged) {
+        if (! $user->wasChanged('password')) {
             return;
         }
 
         SudoMode::forget();
         ActiveSessions::revokeOthers($user, session()->getId());
-
-        if ($passwordChanged) {
-            SecurityLog::security('password_changed', $user);
-        }
-
-        if ($emailChanged) {
-            $this->handleEmailChange($user, $previousEmail);
-        }
-    }
-
-    /** Bekleyen bağlantı belirteçleri eski adresle birlikte silinir ve eski adrese haber verilir. */
-    private function handleEmailChange(User $user, string $previous): void
-    {
-        SecurityLog::security('email_changed', $user);
-
-        if ($previous === '') {
-            return;
-        }
-
-        foreach (['password_reset_tokens', 'invitation_tokens'] as $table) {
-            DB::table($table)->where('email', $previous)->delete();
-        }
-
-        NotificationFacade::route('mail', $previous)->notify((new EmailChanged)->locale($user->preferredLocale()));
+        SecurityLog::security('password_changed', $user);
     }
 
     /** "Etkin Oturumlarım": açık oturum listesi ve "Diğer Oturumları Kapat" eylemi (parola doğrulamalı). */

@@ -102,7 +102,7 @@ it('answers with the new key after the rotation and an old pinned client can no 
     $response = $this->callLicense('check', ['key' => $this->license->key, 'domain' => self::DOMAIN])->assertOk();
 
     expect(ContractVerifier::verify($response->json(), $this->nextKey->public_key_pem, $this->license->key, self::DOMAIN)['kid'])->toBe('test-next')
-        ->and(fn () => ContractVerifier::verify($response->json(), $this->signingKey->public_key_pem, $this->license->key, self::DOMAIN))->toThrow(RuntimeException::class);
+        ->and(fn () => ContractVerifier::verify($response->json(), $this->signingKey->public_key_pem, $this->license->key, self::DOMAIN))->toThrow(RuntimeException::class, 'signature');
 });
 
 it('rolls the whole rotation back when the new key cannot sign', function () {

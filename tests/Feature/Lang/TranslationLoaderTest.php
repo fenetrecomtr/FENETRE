@@ -79,6 +79,7 @@ it('applies a saved override to the running application and invalidates the cach
 });
 
 it('survives a missing overrides table', function () {
+    Cache::shouldReceive('memo')->once()->andReturnSelf();
     Cache::shouldReceive('rememberForever')->once()->andThrow(new QueryException('mysql', 'select * from translation_overrides', [], new Exception('Table missing')));
 
     expect(app(OverrideStore::class)->all())->toBe([]);

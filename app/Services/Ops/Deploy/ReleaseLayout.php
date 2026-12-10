@@ -21,7 +21,7 @@ final class ReleaseLayout
         $root ??= (string) config('ops.deploy.root');
 
         if ($root === '' || ! is_dir($root)) {
-            throw new DeployException('Dağıtım kökü bulunamadı: --root verin ya da OPS_DEPLOY_ROOT tanımlayın.');
+            throw DeployException::because('root_missing');
         }
 
         return new self(rtrim((string) realpath($root), '/'), (string) config('ops.deploy.release_pattern'));
@@ -81,19 +81,19 @@ final class ReleaseLayout
     public function switchTo(string $release): void
     {
         if (! $this->isValidName($release) || ! is_dir($this->releasesPath().'/'.$release)) {
-            throw new DeployException("Sürüm bulunamadı: {$release}");
+            throw DeployException::because('release_missing', ['release' => $release]);
         }
 
         $temporary = $this->root.'/.current-'.bin2hex(random_bytes(4));
 
         if (! symlink('releases/'.$release, $temporary)) {
-            throw new DeployException('Geçici sembolik bağ oluşturulamadı.');
+            throw DeployException::because('temporary_link_failed');
         }
 
         if (! rename($temporary, $this->currentPath())) {
             @unlink($temporary);
 
-            throw new DeployException('current bağı değiştirilemedi.');
+            throw DeployException::because('current_switch_failed');
         }
     }
 }

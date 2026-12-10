@@ -7,7 +7,14 @@ return [
         'dunning' => 'Tahsilat takibi tamamlandı: :retried yeniden deneme, :notices son uyarı, :suspended askıya alma, :cancelled iptal.',
         'reminders' => ':count hatırlatma gönderildi.',
         'reconciled' => 'Uzlaştırma tamamlandı: :synced ödeme sağlayıcıdan sorgulandı, :fulfilled sipariş yeniden karşılanmaya gönderildi, :refunds bekleyen iade yeniden iletildi.',
+        'ledger_reconciled' => 'Defter uzlaştırması tamamlandı: :checked müşteri/para birimi çifti kontrol edildi, :drifted çiftte sapma bulundu.',
         'pruned' => ':count ödeme olayının yükü boşaltıldı.',
+        'invoice_pdfs' => ':generated fatura PDF’i üretildi, :failed üretilemedi.',
+    ],
+
+    'checkout' => [
+        /* Ödeme sayfasında kalem adı bulunamadığında gösterilen satır adı. */
+        'fallback_item' => 'Sipariş',
     ],
 
     'config' => [

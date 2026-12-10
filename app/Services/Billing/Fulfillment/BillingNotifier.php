@@ -7,6 +7,7 @@ use App\Models\Billing\Order;
 use App\Models\Billing\Payment;
 use App\Models\Billing\Subscription;
 use App\Models\Customer;
+use App\Services\Billing\Ledger\ReconcileResult;
 use App\Services\Comms\NotificationDispatcher;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\RateLimiter;
@@ -50,6 +51,17 @@ class BillingNotifier
         ], 'payment-review-'.$payment->public_id.'-'.$payment->review_reason);
     }
 
+    /** Defter bakiyesi belgelerden hesaplanan beklenen alacakla uyuşmuyor (yöneticilere; otomatik düzeltme yapılmaz). */
+    public function ledgerDrift(Customer $customer, string $currency, ReconcileResult $result): void
+    {
+        $this->send(NotificationEvent::PaymentLedgerDrift, $customer, $customer, [
+            'currency' => $currency,
+            'expected_amount' => $this->amount($result->expected, $currency),
+            'actual_amount' => $this->amount($result->actual, $currency),
+            'drift' => $this->amount($result->drift, $currency),
+        ], 'ledger-drift-'.$customer->id.'-'.$currency.'-'.$result->drift.'-'.now()->toDateString());
+    }
+
     public function paymentRefunded(Payment $payment, Order $order, string $amount, ?string $invoiceNumber): void
     {
         $this->send(NotificationEvent::PaymentRefunded, $order->customer, $payment, [
@@ -58,7 +70,6 @@ class BillingNotifier
         ], 'payment-refunded-'.$payment->public_id.'-'.$amount);
     }
 
-    /** Geçersiz imzalı webhook (yöneticilere; dağıtıcı sıklığı sınırlar). */
     /** Geçersiz imzalı istek yöneticiye en çok saatte bir bildirilir: imzasız istek seli yönetici gelen kutusunu doldurmasın. */
     public function webhookInvalid(string $provider): void
     {
@@ -72,6 +83,17 @@ class BillingNotifier
             'subscription.renews_at' => $subscription->current_period_end->toDateString(),
             'payment.amount' => $amount,
         ], 'renewal-upcoming-'.$subscription->public_id.'-'.$subscription->current_period_end->toDateString());
+    }
+
+    /** Deneme bitişi hatırlatması: deneme yenilenmez, süre dolunca erişim kapanır; müşteri plan satın almaya yönlendirilir. */
+    public function trialEnding(Subscription $subscription, string $planName): void
+    {
+        $endsAt = $subscription->trial_ends_at?->toDateString() ?? '';
+
+        $this->send(NotificationEvent::SubscriptionTrialEnding, $subscription->customer, $subscription, [
+            'plan.name' => $planName,
+            'subscription.trial_ends_at' => $endsAt,
+        ], 'trial-ending-'.$subscription->public_id.'-'.$endsAt);
     }
 
     /** Yenileme tahsilatı başarısız / son uyarı / askı: sebep kodu şablonda gösterilir. */

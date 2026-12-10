@@ -5,7 +5,6 @@ namespace App\Services\Comms\Jobs;
 use App\Models\Comms\OutboundMessage;
 use App\Services\Comms\DeliveryOutcome;
 use App\Services\Comms\MessageDelivery;
-use DateTimeInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -39,11 +38,6 @@ class SendSmsMessageJob implements ShouldQueue
     public function backoff(): array
     {
         return [30, 120];
-    }
-
-    public function retryUntil(): DateTimeInterface
-    {
-        return now()->addHours(12);
     }
 
     public function handle(MessageDelivery $delivery): void

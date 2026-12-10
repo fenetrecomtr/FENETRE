@@ -9,6 +9,8 @@
 
 @source '../../../../app/Filament/**/*';
 @source '../../../../resources/views/filament/**/*';
+/* Profil sayfasındaki oturum listesi (`views/auth/profile-sessions.blade.php`) panel temasında yardımcı sınıf kullanır. */
+@source '../../../../resources/views/auth/**/*';
 
 /*
  * Tema token'larına dokunulmaz: Sharp ve Compact varsayılanları (kare köşe,

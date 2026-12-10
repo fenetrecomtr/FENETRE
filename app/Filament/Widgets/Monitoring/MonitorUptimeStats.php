@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * Bir izleyicinin uptime özeti: 24 saat, 7 gün, 30 gün, 90 gün, SLA hedefi ile ortalama ve p95 gecikme.
- * Kapsama yetersizse (veri eksik) yüzde yine gösterilir ama "yetersiz veri" notuyla.
+ * Kapsama yetersizse (veri eksik) yüzde gizlenir; "—" ve "yetersiz veri" notu gösterilir.
  */
 class MonitorUptimeStats extends StatsOverviewWidget
 {

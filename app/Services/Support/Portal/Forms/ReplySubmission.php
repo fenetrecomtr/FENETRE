@@ -46,17 +46,18 @@ class ReplySubmission
 
     /**
      * @param  list<UploadedFile>  $files
+     * @param  string|null  $authorName  Verilmezse talebin istekçisi (jetonlu portal); müşteri alanı oturumdaki hesabı verir
      * @return string|null Reddedilen eklerin iletisi; hepsi kabul edildiyse null
      *
      * @throws PortalFormRejected
      */
-    public function send(Ticket $ticket, string $body, array $files = []): ?string
+    public function send(Ticket $ticket, string $body, array $files = [], ?string $authorName = null, ?string $authorEmail = null): ?string
     {
         if (! $this->throttle->allow('reply-ticket', (string) $ticket->getKey(), $this->config->limit('reply_per_ticket_hour'), 3600)) {
             throw new PortalFormRejected('body', __('support_portal.form.errors.rate_limited'));
         }
 
-        $rejected = $this->replies->reply($ticket, trim($body), $files)['rejected'];
+        $rejected = $this->replies->reply($ticket, trim($body), $files, $authorName, $authorEmail)['rejected'];
 
         return $rejected === [] ? null : implode(' ', array_map(
             fn (array $row): string => $row['name'].': '.__('support_inbound.attachment_reasons.'.$row['reason']),

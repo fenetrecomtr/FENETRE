@@ -41,6 +41,9 @@ final class SitemapBuilder
     /** @var array<string, bool> `{kayıt}|{dil}` => içeriği az mı (yalnız etiket/yazar kaynağında dolu; yapı sırasında). */
     private array $thin = [];
 
+    /** @var array<int, Media> Haritadaki SEO satırlarının paylaşım görselleri (kimliğe göre, tek sorguda yüklenir). */
+    private array $ogMedia = [];
+
     public function __construct(
         private readonly SiteIdentity $identity,
         private readonly SiteSettings $settings,
@@ -120,11 +123,13 @@ final class SitemapBuilder
             return [];
         }
 
-        $ids = $routes->keys()->all();
+        $ids = array_values($routes->keys()->all());
         $models = $source->modelClass()::query()->whereIn('id', $ids)->get()->keyBy('id');
-        $this->thin = $this->thinPages($source, $ids, $routes->flatten()->pluck('locale')->unique()->all());
+        $this->thin = $this->thinPages($source, $ids, array_values($routes->flatten()->map(fn (SiteRoute $route): string => $route->locale)->unique()->all()));
         $seo = SeoMeta::query()->where('seoable_type', $source->morphAlias())->whereIn('seoable_id', $ids)->get()
             ->keyBy(fn (SeoMeta $row): string => $row->seoable_id.'|'.$row->locale);
+        $mediaIds = $seo->pluck('og_image_media_id')->filter()->unique()->all();
+        $this->ogMedia = $mediaIds === [] ? [] : Media::query()->whereIn('id', $mediaIds)->get()->keyBy('id')->all();
         $translations = $this->translations($source, $ids);
         $urls = [];
         $eligible = [];
@@ -281,7 +286,7 @@ final class SitemapBuilder
 
     private function ogImage(?SeoMeta $seo): ?string
     {
-        $media = $seo?->og_image_media_id === null ? null : Media::query()->find($seo->og_image_media_id);
+        $media = $seo?->og_image_media_id === null ? null : ($this->ogMedia[$seo->og_image_media_id] ?? null);
 
         return $media === null ? null : $this->identity->url($media->getUrl());
     }

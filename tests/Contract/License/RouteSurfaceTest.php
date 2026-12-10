@@ -25,7 +25,7 @@ function licenseRoutes(): array
 it('exposes exactly the contract routes', function () {
     $prefix = config('licensing.route_prefix');
     $served = collect(licenseRoutes())
-        ->reject(fn (LaravelRoute $route): bool => str_contains($route->uri(), '{endpoint}'))
+        ->reject(fn (LaravelRoute $route): bool => str_contains($route->uri(), '{endpoint}') || str_contains($route->uri(), '{unknown}'))
         ->map(fn (LaravelRoute $route): string => implode('|', array_diff($route->methods(), ['HEAD'])).' '.substr($route->uri(), strlen($prefix) + 1))
         ->sort()->values()->all();
 
@@ -71,6 +71,7 @@ it('never redirects and answers other methods with 405', function () {
 it('has no module listing route and derives the base path from the configuration', function () {
     $this->getJson('/'.config('licensing.route_prefix').'/modules')->assertNotFound();
 
-    config(['licensing.route_prefix' => 'license']);
-    expect(collect(licenseRoutes())->every(fn (LaravelRoute $route): bool => str_starts_with($route->uri(), 'license')))->toBeTrue();
+    // Rotalar uygulama açılırken kaydedilir; ön ekin koda sabitlenmediği, kayıt noktasının yapılandırmadan okumasıyla kanıtlanır.
+    expect(licenseRoutes())->not->toBeEmpty()
+        ->and(file_get_contents(base_path('bootstrap/app.php')))->toContain("->prefix(config('licensing.route_prefix'))->group(base_path('routes/license.php'))");
 });

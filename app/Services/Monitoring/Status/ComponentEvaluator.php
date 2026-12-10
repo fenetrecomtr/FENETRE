@@ -9,6 +9,7 @@ use App\Services\Monitoring\Live\LiveBroadcaster;
 use App\Services\Monitoring\Status\Checks\ComponentCheckRegistry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -83,7 +84,14 @@ final class ComponentEvaluator
 
         try {
             return $check->evaluate();
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
+            // Çöken denetim bileşeni 'Down' gösterir; nedeni günlüksüz kalmaz (kod hatası ile gerçek kesinti ayırt edilebilsin).
+            Log::warning('monitoring.status.check_failed', [
+                'check' => $component->check_class,
+                'exception' => $exception::class,
+                'message' => $exception->getMessage(),
+            ]);
+
             return HealthState::Down;
         }
     }

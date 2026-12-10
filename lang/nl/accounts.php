@@ -16,19 +16,16 @@ return [
     ],
     'common' => [
         'back_home' => 'Terug naar de startpagina',
-        'show_password' => 'Wachtwoord tonen',
-        'caps_lock' => 'Caps Lock staat aan.',
-        'submitting' => 'Bezig met verzenden',
         'trap' => 'Laat dit veld leeg',
         'password_hint' => 'Minstens 12 tekens, met hoofdletters, kleine letters en een cijfer.',
         'captcha_noscript' => 'De botbeveiliging vereist JavaScript. Schakel JavaScript in om dit formulier te verzenden.',
         'closed' => 'De beveiligingscontrole is nu niet beschikbaar, dus dit formulier kan niet worden verzonden. Probeer het later opnieuw.',
     ],
     'errors' => [
-        'throttled' => 'Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
+        'throttled' => '{1} Te veel pogingen. Probeer het over :seconds seconde opnieuw.|[2,*] Te veel pogingen. Probeer het over :seconds seconden opnieuw.',
         'verification_failed' => 'De beveiligingscontrole is niet voltooid. Probeer het opnieuw.',
         'stale' => 'De pagina stond te lang open, daarom is er niets opgeslagen. Verzend het formulier opnieuw.',
-        'area_closed' => 'Uw klantgegevens zijn gesloten. Neem contact met ons op.',
+        'area_closed' => 'Uw klantaccount is niet beschikbaar. Neem contact met ons op.',
     ],
     'login' => [
         'title' => 'Inloggen op uw account',
@@ -95,7 +92,6 @@ return [
     'visual' => [
         'title' => 'Eén account voor uw hele bedrijf',
         'text' => 'Uw abonnement, licenties en facturen op één plek.',
-        'modules' => 'Modules',
         'secure' => 'Beveiligde sessie',
         'license' => 'Licentie',
         'invoice' => 'Factuur',
@@ -116,6 +112,13 @@ return [
             'button' => 'Wachtwoord instellen',
             'expires' => 'De link is :minutes minuten geldig en werkt maar één keer.',
             'ignore' => 'Hebt u dit niet aangevraagd, dan kunt u dit bericht negeren; uw wachtwoord blijft ongewijzigd.',
+        ],
+        'locked' => [
+            'subject' => 'Uw account is tijdelijk vergrendeld',
+            'heading' => 'Uw account is tijdelijk vergrendeld',
+            'body' => 'Er zijn in korte tijd te veel mislukte inlogpogingen op uw account gedaan. Voor uw veiligheid is uw :brand-account :minutes minuten vergrendeld.',
+            'button' => 'Wachtwoord opnieuw instellen',
+            'ignore' => 'Als deze pogingen niet van u waren, raden we aan uw wachtwoord opnieuw in te stellen; voor dit bericht is verder geen actie nodig.',
         ],
         'exists' => [
             'subject' => 'U hebt al een account bij :brand',

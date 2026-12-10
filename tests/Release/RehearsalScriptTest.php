@@ -33,12 +33,24 @@ it('refuses database names that are not test databases', function (string $name)
     expect($result->exitCode())->toBe(2)->and($result->output())->toContain('_testing');
 })->with(['production-like' => 'site_production', 'plain' => 'site', 'suffix inside' => 'site_testing_x_y']);
 
+it('refuses a table prefix with unsafe characters', function () {
+    $result = Process::env(['REHEARSAL_DB' => 'rehearsal_guard_testing_x', 'REHEARSAL_DB_PREFIX' => 'bad prefix;'])->run(['bash', rehearsalScript()]);
+
+    expect($result->exitCode())->toBe(2)->and($result->output())->toContain('REHEARSAL_DB_PREFIX');
+});
+
 it('never writes secrets into the script file', function () {
     expect(file_get_contents(rehearsalScript()))->not->toMatch('/(PASSWORD|SECRET|TOKEN)=(?!placeholder)[^$"\'\s{%]{6,}/');
 });
 
 it('runs the full rehearsal green on a clean copy', function () {
     $result = Process::env(['REHEARSAL_DB' => (string) getenv('REHEARSAL_DB')])->timeout(1800)->run(['bash', rehearsalScript()]);
+
+    expect($result->exitCode())->toBe(0, $result->output());
+})->skip(fn (): bool => getenv('RELEASE_REHEARSAL') !== '1' || ! getenv('REHEARSAL_DB'), 'RELEASE_REHEARSAL=1 ve REHEARSAL_DB gerekir.');
+
+it('runs the full rehearsal green with a table prefix (migrate, seed, pages)', function () {
+    $result = Process::env(['REHEARSAL_DB' => (string) getenv('REHEARSAL_DB'), 'REHEARSAL_DB_PREFIX' => 'pfx_'])->timeout(1800)->run(['bash', rehearsalScript()]);
 
     expect($result->exitCode())->toBe(0, $result->output());
 })->skip(fn (): bool => getenv('RELEASE_REHEARSAL') !== '1' || ! getenv('REHEARSAL_DB'), 'RELEASE_REHEARSAL=1 ve REHEARSAL_DB gerekir.');

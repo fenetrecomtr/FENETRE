@@ -106,7 +106,7 @@ return [
             'owner' => 'Inhaber',
             'days' => 'Laufzeit (Tage)',
             'days_help' => 'Zwischen 1 und :max Tagen.',
-            'scopes' => 'Berechtigungsbereiche',
+            'scopes' => 'Token-Scopes',
             'scopes_help' => 'Es werden nur Scopes angezeigt, die die Rolle des Inhabers erlaubt.',
             'ip_allowlist' => 'Erlaubte IP-Adressen',
             'ip_allowlist_help' => 'Optional. IP-Adressen oder CIDR-Bereiche; leer lassen für keine Einschränkung.',
@@ -274,16 +274,24 @@ return [
         'navigation' => 'API-Übersicht',
         'title' => 'API-Übersicht',
         'download' => 'OpenAPI-Dokument herunterladen',
+        'columns' => [
+            'scope' => 'Bereich',
+            'description' => 'Beschreibung',
+            'method' => 'Methode',
+            'path' => 'Pfad',
+            'required_scope' => 'Erforderlicher Bereich',
+            'summary' => 'Zusammenfassung',
+        ],
         'sections' => [
             'base' => 'Basisadresse',
-            'scopes' => 'Berechtigungsbereiche',
+            'scopes' => 'Token-Scopes',
             'endpoints' => 'Endpunkte',
         ],
     ],
     'console' => [
         'openapi_written' => 'OpenAPI-Dokument geschrieben: :path',
         'prune_done' => ':logs API-Protokolleinträge bereinigt und :payloads Webhook-Nutzdaten gelöscht.',
-        'recover_done' => ':count Zustellungen wurden erneut eingereiht.',
+        'recover_done' => ':count Zustellung wurde erneut eingereiht.|:count Zustellungen wurden erneut eingereiht.',
     ],
 
     'settings' => [
@@ -299,7 +307,7 @@ return [
         ],
         'fields' => [
             'enabled' => 'API-Status',
-            'require_ip_allowlist' => 'IP-Allowlist erforderlich',
+            'require_ip_allowlist' => 'IP-Zulassungsliste erforderlich',
             'token_default_days' => 'Standard-Token-Laufzeit (Tage)',
             'token_max_days' => 'Maximale Token-Laufzeit (Tage)',
             'rate_limit_per_minute' => 'Anfragen pro Minute (je Token)',

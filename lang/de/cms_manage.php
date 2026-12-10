@@ -20,6 +20,8 @@ return [
         'description' => 'Beschreibung',
         'icon' => 'Symbol',
         'icon_hint' => 'Beispiel: heroicon-o-bolt. Optional.',
+        'image' => 'Bild',
+        'image_hint' => 'Bild der hervorgehobenen Karte. Nur für Unterpunkte: Ein Eintrag mit Bild erscheint im Megamenü als Karte mit Titel, Beschreibung und Bild. Optional.',
         'is_cta' => 'Hervorgehobene Schaltfläche',
         'new_tab' => 'In neuem Tab öffnen',
     ],

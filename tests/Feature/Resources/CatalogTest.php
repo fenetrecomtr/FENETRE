@@ -16,11 +16,6 @@ use Livewire\Livewire;
 
 beforeEach(fn () => $this->actingAs(User::factory()->owner()->create()));
 
-function translations(string $tr, array $extra = []): array
-{
-    return ['tr' => $tr] + $extra;
-}
-
 it('creates a plan with five-language names and keeps them after a reload', function () {
     $names = ['tr' => 'Başlangıç', 'en' => 'Starter', 'de' => 'Einstieg', 'fr' => 'Démarrage', 'nl' => 'Start'];
 

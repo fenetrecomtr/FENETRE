@@ -1,9 +1,6 @@
-// Akış 9: panel dil değiştirme, PWA kurulabilirliği ve mobil panel girişi.
+// Akış 9: panel dil değiştirme, PWA kurulabilirliği ve mobil panel giriş ekranı.
 import { emailFor } from '../support/env.js';
-import { expect, query, test, watchErrors } from '../support/fixtures.js';
-import { t } from '../support/lang.js';
-
-const LOCALES = { tr: 'Türkçe', en: 'English', de: 'Deutsch', fr: 'Français', nl: 'Nederlands' };
+import { expect, query, test } from '../support/fixtures.js';
 
 test('panel: profilden arayüz dili değişir ve kalıcıdır; URL değişmez', async ({ asRole }) => {
   const page = await asRole('owner');
@@ -37,10 +34,9 @@ test('PWA: manifest kurulabilirlik koşullarını sağlar, servis çalışanı v
   expect((await request.get('/pwa/offline')).status()).toBe(200);
 });
 
-test('@mobile panel: giriş ve gezinme dar ekranda çalışır', async ({ page }) => {
+test('@mobile panel: giriş ekranı dar ekranda taşmaz', async ({ page }) => {
   await page.goto('/admin/login', { waitUntil: 'networkidle' });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   await expect(page.locator('input[type=password]').first()).toBeVisible();
-  expect(t('monitoring.states.up')).toBeTruthy();
 });

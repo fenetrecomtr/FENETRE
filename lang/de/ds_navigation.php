@@ -12,7 +12,6 @@ return [
     'footer_navigation' => 'Fußzeilenmenü',
     'legal_navigation' => 'Rechtliche Links',
     'social_links' => 'Soziale Medien',
-    'all' => 'Alle',
     'menu' => 'Menü',
     'current_section' => 'aktueller Bereich',
     'badge_unit' => 'neuer Eintrag|neue Einträge',

@@ -26,14 +26,14 @@ class DesignTokensCommand extends Command
         }
 
         if (! str_ends_with($output, '.tokens.json')) {
-            $this->components->error('Dosya adı .tokens.json ile bitmelidir.');
+            $this->components->error(__('console.design.tokens_extension'));
 
             return self::FAILURE;
         }
 
         File::ensureDirectoryExists(dirname($output));
         File::put($output, $json);
-        $this->components->info("Token'lar yazıldı: {$output}");
+        $this->components->info(__('console.design.tokens_written', ['path' => $output]));
 
         return self::SUCCESS;
     }

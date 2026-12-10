@@ -21,7 +21,7 @@ class OperatorGuidePage extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
 
-    protected static ?int $navigationSort = 80;
+    protected static ?int $navigationSort = 82;
 
     protected static ?string $slug = 'system/setup-guide';
 

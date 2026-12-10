@@ -5,6 +5,7 @@ namespace App\Services\Ops\Health\Checks;
 use App\Services\Ops\Health\HealthCheck;
 use App\Services\Ops\Health\HealthCheckKey;
 use App\Services\Ops\Health\HealthResult;
+use Closure;
 use Illuminate\Support\Facades\Storage;
 
 /** Boş disk yüzdesi: uygulama diski ve yedek diski. %15 altı uyarı, %5 altı kritik (daha kötü olan geçerlidir). */
@@ -13,6 +14,9 @@ final class DiskSpaceCheck implements HealthCheck
     private const WARNING_PERCENT = 15.0;
 
     private const CRITICAL_PERCENT = 5.0;
+
+    /** @param  Closure(string): (float|null)|null  $measure  Dizinin boş yüzdesini ölçen işlev; verilmezse disk sürücüsü okunur (test için değiştirilebilir). */
+    public function __construct(private readonly ?Closure $measure = null) {}
 
     public function key(): HealthCheckKey
     {
@@ -56,6 +60,10 @@ final class DiskSpaceCheck implements HealthCheck
     {
         if ($path === null) {
             return null;
+        }
+
+        if ($this->measure !== null) {
+            return ($this->measure)($path);
         }
 
         $free = @disk_free_space($path);

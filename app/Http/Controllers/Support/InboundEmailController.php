@@ -30,8 +30,11 @@ class InboundEmailController
     {
         abort_unless($mailbox->is_active && $mailbox->driver === MailboxDriver::Webhook, 404);
 
-        if (strlen($request->getContent()) > (int) config('support.webhook.max_body_kb') * 1024) {
-            return response()->json(['error' => 'payload_too_large'], 413);
+        // Sınır iki yerden korunur: bildirilen uzunluk (multipart gövdede `getContent()` boş döner) ve okunan ham ileti.
+        $limit = (int) config('support.webhook.max_body_kb') * 1024;
+
+        if (max((int) $request->server('CONTENT_LENGTH'), strlen($request->getContent())) > $limit) {
+            return $this->tooLarge();
         }
 
         if (! $this->verifier->verify($mailbox, $request)) {
@@ -46,8 +49,17 @@ class InboundEmailController
             return response()->json(['error' => 'unprocessable', 'reason' => $exception->getMessage()], 422);
         }
 
+        if (strlen($raw) > $limit) {
+            return $this->tooLarge();
+        }
+
         ProcessInboundEmail::dispatch($mailbox->getKey(), $this->store->put($raw));
 
         return response()->json(['status' => 'accepted'], 202);
+    }
+
+    private function tooLarge(): JsonResponse
+    {
+        return response()->json(['error' => 'payload_too_large'], 413);
     }
 }

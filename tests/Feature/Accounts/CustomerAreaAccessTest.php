@@ -16,7 +16,7 @@ it('sends guests to the sign-in screen', function (string $path): void {
 })->with(['/hesabim/', '/hesabim/lisanslar/', '/hesabim/abonelik/', '/hesabim/faturalar/', '/hesabim/gecmis/', '/hesabim/profil/']);
 
 it('does not let a panel session into the customer area', function (): void {
-    $this->actingAs(User::factory()->owner()->create())->get('/hesabim/')->assertRedirect();
+    $this->actingAs(User::factory()->owner()->create())->get('/hesabim/')->assertRedirect(Accounts::url('login', 'tr'));
 });
 
 it('gives a customer no way into the panel', function (): void {

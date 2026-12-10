@@ -10,6 +10,8 @@ use App\Services\Comms\Jobs\SendMailMessageJob;
 use App\Services\Comms\NotificationDispatcher;
 use App\Services\Comms\SuppressionService;
 use App\Services\Comms\UnknownNotificationEvent;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 
 require_once __DIR__.'/CommsHelpers.php';
@@ -100,9 +102,15 @@ it('creates no duplicate message for the same dedupe key', function () {
 });
 
 it('swallows pipeline errors so the business flow is not broken', function () {
+    Log::spy();
+
     $result = $this->dispatcher->dispatch(NotificationEvent::PaymentFailed, ['recipients' => [new stdClass]]);
 
-    expect($result->failed)->toBeTrue();
+    expect($result->failed)->toBeTrue()
+        ->and(OutboundMessage::query()->count())->toBe(0)
+        ->and(DB::table('notifications')->count())->toBe(0);
+
+    Log::shouldHaveReceived('error')->withArgs(fn (string $message): bool => $message === 'comms.dispatch_failed')->once();
 });
 
 it('records a suppressed message for a suppressed address without sending', function () {
@@ -122,7 +130,7 @@ it('also sends billing messages to contacts flagged to receive them, never twice
     $finance = $customer->contacts()->create(['name' => 'Finans', 'email' => 'finans@example.com']);
     $other = $customer->contacts()->create(['name' => 'Diğer', 'email' => 'diger@example.com']);
     $same = $customer->contacts()->create(['name' => 'Aynı', 'email' => $customer->email]);
-    Illuminate\Support\Facades\DB::table('customer_contacts')->whereIn('id', [$finance->getKey(), $same->getKey()])->update(['receives_billing' => true]);
+    DB::table('customer_contacts')->whereIn('id', [$finance->getKey(), $same->getKey()])->update(['receives_billing' => true]);
 
     app(NotificationDispatcher::class)->dispatch(NotificationEvent::PaymentFailed, ['customer' => $customer, 'data' => ['customer.name' => 'X', 'payment.amount' => '1', 'reason' => 'declined']]);
 

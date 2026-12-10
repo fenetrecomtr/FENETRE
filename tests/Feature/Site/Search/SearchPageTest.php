@@ -2,7 +2,7 @@
 
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\FaqGroup;
-use App\Site\Rendering\Cache\PageCache;
+use App\Models\Cms\SiteSearchQuery;
 use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Site\Search\SearchFixtures;
 use Tests\Feature\Site\SiteFixtures;
@@ -77,17 +77,15 @@ it('lets the panel SEO row decide indexing of the bare search page', function ()
     expect($this->get('/en/search/')->getContent())->toContain('noindex');
 });
 
-it('caches the bare search page but never a page with a query', function () {
+it('never page-caches the search endpoint, with or without a query (it is a field endpoint, not a content page)', function () {
     config(['site.page_cache.enabled' => true, 'site.page_cache.store' => 'array']);
     Cache::store('array')->flush();
     SearchFixtures::page('en', 'invoices', 'Invoices', 'Invoice handling.');
     SearchFixtures::index();
 
-    $this->get('/en/search/')->assertOk();
-    $this->get('/en/search/?q=invoice')->assertOk()->assertHeaderMissing('X-Page-Cache');
-    $this->get('/en/search/?q=invoice')->assertOk()->assertHeaderMissing('X-Page-Cache');
-
-    expect(app(PageCache::class)->enabled())->toBeTrue();
+    foreach (['/en/search/', '/en/search/', '/en/search/?q=invoice', '/en/search/?q=invoice'] as $url) {
+        $this->get($url)->assertOk()->assertHeaderMissing('X-Page-Cache');
+    }
 });
 
 it('filters by result type, reports counts per type and paginates the selected type', function () {
@@ -138,7 +136,8 @@ it('shows the empty state with panel menu links when nothing matches', function 
 it('explains too short queries without searching or logging', function () {
     $html = $this->get('/en/search/?q=a')->assertOk()->getContent();
 
-    expect($html)->toContain('Search Is Too Short')->toContain('at least 2 characters');
+    expect($html)->toContain('Search Is Too Short')->toContain('at least 2 characters')
+        ->and(SiteSearchQuery::query()->count())->toBe(0);
 });
 
 it('renders every label in each of the five languages', function (string $locale, string $path) {

@@ -83,7 +83,7 @@ class SupportCategoryResource extends Resource
                 ->options(fn (): array => SupportQueue::query()->where('is_active', true)->orderBy('sort')->get()->mapWithKeys(fn ($model): array => [$model->getKey() => $model->name])->all())
                 ->placeholder('—'),
             Select::make('default_priority')->label(__('support_panel.categories.default_priority'))->options(TicketPriority::class)->placeholder('—'),
-            TextInput::make('sort')->label(__('support_panel.fields.sort'))->numeric()->integer()->minValue(0)->default(0),
+            TextInput::make('sort')->label(__('support_panel.fields.sort'))->numeric()->integer()->minValue(0)->maxValue(65535)->default(0),
             Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true),
         ])->columns(2);
     }

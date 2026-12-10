@@ -7,12 +7,14 @@ use App\Models\Monitoring\ComponentSubscriber;
 use App\Models\Monitoring\InstallationMonitor;
 use App\Models\Monitoring\MonitoringIncident;
 use App\Services\Comms\SuppressionService;
+use App\Services\Monitoring\Status\Subscriptions\DispatchStatusNotice;
 use App\Services\Monitoring\Status\Subscriptions\StatusMail;
 use App\Services\Monitoring\Status\Subscriptions\SubscriberStatus;
 use App\Services\Monitoring\Status\Subscriptions\SubscriptionService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Tests\Feature\Monitoring\Status\StatusFixtures;
 
 require_once __DIR__.'/StatusFixtures.php';
@@ -189,20 +191,49 @@ it('sends resolution, update and maintenance notices once each', function (): vo
     confirmedSubscriber();
     Mail::fake();
 
+    $queuedOf = fn (string $kind): int => Mail::queued(StatusMail::class, fn (StatusMail $mail): bool => $mail->kind === $kind)->count();
+
     $incident = StatusFixtures::publicIncident(InstallationMonitor::factory()->down()->create(), body: null);
-    Mail::assertQueued(StatusMail::class, fn (StatusMail $mail): bool => $mail->kind === StatusMail::INCIDENT_PUBLISHED);
+    expect($queuedOf(StatusMail::INCIDENT_PUBLISHED))->toBe(1);
 
     StatusFixtures::publicIncident(InstallationMonitor::factory()->down()->create(), body: 'We found the cause.');
-    Mail::assertQueued(StatusMail::class, fn (StatusMail $mail): bool => $mail->kind === StatusMail::INCIDENT_UPDATE);
+    expect($queuedOf(StatusMail::INCIDENT_PUBLISHED))->toBe(2)
+        ->and($queuedOf(StatusMail::INCIDENT_UPDATE))->toBe(1);
 
     $incident->update(['status' => IncidentStatus::Resolved, 'resolved_at' => now()]);
-    Mail::assertQueued(StatusMail::class, fn (StatusMail $mail): bool => $mail->kind === StatusMail::INCIDENT_RESOLVED);
+    expect($queuedOf(StatusMail::INCIDENT_RESOLVED))->toBe(1);
 
     StatusFixtures::publicMaintenance();
-    Mail::assertQueued(StatusMail::class, fn (StatusMail $mail): bool => $mail->kind === StatusMail::MAINTENANCE);
+    expect($queuedOf(StatusMail::MAINTENANCE))->toBe(1);
 
+    // Aynı olayın sonraki kaydı (ör. ölüm sonrası not) yeni bildirim üretmez.
     $incident->update(['postmortem' => 'Notes']);
     Mail::assertQueuedCount(5);
+    expect($queuedOf(StatusMail::INCIDENT_RESOLVED))->toBe(1)
+        ->and($queuedOf(StatusMail::INCIDENT_UPDATE))->toBe(1);
+});
+
+it('hands the notice to a queued job instead of fanning out inside the model event', function (): void {
+    confirmedSubscriber();
+    Queue::fake();
+    Mail::fake();
+
+    $incident = MonitoringIncident::factory()->create(['monitor_id' => InstallationMonitor::factory()->down(), 'is_public' => false]);
+    $incident->update(['is_public' => true]);
+
+    Queue::assertPushed(DispatchStatusNotice::class, fn (DispatchStatusNotice $job): bool => $job->kind === StatusMail::INCIDENT_PUBLISHED && $job->subjectId === $incident->public_id);
+    Mail::assertNothingQueued();
+});
+
+it('does not mail a subscriber twice when the dispatch job is retried', function (): void {
+    confirmedSubscriber('one@example.com');
+    confirmedSubscriber('two@example.com');
+    Mail::fake();
+    $service = app(SubscriptionService::class);
+
+    expect($service->notify(StatusMail::MAINTENANCE, 'subject-1', 'notice-key'))->toBe(2)
+        ->and($service->notify(StatusMail::MAINTENANCE, 'subject-1', 'notice-key'))->toBe(0);
+    Mail::assertQueuedCount(2);
 });
 
 it('renders notices in the subscriber language with an unsubscribe link and no customer data', function (): void {
@@ -230,4 +261,16 @@ it('renders the confirmation mail with the signed confirm link', function (): vo
     $mail->locale('fr');
 
     expect(html_entity_decode($mail->render(), ENT_QUOTES))->toContain('signature=')->toContain('/confirm')->toContain('Confirmer l’abonnement');
+});
+
+it('keeps ampersands unescaped in the plain-text confirmation links', function (): void {
+    app(SubscriptionService::class)->request('reader@example.com', 'fr');
+    $subscriber = ComponentSubscriber::query()->sole();
+
+    $mail = new StatusMail($subscriber, StatusMail::CONFIRM);
+    $mail->locale('fr');
+
+    $text = view('status.mail.notice-text', $mail->content()->with)->render();
+
+    expect($text)->toContain('signature=')->not->toContain('&amp;');
 });

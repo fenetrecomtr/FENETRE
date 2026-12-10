@@ -6,12 +6,16 @@
 ;   - Çalışma dizini her zaman `{{ROOT}}/current` (sembolik bağ). Dağıtımda `php artisan queue:restart`
 ;     işçileri nazikçe yeniden başlatır; Reverb kodu bellekte tuttuğundan ayrıca yeniden başlatılır.
 ;   - Zamanlayıcı süreci YOKTUR: `schedule:run` cron ile tetiklenir (bkz. deploy/cron).
+;   - Supervisor kurulamayan barındırmada (cPanel) bu dosya kullanılmaz: `OPS_SCHEDULED_QUEUE_WORKER=true` ile kuyruk işçisi
+;     cron'daki `schedule:run` içinden her dakika çalışır (bu dosyayı kullanırken değer false kalmalıdır; çift işçi olmaz).
 ;   - Kuyruk adları ve öncelik sırası `config/ops.php` -> deploy.queues ile aynıdır:
 ;     critical, messages, webhooks, default, low, monitoring, monitoring-notify, ops.
 ;   - `--timeout` (60) her zaman `DB_QUEUE_RETRY_AFTER` (varsayılan 90) değerinin en az 30 sn altında olmalıdır; aksi
 ;     halde uzun bir iş bitmeden yeniden alınıp çift çalışır (`ops:env:check` ilişkiyi denetler).
 ;   - Yedek/doğrulama işleri `ops` kuyruğunda, `ops_long` bağlantısında (`retry_after` 7200) ayrı bir işçide çalışır.
 ;     Bu işçi CLI PHP ile çalıştığından FPM `disable_functions` kısıtından etkilenmez.
+;   - Günlükler yalnız root'un yazabildiği `/var/log/supervisor` altına yazılır (`{{DEPLOY_USER}}` dizini sembolik bağla
+;     değiştirip root'a dosya yazdıramaz); uygulama kendi günlüğünü zaten `storage/logs` altına yazar.
 ;   - Reverb 8113'ü yalnız yerel arabirimde dinler; dışarıya Nginx `/app` yolu üzerinden açılır.
 ;   - Supervisord için `[supervisord] minfds=10000` ve işletim sistemi `ulimit -n` en az 10000 olmalıdır (Reverb).
 ; =============================================================================
@@ -29,7 +33,7 @@ stopasgroup=true
 killasgroup=true
 stopwaitsecs=3600
 redirect_stderr=true
-stdout_logfile={{ROOT}}/shared/storage/logs/queue.log
+stdout_logfile=/var/log/supervisor/{{SITE}}-queue.log
 stdout_logfile_maxbytes=20MB
 stdout_logfile_backups=5
 
@@ -46,7 +50,7 @@ stopasgroup=true
 killasgroup=true
 stopwaitsecs=3600
 redirect_stderr=true
-stdout_logfile={{ROOT}}/shared/storage/logs/queue-monitoring.log
+stdout_logfile=/var/log/supervisor/{{SITE}}-queue-monitoring.log
 stdout_logfile_maxbytes=20MB
 stdout_logfile_backups=5
 
@@ -63,7 +67,7 @@ stopasgroup=true
 killasgroup=true
 stopwaitsecs=3700
 redirect_stderr=true
-stdout_logfile={{ROOT}}/shared/storage/logs/queue-ops.log
+stdout_logfile=/var/log/supervisor/{{SITE}}-queue-ops.log
 stdout_logfile_maxbytes=20MB
 stdout_logfile_backups=5
 
@@ -79,7 +83,7 @@ stopasgroup=true
 killasgroup=true
 stopwaitsecs=10
 redirect_stderr=true
-stdout_logfile={{ROOT}}/shared/storage/logs/reverb.log
+stdout_logfile=/var/log/supervisor/{{SITE}}-reverb.log
 stdout_logfile_maxbytes=20MB
 stdout_logfile_backups=5
 

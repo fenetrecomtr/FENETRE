@@ -29,10 +29,11 @@ it('covers every clause with at least one existing test', function () {
         expect($clause['tests'])->not->toBeEmpty("{$clause['id']} hiçbir testle eşlenmemiş");
 
         foreach ($clause['tests'] as $test) {
+            // Eşleme, bir `it('<ad>...` çağrısının başlangıcına bağlanır (ad uzun bir test adının başı olabilir); yorum/alt dizge eşleşmesi sayılmaz.
             $file = __DIR__.'/../../'.$test['file'];
 
             expect(is_file($file))->toBeTrue("{$clause['id']}: {$test['file']} yok")
-                ->and(str_contains((string) file_get_contents($file), $test['name']))->toBeTrue("{$clause['id']}: '{$test['name']}' {$test['file']} içinde bulunamadı");
+                ->and(preg_match('/\b(?:it|test)\(\s*\''.preg_quote(addcslashes($test['name'], "'"), '/').'/', (string) file_get_contents($file)))->toBe(1, "{$clause['id']}: '{$test['name']}' {$test['file']} içinde bulunamadı");
         }
     }
 });

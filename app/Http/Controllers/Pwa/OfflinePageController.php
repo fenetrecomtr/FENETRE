@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Settings\GeneralSettings;
 use App\Settings\PwaSettings;
 use App\Site\Routing\SiteUrlPolicy;
+use App\Support\DesignSystem\TokenCatalog;
 use App\Support\Pwa\BuildFingerprint;
 use App\Support\Pwa\Color;
 use App\Support\Pwa\SiteThemeColor;
@@ -35,6 +36,8 @@ class OfflinePageController extends Controller
 
     private function admin(GeneralSettings $general, PwaSettings $settings): string
     {
+        $tokens = app(TokenCatalog::class);
+
         return view('pwa.offline', [
             'siteName' => $general->site_name,
             'defaultLocale' => $this->policy->defaultLocale(),
@@ -43,6 +46,12 @@ class OfflinePageController extends Controller
             'onThemeColor' => Color::contrastingText($settings->theme_color),
             'themeColorDark' => $settings->theme_color_dark,
             'backgroundColor' => $settings->background_color,
+            // Metin renkleri ve yazı tipi tasarım sistemi token'ından gelir (satır içi stil CSS değişkenini okuyamaz).
+            'textColor' => $tokens->color('color-foreground'),
+            'mutedColor' => $tokens->color('color-muted-foreground'),
+            'textColorDark' => $tokens->color('color-muted'),
+            'mutedColorDark' => $tokens->color('neutral-300'),
+            'fontFamily' => (string) $tokens->value('font-sans'),
         ])->render();
     }
 

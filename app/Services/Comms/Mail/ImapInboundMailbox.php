@@ -2,6 +2,7 @@
 
 namespace App\Services\Comms\Mail;
 
+use App\Services\Comms\Transport\MailHostGuard;
 use Webklex\PHPIMAP\Client;
 use Webklex\PHPIMAP\ClientManager;
 use Webklex\PHPIMAP\Message;
@@ -59,6 +60,9 @@ class ImapInboundMailbox implements InboundMailbox
     {
         if ($this->client === null) {
             $config = (array) config('comms.mail.inbound');
+
+            // Parola göndermeden önce sunucu adının genel bir adrese çözüldüğü doğrulanır (UnsafeMailHost fırlatır).
+            app(MailHostGuard::class)->assertPublic((string) $config['host']);
 
             $this->client = (new ClientManager)->make([
                 'host' => $config['host'],

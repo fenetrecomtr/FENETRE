@@ -49,6 +49,8 @@ function offlineKey(): OpenSSLAsymmetricKey
     $private = openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
     $file = sys_get_temp_dir().'/offline-release-'.bin2hex(random_bytes(4)).'.pem';
     file_put_contents($file, openssl_pkey_get_details($private)['key']);
+    // Geçici anahtar dosyası süreç bitince silinir (temp dizinde artık bırakılmaz).
+    register_shutdown_function(static fn (): bool => @unlink($file));
     config(['licensing.release.verification_key_file' => $file]);
 
     return $private;

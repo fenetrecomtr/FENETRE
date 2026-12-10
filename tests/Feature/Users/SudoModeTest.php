@@ -105,7 +105,7 @@ describe('critical settings', function () {
         expect(app(SeoSettings::class)->title_separator)->toBe('·');
     });
 
-    it('protects the pwa kill switch and the assetlinks package the same way', function () {
+    it('protects the assetlinks package name of the pwa settings the same way', function () {
         $this->actingAs(User::factory()->owner()->create());
 
         Livewire::test(ManagePwaSettings::class)
@@ -114,6 +114,18 @@ describe('critical settings', function () {
             ->assertActionMounted('confirmSudo');
 
         expect(app(PwaSettings::class)->twa_package_name)->not->toBe('tld.company.app');
+    });
+
+    it('protects the pwa kill switch behind the password too', function () {
+        $this->actingAs(User::factory()->owner()->create());
+        $before = app(PwaSettings::class)->site_enabled;
+
+        Livewire::test(ManagePwaSettings::class)
+            ->set('data.site_enabled', ! $before)
+            ->call('save')
+            ->assertActionMounted('confirmSudo');
+
+        expect(app(PwaSettings::class)->site_enabled)->toBe($before);
     });
 
     it('keeps the retry method locked against the client', function () {

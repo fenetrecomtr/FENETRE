@@ -13,10 +13,10 @@ class PwaIconsCommand extends Command
 {
     public function handle(IconStore $store): int
     {
-        $this->components->info(__('pwa.command.generated', ['count' => $store->regenerate()]));
+        $this->components->info(trans_choice('pwa.command.generated', $store->regenerate()));
 
         if ($this->option('prune')) {
-            $this->components->info(__('pwa.command.pruned', ['count' => $store->prune()]));
+            $this->components->info(trans_choice('pwa.command.pruned', $store->prune()));
         }
 
         return self::SUCCESS;

@@ -99,7 +99,18 @@ final class PublishingService
      */
     public function problems(Model&PublishableContent $content, ContentTranslation $translation): array
     {
+        return $this->inspect($content, $translation)['problems'];
+    }
+
+    /**
+     * Eksikleri ve blokların doğrulanmış/normalleştirilmiş halini tek geçişte verir (bloklar yalnız sorun yoksa dolu).
+     *
+     * @return array{problems: list<string>, blocks: list<array{type: string, data: array<string, mixed>}>}
+     */
+    private function inspect(Model&PublishableContent $content, ContentTranslation $translation): array
+    {
         $problems = [];
+        $blocks = [];
 
         if (trim($translation->displayTitle()) === '') {
             $problems[] = __('cms.errors.title_required');
@@ -110,12 +121,12 @@ final class PublishingService
         }
 
         try {
-            $this->blocks->validateBlocks($translation->blocks ?? [], $content->blockSet());
+            $blocks = $this->blocks->validateBlocks($translation->blocks ?? [], $content->blockSet());
         } catch (ValidationException $exception) {
             $problems = [...$problems, ...collect($exception->errors())->flatten()->all()];
         }
 
-        return $problems;
+        return ['problems' => $problems, 'blocks' => $blocks];
     }
 
     /**
@@ -129,13 +140,13 @@ final class PublishingService
             throw new PublishingException([__('cms.errors.content_unavailable')]);
         }
 
-        $problems = $this->problems($content, $translation);
+        $inspection = $this->inspect($content, $translation);
 
-        if ($problems !== []) {
-            throw new PublishingException($problems);
+        if ($inspection['problems'] !== []) {
+            throw new PublishingException($inspection['problems']);
         }
 
-        return $this->blocks->validateBlocks($translation->blocks ?? [], $content->blockSet());
+        return $inspection['blocks'];
     }
 
     private function markPublished(Model&PublishableContent $content, ContentTranslation $translation, ?CarbonInterface $at): ContentTranslation

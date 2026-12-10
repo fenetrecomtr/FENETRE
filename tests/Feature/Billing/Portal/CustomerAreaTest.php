@@ -6,6 +6,9 @@ use App\Models\License;
 use App\Services\Billing\Gateways\FakeGateway;
 use App\Services\Billing\Portal\PortalProfileChangedMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Spatie\LaravelPdf\Facades\Pdf;
+use Spatie\LaravelPdf\Support\DummyPdf;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 use Tests\Support\Accounts;
 use Tests\Support\Billing\BillingFixtures;
@@ -98,16 +101,43 @@ it('lists invoices with a download link for the customer\'s own invoice', functi
         ->assertSee('/faturalar/'.$this->invoice->public_id.'/pdf', false);
 });
 
-it('renders the invoice document with the compact new look in the invoice language', function () {
+it('renders the HTML invoice document with the compact new look when the PDF engine fails', function () {
+    Storage::fake('billing');
+    Pdf::shouldReceive('html')->andReturnSelf();
+    Pdf::shouldReceive('format')->andReturnSelf();
+    Pdf::shouldReceive('generatePdfContent')->andThrow(new RuntimeException('motor yok'));
+
     $response = $this->get(Accounts::area('invoice', params: ['invoice' => $this->invoice->public_id]))->assertOk();
 
-    if (str_starts_with($response->getContent(), '%PDF')) {
-        expect($response->headers->get('Content-Type'))->toContain('application/pdf');
-
-        return;
-    }
-
+    expect($response->headers->get('Content-Type'))->toContain('text/html');
     $response->assertSee($this->invoice->number)->assertSee('font-family: "Geist"', false)->assertDontSee('onclick', false);
+    Storage::disk('billing')->assertMissing('invoices/'.$this->invoice->public_id.'.pdf');
+});
+
+it('serves the invoice as a stored PDF with its checksum when the PDF engine works', function () {
+    Storage::fake('billing');
+    Pdf::fake();
+
+    $response = $this->get(Accounts::area('invoice', params: ['invoice' => $this->invoice->public_id]))->assertOk();
+
+    expect($response->headers->get('Content-Type'))->toBe('application/pdf')
+        ->and($response->headers->get('Content-Disposition'))->toContain('attachment')
+        ->and($response->getContent())->toBe(DummyPdf::content());
+
+    $invoice = $this->invoice->fresh();
+    Storage::disk('billing')->assertExists('invoices/'.$this->invoice->public_id.'.pdf');
+    expect($invoice->pdf_path)->toBe('invoices/'.$this->invoice->public_id.'.pdf')->and($invoice->pdf_sha256)->toBe(hash('sha256', DummyPdf::content()));
+});
+
+it('pre-renders pending invoice PDFs from the console so the request only reads the stored file', function () {
+    Storage::fake('billing');
+    Pdf::fake();
+    $this->invoice->forceFill(['issued_at' => now()->subHour()])->saveQuietly();
+
+    $this->artisan('billing:render-invoice-pdfs')->assertSuccessful();
+
+    expect($this->invoice->fresh()->pdf_path)->toBe('invoices/'.$this->invoice->public_id.'.pdf');
+    Storage::disk('billing')->assertExists('invoices/'.$this->invoice->public_id.'.pdf');
 });
 
 it('shows the history timeline with the purchase', function () {
@@ -138,10 +168,20 @@ it('shows the profile form with the current billing data and sends an info mail 
 });
 
 it('keeps another customer\'s data out of every tab', function () {
+    // Yabancı müşteriye gerçek bir satın alım (fatura, abonelik, lisans, geçmiş) verilir; hiçbiri sekmelerde görünmez.
     $other = BillingFixtures::customer('TR', '3333333333', 'Gizli Yabancı Ltd.');
+    $this->scenario->customer = $other;
+    $foreign = $this->scenario->purchase();
+    $this->scenario->customer = $this->customer;
+    $foreignInvoice = Invoice::query()->findOrFail($foreign['payment']->invoice_id);
 
     foreach (portalTabs() as $url) {
-        $this->get($url)->assertOk()->assertDontSee('Gizli Yabancı Ltd.');
+        $this->get($url)->assertOk()
+            ->assertDontSee('Gizli Yabancı Ltd.')
+            ->assertDontSee($foreignInvoice->number)
+            ->assertDontSee($foreignInvoice->public_id)
+            ->assertDontSee($foreign['subscription']->public_id)
+            ->assertDontSee($foreign['license']->key);
     }
 });
 

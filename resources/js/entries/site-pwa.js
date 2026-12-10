@@ -6,7 +6,8 @@
  * (`x-ui.status-banner`, `resources/js/ds/navigation.js`) kayıttan "Yeni sürüm hazır" bilgisini kendisi okur ve "Yenile"
  * düğmesiyle SKIP_WAITING gönderir; burada o yüzeye ek bir arayüz kurulmaz.
  *
- * Çıkış ya da oturum sonlanması gibi durumlarda sayfa `pwa:clear` olayını gönderirse çalışanın tüm önbellekleri silinir.
+ * Çıkış ya da oturum sonlanması gibi durumlarda sayfa `pwa:clear` olayını gönderirse çalışanın tüm önbellekleri silinir;
+ * `data-pwa-clear` taşıyan form (müşteri alanı ve hesap çıkış formları) gönderilirken bu olayı kendisi tetikler.
  */
 
 /** Güncelleme denetim aralığı: sekme açık kaldıkça saatte bir. */
@@ -51,6 +52,13 @@ async function start(config) {
     });
     window.setInterval(check, UPDATE_CHECK_INTERVAL_MS);
     window.addEventListener('pwa:clear', () => clearSiteCaches(registration));
+
+    // Çıkış formu gönderilirken önbellek temizliği istenir: sonraki kullanıcı bir öncekinin sayfalarını göremez.
+    document.addEventListener('submit', (event) => {
+        if (event.target instanceof HTMLFormElement && event.target.hasAttribute('data-pwa-clear')) {
+            window.dispatchEvent(new Event('pwa:clear'));
+        }
+    });
 }
 
 const config = readConfig();

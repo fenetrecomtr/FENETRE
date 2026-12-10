@@ -26,7 +26,8 @@ use Illuminate\Support\Facades\Route;
  *
  * Etkin öge işareti geçerli yola bağlı olduğu için burada tutulmaz; `MenuBuilder` bunu bellekte uygular.
  *
- * @phpstan-type Node array{kind: 'link'|'label', label: string, href: string|null, new_tab: bool, icon: string|null, description: string, cta: bool, page_kind: string|null, default_label: bool, children: list<array<string, mixed>>}
+ * @phpstan-type Leaf array{kind: 'link'|'label', label: string, href: string|null, new_tab: bool, icon: string|null, image: string|null, description: string, cta: bool, page_kind: string|null, default_label: bool, children: array{}}
+ * @phpstan-type Node array{kind: 'link'|'label', label: string, href: string|null, new_tab: bool, icon: string|null, image: string|null, description: string, cta: bool, page_kind: string|null, default_label: bool, children: list<Leaf>}
  * @phpstan-type Catalog array{menus: array<string, list<Node>>, cta: array{label: string, href: string}|null, cookies: string|null}
  */
 final class ChromeCatalog
@@ -54,7 +55,7 @@ final class ChromeCatalog
     public function for(string $locale): array
     {
         return $this->memo[$locale] ??= Cache::remember(
-            'site:chrome:v2:'.SeoEpoch::current().':'.$locale,
+            'site:chrome:v3:'.SeoEpoch::current().':'.$locale,
             (int) config('site_chrome.menu_cache_ttl'),
             fn (): array => $this->build($locale),
         );
@@ -64,7 +65,7 @@ final class ChromeCatalog
     private function build(string $locale): array
     {
         $menus = Menu::query()
-            ->with(['items' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')])
+            ->with(['items' => fn ($query) => $query->where('is_active', true)->orderBy('sort_order')->with('media')])
             ->get()
             ->keyBy(fn (Menu $menu): string => (string) $menu->getRawOriginal('key'));
 
@@ -102,7 +103,7 @@ final class ChromeCatalog
      */
     private function targetIds($items, MenuItemType $type): array
     {
-        return $items->where('type', $type)->pluck('target_id')->filter()->map(fn ($id): int => (int) $id)->unique()->values()->all();
+        return array_values($items->where('type', $type)->pluck('target_id')->filter()->map(fn ($id): int => (int) $id)->unique()->all());
     }
 
     /** @return list<Node> */
@@ -137,9 +138,9 @@ final class ChromeCatalog
     }
 
     /**
-     * Bir menü öğesini düğüme çevirir. Hedefi yayımda olmayan bağlantı öğesi ve etiketsiz öğe null döner.
+     * Bir menü öğesini çocuksuz düğüme çevirir; çocuklar çağıran tarafından eklenir. Hedefi yayımda olmayan bağlantı öğesi ve etiketsiz öğe null döner.
      *
-     * @return Node|null
+     * @return Leaf|null
      */
     private function node(MenuItem $item, string $locale, ChromeTargets $targets): ?array
     {
@@ -171,6 +172,7 @@ final class ChromeCatalog
             'href' => $link?->href,
             'new_tab' => $item->open_new_tab,
             'icon' => $this->iconName($item->icon),
+            'image' => $this->imagePath($item),
             'description' => trim((string) $item->getTranslation('description', $locale, false)),
             'cta' => $item->is_cta,
             'page_kind' => $target['kind'] ?? null,
@@ -194,6 +196,16 @@ final class ChromeCatalog
         }
     }
 
+    /** Öne çıkan kart görselinin site yolu (alan adı içermez; kurulum alan adından bağımsız kalır); görsel yoksa null. */
+    private function imagePath(MenuItem $item): ?string
+    {
+        $media = $item->getFirstMedia(MenuItem::MEDIA_COLLECTION);
+
+        return $media === null || ! str_starts_with((string) $media->mime_type, 'image/')
+            ? null
+            : (parse_url($media->getUrl(), PHP_URL_PATH) ?: null);
+    }
+
     /** Panel `heroicon-o-ad` biçiminde saklar; bileşen yalnız adı ister. */
     private function iconName(?string $icon): ?string
     {
@@ -214,7 +226,7 @@ final class ChromeCatalog
 
             if ($page !== null) {
                 $built[] = [
-                    'kind' => 'link', 'label' => $page['title'], 'href' => $page['path'], 'new_tab' => false, 'icon' => null,
+                    'kind' => 'link', 'label' => $page['title'], 'href' => $page['path'], 'new_tab' => false, 'icon' => null, 'image' => null,
                     'description' => '', 'cta' => false, 'page_kind' => $page['kind'], 'default_label' => true, 'children' => [],
                 ];
             }

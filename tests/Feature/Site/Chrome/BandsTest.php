@@ -58,7 +58,7 @@ it('offers a language suggestion only on the default language root, for language
     expect($english[1])->toContain('href="/en/"')->toContain('hreflang="en"')->toContain(__('ds_navigation.language_suggest.action', [], 'en'));
 
     // Suggestions never redirect: the page itself answers 200 for any cookie; other pages and other roots carry none.
-    expect($this->get('/', ['Cookie' => config('site_chrome.language_cookie').'=en'])->assertOk()->getContent())->toContain('ui-lang-suggest')
+    expect($this->withUnencryptedCookie(config('site_chrome.language_cookie'), 'en')->get('/')->assertOk()->getContent())->toContain('ui-lang-suggest')
         ->and($this->get('/hakkimizda/')->getContent())->not->toContain('ui-lang-suggest"')
         ->and($this->get('/en/')->getContent())->not->toContain('class="ui-lang-suggest"');
 });

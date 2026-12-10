@@ -116,7 +116,7 @@ return [
             'unchecked' => 'Unverified',
             'valid' => 'Valid',
             'invalid' => 'Invalid',
-            'unavailable' => 'Unavailable',
+            'unavailable' => 'Verification Unavailable',
         ],
         'tax_treatment' => [
             'domestic_vat' => 'Domestic VAT',

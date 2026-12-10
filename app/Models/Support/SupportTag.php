@@ -19,7 +19,17 @@ class SupportTag extends Model
     /** @return Attribute<string, string> */
     protected function name(): Attribute
     {
-        return Attribute::make(set: fn (string $value): string => mb_strtolower(trim($value)));
+        return Attribute::make(set: fn (string $value): string => self::normalize($value));
+    }
+
+    /**
+     * Etiket adını tek biçime indirir: kırpar ve küçük harfe çevirir.
+     * `mb_strtolower` büyük "İ" harfini "i" + birleşen nokta (U+0307) yaptığı için "İade" ile "iade" ayrı etiket
+     * olurdu; bu yüzden "İ" önce düz "i"ye çevrilir. Etiket eşleştirmesi yapan her yer bu yöntemi kullanır.
+     */
+    public static function normalize(string $name): string
+    {
+        return mb_strtolower(str_replace('İ', 'i', trim($name)));
     }
 
     /** @return BelongsToMany<Ticket, $this> */

@@ -7,6 +7,7 @@
 return [
     'form' => [
         'errors' => [
+            'attachment_rejected' => 'Einige Dateien wurden nicht akzeptiert: Der Dateityp ist nicht erlaubt oder die maximale Dateianzahl wurde überschritten.',
             'reattach' => 'Ihre Dateien konnten nicht beibehalten werden. Bitte wählen Sie sie erneut aus.',
             'rate_limited' => 'Zu viele Versuche in kurzer Zeit. Bitte versuchen Sie es später erneut.',
             'verification_failed' => 'Die Überprüfung konnte nicht abgeschlossen werden. Bitte laden Sie die Seite neu und versuchen Sie es erneut.',
@@ -36,7 +37,7 @@ return [
             'empty' => 'Im gewählten Zeitraum wurden keine Tickets gelöst.',
             'first_response' => 'Ø Erstantwort',
             'heading' => 'Team-Leistung',
-            'open_load' => 'Offene Last',
+            'open_load' => 'Offene Arbeitslast',
             'reopen_rate' => 'Wiedereröffnungsquote',
             'resolved' => 'Gelöst',
         ],
@@ -44,10 +45,10 @@ return [
             'by_category' => 'Nach Kategorie',
             'by_channel' => 'Nach Kanal',
             'by_queue' => 'Nach Warteschlange',
-            'by_tag' => 'Nach Tag',
+            'by_tag' => 'Nach Schlagwort',
             'created' => 'Eröffnet',
             'csat' => 'Verteilung der Zufriedenheit',
-            'rating' => ':n Sterne',
+            'rating' => '{1} :n Stern|[2,*] :n Sterne',
             'resolved' => 'Gelöst',
             'tickets' => 'Tickets',
             'uncategorized' => 'Ohne Kategorie',
@@ -55,11 +56,16 @@ return [
         ],
         'commands' => [
             'aggregated' => ':days Tage zusammengefasst.',
-            'pruned' => ':count abgelaufene Zugriffstoken gelöscht.',
+            'pruned' => ':count abgelaufenes Zugriffstoken gelöscht.|:count abgelaufene Zugriffstoken gelöscht.',
         ],
         'export' => [
-            'done' => 'Bericht exportiert: :count Zeilen.',
-            'failed' => ':count Zeilen konnten nicht exportiert werden.',
+            'done' => '{1} Bericht exportiert: :count Zeile.|[2,*] Bericht exportiert: :count Zeilen.',
+            'failed' => '{1} :count Zeile konnte nicht exportiert werden.|[2,*] :count Zeilen konnten nicht exportiert werden.',
+            'unit_seconds' => 'Sek.',
+            'suffix_met' => 'erfüllt',
+            'suffix_total' => 'gesamt',
+            'suffix_sum' => 'Summe',
+            'suffix_count' => 'Anzahl',
         ],
         'filters' => [
             'all_queues' => 'Alle Warteschlangen',
@@ -70,7 +76,7 @@ return [
         'stats' => [
             'created' => 'Eröffnete Tickets',
             'csat' => 'Zufriedenheitswert',
-            'csat_detail' => ':count Bewertungen',
+            'csat_detail' => '{1} :count Bewertung|[2,*] :count Bewertungen',
             'first_response' => 'Zeit bis zur ersten Antwort',
             'median_and_p90' => 'Median :median, 90. Perzentil: :p90',
             'median_only' => 'Median :median',
@@ -79,7 +85,7 @@ return [
             'reopened' => 'Wiedereröffnet',
             'resolution' => 'Lösungszeit',
             'resolved' => 'Gelöste Tickets',
-            'sla_detail' => ':met von :total Tickets',
+            'sla_detail' => ':met von :total',
             'sla_first' => 'SLA-Einhaltung Erstantwort',
             'sla_resolution' => 'SLA-Einhaltung Lösung',
         ],
@@ -105,6 +111,5 @@ return [
         'team_name' => 'Support-Team',
         'cannot_resolve' => 'Diese Anfrage kann derzeit nicht als gelöst markiert werden.',
         'read_only' => 'Diese Anfrage ist geschlossen; es können keine weiteren Antworten hinzugefügt werden. Bei einer neuen Frage können Sie eine neue Anfrage erstellen.',
-        'team' => 'Support-Team',
     ],
 ];

@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\URL;
  * Ödeme akışının imzalı bağlantıları ve sipariş erişim belirteci.
  *
  * Dönüş/iptal sayfaları iki katmanla korunur: URL imzası (süreli) ve siparişe özel erişim belirteci. Belirteç
- * uygulama anahtarından türetilir (aynı sipariş için her zaman aynı); veritabanında yalnız SHA-256 özeti tutulur,
- * özetin silinmesi (`access_token_hash` = null) bağlantıları iptal eder.
+ * uygulama anahtarından türetilir (aynı sipariş için her zaman aynı); veritabanında yalnız SHA-256 özeti tutulur ve
+ * ilk `token()` çağrısında yazılır. Özet silinirse bir sonraki çağrıda aynı belirteçten yeniden yazılır: bağlantı iptali bu
+ * alanla YAPILAMAZ (iptal gerekirse ayrı bir iptal işareti gerekir; bugün böyle bir akış yoktur).
  */
 final class CheckoutLinks
 {
@@ -34,7 +35,7 @@ final class CheckoutLinks
         return $token;
     }
 
-    /** Belirteç siparişe aittir ve iptal edilmemiştir. */
+    /** Belirteç siparişe aittir ve özeti kayıtlıdır (özeti henüz yazılmamış sipariş için erişim reddedilir). */
     public function accepts(Order $order, ?string $token): bool
     {
         if ($token === null || $order->access_token_hash === null) {

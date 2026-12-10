@@ -3,6 +3,7 @@
 namespace App\Site\Search;
 
 use App\Models\Cms\SiteSearchQuery;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Site araması sorgu günlüğü. Yalnız normalleştirilmiş sorgu ve sayaçlar yazılır: e-posta, adres ve uzun rakam
@@ -31,7 +32,20 @@ final class SearchQueryLog
             return;
         }
 
+        if ($this->isFull() && ! SiteSearchQuery::query()->where('locale', $locale)->where('query_normalized', $normalized)->exists()) {
+            return;
+        }
+
         SiteSearchQuery::record($locale, $normalized, $resultCount === 0);
+    }
+
+    /**
+     * Günlük satır üst sınırına ulaştı mı? Anonim istekle sınırsız büyümeyi önler; sayım her aramada değil kısa süreli
+     * önbellekten okunur, sınır bu yüzden birkaç satır aşılabilir.
+     */
+    private function isFull(): bool
+    {
+        return Cache::remember('site:search:query-log-full', 60, fn (): bool => SiteSearchQuery::query()->count() >= (int) config('site.search.query_log.max_rows'));
     }
 
     /** Kişisel veri çıkarılmış, katlanmış sorgu; boş olabilir. */

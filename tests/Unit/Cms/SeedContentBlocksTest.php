@@ -14,5 +14,8 @@ it('ana sayfa galerisi hero ve bölümlerdeki görsellerle çakışmayan alanı 
     $blocks = app(SeedPageBlocks::class)->for(PageKind::Home, 'tr');
     $gallery = collect($blocks)->firstWhere('type', 'screenshot_gallery');
 
-    expect($gallery['data']['area'])->toBe('crm');
+    $usedAreas = collect($blocks)->where('type', '!=', 'screenshot_gallery')->pluck('data.area')->filter()->all();
+
+    expect($gallery['data']['area'])->toBe('crm')
+        ->and($usedAreas)->not->toContain($gallery['data']['area']);
 });

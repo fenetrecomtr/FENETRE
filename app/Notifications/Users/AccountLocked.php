@@ -28,7 +28,7 @@ class AccountLocked extends CatalogNotification
 
         return [
             'unlock_minutes' => $minutes,
-            'action_url' => ConfiguredUrl::make(fn (): string => URL::temporarySignedRoute('security.unlock', now()->addMinutes($minutes), ['user' => $notifiable->public_id])),
+            'action_url' => ConfiguredUrl::make(fn (): string => URL::temporarySignedRoute('security.unlock', now()->addMinutes($minutes), ['user' => $notifiable->public_id, 'lock' => $notifiable->locked_until?->getTimestamp() ?? 0])),
         ];
     }
 }

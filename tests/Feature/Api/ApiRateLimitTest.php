@@ -44,3 +44,14 @@ it('limits unauthenticated endpoints per IP', function (): void {
     $this->getJson('/api/v1/ping')->assertOk();
     $this->getJson('/api/v1/ping')->assertStatus(429);
 });
+
+it('rate limits unknown v1 paths too, so scanning them cannot flood the request log', function (): void {
+    config(['api.rate_limit_per_minute' => 2]);
+
+    foreach (['get', 'post'] as $method) {
+        RateLimiter::clear('api-v1:ip:127.0.0.1');
+        $this->{$method.'Json'}('/api/v1/nothing-here')->assertNotFound();
+        $this->{$method.'Json'}('/api/v1/nothing-here')->assertNotFound();
+        $this->{$method.'Json'}('/api/v1/nothing-here')->assertStatus(429)->assertJsonPath('code', 'rate_limited');
+    }
+});

@@ -42,15 +42,20 @@ it('fulfils a fully discounted first order without ever calling the payment prov
     $this->get($response->headers->get('Location'))->assertOk();
 });
 
-it('does not fulfil a free order twice when the payment link is opened repeatedly', function () {
+it('does not fulfil a free order twice when the result link is opened repeatedly', function () {
     Coupon::factory()->percent('100.00')->create(['code' => 'BEDAVA']);
     $first = $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['coupon' => 'BEDAVA']));
     $order = Order::query()->sole();
 
-    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['coupon' => 'BEDAVA']));
-
-    expect(Order::query()->where('id', $order->id)->count())->toBe(1)->and(License::query()->count())->toBe(1);
     expect($first->status())->toBe(303);
+
+    foreach (range(1, 3) as $_) {
+        $this->get($first->headers->get('Location'))->assertOk();
+    }
+
+    expect(Order::query()->count())->toBe(1)
+        ->and(License::query()->count())->toBe(1)
+        ->and($order->refresh()->status)->toBe(OrderStatus::Fulfilled);
 });
 
 it('fails closed when bot protection is required but its keys are missing', function () {
@@ -74,12 +79,22 @@ it('stays open without keys only when bot protection is not required (local deve
 });
 
 it('verifies the token with Cloudflare when keys are configured', function () {
-    config(['billing.checkout.turnstile.site_key' => 'site', 'billing.checkout.turnstile.secret_key' => 'secret', 'billing.checkout.turnstile.required' => true]);
-    Http::fake(['challenges.cloudflare.com/*' => Http::sequence()->push(['success' => true])->push(['success' => false])]);
+    config(['billing.checkout.turnstile.site_key' => 'site', 'billing.checkout.turnstile.secret_key' => 'secret', 'billing.checkout.turnstile.required' => true, 'api.turnstile.expected_hostnames' => ['shop.example.test']]);
+    Http::fake(['challenges.cloudflare.com/*' => Http::sequence()->push(['success' => true, 'hostname' => 'shop.example.test'])->push(['success' => false])]);
 
     $verifier = app(TurnstileVerifier::class);
 
     expect($verifier->passes('good', '203.0.113.1'))->toBeTrue()->and($verifier->passes('bad', '203.0.113.1'))->toBeFalse()->and($verifier->passes('', null))->toBeFalse();
+});
+
+it('rejects a Turnstile token that was solved on another hostname and fails closed when Cloudflare is down', function () {
+    config(['billing.checkout.turnstile.site_key' => 'site', 'billing.checkout.turnstile.secret_key' => 'secret', 'billing.checkout.turnstile.required' => true, 'api.turnstile.expected_hostnames' => ['shop.example.test'], 'api.turnstile.fail_mode' => 'open']);
+    Http::fake(['challenges.cloudflare.com/*' => Http::sequence()->push(['success' => true, 'hostname' => 'evil.example.test'])->whenEmpty(Http::response([], 500))]);
+
+    $verifier = app(TurnstileVerifier::class);
+
+    expect($verifier->passes('token', '203.0.113.1'))->toBeFalse()
+        ->and($verifier->passes('token', '203.0.113.1'))->toBeFalse();
 });
 
 it('reports a missing production Turnstile configuration from the config check command', function () {

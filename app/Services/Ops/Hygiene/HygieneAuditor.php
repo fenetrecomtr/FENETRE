@@ -35,6 +35,7 @@ final class HygieneAuditor
             ...$this->gitignoreContract($root),
             ...$this->exportIgnoreContract($root),
             ...$this->deadFiles($root),
+            ...$this->unknownRootEntries($root),
             ...$this->envExample($root),
             ...$this->envFileMode($root),
         ];
@@ -122,6 +123,41 @@ final class HygieneAuditor
     private function deadFiles(string $root): array
     {
         return $this->filesMatching($root, fn (string $path): bool => preg_match('/(\.(bak|orig|rej|swp|swo)|~)$|(^|\/)Thumbs\.db$/', $path) === 1, 'dead_file');
+    }
+
+    /**
+     * Proje kökünde yalnız bilinen girdiler bulunabilir: pakete giren çalışma zamanı girdileri (`package_roots`) ile
+     * yapılandırmada adı geçen geliştirme/dışlama girdileri. Listede olmayan (ör. yanlışlıkla bırakılmış çöp) dosya
+     * ya da dizin bulgu olur; yeni meşru bir girdi önce yapılandırmaya eklenir.
+     *
+     * @return list<HygieneFinding>
+     */
+    private function unknownRootEntries(string $root): array
+    {
+        $known = [
+            ...(array) config('ops.deploy.package_roots'),
+            ...(array) config('ops.hygiene.export_ignore'),
+            ...(array) config('ops.deploy.package_exclude'),
+        ];
+        $findings = [];
+
+        foreach (scandir($root) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || $this->isKnownRootEntry($entry, $known)) {
+                continue;
+            }
+
+            $findings[] = new HygieneFinding('unknown_root_entry', $entry);
+        }
+
+        return $findings;
+    }
+
+    /** @param  list<string>  $known */
+    private function isKnownRootEntry(string $entry, array $known): bool
+    {
+        return array_any($known, fn (string $pattern): bool => str_contains($pattern, '*')
+            ? ! str_contains($pattern, '/') && fnmatch($pattern, $entry)
+            : explode('/', $pattern)[0] === $entry);
     }
 
     /**

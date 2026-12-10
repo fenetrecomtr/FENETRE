@@ -44,12 +44,12 @@ final class SystemSignals
 
     public function diskSpaceLow(float $usagePercent, int $threshold, string $dedupe): void
     {
-        $this->emit(NotificationEvent::SystemDiskSpaceLow, $dedupe, ['usage_percent' => $usagePercent.'%', 'threshold' => $threshold.'%']);
+        $this->emit(NotificationEvent::SystemDiskSpaceLow, $dedupe, ['usage_percent' => (string) $usagePercent, 'threshold' => (string) $threshold]);
     }
 
     public function mailBounceRateHigh(float $ratePercent, int $threshold, string $dedupe): void
     {
-        $this->emit(NotificationEvent::SystemMailBounceRateHigh, $dedupe, ['bounce_rate' => $ratePercent.'%', 'threshold' => $threshold.'%']);
+        $this->emit(NotificationEvent::SystemMailBounceRateHigh, $dedupe, ['bounce_rate' => (string) $ratePercent, 'threshold' => (string) $threshold]);
     }
 
     public function smsBalanceLow(string $balance, string $threshold, string $dedupe): void
@@ -59,7 +59,7 @@ final class SystemSignals
 
     public function smsFailureSpike(float $ratePercent, string $dedupe): void
     {
-        $this->emit(NotificationEvent::SystemSmsFailureSpike, $dedupe, ['failure_rate' => $ratePercent.'%']);
+        $this->emit(NotificationEvent::SystemSmsFailureSpike, $dedupe, ['failure_rate' => (string) $ratePercent]);
     }
 
     public function signingKeyCheckFailed(string $fingerprint, string $reason, string $dedupe): void
@@ -67,9 +67,9 @@ final class SystemSignals
         $this->emit(NotificationEvent::SigningKeyCheckFailed, $dedupe, ['key.fingerprint' => $fingerprint, 'reason' => $reason]);
     }
 
-    public function signingKeyRotationDue(string $fingerprint, int $daysLeft, string $dedupe): void
+    public function signingKeyRotationDue(string $fingerprint, int $ageDays, string $dedupe): void
     {
-        $this->emit(NotificationEvent::SigningKeyRotationDue, $dedupe, ['key.fingerprint' => $fingerprint, 'days_left' => (string) $daysLeft]);
+        $this->emit(NotificationEvent::SigningKeyRotationDue, $dedupe, ['key.fingerprint' => $fingerprint, 'key_age_days' => (string) $ageDays]);
     }
 
     /** Webhook uç noktası otomatik devre dışı kaldı (hata sınırı veya SSRF engeli). */

@@ -3,9 +3,9 @@
 use App\Http\Controllers\Support\CsatController;
 use App\Http\Controllers\Support\PortalFormController;
 use App\Http\Controllers\Support\PortalPageController;
-use App\Http\Controllers\Support\PortalSecurityHeaders;
-use App\Http\Controllers\Support\ResolvePortalLocale;
 use App\Http\Controllers\Support\TicketPortalController;
+use App\Http\Middleware\Support\PortalSecurityHeaders;
+use App\Http\Middleware\Support\ResolvePortalLocale;
 use Illuminate\Support\Facades\Route;
 
 /*

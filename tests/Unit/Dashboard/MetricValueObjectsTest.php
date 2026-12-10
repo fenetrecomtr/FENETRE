@@ -34,5 +34,7 @@ it('builds half-open ranges and an equally long previous period', function () {
     expect($filter->to->toDateString())->toBe('2026-12-16')
         ->and($filter->from->toDateString())->toBe('2026-12-09')
         ->and($filter->previousPeriod()->to->equalTo($filter->from))->toBeTrue()
+        ->and($filter->previousPeriod()->from->toDateString())->toBe('2026-12-02')
+        ->and($filter->previousPeriod()->from->diffInSeconds($filter->previousPeriod()->to))->toBe($filter->from->diffInSeconds($filter->to))
         ->and($filter->hash())->not->toBe($filter->previousPeriod()->hash());
 });

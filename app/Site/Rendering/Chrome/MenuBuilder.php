@@ -123,7 +123,7 @@ final class MenuBuilder
             }
 
             if ($node['href'] !== null) {
-                $links[] = ['label' => __('ds_navigation.view_all', [], $locale), 'href' => $node['href'], 'icon' => null, 'external' => false, 'active' => false];
+                $links[] = ['label' => __('ds_navigation.view_all', [], $locale), 'href' => $node['href'], 'icon' => null, 'image' => null, 'external' => false, 'active' => false];
             }
 
             return [...$this->link($node, $active), 'groups' => $groups, 'links' => $links];
@@ -167,7 +167,7 @@ final class MenuBuilder
 
     /**
      * @param  Node  $node
-     * @return array{label: string, href: string|null, active: bool, external: bool, icon: string|null, description: string}
+     * @return array{label: string, href: string|null, active: bool, external: bool, icon: string|null, image: string|null, description: string}
      */
     private function link(array $node, bool $active = false): array
     {
@@ -177,6 +177,7 @@ final class MenuBuilder
             'active' => $active,
             'external' => $node['new_tab'],
             'icon' => $node['icon'],
+            'image' => $node['image'],
             'description' => $node['description'],
         ];
     }

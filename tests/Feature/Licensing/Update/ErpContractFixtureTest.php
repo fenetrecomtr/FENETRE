@@ -61,7 +61,12 @@ function erpRejects(array $payload, string $action, string $installedVersion, st
             && strtolower((string) $base['host']) === strtolower((string) ($target['host'] ?? '.'))
             && $port($base) === $port($target);
 
-        if (! $sameOrigin || isset($target['user']) || isset($target['pass']) || str_contains($payload['url'], '\\')) {
+        // Fikstürdeki her URL kuralı uygulanır: aynı köken, userinfo yasağı, yasaklı karakterler ve üretimde https zorunluluğu.
+        $forbidden = array_filter($rules['url_must_not_contain'], fn (string $pattern): bool => preg_match('/'.$pattern.'/', $payload['url']) === 1);
+        $insecure = $rules['url_requires_https_in_production'] && app()->isProduction() && strtolower((string) ($target['scheme'] ?? '')) !== 'https';
+        $hasUserInfo = $rules['url_must_not_have_userinfo'] && (isset($target['user']) || isset($target['pass']));
+
+        if (! $sameOrigin || $hasUserInfo || $forbidden !== [] || $insecure) {
             return 'url';
         }
     }

@@ -29,7 +29,7 @@ class SupportQueueForm
                     ->regex('/^[a-z0-9]+(?:-[a-z0-9]+)*$/')
                     ->unique(ignoreRecord: true)
                     ->helperText(__('support_panel.fields.slug_help')),
-                Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true)->inline(false),
+                Toggle::make('is_active')->label(__('support_panel.fields.active'))->default(true)->inline(false)->disabled(fn (?SupportQueue $record): bool => (bool) $record?->is_default),
             ]),
             Section::make(__('support_panel.sections.routing'))->columns(2)->schema([
                 Select::make('assignment_strategy')
@@ -44,7 +44,7 @@ class SupportQueueForm
                     ->relationship('escalationQueue', 'name', fn ($query, ?SupportQueue $record) => $query->when($record, fn ($q) => $q->whereKeyNot($record->getKey())))
                     ->getOptionLabelFromRecordUsing(fn (SupportQueue $queue): string => $queue->name)
                     ->placeholder('—'),
-                TextInput::make('sort')->label(__('support_panel.fields.sort'))->numeric()->integer()->minValue(0)->default(0),
+                TextInput::make('sort')->label(__('support_panel.fields.sort'))->numeric()->integer()->minValue(0)->maxValue(65535)->default(0),
             ]),
             Section::make(__('support_panel.queues.sender'))->columns(2)->schema([
                 TextInput::make('reply_from_name')->label(__('support_panel.queues.reply_from_name'))->maxLength(150),

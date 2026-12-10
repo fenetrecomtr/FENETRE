@@ -8,11 +8,9 @@ use App\Enums\Billing\PaymentStatus;
 use App\Enums\Billing\RefundStatus;
 use App\Enums\Billing\SubscriptionStatus;
 use App\Enums\Currency;
-use App\Enums\Licensing\LicenseStatus;
 use App\Models\Billing\Payment;
 use App\Models\Billing\Refund;
 use App\Models\Billing\Subscription;
-use App\Models\License;
 use App\Services\Dashboard\MoneyAggregator;
 use App\Support\Dashboard\Cache\RemembersMetric;
 use App\Support\Dashboard\DashboardDomain;
@@ -21,11 +19,11 @@ use App\Support\Dashboard\MetricResult;
 use App\Support\Dashboard\MetricTrend;
 use App\Support\Dashboard\Rows\PaymentFailureRow;
 use App\Support\Dashboard\Rows\SeriesPoint;
+use App\Support\Database\WrappedSql;
 use App\Support\Money;
 use Brick\Math\BigDecimal;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Gelir ölçümleri. Para birimleri HİÇBİR zaman toplanmaz: her sonuç para birimi anahtarlı haritadır.
@@ -65,13 +63,21 @@ final class EloquentRevenueMetrics implements RevenueMetrics
         return $this->remember(DashboardDomain::Licenses, 'mrr', $filter, $this->ttl('chart'), function () use ($filter): MetricResult {
             $totals = [];
 
-            $rows = Subscription::query()
+            $query = Subscription::query();
+
+            // Ham ifadedeki nitelikli adlar grammar ile sarılır (`WrappedSql`): tablo öneki açık olsa da sorgu doğru adı üretir.
+            $rows = $query
                 ->join('subscription_items', 'subscription_items.subscription_id', '=', 'subscriptions.id')
                 ->whereIn('subscriptions.status', [SubscriptionStatus::Active->value, SubscriptionStatus::PastDue->value])
                 ->where('subscription_items.status', ItemStatus::Active->value)
                 ->when($filter->currency, fn (Builder $query, Currency $currency) => $query->where('subscriptions.currency', $currency->value))
                 ->groupBy('subscriptions.currency', 'subscriptions.billing_period')
-                ->selectRaw('subscriptions.currency as currency, subscriptions.billing_period as period, SUM(subscription_items.unit_amount * subscription_items.quantity) as total')
+                ->select(new WrappedSql('%s as currency, %s as period, SUM(%s * %s) as total', [
+                    'subscriptions.currency',
+                    'subscriptions.billing_period',
+                    'subscription_items.unit_amount',
+                    'subscription_items.quantity',
+                ]))
                 ->toBase()
                 ->get();
 
@@ -85,23 +91,6 @@ final class EloquentRevenueMetrics implements RevenueMetrics
 
             return MetricResult::value($this->money->toMoney($totals, $filter->currency));
         });
-    }
-
-    /**
-     * Canlı aboneliği olmayan etkin lisans sayısı: MRR'a yansımayan ("fiyatsız") lisanslar.
-     *
-     * @return MetricResult<int>
-     */
-    public function unpricedLicenseCount(): MetricResult
-    {
-        return $this->remember(DashboardDomain::Licenses, 'unpriced', null, $this->ttl('chart'), fn (): MetricResult => MetricResult::value(
-            License::query()
-                ->where('status', LicenseStatus::Active->value)
-                ->whereNotExists(fn ($query) => $query->select(DB::raw(1))->from('subscriptions')
-                    ->whereColumn('subscriptions.license_id', 'licenses.id')
-                    ->whereIn('subscriptions.status', [SubscriptionStatus::Active->value, SubscriptionStatus::PastDue->value]))
-                ->count(),
-        ));
     }
 
     public function series(DashboardFilter $filter, string $grain): MetricResult

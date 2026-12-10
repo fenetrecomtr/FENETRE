@@ -82,6 +82,19 @@
     font-size: 0.875rem;
 }
 
+.pwa-health__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.pwa-health__icon--passed {
+    color: var(--color-success-600);
+}
+
+.pwa-health__icon--failed {
+    color: var(--color-danger-600);
+}
+
 /* Ayar sayfası: ikon önizleme */
 .pwa-preview {
     display: flex;

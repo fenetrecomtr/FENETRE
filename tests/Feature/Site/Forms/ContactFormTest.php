@@ -9,7 +9,6 @@ use App\Site\Forms\FormSubmissionNotifier;
 use App\Site\Forms\FormToken;
 use App\Site\Settings\SiteSettings;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Site\Forms\Fixtures\SpyFormNotifier;
 use Tests\Feature\Site\SiteFixtures;
 
@@ -21,7 +20,7 @@ beforeEach(function () {
     $this->token = fn (string $locale = 'tr', FormKey $form = FormKey::Contact): string => (function () use ($locale, $form): string {
         $this->travel(-10)->seconds();
         $token = app(FormToken::class)->issue($form, $locale);
-        $this->travelBack();
+        $this->travel(10)->seconds();
 
         return $token;
     })->call($this);
@@ -127,8 +126,11 @@ it('asks to resubmit (200, values kept) for forged, foreign and too-fast tokens 
             ->assertSee('value="Ayşe Yılmaz"', false);
     }
 
-    $this->travel(8)->days();
-    $this->post('/forms/contact', ($this->payload)(['form_token' => ($this->token)()]))->assertOk()->assertSee(__('site_forms.notices.resubmit'));
+    // Süresi dolan belirteç: 30 dakikadan sonra reddedilir.
+    $old = ($this->token)();
+
+    $this->travel(31)->minutes();
+    $this->post('/forms/contact', ($this->payload)(['form_token' => $old]))->assertOk()->assertSee(__('site_forms.notices.resubmit'));
 
     expect(FormSubmission::query()->count())->toBe(0);
 });
@@ -153,7 +155,7 @@ it('limits submissions per client and form, then recovers', function () {
     expect($response->headers->get('Retry-After'))->not->toBeNull()
         ->and(FormSubmission::query()->count())->toBe(2);
 
-    RateLimiter::clear('site-form:'.sha1('127.0.0.1|contact'));
+    $this->travel(61)->seconds();
     $this->post('/forms/contact', ($this->payload)())->assertStatus(303);
 });
 

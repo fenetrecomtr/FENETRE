@@ -132,11 +132,20 @@ it('has no second step without a password step', function (): void {
     $this->get(Accounts::path('two-factor'))->assertRedirect(Accounts::url('login', 'tr'));
 });
 
-it('prefers the administrator over a customer account with the same address only when the admin password matches', function (): void {
+it('signs in the customer when only the customer password matches an address shared with an administrator', function (): void {
     User::factory()->owner()->create(['email' => 'ortak@example.com']);
     $account = CustomerAccount::factory()->create(['email' => 'ortak@example.com']);
 
     Accounts::signIn($this, 'ortak@example.com')->assertRedirect(Accounts::area('home'));
 
     expect(Auth::guard('customer')->id())->toBe($account->id)->and(Auth::guard('web')->check())->toBeFalse();
+});
+
+it('prefers the administrator over a customer account with the same address when the admin password matches', function (): void {
+    $admin = User::factory()->owner()->create(['email' => 'ortak@example.com']);
+    CustomerAccount::factory()->create(['email' => 'ortak@example.com']);
+
+    Accounts::signIn($this, 'ortak@example.com', 'password')->assertRedirect(PanelPath::url());
+
+    expect(Auth::guard('web')->id())->toBe($admin->id)->and(Auth::guard('customer')->check())->toBeFalse();
 });

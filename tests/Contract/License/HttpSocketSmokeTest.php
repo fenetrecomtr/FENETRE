@@ -11,7 +11,7 @@ uses(ContractTestCase::class)->group('socket');
 | onun kök sağlık ucu ve imza yüzeyini kontrol eder; ortam değişkeni yoksa atlanır. Tam senaryolar `e2e/erp-live` içindedir.
 */
 
-it('answers over a real socket with the unsigned error envelope for an unknown key', function () {
+it('answers over a real socket with a signed invalid result, or a rate-limit error envelope', function () {
     $base = getenv('LICENSE_SMOKE_URL');
 
     if (! is_string($base) || $base === '') {
@@ -25,6 +25,14 @@ it('answers over a real socket with the unsigned error envelope for an unknown k
         ->and($response->header('Set-Cookie'))->toBe('');
 
     if ($response->status() === 200) {
-        expect(array_keys($response->json()))->toBe(['payload', 'signature']);
+        expect(array_keys($response->json()))->toBe(['payload', 'signature'])
+            ->and(json_decode((string) $response->json('payload'), true)['status'] ?? null)->toBe('invalid');
+
+        return;
     }
+
+    // Hız sınırı: imzasız hata zarfı ve Retry-After başlığı.
+    expect($response->json('error.code'))->toBe('rate_limited')
+        ->and($response->json('error.message'))->toBeString()
+        ->and((int) $response->header('Retry-After'))->toBeGreaterThan(0);
 });

@@ -138,12 +138,15 @@ it('generates a script that parses', function () {
         $this->markTestSkipped('Node bulunamadı.');
     }
 
-    $file = tempnam(sys_get_temp_dir(), 'site-sw-').'.js';
+    $file = sys_get_temp_dir().'/'.uniqid('site-sw-', true).'.js';
     file_put_contents($file, $this->get('/sw.js')->getContent());
 
-    $process = new Process([$node, '--check', $file]);
-    $process->run();
-    @unlink($file);
+    try {
+        $process = new Process([$node, '--check', $file]);
+        $process->run();
+    } finally {
+        @unlink($file);
+    }
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput());
 });
@@ -170,7 +173,7 @@ it('consumes the preload response exactly once per navigation', function () {
         $this->markTestSkipped('Node bulunamadı.');
     }
 
-    $probe = tempnam(sys_get_temp_dir(), 'site-sw-probe-').'.js';
+    $probe = sys_get_temp_dir().'/'.uniqid('site-sw-probe-', true).'.js';
     file_put_contents($probe, "const listeners = {};\n"
         ."const writes = [];\n"
         ."global.self = { location: { origin: 'http://site.test' }, addEventListener: (type, fn) => { listeners[type] = fn; } };\n"
@@ -184,13 +187,52 @@ it('consumes the preload response exactly once per navigation', function () {
         ."const offline = Promise.reject(new TypeError('offline')); offline.catch(() => {});\n"
         ."out.offline = await run('/support', offline); out.fetches = fetches; out.writes = writes.length; console.log(JSON.stringify(out)); })();\n");
 
-    $process = new Process([$node, $probe]);
-    $process->run();
-    @unlink($probe);
+    try {
+        $process = new Process([$node, $probe]);
+        $process->run();
+    } finally {
+        @unlink($probe);
+    }
 
     expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
         ->and(json_decode(trim($process->getOutput()), true))->toBe([
             '/checkout' => 'preloaded', '/hesabim/lisanslar/' => 'preloaded', '/support' => 'preloaded', '/search/' => 'preloaded', '/admin/login' => 'preloaded',
             'offline' => 'offline-page', 'fetches' => 0, 'writes' => 0,
+        ]);
+});
+
+it('writes only public, cookie-free, non-redirected HTML pages to the page cache', function () {
+    $node = (new ExecutableFinder)->find('node');
+
+    if ($node === null) {
+        $this->markTestSkipped('Node bulunamadı.');
+    }
+
+    $probe = sys_get_temp_dir().'/'.uniqid('site-sw-store-', true).'.js';
+    file_put_contents($probe, "const listeners = {};\n"
+        ."let puts = 0;\n"
+        ."global.self = { location: { origin: 'http://site.test' }, addEventListener: (type, fn) => { listeners[type] = fn; } };\n"
+        ."global.caches = { match: async () => undefined, keys: async () => [], open: async () => ({ delete: async () => true, put: async () => { puts++; }, keys: async () => [] }) };\n"
+        ."global.fetch = async () => { throw new Error('network'); };\n"
+        .$this->get('/sw.js')->getContent()."\n"
+        ."const reply = (headers, extra = {}) => ({ status: 200, statusText: 'OK', type: 'basic', redirected: false, headers: new Headers(headers), blob: async () => new Blob(['<html></html>']), clone() { return this; }, ...extra });\n"
+        ."const html = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' };\n"
+        ."const cases = { public: reply(html), private: reply({ ...html, 'cache-control': 'private' }), noStore: reply({ ...html, 'cache-control': 'no-store' }), varyCookie: reply({ ...html, vary: 'Cookie' }), redirected: reply(html, { redirected: true }), json: reply({ ...html, 'content-type': 'application/json' }) };\n"
+        ."(async () => { const out = {};\n"
+        ."for (const [name, response] of Object.entries(cases)) { const before = puts; const waits = [];\n"
+        ."  listeners.fetch({ request: { method: 'GET', mode: 'navigate', url: 'http://site.test/hakkimizda/', headers: new Map() }, preloadResponse: Promise.resolve(response), respondWith: (value) => waits.push(value), waitUntil: (value) => waits.push(value) });\n"
+        ."  await waits[0]; await Promise.all(waits); out[name] = puts - before; }\n"
+        ."console.log(JSON.stringify(out)); process.exit(0); })();\n");
+
+    try {
+        $process = new Process([$node, $probe]);
+        $process->run();
+    } finally {
+        @unlink($probe);
+    }
+
+    expect($process->getExitCode())->toBe(0, $process->getErrorOutput())
+        ->and(json_decode(trim($process->getOutput()), true))->toBe([
+            'public' => 1, 'private' => 0, 'noStore' => 0, 'varyCookie' => 0, 'redirected' => 0, 'json' => 0,
         ]);
 });

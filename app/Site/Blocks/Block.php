@@ -12,9 +12,11 @@ use Illuminate\Validation\ValidationException;
 /**
  * Sayfa oluşturucu bloğunun taban sınıfı. Bir blok TEK sınıftır: veri şeması (`fields()`), doğrulama,
  * arama/Markdown metin çıkarımı ve yapısal veri katkısı buradan türer. Bloğun görünümü (şablon) bu sınıfın
- * konusu değildir; arayüz katmanı yeniden kurulduğunda blok anahtarına göre bağlanır.
+ * konusu değildir; blok anahtarına göre `app/Site/Rendering/Sections` altındaki eşleyici çizer.
  *
- * Yeni blok eklemek: `app/Site/Blocks/{Ad}Block.php` sınıfı + `lang/*` dosyalarında blok etiketi.
+ * Yeni blok eklemek: `app/Site/Blocks/{Ad}Block.php` sınıfı + `app/Site/Rendering/Sections/**` altında aynı anahtarlı
+ * eşleyici (`SectionMapper`) + `resources/views/site/**` görünümü + `lang/*` dosyalarında blok etiketi (`cms.blocks`) ve
+ * alan etiketleri (`cms_panel.block_fields`). Eşleyicisi olmayan blok sayfada sessizce atlanır (`BlockRenderer`).
  * Kayıt defteri sınıfı dizinden otomatik bulur.
  *
  * Blok anahtarı sınıf adından türer: `CtaBannerBlock` -> `cta_banner`.
@@ -163,7 +165,8 @@ abstract class Block
      */
     protected function textSchema(): array
     {
-        return $this->schema();
+        // Yalnız bloğa özgü alanlar: ortak görünüm alanları (`anchor` gibi iç bağ kimliği) metne girmez.
+        return $this->fields();
     }
 
     /**
@@ -229,7 +232,7 @@ abstract class Block
 
             $parts = [...$parts, ...match ($field->type) {
                 FieldType::RichText => [$markdown ? HtmlText::markdown((string) $value) : HtmlText::plain((string) $value)],
-                FieldType::StringList => $markdown ? ['- '.implode("\n- ", (array) $value)] : (array) $value,
+                FieldType::StringList => $markdown ? ['- '.implode("\n- ", (array) $value)] : array_map(static fn (mixed $item): string => (string) $item, array_values((array) $value)),
                 FieldType::Repeater => $this->repeaterText($field, (array) $value, $markdown),
                 default => [$markdown && in_array($field->name, ['title', 'heading', 'headline'], true) ? '## '.$value : (string) $value],
             }];

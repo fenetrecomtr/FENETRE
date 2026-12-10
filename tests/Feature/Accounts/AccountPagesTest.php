@@ -1,6 +1,7 @@
 <?php
 
 use App\Site\Pwa\SiteServiceWorker;
+use App\Support\Panel\PanelPath;
 use Tests\Support\Accounts;
 
 $locales = ['tr', 'en', 'de', 'fr', 'nl'];
@@ -36,7 +37,7 @@ it('has no default-language prefix', function (): void {
 it('reserves every account slug so content pages cannot take it', function (): void {
     foreach (config('accounts.slugs') as $slugs) {
         foreach ($slugs as $slug) {
-            expect(config('site.reserved_segments'))->toContain($slug);
+            expect(PanelPath::reservedSegments())->toContain($slug);
         }
     }
 });

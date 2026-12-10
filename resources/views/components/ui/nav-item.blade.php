@@ -4,7 +4,8 @@
     Props: item  dizi/nesne:
              label, href, active, external, icon      ortak alanlar
              children  [ {label, href, description, icon, active, external} ]   -> küçük açılır menü
-             groups    [ {label (boşsa başlıksız grup), href, items:[ {label, href, description, icon, active, external} ]} ] -> geniş (mega) menü
+             groups    [ {label (boşsa başlıksız grup), items:[ {label, href, description, image, active, external} ]} ] -> geniş (mega) menü:
+                       sütun başına başlık + çizgi + bağlantılar (başlık ve altında açıklama); `image` dolu öğe kart olur (öne çıkan sütun, en sağda)
              links     [ {label, href, icon} ]        -> geniş menünün alt şeridi; boşsa ve href varsa "Tümünü Gör" eklenir
            Hiçbiri yoksa düz bağlantıdır. Metinler dışarıdan gelir; bileşen sabit metin yazmaz.
     Klavye ve hover davranışı `disclosure` (resources/js/ds/navigation.js) ile iyileştirilir; üst öğe `x-data="disclosure"` taşımalıdır.
@@ -42,39 +43,43 @@
         </summary>
 
         @if ($kind === 'mega')
+            @php
+                // Görselli öğe taşıyan grup "öne çıkan" sütunudur; yalnız son sütun olabilir (CSS onu biraz geniş çizer).
+                $hasImage = fn ($group): bool => collect(data_get($group, 'items', []))->contains(fn ($entry): bool => filled(data_get($entry, 'image')));
+                $featured = $hasImage($groups->last());
+            @endphp
             <div class="ui-mega">
                 <div class="ui-mega-inner">
-                    <div class="ui-mega-columns" data-columns="{{ min($groups->count(), 4) }}">
+                    <div class="ui-mega-columns" data-columns="{{ min($groups->count(), 4) }}" @if ($featured) data-featured @endif>
                         @foreach ($groups as $group)
-                            {{-- Başlıksız grup (menüde ilk başlıktan önce gelen ögeler) başlık satırı ve adı olmadan basılır. --}}
                             {{-- Grup bir landmark (region) değil, adlandırılmış gruptur: bölge gezintisini gürültüyle doldurmaz. --}}
                             <div class="ui-mega-group" @if (filled(data_get($group, 'label'))) role="group" aria-labelledby="{{ $titleId = $uid.'-'.$loop->index }}" @endif>
-                                @if (filled(data_get($group, 'label')))
-                                    <header class="ui-mega-group-head">
-                                        <p class="ui-mega-group-title" id="{{ $titleId }}">{{ data_get($group, 'label') }}</p>
-                                        @if (filled(data_get($group, 'href')))
-                                            <x-ui.nav.link :item="$group" class="ui-mega-group-all press hit-area">
-                                                {{ __('ds_navigation.all') }}
-                                                {{-- Aynı adlı "Tümü" bağlantıları bağlantı listesinde ayırt edilebilsin (WCAG 2.4.9). --}}
-                                                <span class="ui-sr-only">{{ data_get($group, 'label') }}</span>
-                                                <x-ui.icon name="arrow-right" size="sm" />
-                                            </x-ui.nav.link>
-                                        @endif
-                                    </header>
-                                @endif
+                                <header class="ui-mega-head">
+                                    @if (filled(data_get($group, 'label')))
+                                        <p class="ui-mega-title" id="{{ $titleId }}">{{ data_get($group, 'label') }}</p>
+                                    @endif
+                                </header>
                                 <ul class="ui-mega-list">
                                     @foreach (data_get($group, 'items', []) as $entry)
                                         <li>
-                                            <x-ui.nav.link :item="$entry" class="ui-mega-link">
-                                                <span class="ui-mega-link-icon"><x-ui.nav.icon :name="data_get($entry, 'icon')" /></span>
-                                                <span class="ui-mega-link-body">
+                                            @if (filled(data_get($entry, 'image')))
+                                                <x-ui.nav.link :item="$entry" class="ui-mega-card">
+                                                    <span class="ui-mega-card-body">
+                                                        <span class="ui-mega-card-title">{{ data_get($entry, 'label') }}</span>
+                                                        @if (filled(data_get($entry, 'description')))
+                                                            <span class="ui-mega-card-desc">{{ data_get($entry, 'description') }}</span>
+                                                        @endif
+                                                    </span>
+                                                    <span class="ui-mega-card-media"><x-ui.image :src="data_get($entry, 'image')" alt="" class="ui-mega-card-image" /></span>
+                                                </x-ui.nav.link>
+                                            @else
+                                                <x-ui.nav.link :item="$entry" class="ui-mega-link">
                                                     <span class="ui-mega-link-title">{{ data_get($entry, 'label') }}</span>
                                                     @if (filled(data_get($entry, 'description')))
                                                         <span class="ui-mega-link-desc">{{ data_get($entry, 'description') }}</span>
                                                     @endif
-                                                </span>
-                                                <x-ui.icon name="arrow-right" size="sm" class="ui-mega-link-arrow" />
-                                            </x-ui.nav.link>
+                                                </x-ui.nav.link>
+                                            @endif
                                         </li>
                                     @endforeach
                                 </ul>

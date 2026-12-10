@@ -7,6 +7,7 @@ use App\Enums\Support\TicketStatus;
 use App\Filament\Resources\Support\Tickets\Pages\ViewTicket;
 use App\Filament\Resources\Support\Tickets\TicketOperation;
 use App\Filament\Resources\Support\Tickets\TicketResource;
+use App\Filament\Support\PanelUser;
 use App\Models\Customer;
 use App\Models\CustomerContact;
 use App\Models\Installation;
@@ -68,7 +69,7 @@ final class TicketRecordActions
             ->label(__('support_panel.actions.assign'))
             ->icon(Heroicon::OutlinedUserPlus)
             ->color('gray')
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('assign', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('assign', $record))
             ->fillForm(fn (Ticket $record): array => ['assignee_id' => $record->assignee_id])
             ->schema(fn (Ticket $record): array => [
                 Select::make('assignee_id')
@@ -79,9 +80,9 @@ final class TicketRecordActions
             ])
             ->action(function (Ticket $record, array $data, ViewTicket $livewire): void {
                 Gate::authorize('assign', $record);
-                $assignee = filled($data['assignee_id'] ?? null) ? User::query()->findOrFail($data['assignee_id']) : null;
+                $assignee = filled($data['assignee_id'] ?? null) ? User::query()->findOrFail((int) $data['assignee_id']) : null;
 
-                TicketOperation::run(fn () => app(TicketService::class)->assign($record, $assignee, auth()->user()), __('support_panel.notifications.assigned'));
+                TicketOperation::run(fn () => app(TicketService::class)->assign($record, $assignee, PanelUser::find()), __('support_panel.notifications.assigned'));
                 $livewire->refreshTicket();
             });
     }
@@ -89,7 +90,7 @@ final class TicketRecordActions
     private static function statusGroup(): ActionGroup
     {
         return ActionGroup::make([
-            self::transition('markPending', TicketStatus::Pending, Heroicon::OutlinedClock),
+            self::transition('mark_pending', TicketStatus::Pending, Heroicon::OutlinedClock),
             self::transition('hold', TicketStatus::OnHold, Heroicon::OutlinedPause),
             self::transition('resolve', TicketStatus::Resolved, Heroicon::OutlinedCheckCircle),
             self::transition('reopen', TicketStatus::Open, Heroicon::OutlinedArrowUturnLeft),
@@ -110,8 +111,8 @@ final class TicketRecordActions
 
                 TicketOperation::run(
                     fn () => $target === TicketStatus::Resolved
-                        ? $service->resolve($record, auth()->user())
-                        : $service->changeStatus($record, $target, auth()->user()),
+                        ? $service->resolve($record, PanelUser::find())
+                        : $service->changeStatus($record, $target, PanelUser::find()),
                     __('support_panel.notifications.status_changed'),
                 );
                 $livewire->refreshTicket();
@@ -123,13 +124,13 @@ final class TicketRecordActions
         return Action::make('changePriority')
             ->label(__('support_panel.actions.change_priority'))
             ->icon(Heroicon::OutlinedFlag)
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('update', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('update', $record))
             ->fillForm(fn (Ticket $record): array => ['priority' => $record->priority->value])
             ->schema([Select::make('priority')->label(__('support_panel.fields.priority'))->options(TicketPriority::class)->required()])
             ->action(function (Ticket $record, array $data, ViewTicket $livewire): void {
                 Gate::authorize('update', $record);
 
-                TicketOperation::run(fn () => app(TicketService::class)->changePriority($record, TicketPriority::from(TicketOperation::value($data['priority'])), auth()->user()), __('support_panel.notifications.priority_changed'));
+                TicketOperation::run(fn () => app(TicketService::class)->changePriority($record, TicketPriority::from(TicketOperation::value($data['priority'])), PanelUser::find()), __('support_panel.notifications.priority_changed'));
                 $livewire->refreshTicket();
             });
     }
@@ -139,7 +140,7 @@ final class TicketRecordActions
         return Action::make('move')
             ->label(__('support_panel.actions.move'))
             ->icon(Heroicon::OutlinedQueueList)
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('assign', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('assign', $record))
             ->fillForm(fn (Ticket $record): array => ['queue_id' => $record->queue_id, 'category_id' => $record->category_id])
             ->schema([
                 Select::make('queue_id')
@@ -156,8 +157,8 @@ final class TicketRecordActions
                 $service = app(TicketService::class);
 
                 TicketOperation::run(function () use ($service, $record, $data): void {
-                    $service->moveToQueue($record, SupportQueue::query()->findOrFail($data['queue_id']), auth()->user());
-                    $service->setCategory($record, filled($data['category_id'] ?? null) ? SupportCategory::query()->find($data['category_id']) : null, auth()->user());
+                    $service->moveToQueue($record, SupportQueue::query()->findOrFail((int) $data['queue_id']), PanelUser::find());
+                    $service->setCategory($record, filled($data['category_id'] ?? null) ? SupportCategory::query()->find((int) $data['category_id']) : null, PanelUser::find());
                 }, __('support_panel.notifications.moved'));
                 $livewire->refreshTicket();
             });
@@ -168,7 +169,7 @@ final class TicketRecordActions
         return Action::make('editTags')
             ->label(__('support_panel.actions.edit_tags'))
             ->icon(Heroicon::OutlinedTag)
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('update', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('update', $record))
             ->fillForm(fn (Ticket $record): array => ['tags' => $record->tags->pluck('name')->all()])
             ->schema([
                 TagsInput::make('tags')
@@ -179,7 +180,7 @@ final class TicketRecordActions
             ->action(function (Ticket $record, array $data, ViewTicket $livewire): void {
                 Gate::authorize('update', $record);
 
-                TicketOperation::run(fn () => app(TicketService::class)->syncTags($record, $data['tags'] ?? [], auth()->user()), __('support_panel.notifications.saved'));
+                TicketOperation::run(fn () => app(TicketService::class)->syncTags($record, $data['tags'] ?? [], PanelUser::find()), __('support_panel.notifications.saved'));
                 $livewire->refreshTicket();
             });
     }
@@ -189,7 +190,7 @@ final class TicketRecordActions
         return Action::make('addFollower')
             ->label(__('support_panel.actions.add_follower'))
             ->icon(Heroicon::OutlinedEye)
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('update', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('update', $record))
             ->schema([
                 Select::make('user_id')
                     ->label(__('support_panel.fields.follower_user'))
@@ -210,7 +211,7 @@ final class TicketRecordActions
 
                 TicketOperation::run(function () use ($service, $record, $data): void {
                     filled($data['user_id'] ?? null)
-                        ? $service->addFollowerUser($record, User::query()->findOrFail($data['user_id']))
+                        ? $service->addFollowerUser($record, User::query()->findOrFail((int) $data['user_id']))
                         : $service->addFollowerEmail($record, $data['email']);
                 }, __('support_panel.notifications.saved'));
                 $livewire->refreshTicket();
@@ -222,7 +223,7 @@ final class TicketRecordActions
         return Action::make('linkCustomer')
             ->label(__('support_panel.actions.link_customer'))
             ->icon(Heroicon::OutlinedLink)
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('update', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('update', $record))
             ->fillForm(fn (Ticket $record): array => ['customer_id' => $record->customer_id, 'contact_id' => $record->contact_id, 'installation_id' => $record->installation_id])
             ->schema([
                 Select::make('customer_id')
@@ -232,7 +233,7 @@ final class TicketRecordActions
                     ->getSearchResultsUsing(fn (string $search): array => Customer::query()
                         ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
                         ->limit(50)->pluck('name', 'id')->all())
-                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->name),
+                    ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name),
                 Select::make('contact_id')
                     ->label(__('support_panel.fields.contact'))
                     ->options(fn (Get $get): array => filled($get('customer_id')) ? CustomerContact::query()->where('customer_id', $get('customer_id'))->pluck('name', 'id')->all() : [])
@@ -244,14 +245,14 @@ final class TicketRecordActions
             ])
             ->action(function (Ticket $record, array $data, ViewTicket $livewire): void {
                 Gate::authorize('update', $record);
-                $customer = filled($data['customer_id'] ?? null) ? Customer::query()->find($data['customer_id']) : null;
+                $customer = filled($data['customer_id'] ?? null) ? Customer::query()->find((int) $data['customer_id']) : null;
 
                 TicketOperation::run(fn () => app(TicketService::class)->linkCustomer(
                     $record,
                     $customer,
-                    filled($data['contact_id'] ?? null) ? CustomerContact::query()->find($data['contact_id']) : null,
-                    filled($data['installation_id'] ?? null) ? Installation::query()->find($data['installation_id']) : null,
-                    auth()->user(),
+                    filled($data['contact_id'] ?? null) ? CustomerContact::query()->find((int) $data['contact_id']) : null,
+                    filled($data['installation_id'] ?? null) ? Installation::query()->find((int) $data['installation_id']) : null,
+                    PanelUser::find(),
                 ), __('support_panel.notifications.saved'));
                 $livewire->refreshTicket();
             });
@@ -263,7 +264,7 @@ final class TicketRecordActions
             ->label(__('support_panel.actions.merge'))
             ->icon(Heroicon::OutlinedArrowsPointingIn)
             ->color('warning')
-            ->visible(fn (Ticket $record): bool => $record->status->isOpenState() && Gate::allows('merge', $record))
+            ->visible(fn (Ticket $record): bool => ! $record->trashed() && $record->status->isOpenState() && Gate::allows('merge', $record))
             ->modalDescription(__('support_panel.merge.description'))
             ->schema(fn (Ticket $record): array => [
                 Select::make('target_id')
@@ -280,16 +281,16 @@ final class TicketRecordActions
                         ->get()
                         ->mapWithKeys(fn (Ticket $ticket): array => [$ticket->getKey() => $ticket->ticket_no.' — '.$ticket->subject])
                         ->all())
-                    ->getOptionLabelUsing(fn ($value): ?string => Ticket::query()->find($value)?->ticket_no),
+                    ->getOptionLabelUsing(fn ($value): ?string => Ticket::query()->find((int) $value)?->ticket_no),
                 Toggle::make('confirm_different_requester')->label(__('support_panel.merge.confirm_different_requester')),
             ])
             ->action(function (Ticket $record, array $data, ViewTicket $livewire): void {
                 Gate::authorize('merge', $record);
-                $target = Ticket::query()->findOrFail($data['target_id']);
+                $target = Ticket::query()->findOrFail((int) $data['target_id']);
 
                 $merged = false;
                 TicketOperation::run(function () use ($record, $target, $data, &$merged): void {
-                    app(TicketMergeService::class)->merge($record, $target, auth()->user(), (bool) ($data['confirm_different_requester'] ?? false));
+                    app(TicketMergeService::class)->merge($record, $target, PanelUser::find(), (bool) ($data['confirm_different_requester'] ?? false));
                     $merged = true;
                 }, __('support_panel.notifications.merged'));
 
@@ -318,7 +319,7 @@ final class TicketRecordActions
 
                 TicketOperation::run(function () use ($record): void {
                     $count = app(AccessTokenService::class)->revokeForTicket($record);
-                    TicketActivity::record($record, 'links_revoked', auth()->user(), ['count' => $count]);
+                    TicketActivity::record($record, 'links_revoked', PanelUser::find(), ['count' => $count]);
                 }, __('support_panel.notifications.links_revoked'));
                 $livewire->refreshTicket();
             });
@@ -349,10 +350,10 @@ final class TicketRecordActions
                 $email = $record->requester_email;
 
                 TicketOperation::run(function () use ($privacy, $record, $data, $email): void {
-                    $privacy->anonymize($record, auth()->user());
+                    $privacy->anonymize($record, PanelUser::find());
 
                     if (! empty($data['all_requester_tickets'])) {
-                        $privacy->anonymizeRequester($email, auth()->user());
+                        $privacy->anonymizeRequester($email, PanelUser::find());
                     }
                 }, __('support_panel.notifications.anonymized'));
                 $livewire->refreshTicket();
@@ -371,7 +372,7 @@ final class TicketRecordActions
                 $service = app(TicketService::class);
 
                 TicketOperation::run(
-                    fn () => $record->is_spam ? $service->unmarkSpam($record, auth()->user()) : $service->markSpam($record, auth()->user()),
+                    fn () => $record->is_spam ? $service->unmarkSpam($record, PanelUser::find()) : $service->markSpam($record, PanelUser::find()),
                     __('support_panel.notifications.saved'),
                 );
                 $livewire->refreshTicket();
@@ -389,7 +390,7 @@ final class TicketRecordActions
             ->action(function (Ticket $record, ViewTicket $livewire): void {
                 Gate::authorize('delete', $record);
 
-                if (TicketOperation::run(fn () => app(TicketService::class)->softDelete($record, auth()->user()), __('support_panel.notifications.deleted'))) {
+                if (TicketOperation::run(fn () => app(TicketService::class)->softDelete($record, PanelUser::find()), __('support_panel.notifications.deleted'))) {
                     $livewire->redirect(TicketResource::getUrl('index'));
 
                     return;
@@ -408,7 +409,7 @@ final class TicketRecordActions
             ->action(function (Ticket $record, ViewTicket $livewire): void {
                 Gate::authorize('restore', $record);
 
-                TicketOperation::run(fn () => app(TicketService::class)->restore($record, auth()->user()), __('support_panel.notifications.restored'));
+                TicketOperation::run(fn () => app(TicketService::class)->restore($record, PanelUser::find()), __('support_panel.notifications.restored'));
                 $livewire->refreshTicket();
             });
     }
@@ -416,7 +417,7 @@ final class TicketRecordActions
     /**
      * Atanabilecek kullanıcılar: talebin kuyruğunun uygun üyeleri ve (varsa) şu anki atanan.
      *
-     * @return array<int, string>
+     * @return array<int|string, string>
      */
     private static function assignableUsers(Ticket $ticket): array
     {

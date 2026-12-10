@@ -45,7 +45,10 @@ it('renders yes, no and text cells and derives module rows from the plan modules
 });
 
 it('does not render a matrix when no feature row exists', function () {
-    $this->get('/karsilastirma/')->assertOk()->assertDontSee('Row yes');
+    $html = $this->get('/karsilastirma/')->assertOk()->getContent();
+
+    expect($html)->not->toContain('<th scope="row"')
+        ->and(strip_tags($html))->not->toContain((string) trans('site_catalog.plan.core_label', [], 'tr'));
 });
 
 it('lists every active module with price or contact status', function () {

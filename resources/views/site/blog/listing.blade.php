@@ -19,6 +19,7 @@
 
 @section('content')
     @if ($hasEntryBlock ?? false)
+        @include('site.content.partials.entry-crumbs')
         {!! $body !!}
     @else
         <x-ui.page-header :title="$heading['title']" :description="$heading['description']" :eyebrow="$heading['eyebrow']" :breadcrumbs="$crumbs">

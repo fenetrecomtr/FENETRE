@@ -19,7 +19,7 @@ final class SyncCatalogAndFaqDocuments
 {
     public function __construct(private readonly SearchIndexer $indexer) {}
 
-    /** Öğe ya da grup kaydedildi. */
+    /** SSS öğesi/grubu, plan ya da modül kaydedildi. */
     public function saved(FaqItem|FaqGroup|Plan|Module $model): void
     {
         foreach ($this->targets($model) as $target) {

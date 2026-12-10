@@ -14,9 +14,7 @@ class DatabaseSeeder extends Seeder
         // Genel site: sistem sayfaları, menüler ve varsayılan yayımlı içerik (yeniden çalıştırmaya güvenli).
         $this->call(CmsSiteSeeder::class);
 
-        // Örnek katalog verisi yalnız yerel/test ortamındadır; canlıya tohumlanmaz.
-        if (! app()->isProduction()) {
-            $this->call(CatalogSampleSeeder::class);
-        }
+        // Örnek katalog verisi yalnız yerel ortamdadır; tohumlayıcı ortam koşulunu kendisi denetler, canlıya tohumlanmaz.
+        $this->call(CatalogSampleSeeder::class);
     }
 }

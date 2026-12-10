@@ -288,10 +288,6 @@ mark {
     font-weight: var(--font-weight-semibold);
 }
 
-.ui-actions > :is(.ui-badge, .ui-chip) {
-    max-width: 100%;
-}
-
 /* ==========================================================================
    12. İletişim yerleşimi (`site.forms.contact`): `ui-split` içinde blok akışı + iletişim kartı. Sütundaki bloklar kendi kabını ve
    sayfa boşluğunu ikinci kez eklemez; form ana sütunu doldurur.
@@ -514,13 +510,13 @@ mark {
 .ui-iso-packet {
     fill: var(--color-primary);
     stroke: var(--color-card);
-    stroke-width: 1.5;
+    stroke-width: calc(var(--border-width) * 1.5);
 }
 
 .ui-iso-core-label,
 .ui-iso-node-label,
 .ui-iso-caption {
-    letter-spacing: 0.02em;
+    letter-spacing: var(--tracking-caption);
 }
 
 .ui-iso-core-label {

@@ -15,7 +15,7 @@ final class DeploymentRecorder
     public function record(DeploymentStatus $status, string $release, array $attributes = []): Deployment
     {
         if (preg_match((string) config('ops.deploy.release_pattern'), $release) !== 1) {
-            throw new DeployException("Geçersiz sürüm dizini adı: {$release}");
+            throw DeployException::because('invalid_release_name', ['release' => $release]);
         }
 
         return $status === DeploymentStatus::Started
@@ -27,13 +27,13 @@ final class DeploymentRecorder
     private function start(string $release, array $attributes): Deployment
     {
         if (blank($attributes['version'] ?? null)) {
-            throw new DeployException('Başlangıç kaydı için sürüm numarası gerekir.');
+            throw DeployException::because('version_required');
         }
 
         $open = Deployment::query()->where('release_directory', $release)->where('status', DeploymentStatus::Started)->exists();
 
         if ($open) {
-            throw new DeployException("Bu sürüm için zaten başlamış bir dağıtım var: {$release}");
+            throw DeployException::because('already_started', ['release' => $release]);
         }
 
         $previous = Deployment::query()->where('status', DeploymentStatus::Succeeded)->latest('id')->first();
@@ -53,10 +53,10 @@ final class DeploymentRecorder
     private function advance(DeploymentStatus $status, string $release, array $attributes): Deployment
     {
         $deployment = Deployment::query()->where('release_directory', $release)->latest('id')->first()
-            ?? throw new DeployException("Bu sürüm için dağıtım kaydı yok: {$release}");
+            ?? throw DeployException::because('record_missing', ['release' => $release]);
 
         if (! $deployment->status->canTransitionTo($status)) {
-            throw new DeployException("Geçersiz durum geçişi: {$deployment->status->value} -> {$status->value}");
+            throw DeployException::because('invalid_transition', ['from' => $deployment->status->value, 'to' => $status->value]);
         }
 
         $deployment->update(array_filter([

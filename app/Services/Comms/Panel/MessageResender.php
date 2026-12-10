@@ -7,6 +7,8 @@ use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\MessageStatus;
 use App\Enums\Comms\NotificationEvent;
 use App\Models\Comms\OutboundMessage;
+use App\Models\Customer;
+use App\Models\CustomerContact;
 use App\Models\User;
 use App\Services\Comms\Jobs\SendMailMessageJob;
 use App\Services\Comms\Jobs\SendSmsMessageJob;
@@ -23,7 +25,8 @@ use Illuminate\Validation\ValidationException;
  * Özgün kayıt değişmez (salt-ekleme); yeni kayıt `triggered_by` ile işlemi yapan kullanıcıyı taşır.
  *
  * Reddedilen durumlar: durum uygun değil, saklama süresi dolup içerik silinmiş, tek kullanımlık bağlantı taşıyan
- * (içeriği günlüğe yazılmayan) olaylar, şu an bastırma listesinde olan adresler ve kategoriden çıkmış alıcılar.
+ * (içeriği günlüğe yazılmayan) olaylar, şu an bastırma listesinde olan adresler, kategoriden çıkmış alıcılar, pasifleşmiş/izni kalmamış yönetici
+ * hesapları ve zaten bir kez yeniden gönderilmiş mesajlar.
  */
 class MessageResender
 {
@@ -44,23 +47,22 @@ class MessageResender
             throw ValidationException::withMessages(['message' => __('comms_panel.messages.resend.suppressed')]);
         }
 
-        // Alıcı bu arada kategoriden çıktıysa (ya da pazarlamada onayı yoksa) yeniden gönderim abonelik kuralını aşamaz.
-        $contactType = UnsubscribeLinkSigner::contactType($original->recipient_type);
+        $recipient = $this->recipientOf($original, $address);
 
-        if ($contactType !== null && $original->recipient_id !== null && $original->category->isUnsubscribable()
-            && ! $this->preferences->isSubscribed($contactType, (int) $original->recipient_id, $original->category)) {
-            throw ValidationException::withMessages(['message' => __('comms_panel.messages.resend.unsubscribed')]);
+        // Alıcı bu arada kategoriden çıktıysa (ya da pazarlamada onayı yoksa) yeniden gönderim abonelik kuralını aşamaz;
+        // kişi kaydı ve bağlı olduğu müşteri kaydı normal gönderimdeki gibi birlikte değerlendirilir.
+        $keys = $recipient->preferenceKeys();
+        $ownerType = UnsubscribeLinkSigner::contactType($original->recipient_type);
+
+        // Alıcı kaydı artık bulunamıyorsa (silinmiş) özgün kimlik üzerinden tek anahtarla denetlenir.
+        if ($keys === [] && $ownerType !== null && $original->recipient_id !== null) {
+            $keys = [[$ownerType, (int) $original->recipient_id]];
         }
 
-        $recipient = new Recipient(
-            $original->recipient_type,
-            $original->recipient_id,
-            null,
-            $channel === MessageChannel::Mail ? $address : null,
-            $channel === MessageChannel::Sms ? $address : null,
-            $original->locale,
-            Audience::Customer,
-        );
+        if ($keys !== [] && $original->category->isUnsubscribable()
+            && ! $this->preferences->isSubscribedAcross($keys, $original->category)) {
+            throw ValidationException::withMessages(['message' => __('comms_panel.messages.resend.unsubscribed')]);
+        }
 
         $content = new RenderedMessage(
             $original->locale,
@@ -76,12 +78,53 @@ class MessageResender
             $original->sms_encoding,
         );
 
-        $copy = $this->composer->compose($recipient, $event, $channel, $content, triggeredBy: $actor->getKey(), isTest: (bool) $original->is_test);
+        // Özgün kimliği tekilleştirme anahtarıdır: aynı başarısız mesaj ikinci kez yeniden gönderilemez (çift teslim koruması).
+        $copy = $this->composer->compose($recipient, $event, $channel, $content, dedupe: 'resend:'.$original->getKey(), triggeredBy: $actor->getKey(), isTest: (bool) $original->is_test);
+
+        if ($copy === null) {
+            throw ValidationException::withMessages(['message' => __('comms_panel.messages.resend.already_resent')]);
+        }
 
         $job = $channel === MessageChannel::Sms ? new SendSmsMessageJob($copy) : new SendMailMessageJob($copy);
         dispatch($job->onQueue($copy->severity->queueName())->afterCommit());
 
         return $copy;
+    }
+
+    /**
+     * Özgün alıcıyı kaydıyla birlikte yeniden kurar; yönetici alıcıda hesabın hâlâ aktif ve olay iznine sahip olduğu
+     * doğrulanır (normal gönderimdeki kurallar).
+     *
+     * @throws ValidationException Yönetici hesabı pasifleşmiş, silinmiş ya da olay izni kalmamışsa
+     */
+    private function recipientOf(OutboundMessage $original, string $address): Recipient
+    {
+        $channel = $original->channel;
+        $model = match ($original->recipient_type) {
+            Recipient::TYPE_USER => User::query()->find($original->recipient_id),
+            Recipient::TYPE_CUSTOMER => Customer::query()->find($original->recipient_id),
+            Recipient::TYPE_CONTACT => CustomerContact::query()->find($original->recipient_id),
+            default => null,
+        };
+
+        if ($model instanceof User && (! $model->is_active || ! $original->eventEnum()?->spec()->staffEligible($model))) {
+            throw ValidationException::withMessages(['message' => __('comms_panel.messages.resend.recipient_unavailable')]);
+        }
+
+        return new Recipient(
+            $original->recipient_type,
+            $original->recipient_id,
+            null,
+            $channel === MessageChannel::Mail ? $address : null,
+            $channel === MessageChannel::Sms ? $address : null,
+            $original->locale,
+            match (true) {
+                $model instanceof User => Audience::Staff,
+                $model instanceof CustomerContact => Audience::Contact,
+                default => Audience::Customer,
+            },
+            $model,
+        );
     }
 
     /** Mesaj yeniden gönderilebilirse olayını verir; değilse nedenini istisna olarak bildirir. */

@@ -26,7 +26,8 @@ final class OverrideStore
     public function all(): array
     {
         try {
-            return Cache::rememberForever(self::CACHE_KEY, fn (): array => $this->load());
+            // `memo()`: aynı istekte (çeviri yöneticisi yüzlerce anahtar okur) veritabanı önbelleğine tek kez gidilir.
+            return Cache::memo()->rememberForever(self::CACHE_KEY, fn (): array => $this->load());
         } catch (QueryException) {
             // Kurulum/migrasyon sırasında tablo henüz yoktur: dosya değerleri geçerli kalır.
             return [];
@@ -89,7 +90,7 @@ final class OverrideStore
     /** Önbelleği ve bu istekte yüklenmiş çevirileri geçersiz kılar; çizilmiş site sayfaları da eskir (`SeoEpoch`). */
     public function flush(): void
     {
-        Cache::forget(self::CACHE_KEY);
+        Cache::memo()->forget(self::CACHE_KEY);
         SeoEpoch::bump();
         app('translator')->setLoaded([]);
     }

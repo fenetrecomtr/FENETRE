@@ -42,7 +42,8 @@ it('covers only the selected monitors when the window is not global', function (
 });
 
 it('ignores cancelled, inactive and soft-deleted windows', function (): void {
-    MaintenanceWindow::factory()->activeNow()->create(['cancelled_at' => now(), 'is_active' => false]);
+    // İptal kaydı aktif bırakılır: yalnız cancelled_at süzgeci ayırt edilsin.
+    MaintenanceWindow::factory()->activeNow()->create(['cancelled_at' => now()]);
     MaintenanceWindow::factory()->activeNow()->create(['is_active' => false]);
     MaintenanceWindow::factory()->activeNow()->create()->delete();
 
@@ -114,4 +115,45 @@ it('cancels a window without deleting it', function (): void {
         ->and($fresh->cancelled_at?->toDateTimeString())->toBe('2026-12-03 12:00:00')
         ->and($fresh->updated_by)->toBe($admin->id)
         ->and($this->service->isUnderMaintenance($this->monitor, $this->now))->toBeFalse();
+});
+
+it('counts overlaps through the real occurrences of recurring windows', function (): void {
+    // Haftalık pencere ilk kez bir hafta önce başladı; bu hafta aynı saatte yeniden gerçekleşiyor.
+    MaintenanceWindow::factory()->recurring(MaintenanceRecurrence::Weekly)->create([
+        'starts_at' => $this->now->subWeek()->subHour(),
+        'duration_minutes' => 120,
+    ]);
+    $window = MaintenanceWindow::factory()->create(['starts_at' => $this->now->addDay(), 'duration_minutes' => 30]);
+
+    expect($this->service->overlappingCount($this->now->subMinutes(10), $this->now->addMinutes(10), true, []))->toBe(1)
+        ->and($this->service->overlappingCount($this->now->addDays(3), $this->now->addDays(3)->addHour(), true, []))->toBe(0)
+        ->and($this->service->overlappingCount($this->now->addDay(), $this->now->addDay()->addMinutes(10), true, [], $window))->toBe(0);
+});
+
+it('ends a running window now by shortening its duration', function (): void {
+    $window = MaintenanceWindow::factory()->activeNow()->create();
+    $admin = User::factory()->admin()->create();
+
+    $this->service->endNow($window, $admin, $this->now);
+
+    expect($window->fresh()->duration_minutes)->toBe(10)
+        ->and($window->fresh()->updated_by)->toBe($admin->id);
+});
+
+it('duplicates a window unpublished and shifts its recurrence end with the new start', function (): void {
+    $window = MaintenanceWindow::factory()->recurring(MaintenanceRecurrence::Weekly)->create([
+        'starts_at' => $this->now->subMonth(),
+        'recurrence_ends_at' => $this->now->subMonth()->addMonths(2),
+        'is_public' => true,
+        'public_message' => ['tr' => 'Bakım'],
+    ]);
+    $window->monitors()->attach($this->monitor);
+
+    $copy = $this->service->duplicate($window->load('monitors'), 'Kopya', null, $this->now->addDay());
+
+    expect($copy->title)->toBe('Kopya')
+        ->and($copy->is_public)->toBeFalse()
+        ->and($copy->public_message)->toBeEmpty()
+        ->and($copy->recurrence_ends_at->greaterThan($copy->starts_at))->toBeTrue()
+        ->and($copy->monitors->modelKeys())->toBe([$this->monitor->id]);
 });

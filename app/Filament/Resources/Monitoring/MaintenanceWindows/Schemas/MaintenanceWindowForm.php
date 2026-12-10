@@ -7,6 +7,7 @@ use App\Enums\Monitoring\MaintenanceRecurrence;
 use App\Filament\Support\TranslatableForm;
 use App\Models\Monitoring\InstallationMonitor;
 use App\Models\Monitoring\MaintenanceWindow;
+use App\Services\Monitoring\Maintenance\MaintenanceWindowService;
 use Carbon\CarbonImmutable;
 use Closure;
 use DateTimeZone;
@@ -27,9 +28,6 @@ use Illuminate\Support\Facades\Gate;
 /** Bakım penceresi formu: kapsam, zaman (pencerenin kendi saat diliminde), tekrar ve halka açık mesaj. */
 class MaintenanceWindowForm
 {
-    /** En uzun pencere süresi (dakika): 7 gün. */
-    private const MAX_DURATION_MINUTES = 10080;
-
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
@@ -73,7 +71,7 @@ class MaintenanceWindowForm
                 TextInput::make('duration_minutes')
                     ->label(__('monitoring_panel.fields.duration'))
                     ->helperText(__('monitoring_panel.help.duration'))
-                    ->numeric()->integer()->minValue(1)->maxValue(self::MAX_DURATION_MINUTES)
+                    ->numeric()->integer()->minValue(1)->maxValue(MaintenanceWindow::MAX_DURATION_MINUTES)
                     ->suffix(__('monitoring_panel.units.minutes'))
                     ->default(60)
                     ->required()
@@ -158,22 +156,11 @@ class MaintenanceWindowForm
 
         $from = CarbonImmutable::parse($start, $get('timezone') ?: config('app.timezone'))->utc();
         $to = $from->addMinutes($minutes);
-        $monitorIds = array_map('intval', (array) $get('monitors'));
-        $appliesToAll = (bool) $get('applies_to_all');
+        $monitorIds = array_values(array_map('intval', (array) $get('monitors')));
 
-        $count = MaintenanceWindow::query()
-            ->when($record !== null, fn (Builder $query) => $query->whereKeyNot($record->getKey()))
-            ->where('is_active', true)
-            ->whereNull('cancelled_at')
-            ->where('starts_at', '<', $to)
-            ->whereRaw('DATE_ADD(starts_at, INTERVAL duration_minutes MINUTE) > ?', [$from])
-            ->where(fn (Builder $query) => $query
-                ->where('applies_to_all', true)
-                ->when($appliesToAll, fn (Builder $inner) => $inner->orWhere('applies_to_all', false))
-                ->when(! $appliesToAll && $monitorIds !== [], fn (Builder $inner) => $inner->orWhereHas('monitors', fn (Builder $monitors) => $monitors->whereKey($monitorIds))))
-            ->count();
+        $count = app(MaintenanceWindowService::class)->overlappingCount($from, $to, (bool) $get('applies_to_all'), $monitorIds, $record);
 
-        return $count > 0 ? __('monitoring_panel.help.window_overlap', ['count' => $count]) : null;
+        return $count > 0 ? trans_choice('monitoring_panel.help.window_overlap', $count) : null;
     }
 
     private static function monitorLabel(InstallationMonitor $monitor): string

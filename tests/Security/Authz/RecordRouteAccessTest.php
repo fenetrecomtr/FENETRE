@@ -1,10 +1,14 @@
 <?php
 
+use App\Enums\Cms\PageKind;
 use App\Enums\UserRole;
+use App\Filament\Resources\Cms\Services\ServiceResource;
+use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\Support\Security\PanelMatrix;
 use Tests\Support\Security\Roles;
 use Tests\TestCase;
@@ -16,7 +20,7 @@ uses(TestCase::class, RefreshDatabase::class);
 | Kayıt kimliği panelde ULID'dir; sayısal kimlikle ya da tahmin edilen ULID ile kayıt bulunamaz.
 */
 
-/** Fabrikası olan kaynaklar için kayıt üretir; üretemeyenler atlanır. @return array<class-string, Model> */
+/** Fabrikası olan kaynaklar için kayıt üretir; fabrikası bozuk bir kaynak testi düşürür. @return array<class-string, Model> */
 function recordsByResource(): array
 {
     $records = [];
@@ -29,9 +33,13 @@ function recordsByResource(): array
         }
 
         try {
-            $records[$resource] = $model::factory()->create();
-        } catch (Throwable) {
-            continue;
+            // Hizmetler sayfa modelini paylaşır ama yalnız hizmet türündeki kayıtları açar; ona hizmet kaydı gerekir.
+            $records[$resource] = $resource === ServiceResource::class
+                ? $model::factory()->state(['kind' => PageKind::Service])->create()
+                : $model::factory()->create();
+        } catch (Throwable $e) {
+            // Bozulan fabrika kaynağı sessizce kapsam dışına düşürmesin: hata, kaynak adıyla görünür olur.
+            throw new RuntimeException("Fabrika kayıt üretemedi: {$resource}", previous: $e);
         }
     }
 
@@ -77,9 +85,18 @@ it('does not resolve a record by numeric id or a guessed ulid on panel routes', 
 it('blocks mass assignment of privileged user fields through the panel form data', function () {
     $owner = User::factory()->owner()->create();
     $editor = User::factory()->editor()->create();
-    $this->actingAs($editor);
+    $target = User::factory()->viewer()->create();
 
-    // Düzenleme formuna sızdırılan alanlar Livewire durumuna yazılsa bile kayıt rolü/etkinliği değişmez (UserPolicy + UserProtection).
-    $this->get('/admin/users/'.$owner->getRouteKey().'/edit')->assertForbidden();
-    expect($editor->fresh()->role)->toBe(UserRole::Editor);
+    // Rolü olmayan kullanıcı Sahip'in düzenleme formunu hiç açamaz.
+    $this->actingAs($editor);
+    Livewire::test(EditUser::class, ['record' => $owner->getRouteKey()])->assertForbidden();
+    expect($owner->fresh()->role)->toBe(UserRole::Owner);
+
+    // Yönetici düzenleme formuna Sahip rolünü sızdırsa da seçenek listesi dışı değer kabul edilmez ve rol değişmez.
+    $this->actingAs(User::factory()->admin()->create());
+    Livewire::test(EditUser::class, ['record' => $target->getRouteKey()])
+        ->fillForm(['role' => UserRole::Owner->value, 'sudo_password' => 'password'])
+        ->call('save');
+
+    expect($target->fresh()->role)->toBe(UserRole::Viewer);
 });

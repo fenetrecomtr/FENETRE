@@ -45,7 +45,37 @@ function hasPermissionGate(string $class, string $method, array $traits): bool
         return true;
     }
 
-    return method_exists($class, $method) && str_starts_with((new ReflectionMethod($class, $method))->getDeclaringClass()->getName(), 'App\\');
+    if (! method_exists($class, $method)) {
+        return false;
+    }
+
+    $reflection = new ReflectionMethod($class, $method);
+
+    // Uygulama içinde ezilmiş kapı, gövdesinde gerçekten bir yetki çağrısı içermelidir (`return true;` kapı sayılmaz).
+    return str_starts_with($reflection->getDeclaringClass()->getName(), 'App\\')
+        && preg_match('/Gate::|hasPermission\(|Permission::|->can\(/', methodBody($reflection)) === 1;
+}
+
+/** Yöntemin kaynak gövdesi (yorumlar dahil değil; yalnız imza satırlarından sonrası okunur). */
+function methodBody(ReflectionMethod $method): string
+{
+    $lines = file((string) $method->getFileName());
+
+    return implode('', array_slice($lines, $method->getStartLine(), $method->getEndLine() - $method->getStartLine()));
+}
+
+/** Politika dosyasının kodunda (yorumlar hariç) `Permission::` sabitine başvuru var mı? */
+function policyReferencesPermission(object $policy): bool
+{
+    $tokens = PhpToken::tokenize((string) file_get_contents((new ReflectionClass($policy))->getFileName()));
+
+    foreach ($tokens as $index => $token) {
+        if ($token->text === 'Permission' && ($tokens[$index + 1]->text ?? '') === '::') {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 it('scans a meaningful number of Filament classes', function () {
@@ -62,7 +92,7 @@ it('binds every Resource model to a permission-based policy', function () {
 
         $policy = Gate::getPolicyFor($class::getModel());
 
-        if ($policy === null || ! ($policy instanceof PermissionPolicy || str_contains((string) file_get_contents((new ReflectionClass($policy))->getFileName()), 'Permission::'))) {
+        if ($policy === null || ! ($policy instanceof PermissionPolicy || policyReferencesPermission($policy))) {
             $offenders[] = $class;
         }
     }
@@ -114,7 +144,10 @@ it('has a translated group and action label for every permission in every langua
 
     foreach (Permission::cases() as $permission) {
         foreach (['groups.'.$permission->group(), 'actions.'.$permission->action()] as $key) {
-            if (trim((string) trans('permissions.'.$key, [], $locale)) === '' || trans('permissions.'.$key, [], $locale) === 'permissions.'.$key) {
+            // Yedek dile düşmeden, yalnız ilgili dilin kendi dosyasına bakılır (aksi halde eksik çeviri Türkçeye düşüp gizlenir).
+            $text = app('translator')->get('permissions.'.$key, [], $locale, false);
+
+            if (trim((string) $text) === '' || $text === 'permissions.'.$key) {
                 $missing[$key] = true;
             }
         }

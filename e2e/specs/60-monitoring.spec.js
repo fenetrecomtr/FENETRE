@@ -20,7 +20,7 @@ async function createMonitor(page, customerName, label, domain) {
   const immediateCheck = field(page, 'Kaydettikten sonra hemen kontrol et').locator('button[role=switch]');
   if ((await immediateCheck.getAttribute('aria-checked')) === 'true') await immediateCheck.click();
   await page.locator('button:has-text("Oluştur")').first().click();
-  await page.waitForURL(/\/admin\/monitors\/[0-9A-Z]{26}$/);
+  await page.waitForURL(/\/admin\/monitors\/(?!create)[^/]+$/);
   return page.url().split('/').pop();
 }
 
@@ -50,7 +50,7 @@ test('izleyici Up olur, kesintide Down olur; canlı pano ve olaylar yansıtır',
   await page.goto('/admin/monitoring-live', { waitUntil: 'networkidle' });
   await expect(page.getByText(label).first()).toBeVisible();
   await page.goto('/admin/incidents', { waitUntil: 'networkidle' });
-  await expect(page.locator('.fi-ta-row').first()).toBeVisible();
+  await expect(page.locator('.fi-ta-row', { hasText: label }).first()).toBeVisible();
 
   // Durum sayfası ayardan açılır (görünümü yok; bileşen verisi yenilenir).
   await page.goto('/admin/monitoring-settings', { waitUntil: 'networkidle' });

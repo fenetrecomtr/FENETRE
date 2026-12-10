@@ -8,15 +8,13 @@ use Tests\Architecture\LangCatalog;
 | ve boş olmayan metinler bulunur. Kaynak dil `config('locales.source')`'dır; diğerleri onunla karşılaştırılır.
 */
 
-/** Kaynak dil dışındaki desteklenen diller. */
-function langTargets(): array
-{
-    return array_values(array_diff(LangCatalog::locales(), [config('locales.source')]));
-}
-
 it('supports at least the five required languages', function () {
     expect(LangCatalog::locales())->toContain(...LangCatalog::REQUIRED)
         ->and(config('locales.source'))->toBe('tr');
+});
+
+it('keeps every configured language inside the checked set, so a newly added language cannot skip the parity tests', function () {
+    expect(array_values(array_diff(LangCatalog::locales(), LangCatalog::REQUIRED)))->toBe([], 'Yeni dil: LangCatalog::REQUIRED listesine ekleyin; eşlik testleri onu da denetlesin');
 });
 
 it('has the same group files in every language', function (string $locale) {
@@ -73,20 +71,29 @@ it('keeps vendor overrides non-empty and placeholder-compatible with the package
     $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path('lang/vendor'), FilesystemIterator::SKIP_DOTS));
 
     foreach ($iterator as $file) {
-        // Yol: lang/vendor/{paket}/{dil}/{dosya yolu}; paket `filament-actions` ise kaynak `vendor/filament/actions`, `filament` ise `vendor/filament/filament`.
+        // Yol: lang/vendor/{paket}/{dil}/{dosya yolu}; çeviri alanı `filament-actions` ise kaynak `vendor/filament/actions`,
+        // çeviri alanı `filament` ise `vendor/filament/support`, `filament-panels` ise `vendor/filament/filament` olur.
         if (! preg_match('#lang/vendor/([\w-]+)/(\w+)/(.+\.php)$#', str_replace('\\', '/', $file->getPathname()), $parts)) {
             continue;
         }
 
         [, $package, , $relative] = $parts;
-        $original = base_path('vendor/filament/'.($package === 'filament' ? 'filament' : substr($package, strlen('filament-'))).'/resources/lang/en/'.$relative);
+        $vendorDirectory = match ($package) {
+            'filament' => 'support',
+            'filament-panels' => 'filament',
+            default => substr($package, strlen('filament-')),
+        };
+        $original = base_path("vendor/filament/{$vendorDirectory}/resources/lang/en/{$relative}");
         $override = (array) require $file->getPathname();
-        $source = is_file($original) ? (array) require $original : null;
+
+        // Kaynağı bulunamayan geçersiz kılma sessizce atlanmaz: yer tutucu denetimi yapılamayan dosya hatadır.
+        expect(is_file($original))->toBeTrue("{$file->getPathname()}: paket özgün çevirisi bulunamadı ({$original})");
+        $source = (array) require $original;
 
         foreach (Arr::dot($override) as $key => $text) {
             expect(trim((string) $text))->not->toBe('', "{$file->getPathname()}: {$key} boş");
 
-            if ($source !== null && is_string(Arr::get($source, $key))) {
+            if (is_string(Arr::get($source, $key))) {
                 expect(LangCatalog::placeholders((string) $text))->toBe(LangCatalog::placeholders(Arr::get($source, $key)), "{$file->getPathname()}: {$key}");
                 $checked++;
             }

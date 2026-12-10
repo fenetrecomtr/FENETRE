@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Monitoring\Support;
 
 use App\Enums\Monitoring\HealthState;
+use Illuminate\Database\Grammar;
 
 /**
  * Durumun görsel kodlaması: renk TEK başına anlam taşımaz (renk körlüğü); her durum ayrıca bir desen, ikon ve
@@ -30,15 +31,16 @@ final class StatePresentation
 
     /**
      * Kötülük sırasına göre sıralayan SQL ifadesi (en kötü durum önce): `ORDER BY` içinde kullanılır.
-     * Yalnız sütun adı ve enum değerleri içerir; kullanıcı girdisi içermez.
+     * Sütun adı grammar ile sarılır (tablo öneki açık olsa da doğru ad üretilir); enum değerleri dışında girdi içermez.
+     * `$column` nitelikli sütun (`monitoring_monitors.state`) ya da alt sorgu takma adı olabilir.
      */
-    public static function severityOrder(string $column): string
+    public static function severityOrder(Grammar $grammar, string $column): string
     {
         $values = collect(HealthState::cases())
             ->sortByDesc(fn (HealthState $state): int => $state->severityRank())
             ->map(fn (HealthState $state): string => "'".$state->value."'")
             ->implode(',');
 
-        return 'FIELD('.$column.', '.$values.')';
+        return 'FIELD('.$grammar->wrap($column).', '.$values.')';
     }
 }

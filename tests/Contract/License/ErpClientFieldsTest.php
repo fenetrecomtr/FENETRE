@@ -89,8 +89,10 @@ it('shares the length limits and clock tolerances with the client', function () 
     // Sunucu tarafında kabul edilen en uzun anahtar/alan adı istemcinin göndereceği sınırla aynıdır.
     $this->callLicense('check', ['key' => str_repeat('A', ClientRules::MAX_KEY_LENGTH), 'domain' => 'erp.example.test'])->assertOk();
     $this->callLicense('check', ['key' => str_repeat('A', ClientRules::MAX_KEY_LENGTH + 1), 'domain' => 'erp.example.test'])->assertStatus(422);
-    $this->callLicense('check', ['key' => 'A', 'domain' => str_repeat('a', ClientRules::MAX_DOMAIN_LENGTH)])->assertOk();
-    $this->callLicense('check', ['key' => 'A', 'domain' => str_repeat('a', ClientRules::MAX_DOMAIN_LENGTH + 1)])->assertStatus(422);
+    // Bağlanabilir (noktalı, ayrılmış olmayan) en uzun alan adı: son etiket "example.test".
+    $longDomain = fn (int $length): string => substr(str_repeat('a', $length), 0, $length - 13).'.example.test';
+    $this->callLicense('check', ['key' => 'A', 'domain' => $longDomain(ClientRules::MAX_DOMAIN_LENGTH)])->assertOk();
+    $this->callLicense('check', ['key' => 'A', 'domain' => $longDomain(ClientRules::MAX_DOMAIN_LENGTH + 1)])->assertStatus(422);
 });
 
 it('accepts a module request for every non-core module key the client knows', function (string $module) {

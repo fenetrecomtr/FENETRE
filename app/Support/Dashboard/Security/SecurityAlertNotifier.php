@@ -44,11 +44,21 @@ final class SecurityAlertNotifier
         $sent = [];
 
         foreach ($alerts as $alert) {
-            $slot = $alert->key.':'.$alert->detail;
+            // Önem düzeyi yuvanın parçasıdır: uyarıdan kritiğe yükselen durum kendi eşiğiyle yeniden sayılır.
+            $slot = $alert->key.':'.$alert->detail.':'.$alert->severityLevel()->value;
             $active[$slot] = true;
             $streak = $this->advance($slot);
 
-            if ($streak === $this->threshold($alert) && $this->send($alert, $slot)) {
+            if ($streak < $this->threshold($alert)) {
+                continue;
+            }
+
+            // Kesinti başına bir bildirim: gönderilmiş yuva işaretlenir (süresi her turda tazelenir); gönderim
+            // başarısız olduysa işaret konmaz ve sonraki turda yeniden denenir.
+            if (Cache::has($this->sentKey($slot))) {
+                Cache::put($this->sentKey($slot), true, self::STREAK_TTL_SECONDS);
+            } elseif ($this->send($alert, $slot)) {
+                Cache::put($this->sentKey($slot), true, self::STREAK_TTL_SECONDS);
                 $sent[] = $alert->key;
             }
         }
@@ -72,10 +82,11 @@ final class SecurityAlertNotifier
 
     private function advance(string $slot): int
     {
-        $key = $this->streakKey($slot);
-        Cache::add($key, 0, self::STREAK_TTL_SECONDS);
+        // Sayaç süresi her turda tazelenir: kesinti günlerce sürse de aynı kesinti yeniden "ilk" sayılmaz.
+        $streak = (int) Cache::get($this->streakKey($slot), 0) + 1;
+        Cache::put($this->streakKey($slot), $streak, self::STREAK_TTL_SECONDS);
 
-        return (int) Cache::increment($key);
+        return $streak;
     }
 
     /**
@@ -89,6 +100,7 @@ final class SecurityAlertNotifier
         foreach ((array) Cache::get(self::ACTIVE_KEY, []) as $slot) {
             if (! isset($active[$slot])) {
                 Cache::forget($this->streakKey((string) $slot));
+                Cache::forget($this->sentKey((string) $slot));
             }
         }
 
@@ -114,5 +126,10 @@ final class SecurityAlertNotifier
     private function streakKey(string $slot): string
     {
         return 'dashboard:alert:streak:'.$slot;
+    }
+
+    private function sentKey(string $slot): string
+    {
+        return 'dashboard:alert:sent:'.$slot;
     }
 }

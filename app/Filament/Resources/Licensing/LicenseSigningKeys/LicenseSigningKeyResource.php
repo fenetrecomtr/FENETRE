@@ -24,7 +24,7 @@ class LicenseSigningKeyResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 
-    protected static ?int $navigationSort = 90;
+    protected static ?int $navigationSort = 96;
 
     protected static ?string $recordTitleAttribute = 'kid';
 

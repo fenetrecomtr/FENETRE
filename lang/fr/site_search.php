@@ -28,7 +28,7 @@ return [
         'pagination' => 'Pages des résultats de recherche',
     ],
     'idle' => [
-        'title' => 'Que recherchez-vous ?',
+        'title' => 'Que recherchez-vous ?',
         'description' => 'Vous pouvez rechercher dans les pages, les articles, les modules, les offres et la foire aux questions.',
     ],
     'too_short' => [
@@ -40,7 +40,7 @@ return [
         'description' => 'Aucun contenu ne correspond à votre recherche. Vérifiez l’orthographe ou essayez des termes plus généraux. Vous pouvez aussi parcourir les pages ci-dessous.',
     ],
     'console' => [
-        'done' => 'Index de recherche reconstruit : :count documents.',
+        'done' => 'Index de recherche reconstruit : :count document.|Index de recherche reconstruit : :count documents.',
         'failed' => 'L’index de recherche n’a pas pu être reconstruit : :reason',
     ],
     // llms.txt bölüm başlıkları (site içeriği kaynakları).

@@ -3,6 +3,7 @@
 use App\Models\Billing\Invoice;
 use App\Models\CustomerAccount;
 use App\Services\Accounts\CustomerAreaUrls;
+use App\Support\Panel\PanelPath;
 use Tests\Support\Accounts;
 
 $locales = ['tr', 'en', 'de', 'fr', 'nl'];
@@ -79,7 +80,7 @@ it('redirects the old billing addresses to the account language, temporarily', f
 
 it('redirects the old billing addresses of a guest by the browser language', function (): void {
     $this->withHeader('Accept-Language', 'nl')->get('/billing/licenses')->assertRedirect(Accounts::area('licenses', 'nl'));
-    $this->get('/billing/history')->assertRedirect();
+    $this->get('/billing/history')->assertRedirect(Accounts::area('history', 'nl'));
 });
 
 it('does not move signed downloads or unknown old addresses', function (): void {
@@ -90,7 +91,7 @@ it('does not move signed downloads or unknown old addresses', function (): void 
 
 it('reserves the area slugs of every language so content pages cannot take them', function (): void {
     foreach (config('accounts.slugs.area') as $slug) {
-        expect(config('site.reserved_segments'))->toContain($slug);
+        expect(PanelPath::reservedSegments())->toContain($slug);
     }
 });
 

@@ -8,11 +8,14 @@ use App\Services\Support\Data\MessageData;
 use App\Services\Support\Portal\AccessTokenService;
 use App\Services\Support\TicketService;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Feature\Support\Portal\PortalTestHelpers;
 use Tests\Feature\Support\SupportTestHelpers;
 
 beforeEach(function () {
+    // Ekler gerçek diske yazılmaz; geliştirme dosyalarıyla çakışma olmaz.
+    Storage::fake(config('support.disk'));
     $this->queue = SupportTestHelpers::defaultQueue();
     $this->agent = SupportTestHelpers::agentIn($this->queue);
     SupportTestHelpers::recordNotifications();

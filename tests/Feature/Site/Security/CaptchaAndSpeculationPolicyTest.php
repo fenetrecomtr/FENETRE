@@ -3,6 +3,7 @@
 use App\Enums\Cms\PageKind;
 use App\Site\Settings\SiteSettings;
 use App\Site\Settings\SpeculationRules;
+use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Site\SiteFixtures;
 
 /*
@@ -47,15 +48,22 @@ it('closes registration when the required captcha is not configured, but never t
 });
 
 it('prints prefetch-only speculation rules when the setting is moderate and refreshes cached pages', function () {
+    config(['site.page_cache.enabled' => true, 'site.page_cache.store' => 'array']);
+    Cache::store('array')->flush();
     SiteFixtures::everywhere(PageKind::Home, '');
 
-    expect($this->get('/')->getContent())->not->toContain('speculationrules');
+    // Ayar değişmeden önce sayfa önbellekten gelir ve kural içermez.
+    $this->get('/')->assertHeader('X-Page-Cache', 'miss');
+    $cached = $this->get('/')->assertHeader('X-Page-Cache', 'hit');
+
+    expect($cached->getContent())->not->toContain('speculationrules');
 
     $settings = app(SiteSettings::class);
     $settings->speculation_rules = 'moderate';
     $settings->save();
 
-    $response = $this->get('/');
+    // Ayar kaydı önbelleği yeniler: ilk yanıt yeniden üretilir ve kuralı taşır.
+    $response = $this->get('/')->assertHeader('X-Page-Cache', 'miss');
     preg_match('#<script type="speculationrules"[^>]*>(.*?)</script>#s', $response->getContent(), $match);
     $rules = json_decode($match[1] ?? '', true);
 
@@ -71,5 +79,7 @@ it('prints prefetch-only speculation rules when the setting is moderate and refr
     $settings->speculation_rules = 'off';
     $settings->save();
 
-    expect($this->get('/')->getContent())->not->toContain('speculationrules');
+    $off = $this->get('/')->assertHeader('X-Page-Cache', 'miss');
+
+    expect($off->getContent())->not->toContain('speculationrules');
 });

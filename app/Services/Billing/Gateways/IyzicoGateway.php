@@ -352,7 +352,7 @@ final class IyzicoGateway implements PaymentGateway
     {
         $name = Locale::getDisplayRegion('-'.strtoupper($code), 'en');
 
-        return $name === '' || $name === strtoupper($code) ? strtoupper($code) : $name;
+        return $name === false || $name === '' || $name === strtoupper($code) ? strtoupper($code) : $name;
     }
 
     /** İade ve istek bağlamı olmayan çağrılar için sunucunun sağlayıcıya tanıtılan çıkış IP'si (yapılandırma). */

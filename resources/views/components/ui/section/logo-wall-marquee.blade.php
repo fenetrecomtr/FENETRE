@@ -4,11 +4,14 @@
     logolar durağan ve sarmalanmış bir ızgara olur. Otomatik hareket, JS'siz çalışan duraklat/oynat anahtarıyla durdurulabilir (WCAG 2.2.2).
     Kaydırma döngüsü için ikinci grup kopyadır ve ekran okuyucudan gizlidir.
     Durağan ızgara (`static`): hiç hareket, kopya ve duraklat anahtarı yoktur; logolar sarmalı bir ızgarada durur (az logo ya da hareketin istenmediği sayfalar için).
-    Props: title        Şerit üstü kısa başlık (zorunlu)
+    Hücre ızgarası (`grid`): logolar ince çizgilerle ayrılmış eşit hücrelerde durur (dar kapta iki, geniş kapta beş sütun); hareket ve kopya yoktur.
+    Başlık yalnız ekran okuyucuya okunur; bağlantılı hücrede köşe oku ve üzerine gelince zemin değişimi vardır. Yazı işareti ve görsel logo aynı hücreyi paylaşır.
+    Props: title        Şerit üstü kısa başlık (zorunlu; ızgarada yalnız ekran okuyucuya)
            items        [['name' => ..., 'src' => ..., 'alt' => ..., 'href' => ..., 'width' => ..., 'height' => ...], ...]; src yoksa ad yazı işareti olarak çizilir.
                         Ad ve görseli ikisi de boş öğe atılır; hiç öğe kalmazsa bölüm basılmaz. Görsel logolara `width` ve `height` verilirse yer ayrılır
            rows         1 | 2 (2'de liste dönüşümlü bölünür, ikinci satır ters yöne kayar; durağan ızgarada yok sayılır)
            speed        slow | base | fast
+           grid         true ise logolar çizgili hücre ızgarasında durur (varsayılan false; static'i de içerir)
            static       true ise kayma yoktur, logolar durağan ızgarada durur (varsayılan false)
            headingTag   Başlık etiketi: h2 (varsayılan) | h3
            id           Kimlik öneki ve kök kimliği (verilmezse başlıktan türetilir; aynı sayfada çakışan önek sıra eki alır)
@@ -24,6 +27,7 @@
     'rows' => 1,
     'speed' => 'base',
     'static' => false,
+    'grid' => false,
     'headingTag' => 'h2',
     'id' => null,
 ])
@@ -36,13 +40,38 @@
     $pauseId = $uid.'-pause';
     // Ad ve görseli boş öğe atılır; durağan ızgara tek satır ve kopyasızdır.
     $items = array_values(array_filter(SectionItems::keep($items), fn (array $item): bool => filled($item['name'] ?? null) || filled($item['src'] ?? null)));
+    $static = $static || $grid;
     $rows = $static ? 1 : (int) $rows;
     $lines = $rows === 2 ? [collect($items)->values()->filter(fn ($i, $k) => $k % 2 === 0)->all(), collect($items)->values()->filter(fn ($i, $k) => $k % 2 === 1)->all()] : [array_values($items)];
 @endphp
 
 @if ($items !== [])
-    <section id="{{ $uid }}" {{ $attributes->merge(['class' => 'ui-section-logo-wall-marquee']) }} data-section="logo-wall-marquee" data-variant="{{ $static ? 'static' : 'marquee' }}" aria-labelledby="{{ $titleId }}">
+    <section id="{{ $uid }}" {{ $attributes->merge(['class' => 'ui-section-logo-wall-marquee']) }} data-section="logo-wall-marquee" data-variant="{{ $grid ? 'grid' : ($static ? 'static' : 'marquee') }}" aria-labelledby="{{ $titleId }}">
         <div class="ui-container ui-section-logo-wall-marquee-inner">
+          @if ($grid)
+            <x-ui.heading :level="SectionHeading::level($tag)" size="xs" id="{{ $titleId }}" class="ui-sr-only">{{ $title }}</x-ui.heading>
+
+            <ul class="ui-section-logo-wall-marquee-cells" aria-label="{{ __('ds_sections_a.logos_label') }}">
+                @foreach ($items as $item)
+                    @php
+                        $href = $item['href'] ?? null;
+                        $cellTag = filled($href) ? 'a' : 'span';
+                    @endphp
+                    <li>
+                        <{{ $cellTag }} class="ui-section-logo-wall-marquee-cell" @if (filled($href)) href="{{ \App\Support\DesignSystem\SafeHref::clean($href) }}" @endif>
+                            @if (filled($item['src'] ?? null))
+                                <img src="{{ $item['src'] }}" alt="{{ $item['alt'] ?? $item['name'] ?? '' }}" @if (filled($item['width'] ?? null)) width="{{ $item['width'] }}" @endif @if (filled($item['height'] ?? null)) height="{{ $item['height'] }}" @endif loading="lazy" decoding="async">
+                            @else
+                                <span class="ui-section-logo-wall-marquee-word">{{ $item['name'] ?? '' }}</span>
+                            @endif
+                            @if (filled($href))
+                                <x-ui.icon name="arrow-up-right" size="sm" class="ui-section-logo-wall-marquee-go" />
+                            @endif
+                        </{{ $cellTag }}>
+                    </li>
+                @endforeach
+            </ul>
+          @else
             {{-- Başlık satırı: başlık, ince çizgi ve (kayan şeritte) duraklat anahtarı aynı satırdadır; anahtar gizlenince çizgi uzar, düzen kaymaz. --}}
             <div class="ui-section-logo-wall-marquee-head">
                 <x-ui.heading :level="SectionHeading::level($tag)" size="xs" tone="muted" id="{{ $titleId }}" class="ui-section-logo-wall-marquee-heading">{{ $title }}</x-ui.heading>
@@ -90,6 +119,7 @@
                     </div>
                 </div>
             @endforeach
+          @endif
         </div>
     </section>
 @endif

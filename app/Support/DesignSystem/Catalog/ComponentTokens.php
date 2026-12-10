@@ -2,6 +2,7 @@
 
 namespace App\Support\DesignSystem\Catalog;
 
+use App\Support\DesignSystem\ComponentManifest;
 use App\Support\DesignSystem\TokenCatalog;
 use Illuminate\Support\Facades\Cache;
 
@@ -18,7 +19,7 @@ final class ComponentTokens
     /** Ham renk rampaları ve taban değerler (primitive katman, bkz. `tokens.css` başlığı). */
     private const PRIMITIVE = '/^(neutral|red|green|amber|cyan)-\d+$|^(shadow-color|radius)$/';
 
-    public function __construct(private readonly ?string $directory = null, private readonly ?TokenCatalog $tokens = null) {}
+    public function __construct(private readonly ?string $directory = null, private readonly ?TokenCatalog $tokens = null, private readonly ?ComponentFamilies $families = null) {}
 
     /**
      * Ailenin okuduğu token'lar, katmana göre.
@@ -29,14 +30,15 @@ final class ComponentTokens
     {
         $index = $this->index();
         $slug = ComponentFamilies::slug($family);
-        $classes = array_unique([$slug, str_starts_with($slug, 'section-') ? substr($slug, 8) : $slug]);
+        $classes = $this->classesOf($slug);
+        $siblings = $this->siblingClasses($slug);
 
         $defined = [];
         $read = [];
 
         foreach ($index as $class => $entry) {
             foreach ($classes as $candidate) {
-                if ($class === $candidate || str_starts_with($class, $candidate.'-')) {
+                if ($this->matches($class, $candidate) && ! $this->belongsToSibling($class, $candidate, $siblings)) {
                     array_push($defined, ...$entry['defined']);
                     array_push($read, ...$entry['read']);
                 }
@@ -59,6 +61,47 @@ final class ComponentTokens
         sort($result['primitive']);
 
         return $result;
+    }
+
+    /** @return list<string> Ailenin CSS sınıf adları (`section-` öneki sınıfta yoktur). */
+    private function classesOf(string $slug): array
+    {
+        return array_values(array_unique([$slug, str_starts_with($slug, 'section-') ? substr($slug, 8) : $slug]));
+    }
+
+    /** @return list<string> Diğer ailelerin CSS sınıf adları. */
+    private function siblingClasses(string $slug): array
+    {
+        $siblings = [];
+
+        foreach (array_keys(($this->families ?? new ComponentFamilies(ComponentManifest::shared()))->all()) as $family) {
+            if (ComponentFamilies::slug($family) !== $slug) {
+                array_push($siblings, ...$this->classesOf(ComponentFamilies::slug($family)));
+            }
+        }
+
+        return $siblings;
+    }
+
+    private function matches(string $class, string $candidate): bool
+    {
+        return $class === $candidate || str_starts_with($class, $candidate.'-');
+    }
+
+    /**
+     * Sınıf, kardeş ailenin daha uzun adıyla eşleşiyorsa (`button` ailesi için `button-group`) o ailenindir.
+     *
+     * @param  list<string>  $siblings
+     */
+    private function belongsToSibling(string $class, string $candidate, array $siblings): bool
+    {
+        foreach ($siblings as $sibling) {
+            if (strlen($sibling) > strlen($candidate) && $this->matches($class, $sibling)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Token'ın `tokens.css`'te yazıldığı hâli (takma ad çözülmeden); bileşen düzeyi değişkenlerde null. */

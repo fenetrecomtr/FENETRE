@@ -1,5 +1,6 @@
 <?php
 
+use App\Site\Rendering\Chrome\SearchSurfaces;
 use App\Support\DesignSystem\Catalog\SpecimenLibrary;
 use App\Support\DesignSystem\ComponentManifest;
 use App\Support\DesignSystem\PlainText;
@@ -133,17 +134,21 @@ it('lists the on-this-page entries in specimen order', function (string $page) {
 })->with(['data', 'navigation', 'primitives', 'layout', 'sections']);
 
 it('offers menu destinations in the command palette before anything is typed', function () {
-    $chrome = ['header' => ['items' => [
+    $items = [
         ['label' => 'Kok', 'href' => '/kok', 'icon' => null, 'children' => [['label' => 'Alt', 'href' => '/alt', 'icon' => null]]],
         ['label' => 'Genis', 'href' => null, 'groups' => [['label' => '', 'items' => [['label' => 'Grup', 'href' => '/grup', 'icon' => null]]]], 'links' => []],
         ['label' => 'Dis', 'href' => 'https://example.org/', 'external' => true],
-    ]]];
+        ['label' => 'Kok tekrar', 'href' => '/kok', 'icon' => null],
+    ];
+    $chrome = ['palette' => app(SearchSurfaces::class)->palette($items, 'tr')];
 
     $html = view('site.search.palette', ['chrome' => $chrome])->render();
 
     expect($html)->toContain(__('site_search.suggestions'))->toContain('role="option"')
         ->toContain('href="/kok"')->toContain('href="/alt"')->toContain('href="/grup"')
-        ->not->toContain('href="https://example.org/"');
+        ->not->toContain('href="https://example.org/"')->not->toContain('Kok tekrar');
+
+    expect(app(SearchSurfaces::class)->emptyStateLinks($items))->toHaveCount(3);
 });
 
 it('runs the browser gate helpers with a fixed upstream and a sandboxed browser', function () {

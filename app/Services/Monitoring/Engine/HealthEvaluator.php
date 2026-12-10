@@ -71,7 +71,9 @@ class HealthEvaluator
         $outcome = $this->publish(DB::transaction(fn (): ?StateOutcome => $this->evaluateProbe($monitor, $result)));
 
         // Sertifika uyarısı işlem tamamlandıktan sonra yayınlanır (işlem geri alınırsa uyarı üretilmez).
-        $warning = ! $monitor->is_enabled ? null : $this->tlsWarning($monitor, $result, $this->thresholds->for($monitor), $result->checkedAt);
+        // Karar, denetim süresince bayatlamış nesneden değil güncel kayıttan verilir (silinmiş/duraklatılmış izleyici uyarı üretmez).
+        $current = InstallationMonitor::query()->whereKey($monitor->getKey())->first();
+        $warning = $current === null || ! $current->is_enabled ? null : $this->tlsWarning($current, $result, $this->thresholds->for($current), $result->checkedAt);
 
         if ($warning !== null) {
             TlsExpiryApproaching::dispatch($warning->monitor, $warning->expiresAt, $warning->daysLeft);
@@ -110,7 +112,7 @@ class HealthEvaluator
 
             if (! $locked->probe_enabled && $clientHealthy === false) {
                 $attributes = [...$attributes, 'health' => HealthState::Degraded, 'state_reason' => StateReason::ClientReportedFailure];
-            } elseif (! $locked->probe_enabled && $clientHealthy === true && $locked->state_reason === StateReason::ClientReportedFailure) {
+            } elseif (! $locked->probe_enabled && $clientHealthy === true && $locked->health === HealthState::Degraded) {
                 $attributes = [...$attributes, 'health' => HealthState::Up, 'state_reason' => StateReason::Healthy];
             }
 
@@ -395,7 +397,7 @@ class HealthEvaluator
      */
     private function recentOutcomes(InstallationMonitor $monitor, int $limit): array
     {
-        return ProbeResult::query()
+        return array_values(ProbeResult::query()
             ->where('monitor_id', $monitor->getKey())
             ->where('in_maintenance', false)
             ->orderByDesc('checked_at')
@@ -404,8 +406,7 @@ class HealthEvaluator
             ->get(['id', 'outcome'])
             ->reverse()
             ->map(fn (ProbeResult $row): ProbeOutcome => $row->outcome)
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** Önceki denetimin sonucu bir onay bekliyordu mu (kapalı onayı ya da düzelme onayı)? */

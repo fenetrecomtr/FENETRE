@@ -79,7 +79,10 @@ test.describe('üst çubuk', () => {
     const total = await page.locator('.ui-header-list > li:not(.ui-header-more)').count();
     const hidden = page.locator('.ui-header-list > li:not(.ui-header-more)[hidden]');
 
-    if (await hidden.count()) {
+    // 1024 px masaüstü menüsünün en dar genişliğidir; öğeler sığarsa "Daha Fazla" dalı sınanamaz. Bu sessiz geçmesin diye not düşülür.
+    if ((await hidden.count()) === 0) {
+      test.info().annotations.push({ type: 'daha-fazla-sinanmadi', description: 'Menü 1024 px genişlikte sığdı; "Daha Fazla" dalı bu koşuda doğrulanmadı.' });
+    } else {
       const more = page.locator('.ui-header-more > details');
       await more.locator(':scope > summary').focus();
       await page.keyboard.press('ArrowDown');
@@ -125,7 +128,8 @@ test.describe('mobil menü', () => {
     await summary.click();
     await expect(summary).toHaveAccessibleName('Menü');
     await expect(page.locator('.ui-mobile-menu')).toHaveJSProperty('open', true);
-    await expect(page.locator('main')).toHaveJSProperty('inert', true);
+    // `main` sayfa çerçevesinin içindedir: çerçeve `inert` olur, `main` etkisizliği ondan miras alır.
+    await expect.poll(() => page.evaluate(() => document.querySelector('main').closest('[inert]') !== null)).toBe(true);
     await expect(page.locator('.ui-tabbar')).toBeHidden();
 
     // Tab döngüsü yalnız marka bağlantısı ile menüde kalır.
@@ -142,7 +146,7 @@ test.describe('mobil menü', () => {
     expect(gap).toBeLessThanOrEqual(24);
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('main')).toHaveJSProperty('inert', false);
+    await expect.poll(() => page.evaluate(() => document.querySelector('main').closest('[inert]') !== null)).toBe(false);
     await expect(summary).toBeFocused();
   });
 });

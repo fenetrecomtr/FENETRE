@@ -6,8 +6,8 @@ use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Route as RouteFacade;
 
 /**
- * Yönetim panelinin rota yüzeyini çıkarır: parametresiz GET sayfaları (liste/oluştur/ayar sayfaları) ve
- * kayıt parametreli sayfalar ayrı verilir. Yeni bir Resource veya sayfa eklendiğinde matris otomatik genişler.
+ * Yönetim panelinin rota yüzeyini çıkarır: parametresiz GET sayfaları (liste/oluştur/ayar sayfaları).
+ * Yeni bir Resource veya sayfa eklendiğinde matris otomatik genişler.
  */
 final class PanelSurface
 {

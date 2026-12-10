@@ -1,8 +1,10 @@
 <?php
 
 use App\Models\Cms\SiteSearchQuery;
+use App\Site\Search\SearchQueryLog;
 use App\Site\Search\SiteSearch;
 use App\Site\Settings\SiteSettings;
+use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Site\Search\SearchFixtures;
 
 /*
@@ -115,5 +117,24 @@ it('throttles runaway search traffic', function () {
         $this->get('/en/search/?q=x1')->assertOk();
     }
 
-    $this->get('/en/search/?q=x1')->assertStatus(429);
+    // Dil hız sınırından önce çözülür: 429 sayfası URL'deki dilde çıkar.
+    $this->get('/en/search/?q=x1')->assertStatus(429)->assertSee('lang="en"', false);
+});
+
+it('caps the query log and prunes rows older than the retention period', function () {
+    config(['site.search.query_log.max_rows' => 1, 'site.search.query_log.retention_days' => 30]);
+    $log = app(SearchQueryLog::class);
+
+    $log->record('en', 'first query', 1);
+    Cache::forget('site:search:query-log-full');
+    $log->record('en', 'second query', 1);
+    // Var olan sorgu sayılmaya devam eder; yeni sorgu sınırda kaydedilmez.
+    $log->record('en', 'first query', 1);
+
+    expect(SiteSearchQuery::query()->pluck('searches', 'query_normalized')->all())->toBe(['first query' => 2]);
+
+    SiteSearchQuery::query()->update(['last_searched_at' => now()->subDays(31)]);
+    (new SiteSearchQuery)->pruneAll();
+
+    expect(SiteSearchQuery::query()->count())->toBe(0);
 });

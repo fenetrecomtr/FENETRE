@@ -41,6 +41,8 @@ it('does not repeat the home page when the header menu already starts with it, a
     ChromeFixtures::pageItem($menu, SiteFixtures::page(PageKind::Contact, ['tr' => 'iletisim']), ['tr' => 'Bize Ulasin'], 2);
 
     $html = $this->get('/')->getContent();
+    expect($html)->toContain('class="ui-tabbar');
+
     $bar = substr($html, (int) strpos($html, 'class="ui-tabbar'));
 
     expect($bar)->toContain('Merkez')->toContain('Bize Ulasin')->not->toContain(__('site_chrome.tab_home', [], 'tr'))

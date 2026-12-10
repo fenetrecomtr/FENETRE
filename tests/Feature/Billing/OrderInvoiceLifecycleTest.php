@@ -21,6 +21,7 @@ use App\Services\Billing\Orders\OrderService;
 use App\Services\Billing\Orders\PlaceOrderRequest;
 use App\Services\Billing\Pricing\QuoteItem;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Billing\BillingFixtures;
 
 beforeEach(function () {
@@ -68,7 +69,7 @@ it('walks the happy path and rejects illegal transitions', function () {
         ->and(fn () => $this->orders->cancel($order, 'sonradan'))->toThrow(InvalidTransition::class);
 });
 
-it('cancels and expires unpaid orders and releases the coupon', function () {
+it('cancels an unpaid order and releases the coupon', function () {
     Coupon::factory()->create(['code' => 'TEKKULLANIM', 'max_redemptions' => 1, 'max_per_customer' => 1]);
 
     $order = placeOrder('TEKKULLANIM');
@@ -80,6 +81,17 @@ it('cancels and expires unpaid orders and releases the coupon', function () {
         ->and(placeOrder('TEKKULLANIM')->coupon_id)->not->toBeNull();
 });
 
+it('releases the coupon when an unpaid order expires', function () {
+    Coupon::factory()->create(['code' => 'TEKKULLANIM', 'max_redemptions' => 1, 'max_per_customer' => 1]);
+
+    $order = placeOrder('TEKKULLANIM');
+    DB::table('orders')->where('id', $order->id)->update(['expires_at' => now()->subMinute()]);
+
+    expect($this->orders->expireDue())->toBe(1)
+        ->and($order->fresh()->status)->toBe(OrderStatus::Expired)
+        ->and(placeOrder('TEKKULLANIM')->coupon_id)->not->toBeNull();
+});
+
 it('expires only overdue pending orders', function () {
     $overdue = placeOrder();
     $fresh = placeOrder();
@@ -88,6 +100,14 @@ it('expires only overdue pending orders', function () {
     expect($this->orders->expireDue())->toBe(1)
         ->and($overdue->fresh()->status)->toBe(OrderStatus::Expired)
         ->and($fresh->fresh()->status)->toBe(OrderStatus::Pending);
+});
+
+it('never expires an order that was paid after it was read', function () {
+    $stale = placeOrder();
+    DB::table('orders')->where('id', $stale->id)->update(['status' => OrderStatus::Paid->value, 'paid_at' => now()]);
+
+    expect(fn () => $this->orders->expire($stale))->toThrow(InvalidTransition::class)
+        ->and($stale->fresh()->status)->toBe(OrderStatus::Paid);
 });
 
 it('issues a numbered invoice with lines that add up to the order, once', function () {
@@ -172,4 +192,25 @@ it('moves the order to refunded states from refund totals', function () {
 
     Refund::factory()->succeeded()->create(['payment_id' => $payment->id, 'order_id' => $order->id, 'amount' => '1000.0000']);
     expect($this->orders->syncRefundStatus($order->fresh())->status)->toBe(OrderStatus::Refunded);
+});
+
+it('words invoice rule violations in the active interface language', function () {
+    app()->setLocale('en');
+
+    $message = InvoiceException::notVoidable('void_has_payment')->getMessage();
+
+    expect($message)->toBe('The invoice cannot be voided: a payment has been received for the invoice; issue a credit note');
+});
+
+it('discards the stored PDF when the invoice state changes so it is rendered again with the current state', function () {
+    Storage::fake('billing');
+    $invoice = $this->invoices->issueForOrder($this->orders->markPaid(placeOrder()));
+    Storage::disk('billing')->put('invoices/stale.pdf', 'old');
+    $invoice->forceFill(['pdf_path' => 'invoices/stale.pdf', 'pdf_sha256' => hash('sha256', 'old')])->save();
+
+    $voided = $this->invoices->void($invoice, 'hatalı kesim');
+
+    expect($voided->fresh()->pdf_path)->toBeNull()
+        ->and($voided->fresh()->pdf_sha256)->toBeNull()
+        ->and(Storage::disk('billing')->exists('invoices/stale.pdf'))->toBeFalse();
 });

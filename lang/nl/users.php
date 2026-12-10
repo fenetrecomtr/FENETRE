@@ -48,7 +48,7 @@ return [
         'change_role_description' => 'Bij een rolwijziging worden de open sessies van de gebruiker beëindigd; de nieuwe rechten gelden vanaf de volgende aanmelding.',
         'activate' => 'Activeren',
         'deactivate' => 'Deactiveren',
-        'activate_description' => 'Het account wordt opnieuw geactiveerd en de gebruiker kan weer aanmelden.',
+        'activate_description' => 'Het account wordt opnieuw geactiveerd en de gebruiker kan zich weer aanmelden.',
         'deactivate_description' => 'Het account wordt gedeactiveerd; open sessies en toegangstokens worden direct ingetrokken.',
         'resend_invitation' => 'Uitnodiging opnieuw verzenden',
         'resend_invitation_description' => 'Er wordt een nieuwe link voor het instellen van het wachtwoord verzonden; de vorige link vervalt.',
@@ -75,7 +75,7 @@ return [
     ],
     'protection' => [
         'last_owner' => 'Er moet minstens één actieve eigenaar zijn. De laatste eigenaar kan niet worden verwijderd, gedeactiveerd of gedegradeerd.',
-        'last_owner_mfa' => 'De MFA van de enige actieve eigenaar kan niet vanuit het paneel worden opnieuw ingesteld; gebruik op de server het commando `user:mfa-reset`.',
+        'last_owner_mfa' => 'De MFA van de enige actieve eigenaar kan niet vanuit het paneel opnieuw worden ingesteld; gebruik op de server het commando `user:mfa-reset`.',
         'self_change' => 'U kunt uw eigen rol, activiteitsstatus of account niet wijzigen.',
         'throttled' => 'Er is deze gebruiker te kort geleden een link gestuurd; probeer het over een minuut opnieuw.',
         'rank' => 'U mag deze gebruiker niet bewerken; u kunt alleen gebruikers met een lagere rang beheren.',

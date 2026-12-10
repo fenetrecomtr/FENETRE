@@ -11,6 +11,7 @@ use App\Services\Monitoring\Status\Data\StatusSnapshot;
 use App\Services\Monitoring\Status\PublicStatus;
 use App\Services\Monitoring\Status\StatusSnapshotBuilder;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Durum anlık görüntüsünü şablonların kullanacağı sade dizilere çevirir. Metinler dil dosyalarından, durum adları, rozet
@@ -122,9 +123,9 @@ final class StatusPagePresenter
      */
     private function bar(DayBar $bar): array
     {
-        $date = $bar->day->locale(app()->getLocale());
+        $date = $this->localized($bar->day);
         $day = $date->isoFormat('LL');
-        $label = $bar->status === null ? __('site_support_status.status.bars.no_data') : $bar->status->label();
+        $label = $bar->status === null ? Lang::string('site_support_status.status.bars.no_data') : $bar->status->label();
 
         return [
             'iso' => $bar->day->toDateString(),
@@ -133,7 +134,7 @@ final class StatusPagePresenter
             'shortDay' => $date->isoFormat('ll'),
             'state' => $bar->status?->barState() ?? 'no-data',
             'label' => $day.': '.$label,
-            'minutes' => $bar->downMinutes > 0 ? __('site_support_status.status.bars.minutes', ['count' => $bar->downMinutes]) : null,
+            'minutes' => $bar->downMinutes > 0 ? Lang::string('site_support_status.status.bars.minutes', ['count' => $bar->downMinutes]) : null,
             'issue' => $bar->status !== null && $bar->status !== PublicStatus::Operational,
             'status' => $label,
         ];
@@ -179,8 +180,16 @@ final class StatusPagePresenter
      */
     private function moment(CarbonImmutable $at): array
     {
-        $utc = $at->utc()->locale(app()->getLocale());
+        $utc = $this->localized($at->utc());
 
         return ['label' => $utc->isoFormat('LLL').' UTC', 'iso' => $utc->toIso8601String()];
+    }
+
+    /** Zamanı uygulama diliyle biçimlenecek hale getirir (`locale()` bağımsız çağrıldığında yalnız tanımlayıcıyı döndürür). */
+    private function localized(CarbonImmutable $at): CarbonImmutable
+    {
+        $localized = $at->locale(app()->getLocale());
+
+        return $localized instanceof CarbonImmutable ? $localized : $at;
     }
 }

@@ -5,6 +5,7 @@ namespace App\Services\Comms\Preferences;
 use App\Enums\Comms\MessageChannel;
 use App\Enums\Comms\NotificationCategory;
 use App\Models\Comms\ContactPreference;
+use App\Services\Comms\Recipient;
 
 /**
  * Müşteri/kişi abonelik tercihlerinin tek yazıcısı. Yalnız kapatılabilir kategoriler (ürün, pazarlama) ve e-posta kanalı
@@ -17,17 +18,31 @@ class ContactPreferenceService
     public const MANAGEABLE = [NotificationCategory::Product, NotificationCategory::Marketing];
 
     /**
-     * Kategorinin güncel abonelik durumu: ürün, çıkış yapılmadıkça açık; pazarlama, açık onay verilmedikçe kapalıdır.
-     * Aynı kategoride kişi ve müşteri satırı birlikte varsa kapatan kazanır (çıkış her zaman geçerlidir).
+     * Tek tercih kaydı sahibi (kişi ya da müşteri) için kategorinin güncel abonelik durumu: ürün, çıkış yapılmadıkça
+     * açık; pazarlama, açık onay verilmedikçe kapalıdır. Kişi + bağlı müşteri birlikte değerlendirilecekse
+     * {@see isSubscribedAcross()} kullanılır.
      */
     public function isSubscribed(string $contactType, int $contactId, NotificationCategory $category): bool
     {
-        $rows = ContactPreference::query()
-            ->where('contact_type', $contactType)
-            ->where('contact_id', $contactId)
-            ->where('category', $category->value)
-            ->where('channel', MessageChannel::Mail->value)
-            ->get();
+        return $this->isSubscribedAcross([[$contactType, $contactId]], $category);
+    }
+
+    /**
+     * Birden çok tercih sahibinin (örn. kişi ve bağlı olduğu müşteri) satırlarını birlikte değerlendirir; dağıtıcının
+     * kuralıyla aynıdır: kapatan kazanır (çıkış her zaman geçerlidir), pazarlamada herhangi bir açık onay yeter.
+     *
+     * @param  list<array{0: string, 1: int}>  $keys  {@see Recipient::preferenceKeys()} biçimi
+     */
+    public function isSubscribedAcross(array $keys, NotificationCategory $category): bool
+    {
+        $rows = collect($keys)->flatMap(
+            fn (array $key) => ContactPreference::query()
+                ->where('contact_type', $key[0])
+                ->where('contact_id', $key[1])
+                ->where('category', $category->value)
+                ->where('channel', MessageChannel::Mail->value)
+                ->get(),
+        );
 
         if ($category->requiresOptIn()) {
             return $rows->contains(fn (ContactPreference $row): bool => $row->is_subscribed);

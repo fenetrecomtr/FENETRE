@@ -29,13 +29,24 @@ final class AiCrawlerRegistry
      */
     public function effectiveRule(AiCrawler $crawler, SeoSettings $settings): CrawlerRule
     {
-        $chosen = CrawlerRule::tryFrom($settings->ai_crawlers[$crawler->token] ?? '') ?? CrawlerRule::Inherit;
+        return $this->resolveRule($crawler->token, $crawler->default, $settings);
+    }
+
+    /** Özel (kayıt defterinde olmayan) belirteç için geçerli kural: kayıt defteri varsayılanı yoktur. */
+    public function effectiveRuleForToken(string $token, SeoSettings $settings): CrawlerRule
+    {
+        return $this->resolveRule($token, null, $settings);
+    }
+
+    private function resolveRule(string $token, ?CrawlerRule $registryDefault, SeoSettings $settings): CrawlerRule
+    {
+        $chosen = CrawlerRule::tryFrom($settings->ai_crawlers[$token] ?? '') ?? CrawlerRule::Inherit;
 
         if ($chosen !== CrawlerRule::Inherit) {
             return $chosen;
         }
 
-        return $crawler->default ?? CrawlerRule::tryFrom($settings->ai_crawler_default) ?? CrawlerRule::Allow;
+        return $registryDefault ?? CrawlerRule::tryFrom($settings->ai_crawler_default) ?? CrawlerRule::Allow;
     }
 
     /**

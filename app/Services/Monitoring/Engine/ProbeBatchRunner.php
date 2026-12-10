@@ -37,6 +37,7 @@ class ProbeBatchRunner
     public function run(Collection $monitors, ?int $round = null, int $roundSize = 0): int
     {
         $results = [];
+        $deferred = 0;
         $deadline = microtime(true) + max(0, (int) config('monitoring.batch_budget_seconds', 90));
 
         foreach ($monitors as $monitor) {
@@ -44,6 +45,7 @@ class ProbeBatchRunner
             // tamamlanmış denetimler kaybolurdu.
             if (microtime(true) > $deadline) {
                 $this->deferToNextRound($monitor);
+                $deferred++;
 
                 continue;
             }
@@ -54,7 +56,7 @@ class ProbeBatchRunner
         $outcomes = array_map(fn (array $pair): ProbeResultDto => $pair[1], $results);
         $ignored = $round === null
             ? $this->guard->shouldIgnore($outcomes)
-            : $this->guard->shouldIgnoreRound($round, $outcomes, max($roundSize, count($outcomes)));
+            : $this->guard->shouldIgnoreRound($round, $outcomes, max($roundSize, count($outcomes)), $deferred);
 
         foreach ($results as [$monitor, $result]) {
             $this->evaluator->onProbe($monitor, $result, $ignored);

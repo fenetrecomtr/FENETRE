@@ -158,6 +158,13 @@ it('hides the address change from everyone but the owner', function () {
         ->and(Permission::SettingsPanelPathManage->isCritical())->toBeTrue();
 
     Livewire::test(ManageGeneralSettings::class)->assertDontSee(__('settings.panel_path.section'));
+
+    // Eylem doğrudan çağrılsa da yönetici adresi değiştiremez: ne yönlendirme olur ne ayar değişir.
+    expect(fn () => Livewire::test(ManageGeneralSettings::class)
+        ->callAction(changeAction(), ['new_path' => 'yonetim', 'sudo_password' => 'password']))
+        ->toThrow(Exception::class, 'not found in schema');
+
+    expect(app(PanelSettings::class)->refresh()->path)->toBe('admin');
 });
 
 it('serves the panel only under the configured address', function () {

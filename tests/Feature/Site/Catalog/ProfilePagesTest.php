@@ -79,7 +79,8 @@ it('emits Product and Offer JSON-LD with exact price and currency for a purchasa
 it('emits no offer for a plan that is not purchasable', function () {
     $nodes = productNodes($this->get('/fiyatlar/quote-plan/')->assertOk()->getContent());
 
-    expect($nodes[0]['offers'] ?? null)->toBeNull();
+    expect($nodes)->toHaveCount(1)
+        ->and($nodes[0])->not->toHaveKey('offers');
 });
 
 it('lists the plans that include the module on its profile', function () {
@@ -88,7 +89,7 @@ it('lists the plans that include the module on its profile', function () {
     expect(SiteFixtures::h1Count($html))->toBe(1)->and($html)->toContain('Basic');
 });
 
-it('serves profiles in five languages with the default price in each canonical', function (string $url) {
+it('serves profiles in five languages with the matching canonical address', function (string $url) {
     $html = $this->get($url)->assertOk()->getContent();
 
     expect(SiteFixtures::canonical($html))->toBe(SiteFixtures::url($url));

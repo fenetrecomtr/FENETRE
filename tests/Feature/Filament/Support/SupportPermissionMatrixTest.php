@@ -13,13 +13,12 @@ use App\Filament\Resources\Support\SlaPolicies\SupportSlaPolicyResource;
 use App\Filament\Resources\Support\Tags\SupportTagResource;
 use App\Filament\Resources\Support\Tickets\TicketResource;
 use App\Models\User;
-use Filament\Resources\Resource;
 
 /**
  * Yetki matrisi: rol x kaynak x (listeleme, oluşturma). Beklentiler planın rol tablosundan
  * (`blueprints/website-support.md` 12.2) gelir; kod değil tablo burada ayrı tutulur.
  *
- * @return array<class-string<resource>, array<string, array{0: bool, 1: bool}>> kaynak => rol => [görür, yönetir]
+ * @return array<class-string<Filament\Resources\Resource>, array<string, array{0: bool, 1: bool}>> kaynak => rol => [görür, yönetir]
  */
 function supportMatrix(): array
 {

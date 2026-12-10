@@ -12,6 +12,7 @@ use App\Models\Support\SupportQueue;
 use App\Models\Support\SupportTag;
 use App\Models\Support\Ticket;
 use App\Models\User;
+use App\Support\Lang\Locales;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Grid;
@@ -68,7 +69,7 @@ class TicketFilters
                     ->limit(self::OPTION_LIMIT)
                     ->pluck('name', 'id')
                     ->all())
-                ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->name),
+                ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name),
             self::slaState(),
             self::requesterEmail(),
             self::dateRange('created_at', __('support_panel.fields.created_at')),
@@ -136,11 +137,11 @@ class TicketFilters
                 $indicators = [];
 
                 if (filled($data['from'] ?? null)) {
-                    $indicators[] = Indicator::make($label.' ≥ '.Carbon::parse($data['from'])->toFormattedDateString())->removeField('from');
+                    $indicators[] = Indicator::make($label.' ≥ '.Carbon::parse($data['from'])->format(Locales::dateFormat()))->removeField('from');
                 }
 
                 if (filled($data['until'] ?? null)) {
-                    $indicators[] = Indicator::make($label.' ≤ '.Carbon::parse($data['until'])->toFormattedDateString())->removeField('until');
+                    $indicators[] = Indicator::make($label.' ≤ '.Carbon::parse($data['until'])->format(Locales::dateFormat()))->removeField('until');
                 }
 
                 return $indicators;

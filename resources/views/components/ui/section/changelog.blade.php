@@ -34,7 +34,7 @@
     $subTag = SectionHeading::below($tag);
     $releases = SectionItems::keep($releases, ['version']);
     $dateFormat = __('ds_sections_b.blog_date_format');
-    // Değişiklik türü: rozet çeşidi + simge; bilinmeyen tür "iyileştirme" sayılır.
+    // Değişiklik türü: rozet çeşidi; bilinmeyen tür "iyileştirme" sayılır.
     $types = ['new' => 'soft', 'improved' => 'secondary', 'fixed' => 'outline'];
     $moment = function (mixed $date): ?\Illuminate\Support\Carbon {
         try {

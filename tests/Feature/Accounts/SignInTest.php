@@ -74,7 +74,7 @@ it('sends an unverified account to the verification notice without the customer 
 
     Accounts::signIn($this, 'yeni@example.com')->assertRedirect(Accounts::url('verify', 'tr'));
 
-    $this->get('/hesabim/')->assertRedirect();
+    $this->get('/hesabim/')->assertRedirect(Accounts::url('verify', 'tr'));
     expect($account->refresh()->customer_id)->toBeNull();
 });
 

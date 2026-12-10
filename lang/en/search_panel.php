@@ -69,6 +69,7 @@ return [
         'rate_limited' => 'You have searched too often. Try again in a moment.',
         'degraded' => 'Advanced search is temporarily unavailable; results come from basic search.',
         'section_error' => 'This section could not be loaded right now.',
+        'section_error_in' => ':section: :message',
     ],
     'empty' => [
         'title' => 'No results found',
@@ -88,8 +89,8 @@ return [
     'notifications_marked' => 'All notifications were marked as read.',
     'command' => [
         'unknown_entity' => ':entity is not a valid entity type.',
-        'reindexed' => 'Reindexed :entity: :count records.',
-        'done' => 'Search index rebuilt (:count records).',
+        'reindexed' => 'Reindexed :entity: :count record.|Reindexed :entity: :count records.',
+        'done' => 'Search index rebuilt (:count record).|Search index rebuilt (:count records).',
         'failed' => 'The record with ID :id could not be indexed.',
     ],
 ];

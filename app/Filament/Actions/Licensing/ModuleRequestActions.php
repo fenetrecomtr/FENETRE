@@ -2,11 +2,12 @@
 
 namespace App\Filament\Actions\Licensing;
 
-use App\Enums\Billing\GrantSource;
+use App\Enums\Licensing\LicenseStatus;
 use App\Enums\Licensing\ModuleGrantEffect;
 use App\Enums\Licensing\ModuleRequestStatus;
 use App\Models\LicenseModule;
 use App\Models\LicenseModuleRequest;
+use App\Services\Licensing\ModuleRequestService;
 use App\Support\Security\SudoMode;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
@@ -16,7 +17,6 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -40,7 +40,7 @@ final class ModuleRequestActions
             ->visible(fn (LicenseModuleRequest $record): bool => $record->status === ModuleRequestStatus::Open)
             ->action(function (LicenseModuleRequest $record): void {
                 Gate::authorize('update', $record);
-                self::markHandled($record, ModuleRequestStatus::InProgress, null);
+                app(ModuleRequestService::class)->markHandled($record, ModuleRequestStatus::InProgress, null);
                 Notification::make()->success()->title(__('license_panel.actions.start_progress.done'))->send();
             });
     }
@@ -77,8 +77,12 @@ final class ModuleRequestActions
                 // (yetkisiz kullanıcı ödemesiz modül açamaz; iptal edilmiş lisansta politika reddeder).
                 Gate::authorize('update', $record->license);
                 abort_unless($record->isOpen(), 403);
+                // Gate::before Sahip için politikayı aşar; iptal edilmiş lisansa modül verme yasağı bu yüzden burada da açıkça denetlenir.
+                abort_if($record->license->status === LicenseStatus::Revoked, 403);
 
-                if (self::hasDenyRule($record) && empty($data['override_deny'])) {
+                $overrodeDeny = self::hasDenyRule($record);
+
+                if ($overrodeDeny && empty($data['override_deny'])) {
                     Notification::make()->danger()->title(__('license_panel.actions.grant.deny_blocks'))->send();
 
                     return;
@@ -88,25 +92,7 @@ final class ModuleRequestActions
                     return;
                 }
 
-                DB::transaction(function () use ($record, $data): void {
-                    $grant = LicenseModule::query()->firstOrNew(['license_id' => $record->license_id, 'module_id' => $record->module_id]);
-                    $grant->fill([
-                        'effect' => ModuleGrantEffect::Grant,
-                        'source' => GrantSource::Manual,
-                        'reason' => $data['handling_note'] ?? null,
-                        'starts_at' => null,
-                        'expires_at' => $data['expires_at'] ?? null,
-                    ])->save();
-
-                    self::markHandled($record, ModuleRequestStatus::Granted, $data['handling_note'] ?? null);
-                    LicenseAudit::record($record->license, 'module_granted', [
-                        'module_id' => $record->module_id,
-                        'reason' => $data['handling_note'] ?? null,
-                        'overrode_deny' => self::hasDenyRule($record),
-                    ]);
-                });
-
-                app(LicenseNotifier::class)->moduleGranted($record->license, $record->module);
+                app(ModuleRequestService::class)->grant($record, $data['handling_note'] ?? null, $data['expires_at'] ?? null, $overrodeDeny);
                 Notification::make()->success()->title(__('license_panel.actions.grant.done'))->body(__('license_panel.actions.grant.next_check'))->send();
             });
     }
@@ -127,7 +113,7 @@ final class ModuleRequestActions
             ->action(function (LicenseModuleRequest $record, array $data): void {
                 Gate::authorize('update', $record);
                 abort_unless($record->isOpen(), 403);
-                self::markHandled($record, ModuleRequestStatus::Declined, $data['handling_note']);
+                app(ModuleRequestService::class)->markHandled($record, ModuleRequestStatus::Declined, $data['handling_note']);
                 Notification::make()->success()->title(__('license_panel.actions.decline.done'))->send();
             });
     }
@@ -145,7 +131,7 @@ final class ModuleRequestActions
             ->action(function (LicenseModuleRequest $record): void {
                 Gate::authorize('update', $record);
                 abort_unless($record->isOpen(), 403);
-                self::markHandled($record, ModuleRequestStatus::Cancelled, null);
+                app(ModuleRequestService::class)->markHandled($record, ModuleRequestStatus::Cancelled, null);
                 Notification::make()->success()->title(__('license_panel.actions.cancel_request.done'))->send();
             });
     }
@@ -163,12 +149,12 @@ final class ModuleRequestActions
 
                 foreach ($records as $record) {
                     if ($record instanceof LicenseModuleRequest && $record->status === ModuleRequestStatus::Open && Gate::allows('update', $record)) {
-                        self::markHandled($record, ModuleRequestStatus::InProgress, null);
+                        app(ModuleRequestService::class)->markHandled($record, ModuleRequestStatus::InProgress, null);
                         $count++;
                     }
                 }
 
-                Notification::make()->success()->title(__('license_panel.actions.start_progress.bulk_done', ['count' => $count]))->send();
+                Notification::make()->success()->title(trans_choice('license_panel.actions.start_progress.bulk_done', $count))->send();
             });
     }
 
@@ -190,12 +176,12 @@ final class ModuleRequestActions
 
                 foreach ($records as $record) {
                     if ($record instanceof LicenseModuleRequest && $record->isOpen() && Gate::allows('update', $record)) {
-                        self::markHandled($record, ModuleRequestStatus::Declined, $data['handling_note']);
+                        app(ModuleRequestService::class)->markHandled($record, ModuleRequestStatus::Declined, $data['handling_note']);
                         $count++;
                     }
                 }
 
-                Notification::make()->success()->title(__('license_panel.actions.decline.bulk_done', ['count' => $count]))->send();
+                Notification::make()->success()->title(trans_choice('license_panel.actions.decline.bulk_done', $count))->send();
             });
     }
 
@@ -207,15 +193,5 @@ final class ModuleRequestActions
             ->where('module_id', $record->module_id)
             ->where('effect', ModuleGrantEffect::Deny)
             ->exists();
-    }
-
-    private static function markHandled(LicenseModuleRequest $record, ModuleRequestStatus $status, ?string $note): void
-    {
-        $record->forceFill([
-            'status' => $status,
-            'handled_by' => auth()->id(),
-            'handled_at' => now(),
-            'handling_note' => $note,
-        ])->save();
     }
 }

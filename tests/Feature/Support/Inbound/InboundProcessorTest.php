@@ -101,7 +101,7 @@ it('adds a reply to the ticket matched by In-Reply-To, trims the quoted history 
     $inbound = SupportMessage::query()->where('email_message_id', 'reply-1@customer.example.test')->firstOrFail();
     expect($inbound->body_text)->toBe('Teşekkürler, sorun çözüldü.')->not->toContain('Eski geçmiş');
     expect(Ticket::query()->count())->toBe(1);
-    expect($reply->getKey())->not->toBeNull();
+    expect($reply->email_message_id)->toBe('out-1.support@desk.example.net');
 });
 
 it('matches by subject token but refuses to inject a message from an unrelated sender', function () {

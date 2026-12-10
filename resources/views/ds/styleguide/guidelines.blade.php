@@ -28,19 +28,15 @@
     </p>
     <x-ui.styleguide.toc-inline :items="$toc" />
 
-    @foreach (['writing' => 'disc'] as $id => $marker)
-        <section id="{{ $id }}" class="sg-specimen" aria-labelledby="{{ $id }}-title">
-            <x-ui.heading level="2" size="lg" id="{{ $id }}-title">{{ __('ds_catalog.guidelines.'.$id) }}</x-ui.heading>
-            <x-ui.list :marker="$marker" class="ui-measure">
-                @foreach (trans('ds_catalog.rules.'.$id) as $rule)
-                    <x-ui.list.item>{{ $rule }}</x-ui.list.item>
-                @endforeach
-            </x-ui.list>
-            @if ($id === 'writing')
-                <x-ui.link :href="route('design-system.long-words', $langQuery)" hit>{{ __('ds_catalog.guidelines.longwords_link') }}</x-ui.link>
-            @endif
-        </section>
-    @endforeach
+    <section id="writing" class="sg-specimen" aria-labelledby="writing-title">
+        <x-ui.heading level="2" size="lg" id="writing-title">{{ __('ds_catalog.guidelines.writing') }}</x-ui.heading>
+        <x-ui.list marker="disc" class="ui-measure">
+            @foreach (trans('ds_catalog.rules.writing') as $rule)
+                <x-ui.list.item>{{ $rule }}</x-ui.list.item>
+            @endforeach
+        </x-ui.list>
+        <x-ui.link :href="route('design-system.long-words', $langQuery)" hit>{{ __('ds_catalog.guidelines.longwords_link') }}</x-ui.link>
+    </section>
 
     <section id="choice" class="sg-specimen" aria-labelledby="choice-title">
         <x-ui.heading level="2" size="lg" id="choice-title">{{ __('ds_catalog.guidelines.choice') }}</x-ui.heading>

@@ -40,11 +40,12 @@ return [
 
     /* Artisan komutları (`site:warm`, `site:starter-menu`). */
     'commands' => [
+        'warm_invalid_locale' => 'Nicht unterstützte Sprache: :locale',
         'warm_disabled' => 'Der Seiten-Cache ist deaktiviert; es gibt nichts aufzuwärmen.',
         'warmed' => 'Seiten-Cache aufgewärmt: :warmed Seiten erfolgreich, :failed Seiten fehlgeschlagen.',
         'starter_menu_filled' => 'Das Hauptmenü enthält bereits Einträge; das Startmenü wurde nicht angelegt und nichts geändert.',
         'starter_menu_dry' => 'Das Hauptmenü ist leer. Führen Sie den Befehl mit --apply aus, um das Startmenü anzulegen.',
         'starter_menu_unavailable' => 'Das Startmenü konnte nicht angelegt werden: Zuerst Systemseiten und Menüpositionen anlegen.',
-        'starter_menu_installed' => 'Startmenü angelegt: :count Einträge hinzugefügt.',
+        'starter_menu_installed' => 'Startmenü angelegt: :count Eintrag hinzugefügt.|Startmenü angelegt: :count Einträge hinzugefügt.',
     ],
 ];

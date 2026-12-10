@@ -107,12 +107,16 @@ it('raises the flood limit tenfold for authenticated senders and alerts admins w
 
     InboundEmail::query()->delete();
 
-    // Doğrulanmış: aynı adres için sınır 20'dir.
-    expect($send(10, true))->toBe(InboundOutcome::TicketCreated)->and($send(11, true))->toBe(InboundOutcome::TicketCreated)->and($send(12, true))->toBe(InboundOutcome::TicketCreated);
+    // Doğrulanmış: sınır on kattır (1 -> 10); onuncu ileti kabul edilir, on birincisi sel sayılır.
+    config(['support.inbound.flood_limit_per_hour' => 1]);
+    $outcomes = array_map(fn (int $n): InboundOutcome => $send($n, true), range(10, 20));
+
+    expect(array_slice($outcomes, 0, 10))->each->toBe(InboundOutcome::TicketCreated)
+        ->and($outcomes[10])->toBe(InboundOutcome::IgnoredLoop);
 });
 
 it('fills the ERP status_url with a working portal link only for newly created tickets', function () {
-    [$license, $activation] = [License::factory()->create(), null];
+    $license = License::factory()->create();
     $activation = LicenseActivation::factory()->create(['license_id' => $license->getKey(), 'domain' => 'erp.customer.example.test']);
     $payload = ['key' => $license->key, 'domain' => $activation->domain, 'subject' => 'PDF olusmuyor', 'message' => 'Fatura PDF olusturma hata veriyor.', 'contact_name' => 'Deniz', 'contact_email' => 'deniz@customer.example.test', 'idempotency_key' => '01JABCDEFGHJKMNPQRSTVWXYZ0'];
 

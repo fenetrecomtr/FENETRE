@@ -40,11 +40,12 @@ return [
 
     /* Artisan komutları (`site:warm`, `site:starter-menu`). */
     'commands' => [
+        'warm_invalid_locale' => 'Desteklenmeyen dil: :locale',
         'warm_disabled' => 'Sayfa önbelleği kapalı; ısıtılacak bir şey yok.',
         'warmed' => 'Sayfa önbelleği ısıtıldı: :warmed sayfa tamam, :failed sayfa başarısız.',
-        'starter_menu_filled' => 'Üst menü dolu; başlangıç menüsü kurulmadı, hiçbir öge değiştirilmedi.',
+        'starter_menu_filled' => 'Üst menü dolu; başlangıç menüsü kurulmadı, hiçbir öğe değiştirilmedi.',
         'starter_menu_dry' => 'Üst menü boş. Başlangıç menüsünü kurmak için komutu --apply ile çalıştırın.',
         'starter_menu_unavailable' => 'Başlangıç menüsü kurulamadı: önce sistem sayfaları ve menü konumları tohumlanmalı.',
-        'starter_menu_installed' => 'Başlangıç menüsü kuruldu: :count öge eklendi.',
+        'starter_menu_installed' => 'Başlangıç menüsü kuruldu: :count öğe eklendi.',
     ],
 ];

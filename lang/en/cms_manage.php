@@ -20,6 +20,8 @@ return [
         'description' => 'Description',
         'icon' => 'Icon',
         'icon_hint' => 'Example: heroicon-o-bolt. Optional.',
+        'image' => 'Image',
+        'image_hint' => 'Featured card image. Child items only: an item with an image appears in the mega menu as a card with title, description and image. Optional.',
         'is_cta' => 'Highlighted Button',
         'new_tab' => 'Open in New Tab',
     ],

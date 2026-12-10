@@ -12,14 +12,14 @@
     <style>
         :root {
             --page: {{ $backgroundColor }};
-            --text: #18181b;
-            --muted: #52525b;
+            --text: {{ $textColor }};
+            --muted: {{ $mutedColor }};
             --accent: {{ $themeColor }};
             --on-accent: {{ $onThemeColor }};
         }
 
         @media (prefers-color-scheme: dark) {
-            :root { --page: {{ $themeColorDark }}; --text: #fafafa; --muted: #a1a1aa; --accent: #fafafa; --on-accent: #18181b; }
+            :root { --page: {{ $themeColorDark }}; --text: {{ $textColorDark }}; --muted: {{ $mutedColorDark }}; --accent: {{ $textColorDark }}; --on-accent: {{ $textColor }}; }
         }
 
         * { box-sizing: border-box; }
@@ -33,7 +33,7 @@
             place-items: center;
             background: var(--page);
             color: var(--text);
-            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            font: 16px/1.5 {!! $fontFamily !!};
             text-align: center;
         }
 

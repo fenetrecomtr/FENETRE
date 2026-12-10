@@ -34,10 +34,10 @@ class DiagnosticsFilter
         }
 
         if (isset($diagnostics['enabled_modules']) && is_array($diagnostics['enabled_modules'])) {
-            $clean['enabled_modules'] = collect($diagnostics['enabled_modules'])
+            $clean['enabled_modules'] = array_values(collect($diagnostics['enabled_modules'])
                 ->filter(fn (mixed $module): bool => is_scalar($module))
                 ->map(fn (mixed $module): string => $this->text((string) $module, self::MODULE_LENGTH))
-                ->filter()->take(self::MAX_MODULES)->values()->all();
+                ->filter()->take(self::MAX_MODULES)->all());
         }
 
         return array_filter($clean, fn (string|array $value): bool => $value !== '' && $value !== []);

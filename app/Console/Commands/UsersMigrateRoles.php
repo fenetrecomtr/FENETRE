@@ -20,7 +20,7 @@ class UsersMigrateRoles extends Command
     public function handle(): int
     {
         if (User::query()->where('role', UserRole::Owner->value)->exists()) {
-            $this->info('Sahip rolünde kullanıcı zaten var; değişiklik yapılmadı.');
+            $this->info(__('console.roles_owner_exists'));
 
             return self::SUCCESS;
         }
@@ -29,7 +29,7 @@ class UsersMigrateRoles extends Command
         $firstActive = $users->first(fn (User $user): bool => $user->is_active);
 
         if ($firstActive === null) {
-            $this->warn('Etkin kullanıcı yok; Sahip atanamadı. Yönetici hesabını `db:seed --class=AdminUserSeeder` ile oluşturun.');
+            $this->warn(__('console.roles_no_active'));
 
             return self::FAILURE;
         }
@@ -51,7 +51,7 @@ class UsersMigrateRoles extends Command
             }
         });
 
-        $this->info($users->count().' hesaba rol atandı.');
+        $this->info(trans_choice('console.roles_migrated', $users->count()));
 
         return self::SUCCESS;
     }

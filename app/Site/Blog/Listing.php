@@ -6,7 +6,7 @@ use Carbon\CarbonInterface;
 
 /**
  * Hazır blog listesi: görünümün çizeceği sayfa, (yalnız ilk sayfada gösterilen) öne çıkan yazı, sayfalayıcı ve
- * yapısal veri için ürün adresleri.
+ * yapısal veri için yazı adresleri.
  */
 final readonly class Listing
 {

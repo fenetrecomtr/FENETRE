@@ -4,8 +4,9 @@ import { PROJECT_ROOT, TEST_DATABASE, appEnv, loadRun, readDotEnv } from './env.
 
 /** Geliştirme veritabanına yanlışlıkla dokunmayı önleyen son kapı. */
 function assertSafeTarget(env) {
-  const primary = readDotEnv().DB_DATABASE;
-  if (!/_testing(_[a-z0-9]+)?$/.test(env.DB_DATABASE) || env.DB_DATABASE === primary || env.DB_DATABASE !== TEST_DATABASE) {
+  const { DB_DATABASE: primary, DB_TEST_DATABASE: pestDatabase } = readDotEnv();
+  // E2E, geliştirme veritabanından ve Pest'in paylaşılan test veritabanından ayrı, son ekli kendi veritabanını kullanır.
+  if (!/_testing(_[a-z0-9]+)?$/.test(env.DB_DATABASE) || env.DB_DATABASE === primary || env.DB_DATABASE === pestDatabase || env.DB_DATABASE !== TEST_DATABASE) {
     throw new Error(`Güvensiz veritabanı hedefi: ${env.DB_DATABASE}`);
   }
 }

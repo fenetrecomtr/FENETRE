@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands\Site;
 
-use App\Site\Rendering\Chrome\StarterMenu;
+use App\Site\Publishing\StarterMenu;
 use Illuminate\Console\Command;
 
 /**
@@ -33,7 +33,7 @@ class StarterMenuCommand extends Command
 
         $added === 0
             ? $this->components->warn(__('site.commands.starter_menu_unavailable'))
-            : $this->components->info(__('site.commands.starter_menu_installed', ['count' => $added]));
+            : $this->components->info(trans_choice('site.commands.starter_menu_installed', $added));
 
         return self::SUCCESS;
     }

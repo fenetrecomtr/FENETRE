@@ -49,7 +49,7 @@ class SubscriptionInfolist
                 RepeatableEntry::make('items')->hiddenLabel()->contained(false)->columns(5)->schema([
                     TextEntry::make('kind')->label(__('billing_panel.fields.type'))->badge()->color('gray'),
                     TextEntry::make('name')->label(__('billing_panel.fields.name'))
-                        ->state(fn (SubscriptionItem $record): ?string => $record->plan_id !== null ? $record->plan->name : $record->module?->name),
+                        ->state(fn (SubscriptionItem $record): ?string => $record->plan_id !== null ? $record->plan?->name : $record->module?->name),
                     TextEntry::make('status')->label(__('billing_panel.fields.status'))->badge(),
                     TextEntry::make('unit_amount')->label(__('billing_panel.fields.unit_amount'))
                         ->state(fn (SubscriptionItem $record): string => MoneyDisplay::format($record->unit_amount, $record->subscription->currency)),

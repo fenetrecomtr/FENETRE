@@ -20,12 +20,12 @@ return [
     ],
     'panel_path' => [
         'section' => 'Paneeladres',
-        'current' => 'Huidig Paneeladres',
+        'current' => 'Huidig paneeladres',
         'helper' => 'Het adres waarop het beheerpaneel wordt geopend. Alleen de eigenaar kan het wijzigen.',
-        'change' => 'Paneeladres Wijzigen',
-        'new' => 'Nieuw Paneeladres',
+        'change' => 'Paneeladres wijzigen',
+        'new' => 'Nieuw paneeladres',
         'rules' => ':min tot :max tekens: Engelse kleine letters, cijfers en koppeltekens. Moet met een letter beginnen.',
-        'confirm' => 'Adres Wijzigen',
+        'confirm' => 'Adres wijzigen',
         'warning' => 'Het oude adres werkt direct niet meer en geeft een 404. Bladwijzers, eerder verzonden uitnodigings- en wachtwoordherstellinks, links in meldingen en de geïnstalleerde paneel-app worden ongeldig. Noteer het nieuwe adres; als het kwijtraakt, kunt u alleen terug met “php artisan panel:path --reset” op de server.',
         'changed' => 'Paneeladres gewijzigd',
         'errors' => [

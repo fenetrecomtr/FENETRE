@@ -13,6 +13,7 @@ use App\Enums\BillingPeriod;
 use App\Models\Billing\BillingProfile;
 use App\Models\Billing\Order;
 use App\Models\Billing\OrderItem;
+use App\Models\Billing\Refund;
 use App\Services\Billing\Coupons\CouponRejected;
 use App\Services\Billing\Coupons\CouponService;
 use App\Services\Billing\Numbering\BillingNumberGenerator;
@@ -148,8 +149,12 @@ final class OrderService
             ->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Failed->value])
             ->where('expires_at', '<=', $now ?? now())
             ->each(function (Order $order) use (&$expired): void {
-                $this->expire($order);
-                $expired++;
+                try {
+                    $this->expire($order);
+                    $expired++;
+                } catch (InvalidTransition) {
+                    // Sipariş taramayla yarışta ödendi/iptal edildi: kapatılmaz, atlanır.
+                }
             });
 
         return $expired;
@@ -161,9 +166,9 @@ final class OrderService
      */
     public function syncRefundStatus(Order $order): Order
     {
-        $refunded = $this->money->sum(
-            $order->refunds()->where('status', RefundStatus::Succeeded->value)->pluck('amount')->all(),
-        );
+        $refunded = $this->money->sum(array_values(
+            $order->refunds()->where('status', RefundStatus::Succeeded->value)->get()->map(fn (Refund $refund): string => $refund->amount)->all(),
+        ));
 
         if ($this->money->isZero($refunded)) {
             return $order;

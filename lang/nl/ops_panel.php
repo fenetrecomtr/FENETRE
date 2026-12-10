@@ -91,7 +91,7 @@ return [
             ],
             'scheduler' => [
                 'never_ran' => 'De planner is nog nooit uitgevoerd.',
-                'stalled' => 'De planner staat stil: de laatste run is meer dan 3 minuten geleden.',
+                'stalled' => 'De planner staat stil: de laatste run is meer dan :minutes minuten geleden.',
                 'late' => 'De planner loopt achter.',
             ],
             'cache' => [
@@ -200,7 +200,7 @@ return [
         ],
         'run' => [
             'heading' => 'Nu back-uppen',
-            'description' => 'De back-up wordt op de achtergrond door de queue-worker gemaakt. Voor de veiligheid moet u uw wachtwoord bevestigen en kan er slechts eens per 10 minuten een back-up worden gestart.',
+            'description' => 'De back-up wordt op de achtergrond door de queue-worker gemaakt. Voor de veiligheid moet u uw wachtwoord bevestigen en kan er slechts eens per :minutes minuten een back-up worden gestart.',
             'scope' => 'Bereik',
             'throttled' => 'Er is onlangs een back-up gestart. Probeer het over :minutes minuten opnieuw.',
             'failed' => 'De back-up is mislukt: :reason',
@@ -224,9 +224,10 @@ return [
             'not_found' => 'Er is geen geschikte back-up gevonden.',
             'verified' => 'Back-up geverifieerd: :file',
             'verify_failed' => 'Back-up kon niet worden geverifieerd (:file): :reason',
-            'pruned' => ':count back-ups zijn verwijderd volgens het bewaarbeleid.',
+            'pruned' => ':count back-up is verwijderd volgens het bewaarbeleid.|:count back-ups zijn verwijderd volgens het bewaarbeleid.',
             'production_requires_force' => 'In de productieomgeving is voor een herstel de vlag --force vereist.',
             'restored' => 'Back-up hersteld: :file',
+            'restore_target_empty' => 'De doeldatabase (:database) is verwijderd en opnieuw aangemaakt en kan na de laadfout leeg zijn; herstel de back-up opnieuw.',
         ],
         'errors' => [
             'unknown' => 'Onbekende fout; details staan in het logboek.',
@@ -275,7 +276,7 @@ return [
         'fields' => [
             'version' => 'Versie',
             'status' => 'Status',
-            'git_sha' => 'Brontag',
+            'git_sha' => 'Bronhash',
             'migrations' => 'Uitgevoerde migraties',
             'failure_stage' => 'Mislukte fase',
             'started_at' => 'Start',

@@ -28,7 +28,7 @@ final class LlmsFullGenerator implements TextFileGenerator
             $output .= "\n\n> ".Text::singleLine($summary);
         }
 
-        foreach ($this->sources->ordered($site->seo->llms_include_sections) as $source) {
+        foreach ($this->sources->ordered(array_values(array_filter($site->seo->llms_include_sections, is_string(...)))) as $source) {
             foreach ($source->items($locale, $site) as $item) {
                 $chunk = $this->section($source->label($locale), $item);
 

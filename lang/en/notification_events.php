@@ -78,7 +78,7 @@ return [
         'issued' => [
             'label' => 'License Issued',
             'subject' => 'Your license is ready',
-            'body' => "A {{ plan.name }} license has been issued for {{ customer.name }}. License key hint: {{ license.hint }}. Your license is valid until {{ date:license.expires_at }}.\n\nYou can view the license details and setup steps in your account.",
+            'body' => "Your {{ plan.name }} license has been issued for {{ customer.name }}. License key hint: {{ license.hint }}. Your license is valid until {{ date:license.expires_at }}.\n\nYou can view the license details and setup steps in your account.",
         ],
         'activated' => [
             'label' => 'License Activated',
@@ -87,9 +87,9 @@ return [
         ],
         'expiring' => [
             'label' => 'License Expiring',
-            'subject' => 'Your license expires in {{ license.days_left }} days',
-            'body' => "The {{ plan.name }} license ({{ license.hint }}) for {{ customer.name }} expires on {{ date:license.expires_at }}, which is in {{ license.days_left }} days.\n\nRenew the license before it expires to avoid any interruption.",
-            'short' => 'The license ({{ license.hint }}) of {{ customer.name }} expires in {{ license.days_left }} days.',
+            'subject' => 'Your license expires in {{ days:license.days_left }}',
+            'body' => "The {{ plan.name }} license ({{ license.hint }}) for {{ customer.name }} expires on {{ date:license.expires_at }}, which is in {{ days:license.days_left }}.\n\nRenew the license before it expires to avoid any interruption.",
+            'short' => 'The license ({{ license.hint }}) of {{ customer.name }} expires in {{ days:license.days_left }}.',
         ],
         'expired' => [
             'label' => 'License Expired',
@@ -165,8 +165,8 @@ return [
         'rotation_due' => [
             'label' => 'Signing Key Rotation Due',
             'subject' => 'The signing key needs to be rotated',
-            'body' => 'There are {{ days_left }} days left until the scheduled rotation of the signing key ({{ key.fingerprint }}). Rotate the key on time to avoid any disruption.',
-            'short' => '{{ days_left }} days left until rotation of the signing key ({{ key.fingerprint }}).',
+            'body' => 'The signing key ({{ key.fingerprint }}) has been in use for {{ days:key_age_days }}, so its scheduled rotation is due. Rotate the key on time to avoid any disruption.',
+            'short' => 'The signing key ({{ key.fingerprint }}) has been in use for {{ days:key_age_days }}; rotation is due.',
         ],
     ],
 
@@ -200,6 +200,12 @@ return [
             'body' => 'The payment from {{ provider }} does not match order {{ order.number }}. Expected: {{ expected_amount }}, received: {{ received_amount }}. The order was not fulfilled automatically; review the payment manually.',
             'short' => 'Critical: amount mismatch on order {{ order.number }} (expected {{ expected_amount }}, received {{ received_amount }}).',
         ],
+        'ledger_drift' => [
+            'label' => 'Ledger Balance Drift',
+            'subject' => 'Critical: customer ledger balance does not match the documents',
+            'body' => 'The {{ currency }} ledger balance of {{ customer.name }} does not match the receivable computed from the documents. Expected: {{ expected_amount }}, in the ledger: {{ actual_amount }}, drift: {{ drift }}. No automatic correction was made; review the ledger entries and the related documents.',
+            'short' => 'Critical: ledger drift for {{ customer.name }} (expected {{ expected_amount }}, in the ledger {{ actual_amount }}, drift {{ drift }}).',
+        ],
     ],
 
     'subscription' => [
@@ -207,6 +213,11 @@ return [
             'label' => 'Renewal Coming Up',
             'subject' => 'Your subscription renews soon',
             'body' => "The {{ plan.name }} subscription for {{ customer.name }} will renew on {{ date:subscription.renews_at }} for {{ money:payment.amount }}.\n\nMake sure your payment method is up to date; you can manage the subscription in your account.",
+        ],
+        'trial_ending' => [
+            'label' => 'Trial Ending',
+            'subject' => 'Your trial ends soon',
+            'body' => "The {{ plan.name }} trial for {{ customer.name }} ends on {{ date:subscription.trial_ends_at }}. When it ends, the subscription does not renew automatically and your access to the service closes.\n\nTo continue without interruption, purchase a plan from your account before the end date.",
         ],
         'renewal_failed' => [
             'label' => 'Renewal Failed',
@@ -246,6 +257,11 @@ return [
             'label' => 'Ticket Received',
             'subject' => 'We received your support request (#{{ ticket.number }})',
             'body' => "We have received your support request “{{ ticket.subject }}”. Your ticket number is {{ ticket.number }}.\n\nOur team will get back to you shortly. You can reply to this email to add more information to your request.",
+        ],
+        'ticket_lookup' => [
+            'label' => 'Support Request Lookup Link',
+            'subject' => 'Your link to your support requests',
+            'body' => "Use the link below to view your support requests. The link is valid for a limited time and was sent only to your address.\n\nIf you did not make this request, you can ignore this email.",
         ],
         'ticket_created' => [
             'label' => 'New Support Ticket',
@@ -338,8 +354,8 @@ return [
         'security_txt_expiring' => [
             'label' => 'security.txt Expiring',
             'subject' => 'The security.txt file is about to expire',
-            'body' => 'The security.txt file expires on {{ date:expires_at }}, which is in {{ days_left }} days. Renew the file so that security researchers can keep reaching current contact details.',
-            'short' => 'The security.txt file expires in {{ days_left }} days ({{ date:expires_at }}).',
+            'body' => 'The security.txt file expires on {{ date:expires_at }}, which is in {{ days:days_left }}. Renew the file so that security researchers can keep reaching current contact details.',
+            'short' => 'The security.txt file expires in {{ days:days_left }} ({{ date:expires_at }}).',
         ],
         'audit_regression' => [
             'label' => 'SEO Audit Regression',
@@ -431,8 +447,8 @@ return [
         'token_expiring' => [
             'label' => 'API Token Expiring',
             'subject' => 'Your API token is about to expire: {{ token.name }}',
-            'body' => 'The API token “{{ token.name }}” expires on {{ date:token.expires_at }}, which is in {{ days_left }} days. Create a new token so that integrations using this one are not interrupted.',
-            'short' => 'The API token “{{ token.name }}” expires in {{ days_left }} days.',
+            'body' => 'The API token “{{ token.name }}” expires on {{ date:token.expires_at }}, which is in {{ days:days_left }}. Create a new token so that integrations using this one are not interrupted.',
+            'short' => 'The API token “{{ token.name }}” expires in {{ days:days_left }}.',
         ],
         'token_abuse_suspected' => [
             'label' => 'API Token Abuse',

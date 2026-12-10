@@ -148,3 +148,12 @@ it('sends the release notice to customers whose channel can see the release, onc
 
     expect($recorder->count(NotificationEvent::ReleasePublished))->toBe(2);
 });
+
+it('resolves a system suspension code in the recipient language instead of storing translated text', function () {
+    $license = License::factory()->suspended()->create(['status_reason' => License::SYSTEM_REASON_PREFIX.'sharing_detected']);
+    $manual = License::factory()->suspended()->create(['status_reason' => 'manual reason']);
+
+    expect($license->statusReasonLabel('de'))->toBe(__('license.reasons.sharing_detected', [], 'de'))
+        ->and($license->statusReasonLabel('en'))->not->toBe($license->statusReasonLabel('de'))
+        ->and($manual->statusReasonLabel('de'))->toBe('manual reason');
+});

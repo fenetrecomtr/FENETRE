@@ -2,7 +2,7 @@
 
 use App\Enums\Cms\MenuKey;
 use App\Enums\Cms\PageKind;
-use App\Site\Rendering\Chrome\StarterMenu;
+use App\Site\Publishing\StarterMenu;
 use Tests\Feature\Site\Chrome\ChromeFixtures;
 use Tests\Feature\Site\SiteFixtures;
 

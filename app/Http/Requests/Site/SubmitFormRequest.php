@@ -8,6 +8,7 @@ use App\Site\Forms\FormCaptcha;
 use App\Site\Forms\FormFailureResponder;
 use App\Site\Forms\FormToken;
 use App\Site\Forms\TokenVerdict;
+use App\Support\ValidationErrors;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
@@ -107,7 +108,6 @@ final class SubmitFormRequest extends FormRequest
                     (string) $this->input('form_token'),
                     $this->formKey(),
                     (string) $this->route('siteLocale'),
-                    requireFresh: $captcha->enabled(),
                 );
 
                 if ($verdict !== TokenVerdict::Valid) {
@@ -121,6 +121,6 @@ final class SubmitFormRequest extends FormRequest
 
     protected function failedValidation(ValidatorContract $validator): void
     {
-        throw new HttpResponseException(app(FormFailureResponder::class)->respond($this, $this->formKey(), $validator->errors()->toArray()));
+        throw new HttpResponseException(app(FormFailureResponder::class)->respond($this, $this->formKey(), ValidationErrors::fields($validator->errors())));
     }
 }

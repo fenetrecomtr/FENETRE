@@ -54,6 +54,11 @@ class LicenseApiException extends RuntimeException implements ShouldntReport
         return new static(405, 'method_not_allowed', CheckOutcome::Error, ['Allow' => $allow]);
     }
 
+    public static function notFound(): static
+    {
+        return new static(404, 'not_found', CheckOutcome::Error);
+    }
+
     public static function rateLimited(int $retryAfter): static
     {
         return new static(429, 'rate_limited', CheckOutcome::RateLimited, ['Retry-After' => (string) max(1, $retryAfter)]);

@@ -68,13 +68,15 @@ artisan() {
 
 # Sürüm geçişinden sonra PHP-FPM, kuyruk işçileri ve Reverb'i yeniler.
 run_hooks() {
+    local status=0
     # queue:restart yalnız önbellekteki bir işareti günceller (dış hizmete dokunmaz); her zaman çalışır.
-    artisan "$CURRENT_LINK" queue:restart
-    if [ "$SKIP_HOOKS" = "1" ]; then log "Sistem hizmeti kancaları atlandı (SKIP_HOOKS=1)."; return 0; fi
+    artisan "$CURRENT_LINK" queue:restart || status=1
+    if [ "$SKIP_HOOKS" = "1" ]; then log "Sistem hizmeti kancaları atlandı (SKIP_HOOKS=1)."; return "$status"; fi
     # shellcheck disable=SC2086
-    [ -n "$FPM_SERVICE" ] && $PRIVILEGE_CMD systemctl reload "$FPM_SERVICE"
+    if [ -n "$FPM_SERVICE" ]; then $PRIVILEGE_CMD systemctl reload "$FPM_SERVICE" || status=1; fi
     # shellcheck disable=SC2086
-    [ -n "$SUPERVISOR_GROUP" ] && $PRIVILEGE_CMD supervisorctl restart "${SUPERVISOR_GROUP}:${SUPERVISOR_GROUP}-reverb" || true
+    if [ -n "$SUPERVISOR_GROUP" ]; then $PRIVILEGE_CMD supervisorctl restart "${SUPERVISOR_GROUP}:${SUPERVISOR_GROUP}-reverb" || status=1; fi
+    return "$status"
 }
 
 # Genel site sayfa önbelleğini boşaltıp verilen sürümle yeniden ısıtır. `--fresh` zorunludur: depo sürümler arasında

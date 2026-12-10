@@ -7,6 +7,8 @@ use App\Services\Licensing\KeyRotation\TrustedKeySet;
 use App\Services\Licensing\Release\DownloadLinkIssuer;
 use App\Services\Licensing\Release\ReleasePackageSigner;
 use App\Services\Licensing\Release\ReleasePublisher;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Str;
 use Tests\Feature\Licensing\Update\UpdateScenario;
 
 uses(UpdateScenario::class);
@@ -146,9 +148,19 @@ it('hands the transfer to the web server when an internal location is configured
         ->and($response->getContent())->toBe('');
 });
 
-it('rejects the wrong method on the package path and unknown packages', function () {
+it('rejects the wrong method on the package path and unsigned links', function () {
     $this->postJson('/'.config('licensing.route_prefix').'/update/package/'.$this->release->public_id.'/'.$this->license->public_id)->assertStatus(405);
     $this->get('/'.config('licensing.route_prefix').'/update/package/'.str_repeat('A', 26).'/'.str_repeat('B', 26))->assertForbidden();
+});
+
+it('answers not found for a signed link that points to an unknown package', function () {
+    $link = URL::temporarySignedRoute(DownloadLinkIssuer::ROUTE, now()->addMinutes(5), [
+        'release' => str_repeat('A', 26),
+        'license' => $this->license->public_id,
+        'grant' => (string) Str::ulid(),
+    ]);
+
+    $this->get($link)->assertNotFound();
 });
 
 it('keeps the detached signature verifiable through the trusted key set', function () {

@@ -24,7 +24,7 @@ return [
     ],
 
     /* Panelde fiyat dipnotu girilmediğinde gösterilen vergi notu (fiyatlar KDV hariç gösterilir). */
-    'tax_note' => 'Les prix s’entendent hors TVA ; la taxe est ajoutée au moment du paiement.',
+    'tax_note' => 'Les prix s’entendent hors TVA ; la taxe est ajoutée au moment du paiement.',
 
     /* Yıllık ödemenin saklı fiyatlardan türetilen değeri: fiyatın altında ve dönem seçeneğinde. */
     'annual' => [
@@ -38,8 +38,8 @@ return [
         'contact' => 'Nous contacter',
         'details' => 'En savoir plus',
         'includes' => 'Modules inclus',
-        'trial' => 'Essai gratuit de :days jours',
-        'more_modules' => '+:count autres modules',
+        'trial' => '{1} Essai gratuit de :days jour|[2,*] Essai gratuit de :days jours',
+        'more_modules' => '{1} +:count autre module|[2,*] +:count autres modules',
         'core_label' => 'Inclus dans chaque licence',
         /* Her lisansa dahil çekirdek (modül değildir, ayrıca satılmaz). */
         'core' => [
@@ -61,8 +61,8 @@ return [
     ],
     'module_grid' => [
         'title' => 'Modules',
-        'intro' => 'Chaque module complémentaire est concédé sous licence séparément, en plus du noyau. Choisissez ce qu’il vous faut ; les détails figurent sur la page de chaque module.',
-        'cta_title' => 'Vous hésitez sur les modules nécessaires ?',
+        'intro' => 'Chaque module complémentaire est concédé sous licence séparément, en plus du noyau. Choisissez ce qu’il vous faut ; les détails figurent sur la page de chaque module.',
+        'cta_title' => 'Vous hésitez sur les modules nécessaires ?',
         'cta_text' => 'Décrivez votre façon de travailler et nous définirons ensemble le bon périmètre.',
         'cta_button' => 'Nous contacter',
     ],

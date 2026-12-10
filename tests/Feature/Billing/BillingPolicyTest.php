@@ -38,7 +38,9 @@ it('lets viewers read but not mutate billing records', function () {
     $viewer = User::factory()->viewer()->create();
     $order = Order::factory()->create();
 
-    expect(Gate::forUser($viewer)->allows('create', Order::class))->toBeFalse()
+    expect(Gate::forUser($viewer)->allows('viewAny', Order::class))->toBeTrue()
+        ->and(Gate::forUser($viewer)->allows('view', $order))->toBeTrue()
+        ->and(Gate::forUser($viewer)->allows('create', Order::class))->toBeFalse()
         ->and(Gate::forUser($viewer)->allows('update', $order))->toBeFalse();
 });
 
@@ -73,7 +75,8 @@ it('only allows editing or canceling orders that have not been paid', function (
     $cart = Order::factory()->create();
     $paid = Order::factory()->status(OrderStatus::Paid)->create();
 
-    expect($policy->cancel($owner, $cart))->toBeTrue()
+    expect($policy->update($owner, $cart))->toBeTrue()
+        ->and($policy->cancel($owner, $cart))->toBeTrue()
         ->and($policy->cancel($owner, $paid))->toBeFalse()
         ->and($policy->update($owner, $paid))->toBeFalse();
 });

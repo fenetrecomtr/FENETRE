@@ -21,6 +21,7 @@ use App\Services\Billing\Gateways\Data\CheckoutSession;
 use App\Services\Billing\Gateways\Exceptions\GatewayRejected;
 use App\Services\Billing\Gateways\Exceptions\GatewayUnavailable;
 use App\Services\Billing\Gateways\GatewayRouter;
+use App\Services\Billing\Gateways\Processing\PaymentLock;
 use App\Services\Billing\Gateways\Processing\PaymentRecorder;
 use App\Services\Billing\Gateways\Processing\PaymentStateMachine;
 use App\Services\Billing\Gateways\Processing\PaymentSyncService;
@@ -43,9 +44,13 @@ final class PaymentSessionOpener
     /** @var list<PaymentStatus> */
     private const OPEN = [PaymentStatus::Created, PaymentStatus::RequiresAction, PaymentStatus::Processing];
 
-    /** Sipariş başına oturum açma kilidinin azami tutulma ve beklenme süreleri (saniye). */
-    private const LOCK_SECONDS = 30;
+    /**
+     * Kilidin tutulma süresi, kritik bölümün en kötü süresinden uzun olmalıdır: açık deneme senkronu (yeniden denemeli),
+     * iptal ve oturum oluşturma en kötü durumda 5 sağlayıcı çağrısı eder; her biri `http_timeout_seconds` kadar sürebilir. Süre dolarsa bekleyen ikinci istek kilidi alıp ikinci ödenebilir oturum açabilirdi.
+     */
+    private const LOCK_CALLS_WORST_CASE = 5;
 
+    /** Kilidin beklenme süresi (saniye). */
     private const LOCK_WAIT_SECONDS = 10;
 
     public function __construct(
@@ -105,6 +110,12 @@ final class PaymentSessionOpener
         });
     }
 
+    /** Kilit ömrü (saniye): en kötü durumdaki sağlayıcı çağrıları toplamı + pay. */
+    private function lockSeconds(): int
+    {
+        return self::LOCK_CALLS_WORST_CASE * (int) config('billing.gateways.http_timeout_seconds', 20) + 20;
+    }
+
     /**
      * Sipariş başına oturum kilidi.
      *
@@ -118,7 +129,7 @@ final class PaymentSessionOpener
     private function locked(Order $order, Closure $action): mixed
     {
         try {
-            return Cache::lock('billing:open-session:'.$order->public_id, self::LOCK_SECONDS)->block(self::LOCK_WAIT_SECONDS, $action);
+            return Cache::lock('billing:open-session:'.$order->public_id, $this->lockSeconds())->block(self::LOCK_WAIT_SECONDS, $action);
         } catch (LockTimeoutException) {
             throw new CheckoutRejected('form', 'billing_checkout.errors.busy');
         }
@@ -248,7 +259,7 @@ final class PaymentSessionOpener
     private function cancelAttempt(Payment $payment): void
     {
         DB::transaction(function () use ($payment): void {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            [$locked] = PaymentLock::acquire($payment);
 
             if (in_array($locked->status, self::OPEN, true)) {
                 $this->states->transition($locked, PaymentStatus::Cancelled);

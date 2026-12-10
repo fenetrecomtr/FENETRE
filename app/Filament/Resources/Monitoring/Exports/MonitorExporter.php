@@ -39,10 +39,10 @@ class MonitorExporter extends Exporter
 
     public static function getCompletedNotificationBody(Export $export): string
     {
-        $body = __('monitoring_panel.export.done', ['count' => Number::format($export->successful_rows)]);
+        $body = trans_choice('monitoring_panel.export.done', $export->successful_rows, ['count' => Number::format($export->successful_rows)]);
 
         if ($failed = $export->getFailedRowsCount()) {
-            $body .= ' '.__('monitoring_panel.export.failed', ['count' => Number::format($failed)]);
+            $body .= ' '.trans_choice('monitoring_panel.export.failed', $failed, ['count' => Number::format($failed)]);
         }
 
         return $body;

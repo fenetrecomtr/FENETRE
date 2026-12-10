@@ -27,7 +27,6 @@ return [
     ],
     'fields' => [
         'language' => 'Arayüz Dili',
-        'email' => 'E-posta Adresi',
         'billing_name' => 'Unvan veya Ad Soyad',
         'tax_office' => 'Vergi Dairesi',
         'tax_id' => 'Vergi Numarası',

@@ -51,9 +51,9 @@ return [
             /* Anahtarlar API doğrulayıcısıyla ortaktır (`config/api.php`); yalnız ortamdan gelir. */
             'site_key' => env('TURNSTILE_SITE_KEY'),
             'secret_key' => env('TURNSTILE_SECRET_KEY'),
-            'verify_url' => env('TURNSTILE_VERIFY_URL', 'https://challenges.cloudflare.com/turnstile/v0/siteverify'),
             /* Zorunlu olduğunda anahtar yoksa ödeme formu KAPALI kalır (güvenli taraf); üretimde varsayılan zorunludur. */
-            'required' => (bool) env('BILLING_REQUIRE_TURNSTILE', env('APP_ENV') === 'production'),
+            /* Boş atama (`BILLING_REQUIRE_TURNSTILE=`) tanımsız sayılır: aksi halde `(bool) ''` üretimde korumayı sessizce kapatırdı. */
+            'required' => filter_var(in_array(env('BILLING_REQUIRE_TURNSTILE'), [null, ''], true) ? env('APP_ENV') === 'production' : env('BILLING_REQUIRE_TURNSTILE'), FILTER_VALIDATE_BOOL),
         ],
         'terms_url' => env('BILLING_TERMS_URL'),
         'privacy_url' => env('BILLING_PRIVACY_URL'),
@@ -74,7 +74,6 @@ return [
 
     'entitlement_grace_days' => 3,
     'refund_window_days' => 14,
-    'reprice_notice_days' => 30,
 
     'webhook' => [
         'tolerance_seconds' => 300,
@@ -93,6 +92,9 @@ return [
 
     /* Satıcı ülkesi: yurt içi/yurt dışı vergi kararının dayanağı (ISO 3166-1 alpha-2). */
     'seller_country' => env('BILLING_SELLER_COUNTRY', 'TR'),
+
+    /* Yurt içi alıcıya önerilen para birimi (ISO 4217); diğer alıcılara `reporting_currency` önerilir. */
+    'domestic_currency' => env('BILLING_DOMESTIC_CURRENCY', 'TRY'),
 
     /* Yurt içi satış açık mı? E-belge süreci netleşene dek kapatılabilir. */
     'sell_domestic' => (bool) env('BILLING_SELL_DOMESTIC', true),
@@ -123,11 +125,10 @@ return [
     /* Orantılı (proration) hesap: bu tutarın (sipariş para biriminde) altındaki orantılı bedel sıfırlanır. */
     'proration' => ['min_amount' => '1.0000'],
 
-    /* Vergi no doğrulama ve oran geçerlilik süresi. */
+    /* Vergi no doğrulama (VIES). */
     'tax' => [
         'vies_url' => env('BILLING_VIES_URL', 'https://ec.europa.eu/taxation_customs/vies/rest-api/ms'),
         'vies_timeout_seconds' => 5,
-        'verification_ttl_days' => 30,
     ],
 
     /* Kur kaynağı ve güncellik sınırı; kurlar yalnız raporlama içindir, fiyat çevirisinde kullanılmaz. */

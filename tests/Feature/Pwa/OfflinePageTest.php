@@ -1,6 +1,7 @@
 <?php
 
 use App\Settings\GeneralSettings;
+use App\Support\DesignSystem\TokenCatalog;
 
 it('serves a standalone offline page with all five languages', function () {
     app(GeneralSettings::class)->fill(['site_name' => 'Acme Portal'])->save();
@@ -39,4 +40,14 @@ it('draws the retry button with square corners', function () {
     $html = $this->get(route('pwa.offline'))->assertOk()->getContent();
 
     expect($html)->toMatch('/\.retry \{[^}]*border-radius: 0;/');
+});
+
+// Bağımsız yüzey metin renklerini ve yazı tipini tasarım sistemi token'ından derler (sabit onaltılık değer yazılmaz).
+it('derives its text colors and font from the design system tokens', function () {
+    $tokens = app(TokenCatalog::class);
+    $html = $this->get(route('pwa.offline'))->assertOk()->getContent();
+
+    expect($html)->toContain('--text: '.$tokens->color('color-foreground'))
+        ->toContain('--muted: '.$tokens->color('color-muted-foreground'))
+        ->toContain(trim((string) $tokens->value('font-sans')));
 });

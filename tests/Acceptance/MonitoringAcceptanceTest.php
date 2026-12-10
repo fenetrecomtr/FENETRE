@@ -46,6 +46,10 @@ it('[M1] shows the summary strip with all, up, degraded, down, stale and flappin
         $strip->assertSeeHtml('data-status="'.$key.'"');
     }
 
+    // Sayaç değerleri kurulan izleyicilerle eşleşir.
+    expect(collect($strip->instance()->cells())->pluck('count', 'key')->all())
+        ->toBe(['all' => 6, 'up' => 2, 'degraded' => 1, 'down' => 1, 'stale' => 1, 'flapping' => 1]);
+
     // Beş durumun her biri ayrı etiket, simge ve renge sahiptir; renk tek ipucu değildir.
     $states = collect([HealthState::Up, HealthState::Degraded, HealthState::Down, HealthState::Stale, HealthState::Flapping]);
     expect($states->map->getLabel()->unique())->toHaveCount(5)

@@ -40,7 +40,7 @@ return [
         'description' => 'Er is geen inhoud die bij uw zoekopdracht past. Controleer de spelling of probeer algemenere woorden. U kunt ook de onderstaande pagina’s bekijken.',
     ],
     'console' => [
-        'done' => 'Zoekindex opnieuw opgebouwd: :count documenten.',
+        'done' => 'Zoekindex opnieuw opgebouwd: :count document.|Zoekindex opnieuw opgebouwd: :count documenten.',
         'failed' => 'De zoekindex kon niet opnieuw worden opgebouwd: :reason',
     ],
     // llms.txt bölüm başlıkları (site içeriği kaynakları).

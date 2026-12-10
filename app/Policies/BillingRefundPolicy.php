@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** İadeler: yalnız görüntülenir; iade başlatma `payments.refund` iznine bağlı ödeme eylemidir. */
 class BillingRefundPolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

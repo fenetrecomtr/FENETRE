@@ -46,6 +46,20 @@ it('reports a successful probe with timings and the pinned address', function ()
         ->and($result->resolvedIp)->toBe('93.184.216.34');
 });
 
+it('pins the connection to the validated address for both default ports', function (): void {
+    $captured = [];
+    Http::fake(function (Request $request, array $options) use (&$captured) {
+        $captured = $options;
+
+        return Http::response('OK', 200);
+    });
+
+    $this->runner->run(probeTarget(), $this->limits);
+
+    // Doğrulanan IP'ye sabitleme (SSRF / DNS rebinding koruması): ikinci bir DNS sorgusu yapılmaz.
+    expect($captured['curl'][CURLOPT_RESOLVE] ?? [])->toContain('customer.example.org:443:93.184.216.34', 'customer.example.org:80:93.184.216.34');
+});
+
 it('classifies a response slower than the threshold as slow', function (): void {
     Http::fake(function () {
         usleep(160_000);

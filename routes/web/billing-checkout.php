@@ -2,10 +2,10 @@
 
 use App\Http\Controllers\Billing\CheckoutController;
 use App\Http\Controllers\Billing\CheckoutReturnController;
-use App\Http\Controllers\Billing\Middleware\ApplyBillingLocale;
-use App\Http\Controllers\Billing\Middleware\NoIndex;
-use App\Http\Controllers\Billing\Middleware\RequireCheckoutLink;
 use App\Http\Controllers\Billing\PaymentLinkController;
+use App\Http\Middleware\Billing\ApplyBillingLocale;
+use App\Http\Middleware\Billing\NoIndex;
+use App\Http\Middleware\Billing\RequireCheckoutLink;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,7 +19,8 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware([NoIndex::class, ApplyBillingLocale::class])->group(function (): void {
     // Ödeme formu: özet/vergi önizlemesi ve siparişi tamamlama. `summary` betik varken özet bloğunu sunucuda yeniden hesaplar.
-    Route::get('/checkout', [CheckoutController::class, 'show'])->name('billing.checkout');
+    // Önizleme dış vergi doğrulaması (VIES) çağırabildiği için GET de hız sınırlıdır.
+    Route::get('/checkout', [CheckoutController::class, 'show'])->middleware('throttle:60,1')->name('billing.checkout');
     Route::post('/checkout', [CheckoutController::class, 'store'])->middleware('throttle:30,1')->name('billing.checkout.store');
     Route::post('/checkout/summary', [CheckoutController::class, 'summary'])->middleware('throttle:60,1')->name('billing.checkout.summary');
 

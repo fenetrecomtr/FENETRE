@@ -3,7 +3,6 @@
 use App\Enums\Licensing\ActivationStatus;
 use App\Enums\Licensing\LicenseStatus;
 use App\Enums\Licensing\SigningKeyStatus;
-use App\Filament\Actions\Licensing\LicenseTransitions;
 use App\Models\License;
 use App\Models\LicenseActivation;
 use App\Models\LicenseCheckLog;
@@ -11,6 +10,7 @@ use App\Services\Licensing\Exceptions\SigningKeyException;
 use App\Services\Licensing\KeyRotation\KeyRotationException;
 use App\Services\Licensing\KeyRotation\KeyRotationService;
 use App\Services\Licensing\LicenseKeyGenerator;
+use App\Services\Licensing\LicenseTransitions;
 use App\Services\Licensing\SigningKeyManager;
 use Illuminate\Support\Facades\RateLimiter;
 use Tests\Feature\Licensing\Support\InteractsWithLicenseServer;
@@ -137,7 +137,7 @@ it('shares one limiter bucket per address for malformed keys so random keys cann
         ->and($generator->looksValid('not-a-key'))->toBeFalse()
         ->and($generator->looksValid(' '.$generator->generate()))->toBeFalse();
 
-    // 6 farklı biçimsiz anahtar, aynı IP için TEK `check` kovasını paylaşır: saatlik sınır (12) 13. çağrıda dolar.
+    // 6 farklı biçimsiz anahtar, aynı IP için TEK `check` kovasını paylaşır: saatlik sınır (burada 3) 4. çağrıda dolar; 6 çağrının 3'ü reddedilir.
     config(['licensing.limits.check_per_hour' => 3]);
 
     $statuses = collect(range(1, 6))->map(fn (int $i): int => $this->callLicense('check', ['key' => 'garbage-'.$i, 'domain' => LAPSED_DOMAIN])->status());

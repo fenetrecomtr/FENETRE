@@ -3,7 +3,7 @@
 use Tests\Architecture\LangCatalog;
 
 /*
-| Almanca büyük harf kuralı (tasarım sistemi ve genel site metinleri): Almancada başlık biçimi yoktur. İlk sözcük ve adlar büyük
+| Almanca büyük harf kuralı (tasarım sistemi, genel site ve operasyon paneli metinleri): Almancada başlık biçimi yoktur. İlk sözcük ve adlar büyük
 | yazılır; edat, bağlaç, tanımlık ve etiket sonundaki mastar küçük kalır ("Code anzeigen"). Adlaşmış mastar ("Zum Öffnen",
 | "Schnelles Öffnen") ve cümle/bölüm başı büyük harfi doğrudur.
 */
@@ -24,7 +24,7 @@ it('writes German labels of the design system and the site in German case', func
     $offences = [];
 
     foreach (LangCatalog::entries('de') as $key => $value) {
-        if (preg_match('/^(?:ds\w*|site|site_search|site_chrome)\./', (string) $key) === 1 && is_string($value) && germanCaseOffences($value) !== []) {
+        if (preg_match('/^(?:ds\w*|site|site_search|site_chrome|ops_panel)\./', (string) $key) === 1 && is_string($value) && germanCaseOffences($value) !== []) {
             $offences[$key] = $value;
         }
     }

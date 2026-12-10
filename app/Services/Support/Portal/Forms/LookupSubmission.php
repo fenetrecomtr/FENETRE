@@ -35,7 +35,7 @@ class LookupSubmission
     {
         $email = mb_strtolower(trim($email));
         $trusted = $website === ''
-            && now()->timestamp - $renderedAt >= $this->config->minFillSeconds()
+            && now()->getTimestamp() - $renderedAt >= $this->config->minFillSeconds()
             && $this->turnstile->passes($turnstileToken, $ip);
 
         if ($trusted

@@ -55,7 +55,7 @@ return [
             'received' => 'Alındı',
             'processing' => 'İşleniyor',
             'processed' => 'İşlendi',
-            'ignored' => 'Yoksayıldı',
+            'ignored' => 'Yok Sayıldı',
             'failed' => 'Başarısız',
             'needs_review' => 'İnceleme Gerekli',
         ],

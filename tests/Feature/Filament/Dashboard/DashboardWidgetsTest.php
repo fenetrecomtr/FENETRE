@@ -8,7 +8,6 @@ use App\Contracts\Dashboard\RenewalMetrics;
 use App\Contracts\Dashboard\RevenueMetrics;
 use App\Contracts\Dashboard\SecurityMetrics;
 use App\Contracts\Dashboard\SupportMetrics;
-use App\Filament\Pages\Dashboard;
 use App\Filament\Widgets\Dashboard\CustomerSummary;
 use App\Filament\Widgets\Dashboard\ExpiringLicenses;
 use App\Filament\Widgets\Dashboard\InstallationHealth;
@@ -63,6 +62,18 @@ it('shows an empty state when the source has no records', function (string $widg
 
     Livewire::test($widget)->assertDontSee(__('dashboard_widgets.state.error'), false)->assertOk();
 })->with('dashboard widgets');
+
+it('names the empty state of every table widget', function (string $widget, string $contract, string $emptyKey) {
+    dashFake($contract, MetricResult::empty());
+
+    Livewire::test($widget)->assertSee(__($emptyKey))->assertDontSee(__('dashboard_widgets.state.error'), false);
+})->with([
+    'expiring licenses' => [ExpiringLicenses::class, LicenseMetrics::class, 'dashboard_widgets.expiring.empty'],
+    'upcoming renewals' => [UpcomingRenewals::class, RenewalMetrics::class, 'dashboard_widgets.renewals.empty'],
+    'payment failures' => [PaymentFailures::class, RevenueMetrics::class, 'dashboard_widgets.failures.empty'],
+    'module requests' => [ModuleRequests::class, ModuleRequestMetrics::class, 'dashboard_widgets.module_requests.empty'],
+    'new customers' => [NewCustomers::class, CustomerMetrics::class, 'dashboard_widgets.new_customers.empty'],
+]);
 
 it('renders real values in the stat widgets', function () {
     dashFake(CustomerMetrics::class, MetricResult::value(42));
@@ -126,5 +137,6 @@ it('does not render a widget to a role without its permission and runs no metric
     $mock->shouldNotReceive('openCount');
     app()->instance(SupportMetrics::class, $mock);
 
-    Livewire::test(Dashboard::class)->assertDontSee(__('dashboard_widgets.widgets.support_queue'));
+    // Yetkisiz rolde bileşen çizilmeden 403 alır; ölçüm kaynağına hiç dokunulmaz (`shouldNotReceive`).
+    Livewire::test(SupportSummary::class)->assertForbidden();
 });

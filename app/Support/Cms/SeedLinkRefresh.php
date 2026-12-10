@@ -30,8 +30,8 @@ final class SeedLinkRefresh
         $changed = [];
 
         foreach ([PageTranslation::class, PostTranslation::class, CatalogProfileTranslation::class] as $class) {
-            foreach ($class::query()->published()->lazyById() as $translation) {
-                $blocks = $this->rewrite($translation->blocks, $replacements);
+            foreach ($class::query()->with($class::contentRelation())->published()->lazyById() as $translation) {
+                $blocks = array_map(fn (array $block): array => $this->rewrite($block, $replacements), $translation->blocks);
 
                 if ($blocks === $translation->blocks || ! $translation->hasAvailableContent()) {
                     continue;
@@ -80,9 +80,11 @@ final class SeedLinkRefresh
     }
 
     /**
-     * @param  array<int|string, mixed>  $values
+     * @template TKey of array-key
+     *
+     * @param  array<TKey, mixed>  $values
      * @param  array<string, string>  $replacements
-     * @return array<int|string, mixed>
+     * @return array<TKey, mixed>
      */
     private function rewrite(array $values, array $replacements): array
     {

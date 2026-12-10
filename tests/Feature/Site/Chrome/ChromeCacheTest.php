@@ -3,6 +3,7 @@
 use App\Enums\Cms\MenuKey;
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\Menu;
+use App\Models\Cms\PageTranslation;
 use App\Site\Settings\SiteSettings;
 use App\Support\Lang\OverrideStore;
 use App\Support\Seo\SeoEpoch;
@@ -65,11 +66,13 @@ it('reflects header call to action, footer text and interface translation edits 
 
 it('hides the header call to action when its target page is not published', function () {
     SiteFixtures::everywhere(PageKind::Home, '');
+    $contact = SiteFixtures::page(PageKind::Contact, ['tr' => 'iletisim']);
+    PageTranslation::query()->where('page_id', $contact->getKey())->update(['status' => 'draft']);
     $settings = app(SiteSettings::class);
     $settings->header_cta = ['label' => ['tr' => 'Teklif İste'], 'target' => 'contact'];
     $settings->save();
 
-    expect($this->get('/')->getContent())->not->toContain('Teklif İste');
+    expect($this->get('/')->getContent())->not->toContain('Teklif İste')->not->toContain('href="/iletisim/"');
 });
 
 /** Çalışan sorgulardan menü tablolarına dokunanların sayısı. */

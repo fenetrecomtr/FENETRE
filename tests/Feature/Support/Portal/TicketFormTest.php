@@ -11,10 +11,13 @@ use App\Models\Support\Deflection;
 use App\Models\Support\Ticket;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Feature\Support\SupportTestHelpers;
 
 beforeEach(function () {
+    // Ekler gerçek diske yazılmaz; geliştirme dosyalarıyla çakışma olmaz.
+    Storage::fake(config('support.disk'));
     SupportTestHelpers::defaultQueue();
     SupportTestHelpers::recordNotifications();
     Carbon::setTestNow('2026-12-07 07:00:00');
@@ -156,6 +159,20 @@ it('stores allowed attachments privately and rejects dangerous ones', function (
     expect($message->getMedia('attachments'))->toHaveCount(1)
         ->and($message->getFirstMedia('attachments')->file_name)->toBe('rapor.txt')
         ->and($message->getFirstMedia('attachments')->disk)->toBe(config('support.disk'));
+});
+
+it('drops unacceptable files from the temporary upload directory as soon as they are selected', function () {
+    Carbon::setTestNow();
+
+    $component = Livewire::test(TicketForm::class)->set('attachments', [
+        UploadedFile::fake()->createWithContent('rapor.txt', 'log satiri'),
+        UploadedFile::fake()->createWithContent('kurulum.sh', '#!/bin/sh'),
+        UploadedFile::fake()->createWithContent('cift.php.jpg', 'x'),
+    ]);
+
+    expect($component->get('attachments'))->toHaveCount(1)
+        ->and($component->get('attachments')[0]->getClientOriginalName())->toBe('rapor.txt');
+    $component->assertHasErrors('attachments');
 });
 
 it('suggests published help articles and records the deflection events', function () {

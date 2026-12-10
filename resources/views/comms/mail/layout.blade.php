@@ -21,9 +21,9 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{{ $palette->get('page') }};">
     <tr>
         <td align="center" style="padding:{{ $palette->space(8) }} {{ $palette->space(4) }};">
-            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:{{ $palette->get('card') }};border:1px solid {{ $palette->get('line') }};border-radius:{{ $palette->get('radius-card') }};">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:{{ $palette->get('card-width') }};background:{{ $palette->get('card') }};border:{{ $palette->get('line-width') }} solid {{ $palette->get('line') }};border-radius:{{ $palette->get('radius-card') }};">
                 <tr>
-                    <td style="padding:{{ $palette->space(5) }} {{ $palette->space(8) }};border-bottom:1px solid {{ $palette->get('line') }};font-size:{{ $palette->get('size-brand') }};font-weight:{{ $palette->get('weight-strong') }};">{{ $brand }}</td>
+                    <td style="padding:{{ $palette->space(5) }} {{ $palette->space(8) }};border-bottom:{{ $palette->get('line-width') }} solid {{ $palette->get('line') }};font-size:{{ $palette->get('size-brand') }};font-weight:{{ $palette->get('weight-strong') }};">{{ $brand }}</td>
                 </tr>
                 <tr>
                     <td style="padding:{{ $palette->space(7) }} {{ $palette->space(8) }};">
@@ -44,7 +44,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:{{ $palette->space(4) }} {{ $palette->space(8) }};border-top:1px solid {{ $palette->get('line') }};font-size:{{ $palette->get('size-caption') }};color:{{ $palette->get('subdued') }};">
+                    <td style="padding:{{ $palette->space(4) }} {{ $palette->space(8) }};border-top:{{ $palette->get('line-width') }} solid {{ $palette->get('line') }};font-size:{{ $palette->get('size-caption') }};color:{{ $palette->get('subdued') }};">
                         {{ $footer }}
 @if ($unsubscribeUrl !== null)
                         <br><a href="{{ $unsubscribeUrl }}" style="color:{{ $palette->get('subdued') }};">{{ $unsubscribeLabel }}</a>

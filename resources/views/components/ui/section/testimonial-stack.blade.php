@@ -52,7 +52,7 @@
                             class="ui-section-testimonial-stack-card"
                             :author="$item['name'] ?? null"
                             :role="collect([$item['role'] ?? null, $item['company'] ?? null])->filter()->implode(', ') ?: null"
-                            :avatar="filled($item['avatar'] ?? null) ? $item['avatar'] : true"
+                            :avatar="filled($item['avatar'] ?? null) ? $item['avatar'] : (filled($item['name'] ?? null) ? true : null)"
                         >{{ $item['quote'] }}</x-ui.quote>
                     </li>
                 @endforeach

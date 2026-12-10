@@ -25,10 +25,12 @@ uses(TestCase::class);
 
 it('answers fifty concurrent license checks without a server error inside the latency budget', function () use ($base, $key, $domain) {
     $limits = require __DIR__.'/thresholds.php';
-    $guard = parse_url((string) $base, PHP_URL_PORT);
+    $host = parse_url((string) $base, PHP_URL_HOST);
+    $port = parse_url((string) $base, PHP_URL_PORT);
 
-    // Ana uygulama ve paylaşılan e2e portlarına yük bindirilmez.
-    expect($guard)->not->toBeIn([1112, 1113, 1116]);
+    // Yük yalnız yerel (loopback) ayrılmış örneğe gider; uzak/canlı adrese ve ana/paylaşılan e2e portlarına bindirilmez.
+    expect($host)->toBeIn(['127.0.0.1', 'localhost', '[::1]', '::1'])
+        ->and($port)->not->toBeIn([1112, 1113, 1116]);
 
     $started = hrtime(true);
     $responses = Http::pool(fn (Pool $pool) => array_map(

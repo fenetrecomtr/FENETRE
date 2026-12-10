@@ -2,6 +2,7 @@
 
 use App\Enums\Billing\LedgerAccount;
 use App\Enums\Billing\LedgerDirection;
+use App\Enums\Currency;
 use App\Filament\Resources\Billing\Coupons\CouponResource;
 use App\Filament\Resources\Billing\Coupons\Pages\CreateCoupon;
 use App\Filament\Resources\Billing\Coupons\Pages\EditCoupon;
@@ -98,7 +99,14 @@ it('writes a ledger adjustment as a new row for the owner and refuses admins', f
         ])
         ->assertHasNoActionErrors();
 
-    expect(LedgerEntry::query()->sole()->memo)->toBe('Elle düzeltme');
+    $entry = LedgerEntry::query()->sole();
+
+    expect($entry->memo)->toBe('Elle düzeltme')
+        ->and($entry->amount)->toBe('50.0000')
+        ->and($entry->direction)->toBe(LedgerDirection::Debit)
+        ->and($entry->account)->toBe(LedgerAccount::Receivable)
+        ->and($entry->currency)->toBe(Currency::TRY)
+        ->and($entry->customer_id)->toBe($customer->id);
 
     $this->actingAs(User::factory()->admin()->create());
     Livewire::test(ListLedgerEntries::class)->assertActionHidden('adjustLedger');

@@ -12,8 +12,6 @@
         - text: Development
         - group "Getting Started":
           - paragraph: Getting Started
-          - link "All Getting Started":
-            - /url: "#header"
           - list:
             - listitem:
               - link "Planning Needs are clarified; scope and schedule are set together.":
@@ -29,6 +27,12 @@
                 - /url: "#header"
             - listitem:
               - link "Support Post-launch monitoring, improvement and quick turnaround are provided.":
+                - /url: "#header"
+        - group "Getting Started":
+          - paragraph: Getting Started
+          - list:
+            - listitem:
+              - link "Design Flows and screens are drawn and tested in short cycles.":
                 - /url: "#header"
         - list:
           - listitem:

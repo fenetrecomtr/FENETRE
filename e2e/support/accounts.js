@@ -13,15 +13,15 @@ export async function signIn(page, email, password = CUSTOMER_PASSWORD, path = '
   await page.locator('form:has(#password) button[type="submit"]').click();
 }
 
+/** Müşteri alanı sayfası => ana dildeki adres parçası (`config/accounts.php` `area_pages`). */
+export const AREA_PAGES = { profile: 'profil', invoices: 'faturalar', licenses: 'lisanslar', subscription: 'abonelik', history: 'gecmis' };
+
 /**
  * Yeni (ya da satın alması olan) bir müşteriyle oturum açıp müşteri alanındaki sayfaya gider.
  *
  * @param {import('@playwright/test').Page} page
- * @param {'profile' | 'invoices'} kind
+ * @param {'profile' | 'invoices'} kind  `e2e:<kind>-account` komutu yalnız bu iki tür için tanımlıdır
  */
-/** Müşteri alanı sayfası => ana dildeki adres parçası (`config/accounts.php` `area_pages`). */
-export const AREA_PAGES = { profile: 'profil', invoices: 'faturalar', licenses: 'lisanslar', subscription: 'abonelik', history: 'gecmis' };
-
 export async function openCustomerPage(page, kind) {
   const email = artisan([`e2e:${kind}-account`]).trim();
   resetRateLimits();

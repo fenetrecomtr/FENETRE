@@ -81,6 +81,7 @@ return [
         'ticket' => 'Ticket',
         'lookup' => 'Lookup',
     ],
+    'default_sla_policy_name' => 'Standard',
     'sla_state' => [
         'on_track' => 'On Track',
         'warning' => 'Warning',
@@ -138,7 +139,10 @@ return [
         'add_note' => 'Add Internal Note',
     ],
     'errors' => [
-        'queue_not_deletable' => 'The default queue, or a queue that contains tickets, cannot be deleted. Deactivate it instead.',
+        'queue_not_deletable' => 'A queue that contains tickets cannot be deleted. Deactivate it instead.',
+        'queue_default_locked' => 'The default queue cannot be deleted or deactivated. Make another queue the default first.',
+        'sla_policy_default_not_deletable' => 'The default SLA policy cannot be deleted. Make another policy the default first.',
+        'sla_policy_default_not_deactivatable' => 'The default SLA policy cannot be deactivated. Make another policy the default first.',
         'category_depth' => 'Categories can have at most two levels and cannot be their own parent.',
         'invalid_transition' => 'A ticket cannot move from “:from” to “:to”.',
         'use_merge' => 'The merged status can only be set by merging tickets.',
@@ -171,7 +175,7 @@ return [
     'system_author' => 'System',
     'merged_notice' => 'Ticket :number was merged into this ticket.',
     'commands' => [
-        'prune' => 'Retention cleanup finished: :anonymized tickets anonymized, :raw_deleted raw email files deleted.',
+        'prune' => 'Retention cleanup finished. Tickets anonymized: :anonymized; raw email files deleted: :raw_deleted.',
         'sla_sweep' => 'SLA sweep finished: :warned warned, :breached breached.',
         'automate' => 'Automation finished: :closed closed, :reminded reminded, :resolved resolved.',
     ],

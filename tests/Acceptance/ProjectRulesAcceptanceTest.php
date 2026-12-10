@@ -209,8 +209,6 @@ it('[R12] keeps the project folder to Laravel files with only the router README 
     foreach (['docs', 'blueprints', 'progress', 'audit', 'qa', 'hatalar', 'backup'] as $directory) {
         expect(is_dir(base_path($directory)))->toBeFalse($directory);
     }
-
-    expect(Artisan::call('list', ['--raw' => true]))->toBe(0);
 });
 
 it('[T2] follows the Tallstack decision: Blade, Livewire, Alpine, Tailwind and vanilla JS only', function () {

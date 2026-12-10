@@ -39,7 +39,7 @@ final readonly class MetricTrend
         );
     }
 
-    /** Değişim iyi yönde mi? (Düz değişim nötr sayılır.) */
+    /** Değişim iyi yönde mi? (Düz değişim olumsuz sayılmaz; `true` döner.) */
     public function isFavourable(): bool
     {
         return match ($this->direction) {

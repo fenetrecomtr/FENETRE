@@ -35,7 +35,9 @@ it('warns the previous invoice email and the account email when the invoice emai
 
     Mail::assertQueued(PortalProfileChangedMail::class, fn (PortalProfileChangedMail $mail) => $mail->hasTo('eski@example.test'));
     Mail::assertQueued(PortalProfileChangedMail::class, fn (PortalProfileChangedMail $mail) => $mail->hasTo($this->customer->email));
-    Mail::assertQueued(PortalProfileChangedMail::class, fn (PortalProfileChangedMail $mail) => ! str_contains((string) $mail->render(), 'yeni@example.test'));
+    // Hiçbir uyarı yeni adrese gitmez ve hiçbirinin gövdesi yeni adresi içermez.
+    Mail::assertQueuedCount(2);
+    Mail::assertNotQueued(PortalProfileChangedMail::class, fn (PortalProfileChangedMail $mail) => $mail->hasTo('yeni@example.test') || str_contains((string) $mail->render(), 'yeni@example.test'));
 });
 
 it('stays quiet for edits that touch neither the invoice email nor the tax number', function () use ($profile) {
@@ -65,8 +67,10 @@ it('limits plan changes per customer', function () {
 
     $change()->assertStatus(303);
     $change()->assertStatus(303);
+    expect(Order::query()->where('type', 'plan_change')->count())->toBe(2);
+
     $blocked = $change();
 
     $blocked->assertRedirect()->assertSessionHasErrors('form');
-    expect(Order::query()->where('type', 'plan_change')->count())->toBeLessThanOrEqual(2);
+    expect(Order::query()->where('type', 'plan_change')->count())->toBe(2);
 });

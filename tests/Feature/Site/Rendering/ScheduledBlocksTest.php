@@ -123,7 +123,15 @@ it('answers 404 for a page number on a page without pagination and caches no ext
 
 it('caches only real page numbers of a paginated list', function () {
     BlogFixtures::index();
-    BlogFixtures::post('one');
+    $settings = app(SiteSettings::class);
+    $settings->posts_per_page = 1;
+    $settings->save();
+    BlogFixtures::post('one', now()->subDay());
+    BlogFixtures::post('two', now()->subDays(2));
+
+    // Gerçek ikinci sayfa ilk istekte yazılır, ikincide önbellekten gelir.
+    expect($this->get('/blog/?page=2')->assertOk()->headers->get('X-Page-Cache'))->toBe('miss')
+        ->and($this->get('/blog/?page=2')->headers->get('X-Page-Cache'))->toBe('hit');
 
     foreach (['/blog/?page=1', '/blog/?page=abc'] as $url) {
         $this->get($url)->assertOk();

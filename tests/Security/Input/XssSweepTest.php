@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\Cms\FormKey;
 use App\Enums\Cms\PageKind;
 use App\Models\Customer;
 use App\Models\User;
 use App\Services\Support\EmailSanitizer;
 use App\Site\Blocks\RichTextSanitizer;
+use App\Site\Forms\FormToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Feature\Site\Blog\BlogFixtures;
 use Tests\Feature\Site\SiteFixtures;
@@ -79,8 +81,9 @@ it('escapes payloads in a blog post title, excerpt and listing', function (strin
     $post = BlogFixtures::post('xss-yazi');
     $post->translations()->update(['title' => $payload, 'excerpt' => $payload]);
 
-    foreach (['/tr/blog', '/tr/blog/xss-yazi'] as $path) {
-        $html = $this->get($path)->getContent();
+    foreach (['/blog/', '/blog/xss-yazi/'] as $path) {
+        // Sayfa gerçekten çizilmeli; 404 ya da yönlendirme yükü hiç göstermeden testi boşuna geçirirdi.
+        $html = $this->get($path)->assertOk()->getContent();
 
         expect(withoutDataBlocks($html))->not->toContain($payload)->and(hasExecutableMarker($html))->toBeFalse("{$path} executes the payload");
     }
@@ -113,9 +116,16 @@ it('escapes payloads in panel lists, record pages and the ticket conversation', 
 it('escapes the entered values when the contact form is redisplayed with validation errors', function (string $payload) {
     SiteFixtures::everywhere(PageKind::Contact, 'contact');
 
-    $html = $this->post('/tr/forms/contact', ['name' => $payload, 'email' => 'not-an-email', 'message' => $payload, 'form_token' => 'x'])->getContent();
+    // Geçerli (yeterince eski) belirteçle gönderilen hatalı form 422 ile aynı sayfada yeniden çizilir.
+    $token = app(FormToken::class)->issue(FormKey::Contact, 'tr');
+    $this->travel(3)->seconds();
 
-    expect(withoutDataBlocks($html))->not->toContain($payload)->and(hasExecutableMarker($html))->toBeFalse();
+    $response = $this->post('/forms/contact', ['name' => $payload, 'email' => 'not-an-email', 'message' => $payload, 'return_to' => 'contact', 'form_token' => $token])->assertStatus(422);
+    $html = $response->getContent();
+
+    expect($html)->toContain('data-site-form')
+        ->and(withoutDataBlocks($html))->not->toContain($payload)
+        ->and(hasExecutableMarker($html))->toBeFalse();
 })->with('xss');
 
 it('detects a real injection (the probe itself is not vacuous)', function (string $html) {

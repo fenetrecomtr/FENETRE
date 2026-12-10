@@ -130,11 +130,17 @@ it('summarises total, published and draft services on the dashboard', function (
     $this->actingAs(User::factory()->owner()->create());
 
     Livewire::test(ServicesSummary::class)
-        ->assertSee('Toplam Hizmet')->assertSee('Yayında')->assertSee('Taslak');
+        ->assertSeeInOrder(['Toplam Hizmet', '3', 'Yayında', '1', 'Taslak', '2']);
 });
 
 it('hides the services summary from users without page access', function () {
+    $this->actingAs(User::factory()->viewer()->inactive()->create());
+
+    expect(ServicesSummary::canView())->toBeFalse();
+});
+
+it('shows the services summary to viewers with page access', function () {
     $this->actingAs(User::factory()->viewer()->create());
 
-    expect(ServicesSummary::canView())->toBe(User::factory()->viewer()->make()->can('cms_pages.view'));
+    expect(ServicesSummary::canView())->toBeTrue();
 });

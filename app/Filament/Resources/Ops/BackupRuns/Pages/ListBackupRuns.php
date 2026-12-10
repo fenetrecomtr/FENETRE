@@ -34,7 +34,7 @@ class ListBackupRuns extends ListRecords
                 ->icon(Heroicon::OutlinedPlay)
                 ->visible(fn (): bool => Gate::allows(Permission::BackupsRun->value))
                 ->modalHeading(__('ops_panel.backups.run.heading'))
-                ->modalDescription(__('ops_panel.backups.run.description'))
+                ->modalDescription(__('ops_panel.backups.run.description', ['minutes' => self::COOLDOWN_SECONDS / 60]))
                 ->schema([
                     Select::make('scope')
                         ->label(__('ops_panel.backups.run.scope'))

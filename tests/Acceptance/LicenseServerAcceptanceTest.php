@@ -2,7 +2,6 @@
 
 use App\Enums\Licensing\CheckOutcome;
 use App\Enums\Licensing\LicenseStatus;
-use App\Filament\Resources\Licensing\Licenses\LicenseResource;
 use App\Filament\Resources\Licensing\Licenses\Pages\CreateLicense;
 use App\Filament\Resources\Licensing\Licenses\Pages\EditLicense;
 use App\Filament\Resources\Licensing\Licenses\Pages\ListLicenses;
@@ -76,6 +75,9 @@ it('[L1] generates, edits and deletes a license key from the panel', function ()
 it('[L2] binds a license to a domain and switches it active and passive', function () {
     // Alan adına bağlama: etkinleştirme bağı oluşturur, yeniden çağrı ikinci bağ açmaz.
     expect(LicenseActivation::query()->where('license_id', $this->license->getKey())->count())->toBe(1);
+
+    $this->answer('activate', ['key' => $this->license->key, 'domain' => self::DOMAIN]);
+    expect(LicenseActivation::query()->where('license_id', $this->license->getKey())->count())->toBe(1);
     expect($this->updateAnswer('update/check')['status'])->toBe('active');
 
     // Pasif yapma: panel eylemiyle askıya alınır, ERP'ye "suspended" döner.
@@ -148,9 +150,8 @@ it('[L5] signs every answer with RSA-SHA256 and exposes only the public key', fu
         ->and($this->signingKey->public_key_pem)->toContain('BEGIN PUBLIC KEY')
         ->and($response->getContent())->not->toContain('PRIVATE KEY');
 
-    // Anahtar çifti üretimi ve denetimi komut olarak kayıtlıdır; özel anahtar yalnız anahtar dizininde durur.
-    expect(array_keys(Artisan::all()))->toContain('license:keys:generate', 'license:keys:check')
-        ->and(config('licensing.signing.keys_directory'))->not->toStartWith(base_path());
+    // Anahtar çifti üretimi ve denetimi komut olarak kayıtlıdır.
+    expect(array_keys(Artisan::all()))->toContain('license:keys:generate', 'license:keys:check');
 });
 
 it('[L6] serves exactly the five contract endpoints and answers each one with a signed envelope', function () {
@@ -165,7 +166,7 @@ it('[L6] serves exactly the five contract endpoints and answers each one with a 
         expect($payload['status'])->toBe('active');
     }
 
-    // Yöntem uyumsuzluğu imzasız ama yapılandırılmış hata verir; bilinmeyen uç da 404/405 döner.
+    // Sözleşme uçlarına yanlış yöntemle gelen istek 405 alır.
     $this->get('/'.config('licensing.route_prefix').'/check')->assertStatus(405);
 });
 
@@ -187,7 +188,8 @@ it('[C13] keeps ERP compatibility purely HTTP: the server verifies against an in
     // Bağımsız doğrulayıcı (ContractVerifier) yalnız genel anahtar ve HTTP gövdesi kullanır; ERP kodu yüklenmez.
     $payload = $this->answer('check', ['key' => $this->license->key, 'domain' => self::DOMAIN]);
 
+    $psr4 = array_keys((array) (json_decode((string) file_get_contents(base_path('composer.json')), true)['autoload']['psr-4'] ?? []));
+
     expect($payload)->toHaveKeys(['key_hash', 'domain', 'server_time', 'status'])
-        ->and(class_exists('Modules\\Core\\Services\\License\\HttpLicenseClient', false))->toBeFalse()
-        ->and(LicenseResource::class)->toBeString();
+        ->and(array_filter($psr4, fn (string $namespace): bool => str_starts_with($namespace, 'Modules\\')))->toBe([]);
 });

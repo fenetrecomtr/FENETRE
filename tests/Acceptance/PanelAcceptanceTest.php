@@ -56,7 +56,7 @@ function accPanelOwner(): User
     return $user;
 }
 
-it('[D1] opens the dashboard with registered widgets fed by real data sources', function () {
+it('[DB1] opens the dashboard with registered widgets fed by real data sources', function () {
     accPanelOwner();
 
     $this->get('/admin')->assertOk();
@@ -112,7 +112,7 @@ it('[TH] runs on Filament with Sharp and Compact themes in the required CSS orde
     $provider = ProjectFiles::read('app/Providers/Filament/AdminPanelProvider.php');
     expect($provider)->toContain('SharpThemePlugin::make()', 'CompactThemePlugin::make()', 'viteTheme(')
         ->and(ProjectFiles::read('package.json'))->not->toContain('material-symbols');
-    expect(AdminPanelProvider::NAVIGATION_GROUPS)->toHaveCount(10);
+    expect(AdminPanelProvider::NAVIGATION_GROUPS)->toHaveCount(11);
 });
 
 it('[PA] keeps the panel installable as an app with manifest, service worker and offline page', function () {

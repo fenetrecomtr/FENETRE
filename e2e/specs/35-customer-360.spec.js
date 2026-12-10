@@ -30,6 +30,6 @@ test('müşteri sayfasındaki tüm sekmeler hatasız açılır ve lisans Lisansl
   await page.waitForLoadState('networkidle');
   await expect(page.locator('[role=tabpanel]:visible .fi-ta-row').first()).toBeVisible();
 
-  await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS });
+  await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS, panelTheme: true });
   errors.assertClean();
 });

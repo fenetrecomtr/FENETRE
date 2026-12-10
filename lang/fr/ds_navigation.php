@@ -12,7 +12,6 @@ return [
     'footer_navigation' => 'Menu du pied de page',
     'legal_navigation' => 'Liens légaux',
     'social_links' => 'Réseaux sociaux',
-    'all' => 'Tout',
     'menu' => 'Menu',
     'current_section' => 'rubrique actuelle',
     'badge_unit' => 'nouvel élément|nouveaux éléments',
@@ -20,7 +19,7 @@ return [
     'language' => [
         'change' => 'Changer de langue',
         'change_labeled' => 'Changer de langue :',
-        'unavailable' => 'Cette page n’existe pas dans cette langue ; le lien mène à l’accueil de cette langue.',
+        'unavailable' => 'Cette page n’existe pas dans cette langue ; le lien mène à l’accueil de cette langue.',
         'list' => 'Langues',
     ],
     'language_suggest' => [

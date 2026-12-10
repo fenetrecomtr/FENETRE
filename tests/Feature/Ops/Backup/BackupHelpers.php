@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Ops\Backup\RestoreTargetGuard;
 use Illuminate\Support\Facades\File;
 use Tests\Support\TestSafety;
 
@@ -34,6 +35,9 @@ function verifyDatabaseName(): string
     $name = (string) (getenv('TEST_BACKUP_VERIFY_DATABASE') ?: $live.'_restore_check');
 
     TestSafety::assertDistinctFromLive($name, $live);
+
+    // Ortamdan gelen ad da, yıkıcı DROP öncesinde üretim geri yükleme korumasından geçer (tek kullanımlık ad + uygulama öneki).
+    app(RestoreTargetGuard::class)->assertAllowed($name);
 
     return $name;
 }

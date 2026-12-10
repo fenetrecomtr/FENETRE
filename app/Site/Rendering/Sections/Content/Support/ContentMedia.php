@@ -2,6 +2,7 @@
 
 namespace App\Site\Rendering\Sections\Content\Support;
 
+use App\Support\Media\MediaFolders;
 use Illuminate\Support\Number;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -15,6 +16,7 @@ final class ContentMedia
     private const ICONS = [
         'application/pdf' => 'document-text',
         'application/zip' => 'archive-box',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'document-text',
         'application/x-zip-compressed' => 'archive-box',
         'application/vnd.ms-excel' => 'table-cells',
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'table-cells',
@@ -26,7 +28,8 @@ final class ContentMedia
     {
         $id = is_numeric($id) ? (int) $id : 0;
 
-        return $id > 0 ? Media::query()->find($id) : null;
+        // Yalnız genel site kütüphanesi koleksiyonları: özel destek ekleri blok verisiyle sayfaya basılamaz.
+        return $id > 0 ? Media::query()->whereIn('collection_name', MediaFolders::siteCollections())->find($id) : null;
     }
 
     /**
@@ -38,7 +41,8 @@ final class ContentMedia
     {
         $media = $this->find($id);
 
-        if ($media === null) {
+        // Belge koleksiyonundaki bir kayıt görsel olarak basılmaz.
+        if ($media === null || ! str_starts_with((string) $media->mime_type, 'image/')) {
             return null;
         }
 

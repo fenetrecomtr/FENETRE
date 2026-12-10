@@ -27,7 +27,6 @@ return [
     ],
     'fields' => [
         'language' => 'Sprache der Oberfläche',
-        'email' => 'E-Mail-Adresse',
         'billing_name' => 'Name oder Firma',
         'tax_office' => 'Finanzamt',
         'tax_id' => 'Steuernummer',
@@ -43,7 +42,7 @@ return [
         'greeting' => 'Hallo, :name',
         'intro' => 'Verfolgen Sie hier Ihre Lizenzen, Ihr Abonnement und Ihre Rechnungen.',
         'licenses' => 'Lizenzen',
-        'licenses_active' => ':count aktiv',
+        'licenses_active' => '{0} Keine aktiv|{1} :count aktiv|[2,*] :count aktiv',
         'plan' => 'Tarif',
         'next_invoice' => 'Nächste Rechnung',
         'ends_on' => 'Endet am',

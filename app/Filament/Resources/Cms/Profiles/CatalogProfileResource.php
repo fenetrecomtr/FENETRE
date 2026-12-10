@@ -51,7 +51,7 @@ class CatalogProfileResource extends CmsResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
-    protected static ?int $navigationSort = 20;
+    protected static ?int $navigationSort = 25;
 
     protected static function recordTitle(Model $record): string
     {
@@ -125,7 +125,7 @@ class CatalogProfileResource extends CmsResource
                     ->disabledOn('edit'),
                 Select::make('profilable_id')
                     ->label(__('cms_manage.profiles.subject_name'))
-                    ->options(fn (Get $get): array => self::subjectOptions((string) $get('profilable_type')))
+                    ->options(fn (Get $get, ?CatalogProfile $record): array => self::subjectOptions((string) $get('profilable_type'), $record))
                     ->required()
                     ->searchable()
                     ->native(false)
@@ -144,11 +144,11 @@ class CatalogProfileResource extends CmsResource
     }
 
     /**
-     * Henüz profili olmayan plan/modüller (`kimlik => ad`).
+     * Henüz profili olmayan plan/modüller (`kimlik => ad`); düzenlenen profilin kendi konusu listede kalır.
      *
      * @return array<int, string>
      */
-    private static function subjectOptions(string $type): array
+    private static function subjectOptions(string $type, ?CatalogProfile $record = null): array
     {
         $subject = CatalogSubject::tryFrom($type);
 
@@ -156,7 +156,7 @@ class CatalogProfileResource extends CmsResource
             return [];
         }
 
-        $taken = CatalogProfile::query()->where('profilable_type', $subject->value)->pluck('profilable_id')->all();
+        $taken = CatalogProfile::query()->where('profilable_type', $subject->value)->when($record?->exists, fn (Builder $query) => $query->whereKeyNot($record->getKey()))->pluck('profilable_id')->all();
 
         return $subject->modelClass()::query()->whereNotIn('id', $taken)->get()
             ->mapWithKeys(fn (Model $record): array => [(int) $record->getKey() => (string) $record->getTranslation('name', (string) config('locales.default'))])
@@ -166,7 +166,9 @@ class CatalogProfileResource extends CmsResource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['translations' => fn ($rows) => $rows->select(['id', 'profile_id', 'locale', 'headline', 'status', 'published_at', 'scheduled_at'])]))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query
+                ->with(['translations' => fn ($rows) => $rows->select(['id', 'profile_id', 'locale', 'headline', 'status', 'published_at', 'scheduled_at'])])
+                ->afterQuery(fn ($profiles) => CatalogProfile::preloadSubjects($profiles)))
             ->columns([
                 TextColumn::make('subject')->label(__('cms_manage.profiles.subject_name'))->state(fn (CatalogProfile $record): string => self::subjectName($record)),
                 TextColumn::make('profilable_type')->label(__('cms_manage.profiles.subject_type'))->badge()->formatStateUsing(fn (CatalogSubject $state): string => __('cms_manage.profiles.subjects.'.$state->value)),

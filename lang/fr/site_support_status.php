@@ -7,7 +7,7 @@
 
 return [
     'support' => [
-        'script_wait' => 'Le formulaire se prépare. Si le bouton reste désactivé, vérifiez votre connexion et rechargez la page.',
+        'script_wait' => 'Le formulaire se prépare. Si le bouton reste désactivé, vérifiez votre connexion et rechargez la page ; votre saisie reste sur cette page.',
         'request_error' => [
             'network' => 'La demande n’a pas pu être envoyée. Vérifiez votre connexion et réessayez ; votre saisie est conservée.',
             'offline' => 'Vous êtes hors ligne. Réessayez lorsque la connexion sera rétablie ; votre saisie est conservée.',
@@ -28,7 +28,7 @@ return [
                     'subject' => 'Résumez votre problème en quelques mots.',
                     'body' => 'Décrivez ce que vous tentiez de faire, ce qui s’est passé et le message d’erreur éventuel.',
                     'domain' => 'Le domaine concerné par le problème, par exemple example.com.',
-                    'license_key' => 'Si elle est vérifiée, votre demande est liée à votre licence ; sinon, elle est ignorée.',
+                    'license_key' => 'Si elle est vérifiée, votre demande est liée à votre licence ; sinon, elle est ignorée.',
                     'attachments' => 'Jusqu’à :count fichiers. Les fichiers qui échouent au contrôle de sécurité ne sont pas acceptés.',
                 ],
                 'consent' => 'J’accepte que mes données personnelles soient traitées afin de répondre à ma demande.',
@@ -40,9 +40,10 @@ return [
                 'description' => 'Ces articles sur votre sujet peuvent résoudre le problème.',
                 'dismiss' => 'Pas utile',
             ],
+            'aside_label' => 'Aide et contact',
             'lookup' => [
                 'title' => 'Retrouver mes demandes',
-                'description' => 'Saisissez votre adresse e-mail ; nous vous enverrons un lien vers vos demandes récentes.',
+                'description' => 'Saisissez votre adresse e-mail ; nous vous enverrons un lien vers vos demandes récentes.',
                 'submit' => 'Envoyer le lien',
                 'sent' => 'Si une demande existe pour cette adresse, nous avons envoyé un lien valable :hours heures. Vérifiez votre boîte de réception et vos courriers indésirables.',
                 'noscript' => 'La vérification anti-robot nécessite JavaScript. Activez JavaScript pour demander un lien.',
@@ -74,7 +75,7 @@ return [
                     ],
                     'reply' => [
                         'title' => 'Réponse',
-                        'description' => 'Les réponses arrivent par e-mail ; vous pouvez poursuivre l’échange depuis le même lien.',
+                        'description' => 'Les réponses arrivent par e-mail ; vous pouvez poursuivre l’échange depuis le même lien.',
                     ],
                 ],
             ],
@@ -113,7 +114,6 @@ return [
                 'title' => 'Échanges',
                 'you' => 'Vous',
                 'redacted' => 'Ce message a été supprimé pour des raisons de confidentialité.',
-                'attachments' => 'Pièces jointes',
                 'empty' => 'Cette demande ne contient pas encore de message à afficher.',
             ],
             'reply' => [
@@ -138,7 +138,7 @@ return [
             'title' => 'Enquête de satisfaction',
             'description' => 'Votre avis nous aide à améliorer notre service.',
             'ticket' => 'Demande :number',
-            'question' => 'Dans quelle mesure êtes-vous satisfait de la résolution de votre demande ?',
+            'question' => 'Dans quelle mesure êtes-vous satisfait de la résolution de votre demande ?',
             'scale' => [
                 'low' => 'Pas du tout satisfait',
                 'high' => 'Très satisfait',
@@ -155,7 +155,7 @@ return [
             'invalid' => [
                 'title' => 'Lien non valide',
                 'description' => 'Ce lien d’enquête est invalide ou a expiré.',
-                'badge' => 'Lien Non Valide',
+                'badge' => 'Lien non valide',
             ],
         ],
         'denied' => [
@@ -239,7 +239,7 @@ return [
             ],
             'unavailable' => [
                 'title' => 'Confirmation non aboutie',
-                'description' => 'Cet abonnement ne peut pas être confirmé ; il a peut-être déjà été annulé. Vous pouvez vous réabonner depuis la page d’état.',
+                'description' => 'Cet abonnement ne peut pas être confirmé ; il a peut-être déjà été annulé. Vous pouvez vous réabonner depuis la page d’état.',
             ],
             'unsubscribe' => [
                 'title' => 'Se désabonner',

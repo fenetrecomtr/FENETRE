@@ -62,7 +62,7 @@ final class ContactHandler implements ProvidesMarkdown, SiteHandler
         }
 
         $base = $this->pages->handle($context);
-        $translation = $context->preview ? $page->translationFor($context->locale) : $page->publishedTranslationFor($context->locale);
+        $translation = $base->translation;
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;

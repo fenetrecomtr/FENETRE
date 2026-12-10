@@ -206,9 +206,36 @@ it('lets the account owner unlock the account with the signed email link', funct
     expect(auth()->check())->toBeTrue();
 });
 
+it('lets the mailed unlock link work once only: after unlocking, or under a newer lock, it is gone', function () {
+    Notification::fake();
+    $user = User::factory()->editor()->create();
+
+    seedFailures($user, ['10.0.0.1' => 5, '10.0.0.2' => 5]);
+    failLogin($user->email);
+    $user->refresh();
+
+    $url = null;
+    Notification::assertSentTo($user, AccountLocked::class, function (AccountLocked $sent) use ($user, &$url): bool {
+        $url = $sent->toMail($user)->actionUrl;
+
+        return true;
+    });
+
+    $this->post($url)->assertRedirect();
+
+    // Kilit açıldı: aynı bağlantı ne onay sayfasını açar ne de bir daha kilit kaldırır.
+    $this->get($url)->assertStatus(410);
+    $this->post($url)->assertStatus(410);
+
+    // Yeni kilit başlayınca eski bağlantı yeni kilidi açamaz.
+    $user->forceFill(['locked_until' => now()->addMinutes(30)])->saveQuietly();
+    $this->post($url)->assertStatus(410);
+    expect($user->refresh()->isLocked())->toBeTrue();
+});
+
 it('roots the mailed unlock link at the configured application address, whatever host the attempt came in on', function () {
     config(['app.url' => 'https://app.example.test']);
-    $user = User::factory()->create();
+    $user = User::factory()->create(['locked_until' => now()->addHour()]);
 
     $url = (new AccountLocked)->variables($user)['action_url'];
 

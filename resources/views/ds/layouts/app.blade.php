@@ -24,13 +24,10 @@
 <head>
     <meta charset="utf-8">
     {{-- interactive-widget=resizes-content: ekran klavyesi açılınca yerleşim görünümü küçülür; alt çekmece ve pencere eylemleri klavyenin altında kalmaz.
-         Anahtarı Chromium ve Firefox tanır; WebKit (Safari ve iOS'taki tüm tarayıcılar) tanımaz ve her sayfada konsola hata yazar, bu yüzden oraya eklenmez. --}}
-    @php
-        $userAgent = (string) request()->userAgent();
-        $knowsInteractiveWidget = preg_match('/(Chrome|Chromium|Edg|OPR|Firefox)\//', $userAgent) === 1
-            && preg_match('/iPhone|iPad|iPod/', $userAgent) !== 1;
-    @endphp
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover{{ $knowsInteractiveWidget ? ', interactive-widget=resizes-content' : '' }}">
+         Anahtarı yalnız Chromium ve Firefox tanır (WebKit konsola hata yazar); bu yüzden etiket herkese aynı basılır ve anahtar tarayıcıda
+         eklenir (bkz. ViewportBoot). Sunucu HTML'i User-Agent'a göre değişmediğinden sayfa önbelleği bölünmez. --}}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <script src="{{ \App\Support\DesignSystem\ViewportBoot::url() }}"></script>
     <meta name="color-scheme" content="light">
 
     @isset($seo)

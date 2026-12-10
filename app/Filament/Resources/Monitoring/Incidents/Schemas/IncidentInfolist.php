@@ -11,6 +11,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 
 /** Olay detayı: özet, süre göstergeleri (MTTA/MTTR), kök neden, postmortem ve birleşik zaman çizelgesi. */
 class IncidentInfolist
@@ -26,16 +27,22 @@ class IncidentInfolist
                     TextEntry::make('type')->label(__('monitoring_panel.fields.type'))->badge()->color('gray'),
                     TextEntry::make('peak_state')->label(__('monitoring_panel.fields.peak_state'))->badge(),
                     TextEntry::make('started_at')->label(__('monitoring_panel.fields.started_at'))->dateTime(),
+                    TextEntry::make('component.name')
+                        ->label(__('monitoring_panel.fields.component'))
+                        ->visible(fn (MonitoringIncident $record): bool => $record->component_id !== null),
                     TextEntry::make('monitor.installation.label')
                         ->label(__('monitoring_panel.fields.installation'))
+                        ->visible(fn (MonitoringIncident $record): bool => $record->monitor_id !== null)
                         ->url(fn (MonitoringIncident $record): ?string => $record->monitor !== null && Gate::allows('view', $record->monitor)
                             ? MonitorResource::getUrl('view', ['record' => $record->monitor])
                             : null),
-                    TextEntry::make('monitor.installation.customer.name')->label(__('monitoring_panel.fields.customer')),
-                    TextEntry::make('monitor.installation.domain')->label(__('monitoring_panel.fields.domain'))->copyable()->placeholder('—'),
+                    TextEntry::make('monitor.installation.customer.name')->label(__('monitoring_panel.fields.customer'))
+                        ->visible(fn (MonitoringIncident $record): bool => $record->monitor_id !== null),
+                    TextEntry::make('monitor.installation.domain')->label(__('monitoring_panel.fields.domain'))->copyable()->placeholder('—')
+                        ->visible(fn (MonitoringIncident $record): bool => $record->monitor_id !== null),
                     TextEntry::make('root_cause')
                         ->label(__('monitoring_panel.fields.root_cause'))
-                        ->formatStateUsing(fn ($state): ?string => $state === null ? null : __('monitoring.reasons.'.$state->value))
+                        ->formatStateUsing(fn ($state): ?string => $state === null ? null : Lang::string('monitoring.reasons.'.$state->value))
                         ->placeholder('—'),
                 ]),
             Section::make(__('monitoring_panel.sections.durations'))

@@ -7,6 +7,7 @@ use App\Support\DesignSystem\Catalog\ComponentExamples;
 use App\Support\DesignSystem\Catalog\ComponentFamilies;
 use App\Support\DesignSystem\Catalog\ComponentUsage;
 use App\Support\DesignSystem\Catalog\SpecimenLibrary;
+use App\Support\DesignSystem\Catalog\UsageSnippets;
 use App\Support\DesignSystem\ComponentContract;
 use App\Support\DesignSystem\ComponentManifest;
 use App\Support\DesignSystem\ComponentStatus;
@@ -55,6 +56,10 @@ it('writes every contract text in all required languages', function (string $loc
             if (! Lang::has('ds_catalog.'.$key, $locale, false)) {
                 $missing[] = $key;
             }
+        }
+
+        if (! Lang::has("ds_families.names.{$family}", $locale, false)) {
+            $missing[] = "ds_families.names.{$family}";
         }
     }
 
@@ -152,6 +157,23 @@ it('shows the very source of the live example as its code', function (): void {
         ->assertSee('data-sg-props="x-ui.pagination"', false);
 });
 
+it('gives every family without a specimen a usage snippet to read instead', function (): void {
+    $families = new ComponentFamilies(ComponentManifest::discover());
+    $specimens = app(SpecimenLibrary::class);
+    $snippets = app(UsageSnippets::class);
+    $bare = [];
+
+    foreach (array_keys($families->all()) as $family) {
+        $names = array_map(fn (ComponentContract $member): string => $member->name, $families->members($family));
+
+        if ($specimens->showing($names, array_keys(StyleguideController::PAGES)) === [] && $snippets->code($family) === null) {
+            $bare[] = $family;
+        }
+    }
+
+    expect($bare)->toBe([]);
+});
+
 it('serves a page for every component family', function (): void {
     loadStyleguideRoutes(debug: true, environment: 'local');
     $families = array_keys((new ComponentFamilies(ComponentManifest::discover()))->all());
@@ -242,26 +264,29 @@ it('names a successor that exists for every deprecated component', function (): 
 });
 
 it('catches a deprecated component that a product view still calls', function (): void {
-    $root = storage_path('framework/testing/usage-views');
-    File::ensureDirectoryExists($root.'/site');
-    File::ensureDirectoryExists($root.'/components/ui');
-    File::ensureDirectoryExists($root.'/ds/styleguide');
-    File::put($root.'/site/page.blade.php', "{{-- <x-ui.ghost /> yorumdur --}}\n<x-ui.old-thing />");
-    File::put($root.'/components/ui/old-thing.blade.php', '<x-ui.inner />');
-    File::put($root.'/ds/styleguide/page.blade.php', '<x-ui.catalog-only />');
+    $root = storage_path('framework/testing/usage-views-'.getmypid());
+    try {
+        File::ensureDirectoryExists($root.'/site');
+        File::ensureDirectoryExists($root.'/components/ui');
+        File::ensureDirectoryExists($root.'/ds/styleguide');
+        File::put($root.'/site/page.blade.php', "{{-- <x-ui.ghost /> yorumdur --}}\n<x-ui.old-thing />");
+        File::put($root.'/components/ui/old-thing.blade.php', '<x-ui.inner />');
+        File::put($root.'/ds/styleguide/page.blade.php', '<x-ui.catalog-only />');
 
-    $usage = new ComponentUsage($root);
+        $usage = new ComponentUsage($root);
 
-    expect($usage->count('x-ui.old-thing'))->toBe(1)
-        ->and($usage->count('x-ui.inner'))->toBe(1)
-        ->and($usage->count('x-ui.ghost'))->toBe(0)
-        ->and($usage->count('x-ui.catalog-only'))->toBe(0)
-        ->and(ComponentCatalog::mismatches(ComponentStatus::Deprecated, $usage->count('x-ui.old-thing')))->toBeTrue()
-        ->and(ComponentCatalog::mismatches(ComponentStatus::Reserve, 1))->toBeTrue()
-        ->and(ComponentCatalog::mismatches(ComponentStatus::Stable, 0))->toBeTrue()
-        ->and(ComponentCatalog::mismatches(ComponentStatus::Deprecated, 0))->toBeFalse();
+        expect($usage->count('x-ui.old-thing'))->toBe(1)
+            ->and($usage->count('x-ui.inner'))->toBe(1)
+            ->and($usage->count('x-ui.ghost'))->toBe(0)
+            ->and($usage->count('x-ui.catalog-only'))->toBe(0)
+            ->and(ComponentCatalog::mismatches(ComponentStatus::Deprecated, $usage->count('x-ui.old-thing')))->toBeTrue()
+            ->and(ComponentCatalog::mismatches(ComponentStatus::Reserve, 1))->toBeTrue()
+            ->and(ComponentCatalog::mismatches(ComponentStatus::Stable, 0))->toBeTrue()
+            ->and(ComponentCatalog::mismatches(ComponentStatus::Deprecated, 0))->toBeFalse();
+    } finally {
+        File::deleteDirectory($root);
+    }
 
-    File::deleteDirectory($root);
 });
 
 it('renders the long word fixture in every language', function (string $locale): void {

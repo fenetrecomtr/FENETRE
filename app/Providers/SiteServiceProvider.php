@@ -105,10 +105,14 @@ class SiteServiceProvider extends ServiceProvider
         $this->app->register(SiteSearchServiceProvider::class);
 
         // Ayar sınıfı `app/Settings` dışında yaşar (alan klasörü `app/Site`); otomatik keşif dizinine girmediği için eklenir.
-        $this->app['config']->set('settings.settings', [
-            ...$this->app['config']->get('settings.settings', []),
+        config()->set('settings.settings', [
+            ...config('settings.settings', []),
             SiteSettings::class,
         ]);
+
+        // spatie bağlarını kendi `register()` aşamasında, bu sağlayıcıdan ÖNCE kurar; bu yüzden ayar sınıfı orada
+        // bağlanmaz. İstek başına tek nesne (ve tek `settings` sorgusu) için kapsamlı olarak burada bağlanır.
+        $this->app->scoped(SiteSettings::class);
     }
 
     /** Morph takma adları, politikalar ve yol dizini gözlemcilerini başlatır. */

@@ -3,6 +3,7 @@
 namespace App\Filament\Forms\Cms;
 
 use App\Models\Cms\SeoMeta;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 
@@ -50,7 +51,7 @@ final class SeoState
         $rows = $record->getRelationValue('seo')->keyBy('locale');
         $state = [];
 
-        foreach (array_keys(config('locales.supported')) as $locale) {
+        foreach (Locales::codes() as $locale) {
             /** @var SeoMeta|null $row */
             $row = $rows->get($locale);
             $state[$locale] = $row === null
@@ -72,7 +73,7 @@ final class SeoState
      */
     public static function persist(Model $record, array $state): void
     {
-        foreach (array_keys(config('locales.supported')) as $locale) {
+        foreach (Locales::codes() as $locale) {
             $values = self::normalize($state[$locale] ?? []);
             $seo = $record->morphMany(SeoMeta::class, 'seoable');
             $existing = (clone $seo)->where('locale', $locale)->first();

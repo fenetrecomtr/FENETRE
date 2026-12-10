@@ -19,6 +19,7 @@ use App\Services\Support\Data\MessageData;
 use App\Services\Support\Exceptions\InvalidTicketTransition;
 use App\Services\Support\Exceptions\TicketOperationRejected;
 use App\Services\Support\TicketService;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -37,7 +38,7 @@ class TicketController extends Controller
             ->when($request->validated('status'), fn ($query, string $status) => $query->where('status', $status))
             ->when($request->validated('priority'), fn ($query, string $priority) => $query->where('priority', $priority))
             ->when($request->validated('customer'), fn ($query, string $customer) => $query->whereIn('customer_id', Customer::query()->where('public_id', $customer)->select('id')))
-            ->when($request->validated('updated_since'), fn ($query, string $since) => $query->where('updated_at', '>=', $since))
+            ->when($request->updatedSince(), fn ($query, CarbonImmutable $since) => $query->where('updated_at', '>=', $since))
             ->orderBy('id');
 
         return TicketResource::collection($query->cursorPaginate($request->perPage())->withQueryString());
@@ -59,7 +60,7 @@ class TicketController extends Controller
         return TicketMessageResource::collection($query->cursorPaginate($request->perPage())->withQueryString());
     }
 
-    #[ApiOperation(summary: 'Reply to a ticket as the token owner.', tag: 'tickets', scope: ApiScope::TicketsReply, response: TicketMessageResource::class, request: ReplyToTicketRequest::class, errors: ['ticket_not_writable'])]
+    #[ApiOperation(summary: 'Reply to a ticket as the token owner.', tag: 'tickets', scope: ApiScope::TicketsReply, response: TicketMessageResource::class, request: ReplyToTicketRequest::class, errors: ['ticket_not_writable' => 409])]
     public function reply(ReplyToTicketRequest $request, string $publicId, TicketService $tickets): JsonResponse
     {
         $ticket = $this->findTicket($publicId);

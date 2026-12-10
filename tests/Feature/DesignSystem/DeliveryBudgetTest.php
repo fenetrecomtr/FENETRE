@@ -11,7 +11,8 @@ use Tests\Feature\Site\SiteFixtures;
 
 /** Bayt cinsinden üst sınırlar. */
 /* 2.4 turu: baskı, yüksek karşıtlık, yeni bileşenler (form-note, segmented, number-stepper, bölüm düzeltmeleri) ortak paketi 36,7 KB'a taşıdı; yinelenen kural bulunmadı, pay en çok ~%3. */
-const BUDGET_DS_CSS = 38 * 1024;
+/* 2.7 turu: geniş menü (sütunlar, öne çıkan kart), logo ızgarası ve çizgi yazılı hero ortak paketi 40,5 KB'a taşıdı. Yalnız haritalı girişin stilleri ayrı girişe alındı (`site-system-map`, ~1,4 KB); kalan artış menü ve bölüm kurallarıdır, yinelenen kural bulunmadı. */
+const BUDGET_DS_CSS = 41 * 1024;
 const BUDGET_DS_JS = 40 * 1024;
 const BUDGET_PAGE_CSS = 50 * 1024;
 const BUDGET_GZIP_LEVEL = 5;
@@ -83,4 +84,10 @@ it('compresses text assets in the server template', function (): void {
     expect($nginx)->toMatch('/^\s*gzip on;/m')
         ->toMatch('/^\s*gzip_comp_level '.BUDGET_GZIP_LEVEL.';/m')
         ->toMatch('/gzip_types[^;]*\btext\/css\b[^;]*\bapplication\/javascript\b/s');
+});
+
+it('compresses text assets on the Apache path as well', function (): void {
+    $htaccess = (string) file_get_contents(public_path('.htaccess'));
+
+    expect($htaccess)->toMatch('/<IfModule mod_deflate\.c>.*AddOutputFilterByType DEFLATE[^\n]*\btext\/css\b[^\n]*\bapplication\/javascript\b/s');
 });

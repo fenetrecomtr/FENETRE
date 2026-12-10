@@ -80,9 +80,11 @@ it('marks sensitive pages and API answers as non-cacheable and non-indexable', f
 })->with(['/admin/login', '/support', '/api/v1/ping', '/giris/']);
 
 it('does not use a permissive cross-origin policy on authenticated API endpoints', function () {
-    $response = $this->getJson('/api/v1/me');
+    // Başka kökenden (Origin) gelen kimlik bilgili istek; yanıt o kökene kimlik bilgisi izni vermemeli.
+    $response = $this->getJson('/api/v1/me', ['Origin' => 'https://evil.example']);
 
-    expect($response->headers->get('Access-Control-Allow-Credentials'))->not->toBe('true');
+    expect($response->headers->get('Access-Control-Allow-Credentials'))->not->toBe('true')
+        ->and($response->headers->get('Access-Control-Allow-Origin'))->not->toBe('https://evil.example');
 });
 
 it('sets HttpOnly and SameSite on the session cookie and no cookies on token endpoints', function () {
@@ -203,7 +205,18 @@ it('never redirects off-site because of a user-supplied redirect parameter', fun
 });
 
 it('keeps response-splitting characters out of redirect headers', function () {
-    $response = $this->get('/?x='.urlencode("a\r\nSet-Cookie: injected=1"));
+    // Oturumsuz `/admin` isteği girişe yönlendirilir; girdi bu yönlendirme yanıtının başlıklarına sızmamalı.
+    $response = $this->get('/admin?x='.urlencode("a\r\nSet-Cookie: injected=1"));
+
+    expect($response->isRedirection())->toBeTrue();
+
+    foreach ($response->headers->allPreserveCase() as $name => $values) {
+        expect($name)->not->toContain('injected');
+
+        foreach ($values as $value) {
+            expect((string) $value)->not->toMatch('/[\r\n]/');
+        }
+    }
 
     expect((string) $response->headers->get('Set-Cookie'))->not->toContain('injected');
 });
@@ -228,14 +241,14 @@ describe('production configuration', function () {
         expect($failed)->toContain('APP_DEBUG')->toContain('SESSION_SECURE_COOKIE')->toContain('TRUSTED_PROXIES')->toContain('APP_URL')->toContain('APP_KEY');
     });
 
-    it('does not ship an example env file whose values override the secure production defaults', function () {
+    it('keeps the development env example local and apart from the production template', function () {
+        // `.env.example` geliştirme içindir; üretime özgü güvenlik değerleri yalnız deploy şablonunda bulunur.
         $example = EnvChecker::parse(file_get_contents(base_path('.env.example')));
-
-        // `.env.example` geliştirme içindir; kritik güvenlik anahtarlarının üretimi zayıflatan açık değerleri DEPLOY şablonunda olmamalıdır.
         $production = EnvChecker::parse(file_get_contents(base_path('deploy/env.production.example')));
 
-        expect($production)->toHaveKey('HSTS_MAX_AGE')->and((int) $production['HSTS_MAX_AGE'])->toBeGreaterThan(0)
-            ->and($example['APP_ENV'] ?? '')->toBe('local');
+        expect($example['APP_ENV'] ?? '')->toBe('local')
+            ->and($production['APP_ENV'] ?? '')->toBe('production')
+            ->and(filter_var($example['SESSION_SECURE_COOKIE'] ?? 'false', FILTER_VALIDATE_BOOLEAN))->toBeFalse();
     });
 });
 

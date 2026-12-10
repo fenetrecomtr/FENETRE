@@ -3,6 +3,7 @@
 namespace App\Site\Routing;
 
 use App\Site\Exceptions\InvalidSlugException;
+use App\Support\Lang\Locales;
 use App\Support\Panel\PanelPath;
 use Illuminate\Support\Str;
 
@@ -17,7 +18,8 @@ final class SlugGuard
     /** Metinden, dilin harf kurallarına göre ASCII slug üretir ("Fiyatlandırma" -> "fiyatlandirma"). */
     public function slugify(string $text, string $locale): string
     {
-        return Str::limit(Str::slug($text, '-', $locale), (int) config('site.max_slug_length'), '');
+        // Kesim bir tireye denk gelirse sonda bırakılmaz; aksi halde üretilen slug kendi kuralını (PATTERN) geçemez.
+        return rtrim(Str::limit(Str::slug($text, '-', $locale), (int) config('site.max_slug_length'), ''), '-');
     }
 
     public function isValid(string $slug): bool
@@ -61,9 +63,13 @@ final class SlugGuard
         }
     }
 
-    /** @return list<string> */
+    /**
+     * Ayrılmış ilk parçalar: panel/site ayrılmış listesi (`PanelPath`; lisans öneki ve hesap slug'ları dahil) + dil kodları.
+     *
+     * @return list<string>
+     */
     private function reservedSegments(): array
     {
-        return [...PanelPath::reservedSegments(), ...array_keys(config('locales.supported'))];
+        return [...PanelPath::reservedSegments(), ...Locales::codes()];
     }
 }

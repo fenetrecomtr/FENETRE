@@ -52,7 +52,7 @@ it('lets only the Owner and Admin hold critical permissions', function () {
             expect(RolePermissions::allows($role, $permission))->toBeFalse("{$role->value} kritik izne sahip: {$permission->value}");
         }
 
-        expect(RolePermissions::allows(UserRole::Admin, $permission) || in_array($permission->value, OWNER_ONLY_PERMISSIONS, true))->toBeTrue();
+        expect(RolePermissions::allows(UserRole::Owner, $permission))->toBeTrue("Sahip kritik izne sahip değil: {$permission->value}");
     }
 });
 

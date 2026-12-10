@@ -18,11 +18,14 @@ test('[K2] panel: soru işareti kısayol yardım penceresini açar', async ({ as
   const page = await asRole('owner');
   await page.goto('/admin', { waitUntil: 'networkidle' });
 
+  const help = page.locator('[data-shortcuts-help]');
+  await expect(help).toBeHidden();
   await page.keyboard.press('Shift+/');
-  await expect(page.getByRole('dialog').first()).toBeVisible();
+  await expect(help).toBeVisible();
+  await expect(help.locator('kbd').first()).toBeVisible();
 });
 
-test('[F1] müşteri listesi süzgeç panelini açar ve etkin süzgeç göstergesi üretir', async ({ asRole }) => {
+test('[F1] müşteri listesi tablo araç çubuğunu gösterir', async ({ asRole }) => {
   const page = await asRole('owner');
   await page.goto('/admin/customers', { waitUntil: 'networkidle' });
 

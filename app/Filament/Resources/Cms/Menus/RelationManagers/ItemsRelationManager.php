@@ -8,10 +8,13 @@ use App\Models\Cms\CatalogProfile;
 use App\Models\Cms\MenuItem;
 use App\Models\Cms\Page;
 use App\Site\Blocks\Rules\SafeUrl;
+use App\Support\Media\MediaUploader;
+use Closure;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -67,12 +70,36 @@ class ItemsRelationManager extends RelationManager
             Select::make('parent_id')
                 ->label(__('cms_manage.menus.parent'))
                 ->helperText(__('cms_manage.menus.parent_hint'))
-                ->options(fn (): array => $this->parentOptions())
+                ->options(fn (?Model $record): array => $this->parentOptions($record))
+                ->rules([
+                    // Model koruması (`MenuItem::booted`) ile aynı kural; ihlal 500 yerine alan hatası olarak görünür.
+                    fn (?Model $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                        if (blank($value)) {
+                            return;
+                        }
+
+                        $selfParent = $record !== null && (int) $value === $record->getKey();
+                        $parentIsChild = MenuItem::query()->whereKey($value)->whereNotNull('parent_id')->exists();
+                        $hasChildren = $record !== null && MenuItem::query()->where('parent_id', $record->getKey())->exists();
+
+                        if ($selfParent || $parentIsChild || $hasChildren) {
+                            $fail(__('cms.errors.menu_depth'));
+                        }
+                    },
+                ])
                 ->native(false),
             LocaleTabs::make('labels', fn (string $locale): array => [
                 TextInput::make("label.{$locale}")->label(__('cms_manage.menus.label'))->maxLength(80),
                 TextInput::make("description.{$locale}")->label(__('cms_manage.menus.description'))->maxLength(160),
             ], 'label.{locale}'),
+            SpatieMediaLibraryFileUpload::make('image')
+                ->label(__('cms_manage.menus.image'))
+                ->helperText(__('cms_manage.menus.image_hint'))
+                ->collection(MenuItem::MEDIA_COLLECTION)
+                ->image()
+                ->acceptedFileTypes(MediaUploader::IMAGE_TYPES)
+                ->maxSize(MediaUploader::MAX_KILOBYTES)
+                ->preserveFilenames(),
             TextInput::make('icon')->label(__('cms_manage.menus.icon'))->helperText(__('cms_manage.menus.icon_hint'))->maxLength(80)->regex('/^heroicon-[a-z0-9-]+$/'),
             Toggle::make('is_cta')->label(__('cms_manage.menus.is_cta')),
             Toggle::make('open_new_tab')->label(__('cms_manage.menus.new_tab')),
@@ -129,13 +156,17 @@ class ItemsRelationManager extends RelationManager
         };
     }
 
-    /** Yalnız üst düzey öğeler üst öğe olabilir (en çok iki seviye); düzenlenen öğenin kendisi hariçtir. */
-    /** @return array<int, string> */
-    private function parentOptions(): array
+    /**
+     * Yalnız üst düzey öğeler üst öğe olabilir (en çok iki seviye); düzenlenen öğenin kendisi hariçtir.
+     *
+     * @return array<int, string>
+     */
+    private function parentOptions(?Model $record): array
     {
         return MenuItem::query()
             ->where('menu_id', $this->getOwnerRecord()->getKey())
             ->whereNull('parent_id')
+            ->when($record, fn (Builder $query) => $query->whereKeyNot($record->getKey()))
             ->orderBy('sort_order')
             ->get()
             ->mapWithKeys(fn (MenuItem $item): array => [$item->getKey() => $this->labelOf($item)])

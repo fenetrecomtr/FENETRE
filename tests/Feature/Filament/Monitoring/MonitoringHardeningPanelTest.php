@@ -14,7 +14,6 @@ use App\Models\Monitoring\InstallationMonitor;
 use App\Models\Monitoring\MonitoringIncident;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
-use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -90,11 +89,18 @@ describe('sub actions respect their own permissions (B-12)', function (): void {
         };
         Gate::policy(Installation::class, $denyingPolicy::class);
 
-        $component = Livewire::test(CreateMonitor::class);
-        $reflection = new ReflectionMethod($component->instance(), 'resolveInstallation');
+        // Gerçek sihirbaz akışı: form doldurulup kaydedildiğinde yetki reddi 403 olarak döner.
+        Livewire::test(CreateMonitor::class)
+            ->fillForm([
+                'customer_id' => $customer->id,
+                'installation_mode' => 'new',
+                'new_label' => 'X',
+                'new_domain' => 'x.example.com',
+                'check_after_create' => false,
+            ])
+            ->call('create')
+            ->assertForbidden();
 
-        expect(fn () => $reflection->invoke($component->instance(), ['installation_mode' => 'new', 'customer_id' => $customer->id, 'new_label' => 'X', 'new_domain' => 'x.example.com']))
-            ->toThrow(AuthorizationException::class);
         expect(Installation::query()->where('customer_id', $customer->id)->exists())->toBeFalse();
     });
 });

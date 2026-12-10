@@ -133,10 +133,6 @@ final class ContentSeo
      */
     private function hreflang(Model $content, array $alternates, string $current): array
     {
-        if ($this->meta($content, $current)?->hreflang_exclude) {
-            return [];
-        }
-
-        return array_filter($alternates, fn (string $path, string $locale): bool => ! $this->meta($content, $locale)?->hreflang_exclude, ARRAY_FILTER_USE_BOTH);
+        return HreflangSet::filter($alternates, $current, fn (string $locale): bool => (bool) $this->meta($content, $locale)?->hreflang_exclude);
     }
 }

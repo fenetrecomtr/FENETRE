@@ -6,9 +6,9 @@
 
 return [
     'commands' => [
-        'published' => ':published item(s) gepubliceerd, :failed mislukt.',
-        'pruned' => ':forms formulierinzending(en) en :hits 404-tellerrij(en) verwijderd.',
-        'hits_flushed' => 'Bezoekerstellers weggeschreven voor :count doorverwijzing(en).',
+        'published' => 'Gepubliceerd: :published; mislukt: :failed.',
+        'pruned' => 'Verwijderd. Formulierinzendingen: :forms; 404-tellerrijen: :hits.',
+        'pruned_cache' => 'Verwijderd. Paginacachebestanden: :files; verlopen cacherijen: :rows.',
     ],
     'scheduled_failed' => [
         'title' => 'Geplande publicatie mislukt',
@@ -45,9 +45,11 @@ return [
     ],
     'audit_links' => [
         'clean' => 'Geen kapotte interne links.',
-        'found' => ':count kapotte interne link(s) gevonden.',
+        'found' => ':count kapotte interne link gevonden.|:count kapotte interne links gevonden.',
         'content' => 'Inhoud',
         'locale' => 'Taal',
         'link' => 'Link',
+        'notification_title' => 'Kapotte interne links gevonden',
+        'notification_body' => 'De wekelijkse controle vond kapotte interne links (:count); voer het commando `site:audit-links` uit voor details.',
     ],
 ];

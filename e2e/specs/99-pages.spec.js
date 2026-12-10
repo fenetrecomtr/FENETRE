@@ -17,7 +17,7 @@ test.describe('erişilebilirlik: oturumsuz sayfalar', () => {
     test(`${path}`, async ({ page }) => {
       const errors = watchErrors(page);
       expect((await page.goto(path, { waitUntil: 'networkidle' }))?.status()).toBe(200);
-      await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS });
+      await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS, panelTheme: true });
       errors.assertClean();
     });
   }
@@ -29,7 +29,7 @@ test.describe('erişilebilirlik: panel sayfaları', () => {
       const page = await asRole('owner');
       const errors = watchErrors(page);
       expect((await page.goto(path, { waitUntil: 'networkidle' }))?.status()).toBe(200);
-      await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS });
+      await expectAccessible(page, { tolerate: KNOWN_PANEL_FINDINGS, panelTheme: true });
       errors.assertClean();
     });
   }

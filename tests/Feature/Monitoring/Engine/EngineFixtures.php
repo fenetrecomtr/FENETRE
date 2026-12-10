@@ -13,7 +13,7 @@ use Carbon\CarbonImmutable;
 /** Motor testlerinin ortak yardımcıları: sahte DNS/sertifika okuyucu ve hazır sonuç üreticileri. */
 final class EngineFixtures
 {
-    /** Verilen alan adı -> IP tablosunu çözen sahte DNS çözümleyici kurar (tabloda olmayan ad çözülemez). */
+    /** Verilen alan adı -> IP tablosunu çözen sahte DNS çözümleyici kurar (tabloda olmayan ad genel bir IP'ye çözülür; çözülemeyen ad için tabloya boş liste verilir). */
     public static function fakeDns(array $records = []): void
     {
         app()->instance(HostResolver::class, new class($records) implements HostResolver

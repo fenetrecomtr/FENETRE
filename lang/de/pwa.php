@@ -133,7 +133,7 @@ return [
         'retry' => 'Erneut versuchen',
     ],
     'command' => [
-        'generated' => ':count Symbole erzeugt.',
-        'pruned' => ':count alte Symbolversionen entfernt.',
+        'generated' => ':count Symbol erzeugt.|:count Symbole erzeugt.',
+        'pruned' => ':count alte Symbolversion entfernt.|:count alte Symbolversionen entfernt.',
     ],
 ];

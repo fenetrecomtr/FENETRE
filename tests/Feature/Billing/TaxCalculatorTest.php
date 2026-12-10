@@ -96,11 +96,14 @@ it('exempts exports to non-EU businesses and blocks non-EU individuals', functio
         ->and($individual->blockReason)->toBe(TaxBlockReason::IndividualNotSupported);
 });
 
-it('treats all 27 EU member states as EU', function () {
-    expect($this->tax->isEuMember('de'))->toBeTrue()
-        ->and($this->tax->isEuMember('GB'))->toBeFalse()
-        ->and($this->tax->isEuMember('TR'))->toBeFalse();
-});
+it('treats every one of the 27 EU member states as EU', function (string $country) {
+    expect($this->tax->isEuMember($country))->toBeTrue()
+        ->and($this->tax->isEuMember(strtolower($country)))->toBeTrue();
+})->with(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE']);
+
+it('does not treat non-EU or non-ISO codes as EU', function (string $country) {
+    expect($this->tax->isEuMember($country))->toBeFalse();
+})->with(['GB', 'TR', 'CH', 'NO', 'US', 'EL']);
 
 it('distributes tax so line taxes add up to the document tax', function () {
     $decision = $this->tax->decide(taxContext('TR'));

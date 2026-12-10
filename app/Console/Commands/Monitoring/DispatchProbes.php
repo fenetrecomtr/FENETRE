@@ -3,10 +3,12 @@
 namespace App\Console\Commands\Monitoring;
 
 use App\Jobs\Monitoring\RunProbeBatch;
+use App\Models\Monitoring\InstallationMonitor;
 use App\Services\Monitoring\Engine\EngineHealth;
 use App\Services\Monitoring\Probe\ProbeScheduler;
 use App\Settings\MonitoringSettings;
 use Illuminate\Console\Command;
+use Throwable;
 
 /** `monitoring:dispatch-probes`: vadesi gelen izleyicileri seçip kısa gruplar halinde denetim kuyruğuna yazar. */
 class DispatchProbes extends Command
@@ -30,8 +32,15 @@ class DispatchProbes extends Command
         // Tur kimliği = gönderim zamanı; global kesinti freni kararı tüm turun sonuçlarıyla verir.
         $round = now()->getTimestamp();
 
-        foreach ($batches as $ids) {
-            RunProbeBatch::dispatch($ids->values()->all(), $round, $due->count());
+        foreach ($batches as $index => $ids) {
+            try {
+                RunProbeBatch::dispatch(array_values(array_map('intval', $ids->all())), $round, $due->count());
+            } catch (Throwable $exception) {
+                // Alınan ama kuyruğa yazılamayan izleyiciler bir sonraki turu beklemesin: vadeleri hemen geri verilir.
+                InstallationMonitor::query()->whereKey($batches->slice($index)->flatten()->all())->update(['next_probe_at' => now()]);
+
+                throw $exception;
+            }
         }
 
         if ($due->isNotEmpty()) {

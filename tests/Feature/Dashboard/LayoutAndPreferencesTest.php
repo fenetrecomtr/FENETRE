@@ -107,7 +107,7 @@ it('refuses to hide a widget that is not hideable', function () {
     $owner = User::factory()->owner()->create();
 
     app(DashboardPreferenceRepository::class)->saveLayout($owner, [], ['security_alerts'], []);
-})->skip(fn () => ! array_key_exists('security_alerts', DashboardWidgetRegistry::all()), 'SecurityAlerts bileşeni henüz yazılmadı (dalga 4).')->throws(ValidationException::class);
+})->throws(ValidationException::class);
 
 it('refuses an inactive account that no longer holds the customize permission', function () {
     $inactive = User::factory()->admin()->create(['is_active' => false]);

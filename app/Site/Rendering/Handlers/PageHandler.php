@@ -14,6 +14,7 @@ use App\Site\Rendering\SitePage;
 use App\Site\Routing\SiteUrlGenerator;
 use App\Site\Seo\ContentSeo;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -24,6 +25,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class PageHandler implements SiteHandler
 {
+    /** Özeti girilmemiş sayfanın meta açıklaması yedeğinin en çok karakter sayısı. */
+    private const EXCERPT_LENGTH = 155;
+
     /** Sayfa türüne göre varsayılan schema.org türü; panelde seçilen tür bunun yerine geçer. */
     private const SCHEMA_TYPES = [
         'about' => 'AboutPage',
@@ -62,7 +66,7 @@ final class PageHandler implements SiteHandler
         $translation = $this->translation($page, $context);
         $blocks = $this->window->forContext($translation->blocks, $context);
         $locale = $context->locale;
-        $entry = $this->hasEntryBlock($blocks);
+        $entry = $this->renderer->startsWithEntry($blocks);
         // Giriş bloğu ayrı çizilir: yan sütunlu şablonlar (iletişim) onu tam genişlikte tutup akışın geri kalanını sütuna alır.
         $lead = $this->renderer->render($entry ? array_slice($blocks, 0, 1) : [], $context);
         $rest = $entry ? array_slice($blocks, 1) : $blocks;
@@ -76,7 +80,6 @@ final class PageHandler implements SiteHandler
         return new SitePage(
             view: 'site.pages.generic',
             data: [
-                'page' => $page,
                 'title' => $translation->title,
                 'summary' => $translation->headerSummary(),
                 'hasEntryBlock' => $entry,
@@ -91,7 +94,7 @@ final class PageHandler implements SiteHandler
                 $page,
                 $translation,
                 type: $page->kind === PageKind::Home ? 'home' : 'page',
-                variables: ['excerpt' => (string) $translation->summary],
+                variables: ['excerpt' => $this->excerpt($translation, $context)],
                 breadcrumbs: $this->breadcrumbs->forPage($page, $locale),
             ),
             schemaType: $this->seo->schemaType($page, $locale, self::SCHEMA_TYPES[$page->kind->value] ?? 'WebPage'),
@@ -99,30 +102,34 @@ final class PageHandler implements SiteHandler
             lastModified: $translation->content_updated_at ?? $translation->updated_at,
             alternates: $this->urls->alternates($page),
             cacheable: ! $context->preview,
+            translation: $translation,
         );
+    }
+
+    /**
+     * Sayfa açıklaması yedeği zinciri: özet; o da boşsa görünen blokların düz metninden kırpılmış ilk bölüm.
+     * Böylece özeti girilmemiş sayfa meta açıklamasız kalmaz (şablon ve site varsayılanı bunun önünde değerlendirilir).
+     */
+    private function excerpt(PageTranslation $translation, SiteContext $context): string
+    {
+        if (filled($translation->summary)) {
+            return (string) $translation->summary;
+        }
+
+        $text = trim(preg_replace('/\s+/u', ' ', $this->blocks->searchText($this->window->forContext($translation->blocks, $context), windowed: false)) ?? '');
+
+        return Str::limit($text, self::EXCERPT_LENGTH, '', preserveWords: true);
     }
 
     /** Dildeki içerik satırı: yayımda olan; önizlemede taslak da. */
     private function translation(Page $page, SiteContext $context): PageTranslation
     {
-        $translation = $context->preview ? $page->translationFor($context->locale) : $page->publishedTranslationFor($context->locale);
+        $translation = $page->visibleTranslationFor($context->locale, $context->preview);
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;
         }
 
         return $translation;
-    }
-
-    /**
-     * Sayfanın görünen ilk bloğu çizilebilen bir `hero` mu? Öyleyse sayfanın tek H1'ini o üretir; değilse sayfa başlığı basılır.
-     *
-     * @param  array<int, array<string, mixed>>  $blocks
-     */
-    private function hasEntryBlock(array $blocks): bool
-    {
-        $first = $blocks[0]['type'] ?? null;
-
-        return $first === 'hero' && $this->renderer->canRender('hero');
     }
 }

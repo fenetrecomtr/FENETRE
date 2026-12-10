@@ -72,7 +72,7 @@ class TicketSubmission
      */
     public function submit(array $data, array $attachments, string $submissionId, int $renderedAt, string $turnstileToken, string $ip, array $suggestedEntryIds = []): array
     {
-        if (now()->timestamp - $renderedAt < $this->config->minFillSeconds()) {
+        if (now()->getTimestamp() - $renderedAt < $this->config->minFillSeconds()) {
             throw new PortalFormRejected('form', __('support_portal.form.errors.too_fast'));
         }
 

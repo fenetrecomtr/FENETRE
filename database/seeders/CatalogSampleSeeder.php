@@ -6,6 +6,7 @@ use App\Models\Module;
 use App\Models\Plan;
 use App\Support\Cms\SeedCompareRows;
 use App\Support\Cms\SeedPlanSummaries;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Seeder;
 
@@ -41,7 +42,7 @@ class CatalogSampleSeeder extends Seeder
             return;
         }
 
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
 
         $modules = [];
         foreach (self::MODULES as $key => $names) {
@@ -68,8 +69,12 @@ class CatalogSampleSeeder extends Seeder
         app(SeedCompareRows::class)->fill(true);
     }
 
-    /** Aylık ve yıllık (10 aylık tutar) fiyat satırlarını üç para biriminde yazar. */
-    /** @param  HasMany<*, *>  $relation */
+    /**
+     * Aylık ve yıllık (10 aylık tutar) fiyat satırlarını üç para biriminde yazar.
+     *
+     * @param  HasMany<*, *>  $relation
+     * @param  numeric-string  $monthlyUsd
+     */
     private function prices(HasMany $relation, string $monthlyUsd): void
     {
         foreach (self::RATES as $currency => $rate) {

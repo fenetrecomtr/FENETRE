@@ -49,6 +49,21 @@ return [
         'operations' => 'Operatie',
     ],
 
+    /* SMS sürücü hataları (`SmsFailure`): kayda dil-nötr kod yazılır, panelde bu metinlerle okunur. */
+    'sms_failures' => [
+        'connection' => 'Verbindingsfout met :provider: :detail',
+        'rejected' => ':provider heeft het bericht geweigerd (code :code).',
+        'temporary' => ':provider meldde een tijdelijke fout (code :code).',
+        'missing_setting' => ':provider: :setting is niet ingesteld.',
+        'settings' => [
+            'account_sid' => 'Account-SID',
+            'password' => 'Wachtwoord / Auth Token',
+            'from' => 'Afzender (nummer of Messaging Service SID)',
+            'usercode' => 'Gebruikerscode',
+            'header' => 'Berichtkop',
+        ],
+    ],
+
     'severities' => [
         'info' => 'Informatie',
         'notice' => 'Mededeling',
@@ -64,28 +79,12 @@ return [
     ],
 
     'suppression_reasons' => [
-        'bounce_hard' => 'Definitieve terugkaatsing',
-        'bounce_soft' => 'Herhaalde tijdelijke bounce',
+        'bounce_hard' => 'Definitief teruggestuurd',
+        'bounce_soft' => 'Herhaaldelijk tijdelijk teruggestuurd',
         'complaint' => 'Klacht',
         'invalid' => 'Ongeldig adres',
         'unsubscribe' => 'Afgemeld',
         'manual' => 'Handmatig toegevoegd',
-    ],
-
-    'decision_reasons' => [
-        'allowed' => 'Toegestaan',
-        'forced_critical' => 'Kritieke gebeurtenis: voorkeuren genegeerd',
-        'rule_disabled' => 'Uitgeschakeld in de meldingsregels',
-        'user_disabled' => 'Uitgeschakeld in de gebruikersvoorkeuren',
-        'permission_missing' => 'De ontvanger heeft geen toestemming voor deze gebeurtenis',
-        'no_address' => 'De ontvanger heeft geen adres voor dit kanaal',
-        'suppressed' => 'Het adres staat op de blokkeerlijst',
-        'unsubscribed' => 'De ontvanger heeft zich afgemeld voor deze categorie',
-        'digested' => 'Opgenomen in het dagelijkse overzicht',
-        'opt_in_missing' => 'De toestemming van de ontvanger ontbreekt',
-        'inactive_recipient' => 'De ontvanger is niet actief',
-        'template_inactive' => 'De sjabloon is uitgeschakeld',
-        'channel_unsupported' => 'Het kanaal is niet beschikbaar voor deze ontvanger',
     ],
 
     'mail' => [
@@ -94,6 +93,11 @@ return [
         'footer' => 'Dit bericht is automatisch verzonden vanwege een handeling die verband houdt met uw :brand-account.',
         'link_redacted' => 'Voor uw veiligheid wordt de link niet in dit overzicht bewaard; gebruik de link in uw e-mail.',
         'unsubscribe' => 'E-mailvoorkeuren beheren of uitschrijven',
+    ],
+
+    /* Şablon yer tutucusu `{{ days:yol }}`: gün sayısı alıcı dilinde tekil/çoğul olarak yazılır (Almanca: "in 5 Tagen" kalıbı, yani yönelme hâli). */
+    'units' => [
+        'days' => '{1} :count dag|[2,*] :count dagen',
     ],
 
 ];

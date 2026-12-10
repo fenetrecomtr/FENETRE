@@ -170,3 +170,11 @@ it('has the same error copy keys in every language', function () {
             ->and(array_keys($surfaces['errors']))->toBe(['status_label', 'home', 'retry', 'search_title', 'search_label', 'search_placeholder', 'search_submit', 'sections_title', 'sections_hint']);
     }
 });
+
+it('renders errors that fall before locale resolution in the language of the url prefix', function () {
+    $this->delete('/de/')->assertStatus(405)->assertSee('lang="de"', false);
+    $this->delete('/fr/')->assertStatus(405)->assertSee('lang="fr"', false);
+    // Test işlemi istekler arasında uygulama dilini taşır; gerçek istekte her işlem kendi dilini kurar.
+    app()->setLocale(config('locales.default'));
+    $this->delete('/')->assertStatus(405)->assertSee('lang="tr"', false);
+});

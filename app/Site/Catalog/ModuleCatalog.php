@@ -51,7 +51,10 @@ final class ModuleCatalog
             $byKey[$module->key] = $module;
         }
 
-        return array_values(array_filter(array_map(fn (string $key): ?ModuleOffer => $byKey[$key] ?? null, array_unique($keys))));
+        $picked = array_values(array_filter(array_map(fn (string $key): ?ModuleOffer => $byKey[$key] ?? null, array_unique($keys))));
+
+        // Seçimdeki hiçbir anahtar bilinmiyorsa (yazım hatası, kaldırılmış modül) blok sessizce kaybolmaz: tüm dizin gösterilir.
+        return $picked !== [] ? $picked : $all;
     }
 
     /**
@@ -94,7 +97,7 @@ final class ModuleCatalog
             ->orderBy('id')
             ->get();
 
-        $blurbs = $this->blurbs->for($modules->pluck('id')->map(fn (mixed $id): int => (int) $id)->all(), $locale);
+        $blurbs = $this->blurbs->for(array_values($modules->pluck('id')->map(fn (mixed $id): int => (int) $id)->all()), $locale);
         $offers = [];
 
         foreach ($modules as $module) {
@@ -112,7 +115,7 @@ final class ModuleCatalog
                 price: $amount === null ? null : $this->formatter->amount($amount, $selection->currency, $locale),
                 period: $amount === null ? null : $this->formatter->period($selection->period, $locale),
                 profileHref: $modulePaths[$module->id] ?? null,
-                plans: $module->plans->map(fn (Plan $plan): array => ['name' => trim((string) $plan->getTranslation('name', $locale, true)), 'href' => $planPaths[$plan->id] ?? null])->all(),
+                plans: array_values($module->plans->map(fn (Plan $plan): array => ['name' => trim((string) $plan->getTranslation('name', $locale, true)), 'href' => $planPaths[$plan->id] ?? null])->all()),
                 status: $this->status($module, $amount),
             );
         }

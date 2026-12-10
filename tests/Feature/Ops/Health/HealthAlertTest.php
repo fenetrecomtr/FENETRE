@@ -3,6 +3,7 @@
 use App\Models\Ops\HealthCheckResult;
 use App\Models\User;
 use App\Notifications\Comms\CatalogNotification;
+use App\Services\Comms\NotificationDispatcher;
 use App\Services\Ops\Health\HealthAlertNotifier;
 use App\Services\Ops\Health\HealthCheckKey;
 use App\Services\Ops\Health\HealthRunner;
@@ -54,8 +55,41 @@ it('does not notify when a check recovers or stays unchanged', function () {
     User::factory()->owner()->create();
     $runner = app(HealthRunner::class);
 
-    $runner->run(HealthCheckKey::Cache);
-    $runner->run(HealthCheckKey::Cache);
+    // Önceki sonuç kritik: Cache denetimi şimdi sağlam döner, yani gerçek bir iyileşme geçişi oluşur.
+    HealthCheckResult::query()->create(['check_key' => HealthCheckKey::Cache, 'status' => HealthStatus::Critical, 'message_code' => 'roundtrip_failed', 'checked_at' => now()->subMinute()]);
 
+    $recovered = $runner->run(HealthCheckKey::Cache);
+    $unchanged = $runner->run(HealthCheckKey::Cache);
+
+    expect($recovered->get('cache')->status)->toBe(HealthStatus::Ok)
+        ->and($unchanged->get('cache')->status)->toBe(HealthStatus::Ok);
     Notification::assertNothingSent();
+});
+
+it('retries an undelivered degradation on the next run even though the status did not change', function () {
+    Notification::fake();
+    $admin = User::factory()->owner()->create();
+    $runner = app(HealthRunner::class);
+
+    $runner->run(HealthCheckKey::Migrations);
+    OpsMigrations::forgetLastSchemaMigration();
+
+    // Bildirim hattı ilk kötüleşmede çöker: uyarı kaybolmamalı, bildirilmemiş diye işaretlenmeli.
+    $real = app(NotificationDispatcher::class);
+    $this->instance(NotificationDispatcher::class, Mockery::mock(NotificationDispatcher::class, fn ($mock) => $mock->shouldReceive('dispatch')->once()->andThrow(new RuntimeException('down'))));
+    app()->forgetInstance(HealthAlertNotifier::class);
+    app()->forgetInstance(HealthRunner::class);
+    app(HealthRunner::class)->run(HealthCheckKey::Migrations);
+    Notification::assertNothingSent();
+
+    // Hat düzelir; durum hâlâ critical (değişmedi) ama bekleyen uyarı yeniden denenir.
+    $this->instance(NotificationDispatcher::class, $real);
+    app()->forgetInstance(HealthAlertNotifier::class);
+    app()->forgetInstance(HealthRunner::class);
+    app(HealthRunner::class)->run(HealthCheckKey::Migrations);
+    Notification::assertSentTo($admin, CatalogNotification::class, 1);
+
+    // Başarıyla bildirildikten sonra tekrar gönderilmez.
+    app(HealthRunner::class)->run(HealthCheckKey::Migrations);
+    Notification::assertSentTo($admin, CatalogNotification::class, 1);
 });

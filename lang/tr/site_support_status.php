@@ -41,6 +41,7 @@ return [
                 'description' => 'Konunuzla ilgili şu makaleler sorununuzu çözebilir.',
                 'dismiss' => 'İşe Yaramadı',
             ],
+            'aside_label' => 'Yardım ve İletişim',
             'lookup' => [
                 'title' => 'Taleplerimi Bul',
                 'description' => 'E-posta adresinizi yazın; son taleplerinize ulaşabileceğiniz bir bağlantı gönderelim.',
@@ -114,7 +115,6 @@ return [
                 'title' => 'Yazışma',
                 'you' => 'Siz',
                 'redacted' => 'Bu ileti gizlilik nedeniyle kaldırıldı.',
-                'attachments' => 'Ekler',
                 'empty' => 'Bu talepte henüz görüntülenecek bir ileti yok.',
             ],
             'reply' => [

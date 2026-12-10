@@ -2,11 +2,14 @@
 
 namespace App\Site\Rendering\Sections\Marketing;
 
+use App\Site\Rendering\PageAssets;
 use App\Site\Rendering\Sections\Marketing\Support\BlockMedia;
 use App\Site\Rendering\Sections\Marketing\Support\ButtonRows;
 use App\Site\Rendering\Sections\Marketing\Support\EntryHeading;
 use App\Site\Rendering\Sections\Marketing\Support\MarketingMapper;
 use App\Site\Rendering\SiteContext;
+use App\Support\DesignSystem\SystemMap;
+use App\Support\Seo\SiteIdentity;
 
 /**
  * `hero` bloğu: görsel varsa ürün sahneli `hero-product`, görselsiz ise tipografik `hero-manifesto`.
@@ -16,9 +19,14 @@ use App\Site\Rendering\SiteContext;
  */
 final class HeroMapper extends MarketingMapper
 {
+    /** Sistem haritalı girişin stil dosyası (genel pakette değildir; yalnız harita çizilince yüklenir). */
+    private const MAP_STYLE = 'resources/css/entries/site-system-map.css';
+
     public function __construct(
         private readonly BlockMedia $media,
         private readonly ButtonRows $buttons,
+        private readonly SiteIdentity $identity,
+        private readonly PageAssets $assets,
     ) {}
 
     public function key(): string
@@ -56,6 +64,46 @@ final class HeroMapper extends MarketingMapper
             'notes' => $this->notes($data),
             'caption' => $this->text($data, 'caption'),
             'headingTag' => EntryHeading::tag($context),
+            'map' => $map = $this->map($data),
+            'assets' => $map === null ? null : $this->assets->tags($context, 'system-map', [self::MAP_STYLE]),
+            'wordmark' => $this->identity->name(),
+        ];
+    }
+
+    /**
+     * Sistem haritası: en az bir adlandırılmış düğüm varsa dolu, yoksa null (giriş görsel ya da manifesto olarak basılır).
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{core: string, nodes: list<array{side: string, label: string, caption: string, icon: string}>, labels: array<string, string>}|null
+     */
+    private function map(array $data): ?array
+    {
+        $nodes = [];
+
+        foreach ($this->rows($data, 'map_nodes') as $row) {
+            $label = $this->text($row, 'label');
+
+            if ($label !== '') {
+                $nodes[] = [
+                    'side' => $this->text($row, 'map_side'),
+                    'label' => $label,
+                    'caption' => $this->text($row, 'caption'),
+                    'icon' => $this->text($row, 'map_icon'),
+                ];
+            }
+        }
+
+        if ($nodes === []) {
+            return null;
+        }
+
+        return [
+            'core' => $this->text($data, 'map_core'),
+            'nodes' => $nodes,
+            'labels' => array_filter(array_combine(
+                SystemMap::SIDES,
+                array_map(fn (string $side): string => $this->text($data, 'map_label_'.$side), SystemMap::SIDES),
+            ), static fn (string $label): bool => $label !== ''),
         ];
     }
 

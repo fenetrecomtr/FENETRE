@@ -132,6 +132,11 @@ it('rolls through the artisan command and registers the schedule', function (): 
 
     $commands = collect(app(Schedule::class)->events())->map(fn ($event): string => (string) $event->command);
 
+    $hourlyRollup = collect(app(Schedule::class)->events())
+        ->first(fn ($event): bool => str_ends_with((string) $event->command, 'monitoring:rollup'));
+
     expect($commands->contains(fn (string $command): bool => str_contains($command, 'monitoring:prune')))->toBeTrue()
-        ->and($commands->contains(fn (string $command): bool => str_contains($command, 'monitoring:rollup --day')))->toBeTrue();
+        ->and($commands->contains(fn (string $command): bool => str_contains($command, 'monitoring:rollup --day')))->toBeTrue()
+        ->and($hourlyRollup)->not->toBeNull()
+        ->and($hourlyRollup->expression)->toBe('5 * * * *');
 });

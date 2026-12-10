@@ -2,6 +2,7 @@
 
 use App\Enums\Billing\OrderStatus;
 use App\Models\Billing\BillingProfile;
+use App\Models\Billing\Coupon;
 use App\Models\Billing\Order;
 use App\Models\Billing\Payment;
 use App\Models\Customer;
@@ -71,8 +72,14 @@ it('retries a gateway outage with the same token on the same order', function ()
     expect(Order::query()->count())->toBe(1);
 });
 
-it('ignores a client-supplied price and rejects a stale expected total', function () {
-    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['expected_total' => '1.0000', 'amount' => '1']))
+it('ignores a client-supplied price and always charges the server-side total', function () {
+    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['amount' => '1', 'total' => '1']))->assertStatus(303);
+
+    expect(Order::query()->sole()->total)->toBe('1200.0000');
+});
+
+it('rejects a stale expected total', function () {
+    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['expected_total' => '1.0000']))
         ->assertSessionHasErrors('form');
 
     expect(Order::query()->count())->toBe(0);
@@ -94,14 +101,24 @@ it('requires a valid Turkish tax number', function () {
     expect(Order::query()->count())->toBe(0);
 });
 
-it('applies a coupon on the server and reports an unknown coupon', function () {
+it('applies a valid coupon on the server', function () {
+    $coupon = Coupon::factory()->percent('10.00')->create(['code' => 'YUZDE10']);
+
+    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['coupon' => 'yuzde10']))->assertStatus(303);
+
+    $order = Order::query()->sole();
+    expect($order->coupon_id)->toBe($coupon->id)
+        ->and($order->discount_total)->toBe('100.0000')
+        ->and($order->total)->toBe('1080.0000');
+});
+
+it('reports an unknown coupon', function () {
     $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['coupon' => 'NOPE']))->assertSessionHasErrors('coupon');
     expect(Order::query()->count())->toBe(0);
 });
 
 it('reverse-charges a verified EU business customer', function () {
     Http::fake(['*vat/*' => Http::response(['isValid' => true, 'userError' => 'VALID'])]);
-    BillingFixtures::taxRate('DE', '19.0000');
     $this->plan->prices()->firstOrCreate(['currency' => 'EUR', 'billing_period' => 'monthly'], ['amount' => '30.00']);
 
     $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['currency' => 'EUR', 'country' => 'DE', 'tax_id' => 'DE123456789', 'email' => 'de@example.test']))->assertStatus(303);

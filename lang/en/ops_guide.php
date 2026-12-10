@@ -13,6 +13,8 @@ return [
         'command_hint' => 'The same content in the terminal: :command',
     ],
     'command' => [
+        'invalid_locale' => 'Unsupported locale: :locale',
+        'invalid_format' => 'Unsupported format: :format (use markdown or text)',
         'written' => 'Guide written: :path',
         'unwritable' => 'The guide file could not be written: :path',
     ],
@@ -20,7 +22,7 @@ return [
     'sections' => [
         'requirements' => ['title' => 'Requirements', 'intro' => 'What must be ready on the server before you start.'],
         'environment' => ['title' => 'Environment Keys', 'intro' => 'Keys to fill in the .env file on the server. Values stay on the server only; this guide contains none.'],
-        'webhooks' => ['title' => 'Provider URLs', 'intro' => 'Callback URLs to register in the payment, email and SMS providers own dashboards.'],
+        'webhooks' => ['title' => 'Provider URLs', 'intro' => 'Callback URLs to register in the payment, email and SMS providers’ own dashboards.'],
         'verification' => ['title' => 'Verification Commands', 'intro' => 'Run them in order after entering the keys; none of them prints a value.'],
         'processes' => ['title' => 'Processes, Scheduler and Web Server', 'intro' => 'Queue workers, the scheduler and the realtime channel run under Supervisor; the templates live in the deploy directory of the repository.'],
         'backups' => ['title' => 'Backups', 'intro' => 'The nightly backup is taken by the scheduler; restore verification runs weekly.'],
@@ -56,7 +58,7 @@ return [
     ],
 
     'webhooks' => [
-        'note' => 'The URLs are built from this installation root address. Signature verification is mandatory on every endpoint; enter shared secrets identically in the provider dashboard and in the .env file.',
+        'note' => 'The URLs are built from this installation’s root address. Signature verification is mandatory on every endpoint; enter shared secrets identically in the provider dashboard and in the .env file.',
         'iyzico' => 'iyzico payment notification',
         'stripe' => 'Stripe event notification (signing secret STRIPE_WEBHOOK_SECRET)',
         'mailgun' => 'Mailgun delivery and bounce events (COMMS_HOOK_MAILGUN_SIGNING_KEY)',
@@ -103,7 +105,7 @@ return [
         'status' => 'Lists active and retired keys',
         'rotate' => 'Switches to a new key; the old key stays valid during the transition',
         'retire' => 'Retires the given key',
-        'reencrypt' => 'Re-encrypts the private keys after a passphrase change (dry run first)',
+        'reencrypt' => 'Re-encrypts all encrypted data after an APP_KEY rotation (dry run first)',
     ],
 
     'processes_notes' => [
@@ -126,7 +128,7 @@ return [
     'keys_notes' => [
         'heading' => 'Key Notes',
         'steps' => [
-            'When rotating APP_KEY, add the old value to APP_PREVIOUS_KEYS so encrypted data stays readable.',
+            'When rotating APP_KEY, add the old value to APP_PREVIOUS_KEYS so encrypted data stays readable. Do not remove it until licensing:keys:reencrypt finishes without errors.',
             'License signing private keys live in a persistent directory outside the release directory (deploy/scripts/keys-setup.sh). Hand the public key to the product side only during the release process.',
             'Never put keys in the repository, in chat tools or in email; rotate any key you suspect has leaked right away.',
             'Payment, SMS and email provider secrets live only in the .env file on the server; keep their permissions in the provider dashboards as narrow as possible.',

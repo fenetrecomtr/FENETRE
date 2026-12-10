@@ -130,7 +130,8 @@ class WebhookPayloadReader
         match (strtolower($name)) {
             'message-id', 'in-reply-to' => $headers->addIdHeader($name, trim($value, '<> ')),
             'references' => $headers->addIdHeader($name, array_values(array_filter(array_map(fn (string $id): string => trim($id, '<> '), preg_split('/\s+/', $value) ?: [])))),
-            'return-path' => $headers->addPathHeader($name, trim($value, '<> ')),
+            // Boş yol (`<>`) sıçrama (bounce) iletisinin imzasıdır; yol başlığı boş kabul etmediğinden metin olarak korunur.
+            'return-path' => trim($value, '<> ') === '' ? $headers->addTextHeader($name, '<>') : $headers->addPathHeader($name, trim($value, '<> ')),
             default => $headers->addTextHeader($name, $value),
         };
     }

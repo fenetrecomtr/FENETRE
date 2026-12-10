@@ -19,6 +19,12 @@ require dirname(__DIR__, 3).'/vendor/autoload.php';
 $app = require dirname(__DIR__, 3).'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
+// Üretim ortamında çalışmaz: deneme anahtar satırlarını (işlem içinde, geri alınmak üzere) siler.
+if ($app->environment('production')) {
+    fwrite(STDERR, "Üretim ortamında çalışmaz\n");
+    exit(3);
+}
+
 $bits = (int) ($argv[1] ?? 4096);
 $directory = sys_get_temp_dir().'/license-suite-keys-'.bin2hex(random_bytes(4));
 config(['licensing.signing.keys_directory' => $directory, 'licensing.signing.passphrase_file' => null]);

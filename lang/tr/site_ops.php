@@ -8,7 +8,7 @@ return [
     'commands' => [
         'published' => ':published içerik yayımlandı, :failed başarısız.',
         'pruned' => ':forms form kaydı ve :hits 404 sayacı satırı silindi.',
-        'hits_flushed' => ':count yönlendirmenin isabet sayacı yazıldı.',
+        'pruned_cache' => ':files sayfa önbelleği dosyası ve :rows süresi dolmuş önbellek satırı silindi.',
     ],
     'scheduled_failed' => [
         'title' => 'Zamanlanmış Yayın Başarısız',
@@ -49,5 +49,7 @@ return [
         'content' => 'İçerik',
         'locale' => 'Dil',
         'link' => 'Bağlantı',
+        'notification_title' => 'Kırık site içi bağlantılar bulundu',
+        'notification_body' => 'Haftalık denetim :count kırık site içi bağlantı buldu; ayrıntılar için `site:audit-links` komutunu çalıştırın.',
     ],
 ];

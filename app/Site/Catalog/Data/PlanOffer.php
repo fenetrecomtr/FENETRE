@@ -40,7 +40,7 @@ final readonly class PlanOffer
     public function priceNote(string $locale): ?string
     {
         $parts = array_filter([
-            $this->trialDays > 0 ? (string) __('site_catalog.plan.trial', ['days' => $this->trialDays], $locale) : null,
+            $this->trialDays > 0 ? (string) trans_choice('site_catalog.plan.trial', $this->trialDays, ['days' => $this->trialDays], $locale) : null,
             $this->annual?->note,
         ]);
 

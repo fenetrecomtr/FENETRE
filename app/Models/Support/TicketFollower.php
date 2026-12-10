@@ -22,6 +22,7 @@ class TicketFollower extends Model
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        // Silinmiş (çöp kutusundaki) ajan izleyici olarak görünmeye devam eder.
+        return $this->belongsTo(User::class)->withTrashed();
     }
 }

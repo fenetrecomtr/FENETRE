@@ -1,17 +1,17 @@
 <?php
 
 return [
-    'has_installations' => 'A des installations',
+    'has_installations' => 'Installations existantes',
     'yes' => 'Oui',
     'no' => 'Non',
-    'has_email' => 'A un e-mail',
-    'has_phone' => 'A un téléphone',
+    'has_email' => 'E-mail renseigné',
+    'has_phone' => 'Téléphone renseigné',
     'updated_at' => 'Mise à jour',
     'installations_range' => 'Nombre d’installations',
     'min' => 'Au moins',
     'max' => 'Au plus',
-    'installations_min' => 'Au moins :count installations',
-    'installations_max' => 'Au plus :count installations',
+    'installations_min' => 'Au moins :count installation|Au moins :count installations',
+    'installations_max' => 'Au plus :count installation|Au plus :count installations',
     'from' => ':field (du)',
     'until' => ':field (au)',
     'tabs' => [

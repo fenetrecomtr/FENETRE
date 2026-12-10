@@ -107,6 +107,12 @@ describe('list', function () {
         panelMonitor(['label' => 'Bir'], 'down');
         panelMonitor(['label' => 'İki'], 'up');
 
+        $counts = collect(Livewire::test(MonitoringStatusStrip::class)->instance()->cells())->pluck('count', 'key');
+
+        expect($counts['down'])->toBe(1)
+            ->and($counts['up'])->toBe(1)
+            ->and($counts['all'])->toBe(2);
+
         Livewire::test(MonitoringStatusStrip::class)
             ->assertSeeHtml('data-status="down"')
             ->assertSeeHtml('data-status="all"');
@@ -311,7 +317,9 @@ describe('actions', function () {
         $monitor = panelMonitor(state: 'up');
 
         Livewire::test(ViewMonitor::class, ['record' => $monitor->public_id])
-            ->assertActionHidden('pause');
+            ->assertActionHidden('pause')
+            ->call('mountAction', 'pause')
+            ->call('callMountedAction');
 
         expect($monitor->refresh()->is_enabled)->toBeTrue();
     });
@@ -352,7 +360,7 @@ describe('actions', function () {
 
         config(['monitoring.heartbeat.enabled' => true]);
 
-        Livewire::test(ViewMonitor::class, ['record' => $monitor->public_id])->callAction('heartbeatKey');
+        Livewire::test(ViewMonitor::class, ['record' => $monitor->public_id])->callAction('heartbeatKey', ['sudo_password' => 'password']);
 
         $monitor->refresh();
 

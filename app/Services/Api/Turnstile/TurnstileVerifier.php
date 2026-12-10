@@ -4,6 +4,7 @@ namespace App\Services\Api\Turnstile;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Cloudflare Turnstile sunucu tarafı doğrulaması (yalnız Laravel `Http` istemcisi; ek paket yok).
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Http;
  *
  * Kapalıysa (`enabled=false`) doğrulama atlanır ve başarılı sayılır. Cloudflare'e ulaşılamazsa `fail_mode` belirler:
  * `closed` (varsayılan) reddeder, `open` geçirir; giriş akışı kendi eşik mantığını `unreachable` bayrağıyla uygular.
+ * Etkin ama gizli anahtarı eksik yapılandırma ise `fail_mode`dan bağımsız olarak reddedilir (`misconfigured`) ve kritik günlük düşer.
  */
 class TurnstileVerifier
 {
@@ -47,9 +49,23 @@ class TurnstileVerifier
         $secret = config('api.turnstile.secret_key');
 
         if (! is_string($secret) || $secret === '') {
-            return $this->unreachableResult();
+            // Kalıcı yapılandırma hatası `fail_mode` kapsamında değildir (o yalnız geçici ağ kesintisi içindir): her kipte reddedilir.
+            Log::critical('Turnstile etkin ama gizli anahtar tanımlı değil.');
+
+            return TurnstileResult::failed('misconfigured');
         }
 
+        return $this->confirm($secret, $token, $ip, $action);
+    }
+
+    /**
+     * Verilen gizli anahtarla `siteverify` doğrulamasını yapar; tek doğrulama çekirdeğidir (ödeme akışı da bunu kullanır).
+     * Etkinlik ve anahtar yapılandırması çağıranın işidir.
+     *
+     * @param  string|null  $failMode  Ulaşılamama kipi (`open` | `closed`); null ise `config('api.turnstile.fail_mode')`.
+     */
+    public function confirm(string $secret, ?string $token, ?string $ip, ?string $action = null, ?string $failMode = null): TurnstileResult
+    {
         if ($token === null || $token === '' || strlen($token) > 2048) {
             return TurnstileResult::failed('missing_token');
         }
@@ -57,18 +73,18 @@ class TurnstileVerifier
         try {
             $response = Http::asForm()
                 ->timeout(self::TIMEOUT_SECONDS)
-                ->retry(1, 200, throw: false)
+                ->retry(2, 200, throw: false)
                 ->post(self::VERIFY_URL, array_filter([
                     'secret' => $secret,
                     'response' => $token,
                     'remoteip' => $ip,
                 ]));
         } catch (ConnectionException) {
-            return $this->unreachableResult();
+            return $this->unreachableResult($failMode);
         }
 
         if (! $response->successful()) {
-            return $this->unreachableResult();
+            return $this->unreachableResult($failMode);
         }
 
         /** @var array<string, mixed> $body */
@@ -93,9 +109,9 @@ class TurnstileVerifier
     }
 
     /** Ulaşılamadığında hata kipi: `open` ise geçirir, aksi halde `unreachable` ile reddeder. */
-    private function unreachableResult(): TurnstileResult
+    private function unreachableResult(?string $failMode): TurnstileResult
     {
-        return config('api.turnstile.fail_mode', 'closed') === 'open' ? TurnstileResult::passed() : TurnstileResult::unreachable();
+        return ($failMode ?? config('api.turnstile.fail_mode', 'closed')) === 'open' ? TurnstileResult::passed() : TurnstileResult::unreachable();
     }
 
     /**

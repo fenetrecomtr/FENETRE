@@ -39,10 +39,10 @@ class OutboundMessageExporter extends Exporter
         // Filament bu yöntemi iş tamamlandığında bir kez çağırır; denetim kaydı için tek güvenilir kanca budur.
         TransferAudit::exported('message_log', $export);
 
-        $body = __('transfers.export_done', ['count' => Number::format($export->successful_rows)]);
+        $body = trans_choice('transfers.export_done', $export->successful_rows, ['count' => Number::format($export->successful_rows)]);
 
         if ($failed = $export->getFailedRowsCount()) {
-            $body .= ' '.__('transfers.export_failed', ['count' => Number::format($failed)]);
+            $body .= ' '.trans_choice('transfers.export_failed', $failed, ['count' => Number::format($failed)]);
         }
 
         return $body;

@@ -1,7 +1,7 @@
 <?php
 
-use App\Filament\Actions\Licensing\LicenseTransitions;
 use App\Models\License;
+use App\Services\Licensing\LicenseTransitions;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\Licensing\Update\UpdateScenario;
 
@@ -54,6 +54,8 @@ it('never lets the private key material appear in any column', function () {
 });
 
 it('answers a bounded number of queries per call regardless of table size', function () {
+    $baseline = [];
+
     foreach (['check', 'activate'] as $action) {
         DB::flushQueryLog();
         DB::enableQueryLog();
@@ -61,16 +63,28 @@ it('answers a bounded number of queries per call regardless of table size', func
         $queries = count(DB::getQueryLog());
         DB::disableQueryLog();
 
+        $baseline[$action] = $queries;
+
         expect($queries)->toBeLessThanOrEqual(30, "{$action}: {$queries} sorgu");
     }
 
-    // Çok sayıda lisans/bağ eklemek sorgu sayısını artırmaz.
+    // Çok sayıda lisans/bağ eklemek sorgu sayısını artırmaz: aynı çağrı, satırlar eklenmeden hemen önce ölçülür.
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+    $this->callLicense('check', ['key' => $this->license->key, 'domain' => self::DOMAIN])->assertOk();
+    $baseline['check'] = count(DB::getQueryLog());
+    DB::disableQueryLog();
+
     License::factory()->count(25)->create();
+
+    // Yeni kayıtlar önbelleği geçersiz kılabilir; ölçüm, önbelleğin yeniden ısındığı ikinci çağrıdan yapılır.
+    $this->callLicense('check', ['key' => $this->license->key, 'domain' => self::DOMAIN])->assertOk();
     DB::flushQueryLog();
     DB::enableQueryLog();
     $this->callLicense('check', ['key' => $this->license->key, 'domain' => self::DOMAIN])->assertOk();
     $after = count(DB::getQueryLog());
     DB::disableQueryLog();
 
-    expect($after)->toBeLessThanOrEqual(30);
+    // Karşılaştırma tabloya göre: ek satırlar sorgu sayısını (başlangıçtaki aynı çağrıya göre) artırmamalıdır.
+    expect($after)->toBeLessThanOrEqual($baseline['check']);
 });

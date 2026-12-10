@@ -21,6 +21,14 @@ final class CustomerLinker
             return null;
         }
 
+        // Hızlı yol: hesap zaten bağlıysa (her müşteri alanı isteği) kilitsiz okunur; işlem ve satır kilidi yalnız ilk bağlamada gerekir.
+        if ($account->customer_id !== null) {
+            $customer = Customer::query()->find($account->customer_id);
+            $account->setRelation('customer', $customer);
+
+            return $customer;
+        }
+
         return DB::transaction(function () use ($account): ?Customer {
             $locked = CustomerAccount::query()->lockForUpdate()->findOrFail($account->id);
 

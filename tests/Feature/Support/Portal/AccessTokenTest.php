@@ -75,9 +75,19 @@ it('lets a lookup token open only tickets of the same email address', function (
 
 it('prunes expired and revoked tokens only', function () {
     [$ticket, $raw] = PortalTestHelpers::ticketWithToken();
-    $stale = $this->tokens->issueForTicket($ticket);
-    AccessToken::query()->where('token_hash', hash('sha256', $stale))->update(['expires_at' => now()->subDays(3)]);
+    $expired = $this->tokens->issueForTicket($ticket);
+    $revokedLongAgo = $this->tokens->issueForTicket($ticket);
+    $revokedToday = $this->tokens->issueForTicket($ticket);
+    $expiredToday = $this->tokens->issueForTicket($ticket);
 
-    expect($this->tokens->pruneExpired())->toBe(1)
+    AccessToken::query()->where('token_hash', hash('sha256', $expired))->update(['expires_at' => now()->subDays(3)]);
+    AccessToken::query()->where('token_hash', hash('sha256', $revokedLongAgo))->update(['revoked_at' => now()->subDays(3)]);
+    AccessToken::query()->where('token_hash', hash('sha256', $revokedToday))->update(['revoked_at' => now()]);
+    AccessToken::query()->where('token_hash', hash('sha256', $expiredToday))->update(['expires_at' => now()->subHour()]);
+
+    // Yalnız bir günden eski süresi dolan/iptal edilenler silinir; toleransın içindekiler ve geçerli jeton kalır.
+    expect($this->tokens->pruneExpired())->toBe(2)
+        ->and(AccessToken::query()->whereIn('token_hash', [hash('sha256', $expired), hash('sha256', $revokedLongAgo)])->count())->toBe(0)
+        ->and(AccessToken::query()->whereIn('token_hash', [hash('sha256', $revokedToday), hash('sha256', $expiredToday)])->count())->toBe(2)
         ->and($this->tokens->verifyForTicket($raw, $ticket))->not->toBeNull();
 });

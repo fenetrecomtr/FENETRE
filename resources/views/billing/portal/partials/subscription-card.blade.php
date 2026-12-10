@@ -35,7 +35,7 @@
 
         <x-ui.description-list variant="divided" size="sm">
             <x-ui.description-list.item :term="__('site_customer_area.subscription.current_period')">
-                <time datetime="{{ $subscription['periodEndIso'] }}">{{ $subscription['periodStart'] }} - {{ $subscription['periodEnd'] }}</time>
+                <time datetime="{{ $subscription['periodStartIso'] }}">{{ $subscription['periodStart'] }}</time> - <time datetime="{{ $subscription['periodEndIso'] }}">{{ $subscription['periodEnd'] }}</time>
             </x-ui.description-list.item>
 
             @if (! $subscription['cancelling'])

@@ -6,6 +6,7 @@ use App\Models\Cms\FaqGroup;
 use App\Models\Cms\FaqItem;
 use App\Support\Cms\SeedPageBlocks;
 use App\Support\Cms\SeedText;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
 
 /**
@@ -23,7 +24,7 @@ class CmsFaqSeeder extends Seeder
             return;
         }
 
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
 
         $group = new FaqGroup(['key' => SeedPageBlocks::FAQ_GROUP, 'sort_order' => 1, 'is_active' => true]);
         $group->setTranslations('name', $this->perLocale($locales, fn (string $locale): string => $text->get('cms_seed.faq.group_name', $locale)));

@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'title' => 'Gestion des Traductions',
-    'heading' => 'Gestion des Traductions',
+    'title' => 'Gestion des traductions',
+    'heading' => 'Gestion des traductions',
     'columns' => [
         'group' => 'Fichier',
         'key' => 'Clé',

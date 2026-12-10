@@ -24,7 +24,7 @@ class LogViewer extends Page
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentText;
 
-    protected static ?int $navigationSort = 70;
+    protected static ?int $navigationSort = 68;
 
     protected static ?string $slug = 'system/logs';
 

@@ -20,6 +20,7 @@ final class SectionVariants
         'feature-split.position' => ['right', 'left'],
         'hero-manifesto.headingTag' => self::HERO_HEADINGS,
         'hero-product.headingTag' => self::HERO_HEADINGS,
+        'hero-system.headingTag' => self::HERO_HEADINGS,
         'logo-wall-marquee.speed' => ['base', 'slow', 'fast'],
     ];
 

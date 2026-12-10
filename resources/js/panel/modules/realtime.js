@@ -15,8 +15,6 @@ import { createSignalGate } from './realtime-signals.js';
 
 const STATES = { connected: 'connected', connecting: 'connecting', unavailable: 'unavailable' };
 const MIN_DISPATCH_GAP_MS = 1000;
-const RECONNECT_BASE_MS = 1000;
-const RECONNECT_MAX_MS = 30000;
 
 /** Sayfaya gömülü yapılandırmayı okur; yoksa (örn. giriş sayfası) null. */
 function readConfig() {
@@ -105,11 +103,10 @@ async function connect(config) {
     }
 
     const pusher = window.Echo.connector.pusher;
-    let attempts = 0;
 
+    // Kopan bağlantıyı yeniden kurmak pusher-js'in işidir (kendi geri çekilmesiyle); burada yalnız durum yayılır.
     pusher.connection.bind('state_change', ({ current }) => {
         if (current === 'connected') {
-            attempts = 0;
             publishState(STATES.connected);
             // Kopukken kaçırılan sinyaller için bağlanınca bir kez yenile.
             notifyDomainChanged('*');
@@ -118,12 +115,6 @@ async function connect(config) {
         } else {
             publishState(STATES.unavailable);
         }
-    });
-
-    // Bağlantı koparsa üstel geri çekilme ve rastgelelikle (jitter) yeniden dene.
-    pusher.connection.bind('unavailable', () => {
-        const delay = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * 2 ** attempts++) * (0.75 + Math.random() * 0.5);
-        setTimeout(() => pusher.connect(), delay);
     });
 }
 

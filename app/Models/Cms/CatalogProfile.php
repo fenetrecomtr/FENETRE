@@ -16,6 +16,7 @@ use App\Support\Seo\Concerns\BumpsSeoEpoch;
 use Database\Factories\Cms\CatalogProfileFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -36,6 +37,9 @@ class CatalogProfile extends Model implements PublishableContent
 
     protected $table = 'cms_catalog_profiles';
 
+    /** @var array<string, Plan|Module|null> `preloadSubjects()` ile yüklenen kayıtlar (tür:kimlik => kayıt). */
+    private array $resolvedSubjects = [];
+
     protected static string $activityLogName = 'cms';
 
     /** @var list<string> */
@@ -52,10 +56,35 @@ class CatalogProfile extends Model implements PublishableContent
         return $this->hasMany(CatalogProfileTranslation::class, 'profile_id');
     }
 
-    /** Bağlı plan ya da modül; katalogdan silinmişse null. */
+    /**
+     * Profil listesinin bağlı plan/modüllerini tür başına tek sorguyla yükler; satır başına ayrı sorgu çalışmaz.
+     * Sonuç `subject()` için örnekte tutulur.
+     *
+     * @param  EloquentCollection<int, self>  $profiles
+     */
+    public static function preloadSubjects(EloquentCollection $profiles): void
+    {
+        foreach ($profiles->groupBy(fn (self $profile): string => $profile->profilable_type->value) as $type => $group) {
+            $subjects = CatalogSubject::from($type)->modelClass()::query()->whereIn('id', $group->pluck('profilable_id')->all())->get()->keyBy('id');
+
+            foreach ($group as $profile) {
+                $profile->resolvedSubjects[$type.':'.$profile->profilable_id] = $subjects->get($profile->profilable_id);
+            }
+        }
+    }
+
+    /**
+     * Bağlı plan ya da modül; katalogdan silinmişse (soft delete kapsamı kaydı zaten dışlar) null. Liste ekranlarında
+     * `preloadSubjects()` ile önceden yüklenen kayıt kullanılır; yüklenmemişse her çağrı güncel kaydı sorgular
+     * (kalıcı önbellek yoktur, böylece plan pasifleşince eski örnek bayat kalmaz).
+     */
     public function subject(): Plan|Module|null
     {
-        return $this->profilable_type->modelClass()::query()->find($this->profilable_id);
+        $key = $this->profilable_type->value.':'.$this->profilable_id;
+
+        return array_key_exists($key, $this->resolvedSubjects)
+            ? $this->resolvedSubjects[$key]
+            : $this->profilable_type->modelClass()::query()->find($this->profilable_id);
     }
 
     /** Profil, bağlı katalog kaydı pasif ya da silinmişken hiçbir dilde yayımlanamaz. */
@@ -63,7 +92,7 @@ class CatalogProfile extends Model implements PublishableContent
     {
         $subject = $this->subject();
 
-        return $subject === null || $subject->trashed() || ! $subject->is_active;
+        return $subject === null || ! $subject->is_active;
     }
 
     public function blockSet(): BlockSet

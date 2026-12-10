@@ -38,9 +38,13 @@ final class TestSafety
         }
     }
 
-    /** Yan veritabanı (ör. geri yükleme doğrulaması) canlı test veritabanıyla aynı olamaz: aksi halde `DROP DATABASE` onu siler. */
+    /** Yan veritabanı (ör. geri yükleme doğrulaması) test ailesinden olmalı ve canlı test veritabanıyla aynı olamaz: aksi halde `DROP DATABASE` onu siler. */
     public static function assertDistinctFromLive(string $sideDatabase, string $liveDatabase): void
     {
+        if (! str_contains($sideDatabase, '_testing')) {
+            throw new RuntimeException("Yan veritabanı test ailesinden olmalı (`_testing` içermeli): \"{$sideDatabase}\".");
+        }
+
         if ($sideDatabase === $liveDatabase) {
             throw new RuntimeException('Yan veritabanı, canlı test veritabanıyla aynı olamaz.');
         }

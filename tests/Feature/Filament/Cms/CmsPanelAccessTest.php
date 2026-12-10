@@ -81,5 +81,10 @@ it('lets editors view site settings but only administrators manage them', functi
 it('keeps form submissions behind their own permission', function () {
     $this->actingAs(User::factory()->viewer()->create());
 
-    expect(FormSubmissionResource::canViewAny())->toBe(auth()->user()->can('viewAny', FormSubmissionResource::getModel()));
+    expect(FormSubmissionResource::canViewAny())->toBeFalse();
+    $this->get(FormSubmissionResource::getUrl('index'))->assertForbidden();
+
+    $this->actingAs(User::factory()->admin()->create());
+
+    expect(FormSubmissionResource::canViewAny())->toBeTrue();
 });

@@ -5,6 +5,7 @@ namespace App\Site\Blog;
 use App\Models\Cms\SeoMeta;
 use App\Site\Rendering\SiteContext;
 use App\Site\Routing\SiteUrlGenerator;
+use App\Site\Seo\HreflangSet;
 use App\Support\Seo\Data\PageSeoInput;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -26,8 +27,9 @@ final class TermSeo
      * @param  array<string, string>  $variables  Şablon değişkenleri (`title`, `excerpt`...).
      * @param  list<array{name: string, url: string}>  $breadcrumbs
      * @param  bool  $thin  İçeriği yetersiz sayfa mı (az yazılı etiket, boş kategori): arama motorlarına kapatılır.
+     * @param  list<string>  $thinLocales  Aynı sayfanın içeriği yetersiz diğer dil sürümleri (hreflang kümesinden düşer).
      */
-    public function input(SiteContext $context, Model $term, string $path, string $type, array $variables, array $breadcrumbs, bool $thin = false): PageSeoInput
+    public function input(SiteContext $context, Model $term, string $path, string $type, array $variables, array $breadcrumbs, bool $thin = false, array $thinLocales = []): PageSeoInput
     {
         $locale = $context->locale;
         $seo = method_exists($term, 'seoFor') ? $term->seoFor($locale) : null;
@@ -49,7 +51,7 @@ final class TermSeo
             twitterDescription: $seo?->twitter_description,
             noindex: $thin || ($seo !== null && ! $seo->robots_index),
             nofollow: $seo !== null && ! $seo->robots_follow,
-            alternates: $this->hreflang($term, $locale),
+            alternates: $this->hreflang($term, $locale, $thinLocales),
             breadcrumbs: $breadcrumbs,
             variables: $variables,
             focusKeyword: $seo?->focus_keyword,
@@ -59,20 +61,17 @@ final class TermSeo
     }
 
     /**
-     * hreflang kümesi: yalnız sayfanın yayımda olduğu diller; bu dil kümeden çıkarılmışsa hiçbiri yazılmaz,
-     * başka dillerden çıkarılanlar listeden düşer.
+     * hreflang kümesi: sayfanın adresi olan (güncel yol kaydı bulunan) diller; kümeden çıkarılanlar (`hreflang_exclude`) ve
+     * yazı sayısı yetersiz (dizine kapalı) dil sürümleri düşer (kural `HreflangSet`te).
      *
+     * @param  list<string>  $thinLocales
      * @return array<string, string> Dil => site yolu.
      */
-    private function hreflang(Model $term, string $current): array
+    private function hreflang(Model $term, string $current, array $thinLocales): array
     {
         $meta = fn (string $locale): ?SeoMeta => method_exists($term, 'seoFor') ? $term->seoFor($locale) : null;
 
-        if ($meta($current)?->hreflang_exclude) {
-            return [];
-        }
-
-        return array_filter($this->urls->alternates($term), fn (string $path, string $locale): bool => ! $meta($locale)?->hreflang_exclude, ARRAY_FILTER_USE_BOTH);
+        return HreflangSet::filter($this->urls->alternates($term), $current, fn (string $locale): bool => (bool) $meta($locale)?->hreflang_exclude, $thinLocales);
     }
 
     /** @return list<string> */

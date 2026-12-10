@@ -71,9 +71,10 @@ it('refuses a duplicate manual payment with a notification and no second payment
     $order = $this->scenario->placeOrder();
 
     $component = Livewire::test(ViewOrder::class, ['record' => $order->public_id])
-        ->callAction('manualPayment', data: ['reference' => 'DEKONT-1']);
+        ->callAction('manualPayment', data: ['reference' => 'DEKONT-1'])
+        ->assertHasNoActionErrors();
 
-    $component->callAction('manualPayment', data: ['reference' => 'DEKONT-2']);
+    $component->callAction('manualPayment', data: ['reference' => 'DEKONT-2'])->assertNotified();
 
     expect(Payment::query()->count())->toBe(1);
 });

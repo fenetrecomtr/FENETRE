@@ -16,6 +16,14 @@ it('accepts an aligned dmarc pass', function () {
     expect($results->alignedWith('user@example.com'))->toBeTrue();
 });
 
+it('binds a dmarc pass to the header.from domain it evaluated', function (string $header, bool $expected) {
+    expect(AuthenticationResults::parse($header)->alignedWith('user@customer.example'))->toBe($expected);
+})->with([
+    'dmarc of another domain' => ['mx.example.net; dmarc=pass header.from=attacker.test', false],
+    'dmarc of a subdomain' => ['mx.example.net; dmarc=pass header.from=mail.customer.example', true],
+    'dmarc without header.from' => ['mx.example.net; dmarc=pass', true],
+]);
+
 it('accepts an spf or dkim pass only when the checked domain is aligned with From', function (string $header, bool $expected) {
     expect(AuthenticationResults::parse($header)->alignedWith('user@customer.example'))->toBe($expected);
 })->with([

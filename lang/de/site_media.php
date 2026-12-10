@@ -16,6 +16,7 @@ return [
         'referanslar' => 'Referenzen',
         'projeler' => 'Projekte',
         'blog' => 'Blog',
+        'belgeler' => 'Dokumente',
     ],
 
     'command' => [
@@ -23,9 +24,9 @@ return [
         'collection' => 'Sammlung',
         'from' => 'Aktueller Pfad',
         'to' => 'Neuer Pfad',
-        'meaningless' => ':count Dateien haben Namen, die nur aus Ziffern bestehen; laden Sie sie mit einem aussagekräftigen Namen erneut hoch.',
-        'dry_run' => ':count Datensätze werden verschoben. Führen Sie den Befehl mit --apply aus, um den Plan anzuwenden.',
-        'applied' => ':count Datensätze wurden verschoben.',
+        'meaningless' => ':count Datei hat einen Namen, der nur aus Ziffern besteht; laden Sie sie mit einem aussagekräftigen Namen erneut hoch.|:count Dateien haben Namen, die nur aus Ziffern bestehen; laden Sie sie mit einem aussagekräftigen Namen erneut hoch.',
+        'dry_run' => ':count Datensatz wird verschoben. Führen Sie den Befehl mit --apply aus, um den Plan anzuwenden.|:count Datensätze werden verschoben. Führen Sie den Befehl mit --apply aus, um den Plan anzuwenden.',
+        'applied' => ':count Datensatz wurde verschoben.|:count Datensätze wurden verschoben.',
     ],
 
     'alt' => [

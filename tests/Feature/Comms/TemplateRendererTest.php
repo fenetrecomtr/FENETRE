@@ -15,14 +15,22 @@ function commsPaymentData(array $overrides = []): array
     return ['customer.name' => 'Ada', 'payment.amount' => '10,00 EUR', 'reason' => 'declined', 'action_url' => 'https://app.example.test/pay', ...$overrides];
 }
 
-it('renders the lang default in the requested language', function (string $locale, string $needle) {
+it('renders the lang default in the requested language', function (string $locale) {
     $out = $this->renderer->render(NotificationEvent::PaymentFailed, MessageChannel::Mail, $locale, commsPaymentData());
 
+    // Konu satırı o dile özgü çeviriden gelir; değişken değeri ('declined') dilden bağımsız olduğu için iğne olamaz.
     expect($out->locale)->toBe($locale)
+        ->and($out->subject)->toBe(trans('notification_events.payment.failed.subject', [], $locale))
         ->and($out->html)->toContain('declined')
-        ->and($out->subject)->not->toBeEmpty()
-        ->and($out->text)->toContain($needle);
-})->with([['tr', 'declined'], ['en', 'declined'], ['de', 'declined'], ['fr', 'declined'], ['nl', 'declined']]);
+        ->and($out->text)->toContain('declined');
+})->with(['tr', 'en', 'de', 'fr', 'nl']);
+
+it('renders different subjects for different languages', function () {
+    $tr = $this->renderer->render(NotificationEvent::PaymentFailed, MessageChannel::Mail, 'tr', commsPaymentData());
+    $en = $this->renderer->render(NotificationEvent::PaymentFailed, MessageChannel::Mail, 'en', commsPaymentData());
+
+    expect($tr->subject)->not->toBe($en->subject);
+});
 
 it('falls back to a default text when the language has none', function () {
     $out = $this->renderer->render(NotificationEvent::PaymentFailed, MessageChannel::Mail, 'xx', commsPaymentData());

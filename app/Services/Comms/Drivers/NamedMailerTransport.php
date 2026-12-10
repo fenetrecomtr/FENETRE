@@ -6,6 +6,7 @@ use App\Contracts\Comms\MailTransport;
 use App\Services\Comms\Transport\DevOnlyDriverGuard;
 use App\Services\Comms\Transport\ErrorMessage;
 use App\Services\Comms\Transport\MailEnvelope;
+use App\Services\Comms\Transport\SmtpFailure;
 use App\Services\Comms\Transport\TransportResult;
 use Illuminate\Mail\Message;
 use Illuminate\Support\Facades\Mail;
@@ -50,7 +51,7 @@ class NamedMailerTransport implements MailTransport
         } catch (TransportExceptionInterface $exception) {
             $error = ErrorMessage::clean($exception);
 
-            return preg_match('/\b5\d\d\b/', $exception->getMessage()) === 1
+            return SmtpFailure::isPermanent($exception)
                 ? TransportResult::permanentFailure($this->name(), $error)
                 : TransportResult::temporaryFailure($this->name(), $error);
         } catch (Throwable $exception) {

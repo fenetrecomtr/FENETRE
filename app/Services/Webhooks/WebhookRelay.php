@@ -44,13 +44,20 @@ class WebhookRelay
             return 0;
         }
 
+        $dedupeKey = isset($context['dedupe']) ? 'webhook:relay:'.hash('sha256', $event->value.'|'.$context['dedupe']) : null;
+
         try {
-            if (isset($context['dedupe']) && ! Cache::add('webhook:relay:'.hash('sha256', $event->value.'|'.$context['dedupe']), true, now()->addDays(self::MEMORY_DAYS))) {
+            if ($dedupeKey !== null && ! Cache::add($dedupeKey, true, now()->addDays(self::MEMORY_DAYS))) {
                 return 0;
             }
 
             return $this->dispatcher->dispatch($type, $this->payload($context));
         } catch (Throwable $exception) {
+            // Gönderim başarısızsa tekilleştirme anahtarı geri alınır; aksi halde olay 45 gün boyunca bastırılırdı.
+            if ($dedupeKey !== null) {
+                Cache::forget($dedupeKey);
+            }
+
             Log::warning('webhooks.relay_failed', ['event' => $event->value, 'exception' => $exception::class]);
 
             return 0;

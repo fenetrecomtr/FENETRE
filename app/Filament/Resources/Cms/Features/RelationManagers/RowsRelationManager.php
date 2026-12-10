@@ -22,8 +22,10 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Bir özellik grubunun satırları. Modüle bağlı satırın plan hücreleri katalogdan türer (elle girilmez); bağlı
@@ -86,6 +88,7 @@ class RowsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('label')
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('module'))
             ->columns([
                 TextColumn::make('label')
                     ->label(__('cms_manage.features.row_label'))
@@ -98,10 +101,13 @@ class RowsRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()->using(function (array $data): Model {
                     $cells = (array) Arr::pull($data, 'cells', []);
-                    $row = $this->getRelationship()->create([...$data, 'sort_order' => (int) $this->getRelationship()->max('sort_order') + 1]);
-                    $this->syncCells($row, $cells);
 
-                    return $row;
+                    return DB::transaction(function () use ($data, $cells): Model {
+                        $row = $this->getRelationship()->create([...$data, 'sort_order' => (int) $this->getRelationship()->max('sort_order') + 1]);
+                        $this->syncCells($row, $cells);
+
+                        return $row;
+                    });
                 }),
             ])
             ->recordActions([
@@ -114,10 +120,13 @@ class RowsRelationManager extends RelationManager
                     ])
                     ->using(function (Model $record, array $data): Model {
                         $cells = (array) Arr::pull($data, 'cells', []);
-                        $record->update($data);
-                        $this->syncCells($record, $cells);
 
-                        return $record;
+                        return DB::transaction(function () use ($record, $data, $cells): Model {
+                            $record->update($data);
+                            $this->syncCells($record, $cells);
+
+                            return $record;
+                        });
                     }),
                 DeleteAction::make(),
             ]);
@@ -126,9 +135,9 @@ class RowsRelationManager extends RelationManager
     /** @return list<array{plan_id: int, plan_name: string, kind: string, text: array<string, string>}> */
     private function blankCells(): array
     {
-        return Plan::query()->orderBy('sort_order')->get()
-            ->map(fn (Plan $plan): array => ['plan_id' => $plan->getKey(), 'plan_name' => (string) $plan->getTranslation('name', (string) config('locales.default')), 'kind' => FeatureValueKind::No->value, 'text' => []])
-            ->all();
+        return array_values(Plan::query()->orderBy('sort_order')->get()
+            ->map(fn (Plan $plan): array => ['plan_id' => $plan->id, 'plan_name' => (string) $plan->getTranslation('name', (string) config('locales.default')), 'kind' => FeatureValueKind::No->value, 'text' => []])
+            ->all());
     }
 
     /**
@@ -155,7 +164,7 @@ class RowsRelationManager extends RelationManager
      * Hücreleri pivota yazar. Modüle bağlı satırda hücre tutulmaz (değer katalogdan türer). Metin değeri JSON olarak
      * saklanır; `sync` ham pivot yazdığından model dönüştürücüsü devreye girmez.
      *
-     * @param  list<array<string, mixed>>  $cells
+     * @param  array<array-key, array<string, mixed>>  $cells
      */
     private function syncCells(Model $row, array $cells): void
     {
@@ -173,7 +182,7 @@ class RowsRelationManager extends RelationManager
 
         foreach ($cells as $cell) {
             $kind = FeatureValueKind::tryFrom((string) ($cell['kind'] ?? '')) ?? FeatureValueKind::No;
-            $text = $kind === FeatureValueKind::Text ? array_filter(array_map('trim', (array) ($cell['text'] ?? [])), fn (string $value): bool => $value !== '') : [];
+            $text = $kind === FeatureValueKind::Text ? array_filter(array_map(fn (mixed $value): string => trim((string) $value), (array) ($cell['text'] ?? [])), fn (string $value): bool => $value !== '') : [];
 
             $sync[(int) $cell['plan_id']] = ['value_kind' => $kind->value, 'value_text' => $text === [] ? null : json_encode($text, JSON_UNESCAPED_UNICODE)];
         }

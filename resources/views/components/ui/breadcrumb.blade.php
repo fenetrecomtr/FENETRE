@@ -38,7 +38,7 @@
             @foreach ($items as $index => $item)
                 <li class="ui-breadcrumb-item">
                     @if ($index === $last || blank(data_get($item, 'href')))
-                        <span class="ui-breadcrumb-current" @if ($index === $last) role="link" aria-disabled="true" aria-current="page" @endif>{{ data_get($item, 'label') }}</span>
+                        <span class="ui-breadcrumb-current" title="{{ data_get($item, 'label') }}" @if ($index === $last) role="link" aria-disabled="true" aria-current="page" @endif>{{ data_get($item, 'label') }}</span>
                     @elseif (filled(data_get($item, 'menu')))
                         <x-ui.dropdown-menu :id="$menuScope.'-'.$index" size="sm" chevron>
                             <x-slot:trigger>{{ data_get($item, 'label') }}</x-slot:trigger>

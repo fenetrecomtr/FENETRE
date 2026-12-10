@@ -15,6 +15,11 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 beforeEach(function () {
     Storage::fake('public');
+    // Her test kendi ikon dizinini kullanır: paralel işçiler paylaşılan kökü silip sayımları bozmaz.
+    config(['pwa.icon_directory' => 'pwa/icons-test-'.bin2hex(random_bytes(4))]);
+});
+
+afterEach(function () {
     File::deleteDirectory(storage_path('app/'.config('pwa.icon_directory')));
 });
 

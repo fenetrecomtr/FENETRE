@@ -5,6 +5,7 @@ namespace App\Services\Billing\Gateways\Processing;
 use App\Contracts\Billing\MoneyCalculator;
 use App\Enums\Billing\CancelReason;
 use App\Enums\Billing\InvoiceSeries;
+use App\Enums\Billing\InvoiceStatus;
 use App\Enums\Billing\PaymentStatus;
 use App\Enums\Billing\RefundReason;
 use App\Enums\Billing\RefundStatus;
@@ -44,7 +45,7 @@ final class RefundSettler
     public function settle(Payment $payment, string $providerRefundRef, string $amount, RefundStatus $status, ?string $refundPublicId = null): ApplyResult
     {
         return DB::transaction(function () use ($payment, $providerRefundRef, $amount, $status, $refundPublicId): ApplyResult {
-            $locked = Payment::query()->lockForUpdate()->findOrFail($payment->id);
+            [$locked] = PaymentLock::acquire($payment);
             $refund = $this->find($locked, $providerRefundRef, $refundPublicId);
 
             if ($refund === null) {
@@ -101,14 +102,14 @@ final class RefundSettler
     /** Başarılı ve bekleyen iadelerin toplamı. */
     private function committed(Payment $payment): string
     {
-        return $this->money->sum($payment->refunds()->whereIn('status', [RefundStatus::Succeeded->value, RefundStatus::Pending->value])->pluck('amount')->all());
+        return $this->money->sum(array_values($payment->refunds()->whereIn('status', [RefundStatus::Succeeded->value, RefundStatus::Pending->value])->get()->map(fn (Refund $refund): string => $refund->amount)->all()));
     }
 
     /** Başarılı iadenin kredi notu, defter, ödeme/sipariş durumu ve yetki etkilerini yazar. */
     private function book(Payment $payment, Refund $refund): void
     {
         $order = $refund->order()->firstOrFail();
-        $invoice = Invoice::query()->where('order_id', $order->id)->where('series', InvoiceSeries::Invoice->value)->whereIn('status', ['issued', 'paid'])->first();
+        $invoice = Invoice::query()->where('order_id', $order->id)->where('series', InvoiceSeries::Invoice->value)->whereIn('status', [InvoiceStatus::Issued->value, InvoiceStatus::Paid->value])->first();
         $creditNoteNumber = null;
 
         if ($invoice !== null && $refund->credit_note_id === null) {
@@ -122,7 +123,7 @@ final class RefundSettler
 
         $this->ledger->recordRefund($refund->refresh());
 
-        $refunded = $this->money->sum($payment->refunds()->where('status', RefundStatus::Succeeded->value)->pluck('amount')->all());
+        $refunded = $this->money->sum(array_values($payment->refunds()->where('status', RefundStatus::Succeeded->value)->get()->map(fn (Refund $item): string => $item->amount)->all()));
         $target = $this->money->compare($refunded, $payment->amount) >= 0 ? PaymentStatus::Refunded : PaymentStatus::PartiallyRefunded;
 
         if ($payment->status !== $target && $this->states->can($payment->status, $target)) {

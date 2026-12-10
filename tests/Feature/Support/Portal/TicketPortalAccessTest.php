@@ -4,10 +4,13 @@ use App\Models\Support\Ticket;
 use App\Services\Support\Portal\AccessTokenService;
 use App\Services\Support\TicketService;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Support\Portal\PortalTestHelpers;
 use Tests\Feature\Support\SupportTestHelpers;
 
 beforeEach(function () {
+    // Ekler gerçek diske yazılmaz; geliştirme dosyalarıyla çakışma olmaz.
+    Storage::fake(config('support.disk'));
     $this->queue = SupportTestHelpers::defaultQueue();
     SupportTestHelpers::recordNotifications();
 });
@@ -65,7 +68,9 @@ it('lists only the tickets of the lookup token owner', function () {
     $lookup = app(AccessTokenService::class)->issueLookup('ada@example.com');
 
     PortalTestHelpers::follow($this, route('support.portal.tickets', ['token' => $lookup]))
-        ->assertOk();
+        ->assertOk()
+        ->assertSee('Benim talebim')
+        ->assertDontSee('Baskasinin talebi');
 
     $this->get(route('support.portal.tickets', ['token' => 'nope']))->assertForbidden();
     PortalTestHelpers::follow($this, route('support.portal.ticket', ['ticketRef' => $mine->public_id, 'token' => $lookup]))->assertOk();

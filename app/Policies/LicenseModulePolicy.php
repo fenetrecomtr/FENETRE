@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  * Lisans modül istisnaları: lisansın bir parçasıdır; görüntüleme ve değiştirme lisans izinlerine bağlıdır.
  * İptal edilmiş lisansın istisnaları değişmez (arayüz gizlemesine ek olarak doğrudan çağrıya karşı da korunur).
  */
-class LicenseModulePolicy extends PermissionPolicy
+class LicenseModulePolicy extends PermissionPolicy implements GuardsRecordState
 {
     protected array $actions = [
         'create' => 'update',

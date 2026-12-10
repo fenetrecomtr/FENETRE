@@ -35,11 +35,16 @@ final class PortalSubscriptionCards
      */
     public function live(Customer $customer): array
     {
-        return $this->overview->subscriptions($customer)
-            ->filter(fn (Subscription $subscription): bool => $subscription->status->isLive())
-            ->map(fn (Subscription $subscription): array => $this->card($subscription))
-            ->values()
-            ->all();
+        $live = $this->overview->subscriptions($customer)->filter(fn (Subscription $subscription): bool => $subscription->status->isLive());
+
+        if ($live->isEmpty()) {
+            return [];
+        }
+
+        // Satın alınabilir plan kataloğu tüm kartlar için BİR kez okunur (kart başına yeniden sorgu çıkmaz).
+        $catalog = $this->actions->purchasablePlans();
+
+        return array_values($live->map(fn (Subscription $subscription): array => $this->card($subscription, $catalog))->all());
     }
 
     /**
@@ -49,7 +54,7 @@ final class PortalSubscriptionCards
      */
     public function ended(Customer $customer): array
     {
-        return $this->overview->subscriptions($customer)
+        return array_values($this->overview->subscriptions($customer)
             ->reject(fn (Subscription $subscription): bool => $subscription->status->isLive())
             ->map(fn (Subscription $subscription): array => [
                 'id' => $subscription->public_id,
@@ -57,8 +62,7 @@ final class PortalSubscriptionCards
                 'status' => $this->status($subscription),
                 'ended' => PortalFormat::date($subscription->ended_at ?? $subscription->cancelled_at ?? $subscription->current_period_end),
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -71,8 +75,11 @@ final class PortalSubscriptionCards
         return $this->live($customer)[0] ?? null;
     }
 
-    /** @return array<string, mixed> */
-    private function card(Subscription $subscription): array
+    /**
+     * @param  Collection<int, Plan>  $catalog
+     * @return array<string, mixed>
+     */
+    private function card(Subscription $subscription, Collection $catalog): array
     {
         $cancelling = $subscription->cancel_at_period_end;
         $next = $subscription->next_invoice_at ?? $subscription->current_period_end;
@@ -88,6 +95,7 @@ final class PortalSubscriptionCards
             'amount' => PortalFormat::money($amount, $subscription->currency->value),
             'upcoming' => $cancelling ? null : $this->upcoming($subscription, $amount),
             'periodStart' => PortalFormat::date($subscription->current_period_start),
+            'periodStartIso' => PortalFormat::iso($subscription->current_period_start),
             'periodEnd' => PortalFormat::date($subscription->current_period_end),
             'periodEndIso' => PortalFormat::iso($subscription->current_period_end),
             'next' => $cancelling ? null : PortalFormat::date($next),
@@ -95,7 +103,7 @@ final class PortalSubscriptionCards
             'trialEnds' => $subscription->status === SubscriptionStatus::Trialing ? PortalFormat::date($subscription->trial_ends_at) : null,
             'cancelling' => $cancelling,
             'method' => $this->method($subscription->defaultPaymentMethod),
-            'plans' => $cancelling ? [] : $this->planOptions($subscription),
+            'plans' => $cancelling ? [] : $this->planOptions($subscription, $catalog),
         ];
     }
 
@@ -110,12 +118,11 @@ final class PortalSubscriptionCards
     /** @return list<string> */
     private function moduleNames(Subscription $subscription): array
     {
-        return $subscription->items
+        return array_values($subscription->items
             ->filter(fn (SubscriptionItem $item): bool => $item->kind === ItemKind::Module && $item->status !== ItemStatus::Removed)
             ->map(fn (SubscriptionItem $item): string => (string) $item->module?->name)
             ->filter()
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** Bugün yürürlükte olan kalemlerin dönem başına net tutarı (planlanan plan henüz sayılmaz). */
@@ -205,17 +212,17 @@ final class PortalSubscriptionCards
     /**
      * Geçilebilecek planlar ve aboneliğin para biriminde/döneminde net fiyatı: `[kod, etiket]`.
      *
+     * @param  Collection<int, Plan>  $catalog  Satın alınabilir plan kataloğu (istek başına bir kez okunmuş)
      * @return list<array{code: string, label: string}>
      */
-    private function planOptions(Subscription $subscription): array
+    private function planOptions(Subscription $subscription, Collection $catalog): array
     {
-        return $this->actions->eligiblePlans($subscription)
+        return array_values($this->actions->eligiblePlans($subscription, $catalog)
             ->map(fn (Plan $plan): array => [
                 'code' => $plan->code,
                 'label' => $this->planLabel($plan, $subscription),
             ])
-            ->values()
-            ->all();
+            ->all());
     }
 
     private function planLabel(Plan $plan, Subscription $subscription): string

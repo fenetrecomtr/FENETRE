@@ -2,11 +2,15 @@
 
 namespace App\Services\Licensing;
 
+use App\Enums\Billing\GrantSource;
+use App\Enums\Licensing\ModuleGrantEffect;
 use App\Enums\Licensing\ModuleRequestStatus;
 use App\Models\License;
+use App\Models\LicenseModule;
 use App\Models\LicenseModuleRequest;
 use App\Models\Module;
 use App\Services\Licensing\Events\LicenseModuleRequested;
+use DateTimeInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +24,7 @@ final class ModuleRequestService
     public function __construct(
         private readonly EntitlementResolver $entitlements,
         private readonly LicenseOptions $options,
+        private readonly LicenseNotifier $notifier,
     ) {}
 
     /** @return ?string Satın alma adresi (https) ya da null. */
@@ -91,5 +96,43 @@ final class ModuleRequestService
         $query = http_build_query(['module' => $module->key, 'license' => $license->public_id]);
 
         return $base.(str_contains($base, '?') ? '&' : '?').$query;
+    }
+
+    /**
+     * Elle onaylanan satın alma: lisansa modül verilir, talep tek işlemde kapanır ve etkinlik günlüğüne yazılır; müşteriye
+     * bildirim gider. Yetki ve parola doğrulaması çağıranın işidir. Yansıma ERP'nin bir sonraki denetiminde olur.
+     */
+    public function grant(LicenseModuleRequest $request, ?string $note, DateTimeInterface|string|null $expiresAt, bool $overrodeDeny): void
+    {
+        DB::transaction(function () use ($request, $note, $expiresAt, $overrodeDeny): void {
+            $grant = LicenseModule::query()->firstOrNew(['license_id' => $request->license_id, 'module_id' => $request->module_id]);
+            $grant->fill([
+                'effect' => ModuleGrantEffect::Grant,
+                'source' => GrantSource::Manual,
+                'reason' => $note,
+                'starts_at' => null,
+                'expires_at' => $expiresAt,
+            ])->save();
+
+            $this->markHandled($request, ModuleRequestStatus::Granted, $note);
+            LicenseAudit::record($request->license, 'module_granted', [
+                'module_id' => $request->module_id,
+                'reason' => $note,
+                'overrode_deny' => $overrodeDeny,
+            ]);
+        });
+
+        $this->notifier->moduleGranted($request->license, $request->module);
+    }
+
+    /** Talebi işlenmiş olarak işaretler: durum, işleyen kullanıcı, zaman ve not. */
+    public function markHandled(LicenseModuleRequest $request, ModuleRequestStatus $status, ?string $note): void
+    {
+        $request->forceFill([
+            'status' => $status,
+            'handled_by' => auth()->id(),
+            'handled_at' => now(),
+            'handling_note' => $note,
+        ])->save();
     }
 }

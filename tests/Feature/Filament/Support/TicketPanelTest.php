@@ -7,10 +7,13 @@ use App\Enums\Support\TicketStatus;
 use App\Filament\Resources\Support\Tickets\Pages\ListTickets;
 use App\Filament\Resources\Support\Tickets\Pages\ViewTicket;
 use App\Models\Customer;
+use App\Models\License;
 use App\Models\Support\Ticket;
 use App\Models\User;
 use App\Services\Support\Data\OpenTicketData;
 use App\Services\Support\TicketService;
+use App\Services\Users\UserAdministration;
+use Filament\Forms\Components\FileUpload;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
@@ -109,7 +112,7 @@ it('runs the full agent flow: assign, reply, hold, resolve, close', function () 
     ticketPage($ticket)->callAction('close');
     expect($ticket->fresh()->status)->toBe(TicketStatus::Closed);
 
-    ticketPage($ticket)->assertActionHidden('reopen')->assertActionHidden('markPending');
+    ticketPage($ticket)->assertActionHidden('reopen')->assertActionHidden('mark_pending');
 });
 
 it('keeps internal notes out of the customer-visible replies', function () {
@@ -148,7 +151,8 @@ it('rejects dangerous attachments before anything is sent', function () {
         ->set('reply.mode', 'reply')
         ->set('reply.body', '<p>See file</p>')
         ->set('reply.attachments', [$file])
-        ->call('submitReply', 'send');
+        ->call('submitReply', 'send')
+        ->assertNotified(__('support_panel.composer.attachment_rejected'));
 
     expect($ticket->fresh()->messages()->count())->toBe(1);
 });
@@ -176,12 +180,15 @@ it('marks spam, trashes closed tickets and restores them', function () {
     expect(Ticket::query()->find($ticket->getKey()))->not->toBeNull();
 });
 
-it('rejects invalid transitions with a readable notification instead of an error', function () {
+it('offers only the status transitions the state machine allows', function () {
     $ticket = panelTicket();
+    ticketPage($ticket)->assertActionVisible('resolve');
+
     app(TicketService::class)->resolve($ticket, $this->agent);
     app(TicketService::class)->close($ticket, $this->agent);
 
-    ticketPage($ticket)->assertActionHidden('resolve');
+    // Kapalı (kalıcı) bilette hiçbir durum geçişi sunulmaz.
+    ticketPage($ticket)->assertActionHidden('resolve')->assertActionHidden('reopen')->assertActionHidden('close');
 });
 
 it('applies bulk actions through the service and reports the result', function () {
@@ -215,10 +222,15 @@ it('forbids the ticket screen to roles without ticket access', function () {
 
 it('never reveals the full license key or hidden context sections', function () {
     $ticket = panelTicket();
+    $license = License::factory()->create();
+    Ticket::query()->whereKey($ticket->getKey())->update(['license_id' => $license->getKey()]);
 
-    $page = ticketPage($ticket)->assertSuccessful();
+    $html = ticketPage($ticket)->assertSuccessful()->html();
 
-    expect($page->html())->not->toContain('key_hash');
+    // Lisans bağlamı yalnız maskeli ipucuyla görünür; ham anahtar ve özeti sayfaya girmez.
+    expect($html)->toContain($license->key_hint)
+        ->not->toContain($license->key)
+        ->not->toContain($license->key_hash);
 });
 
 it('loads the list without per-row queries', function () {
@@ -237,4 +249,29 @@ it('loads the list without per-row queries', function () {
     $large = $count();
 
     expect($large)->toBeLessThanOrEqual($small + 2);
+});
+
+it('refuses a tampered attachment path that does not trace back to a temporary upload', function () {
+    $page = ticketPage(panelTicket())->set('reply.attachments', ['x' => 'backups/db-dump.sql.gz']);
+
+    $files = $page->instance()->callSchemaComponentMethod('replyComposer.attachments', 'getUploadedFiles');
+
+    $upload = collect($page->instance()->getSchema('replyComposer')->getFlatComponents(withHidden: true))
+        ->first(fn (mixed $component): bool => $component instanceof FileUpload);
+
+    expect($files)->toBe(['x' => null])
+        ->and($upload?->shouldPreventFilePathTampering())->toBeTrue()
+        ->and($upload->isFilePathAuthorized('backups/db-dump.sql.gz'))->toBeFalse();
+});
+
+it('returns the open tickets of a deleted user to the unassigned queue', function () {
+    $ticket = panelTicket();
+    app(TicketService::class)->assign($ticket, test()->agent, test()->agent);
+    $owner = User::factory()->owner()->create();
+    $this->actingAs($owner);
+
+    app(UserAdministration::class)->delete(test()->agent);
+
+    expect($ticket->refresh()->assignee_id)->toBeNull()
+        ->and(Ticket::query()->unassigned()->whereKey($ticket->getKey())->exists())->toBeTrue();
 });

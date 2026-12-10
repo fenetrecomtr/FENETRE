@@ -104,6 +104,8 @@ it('registers the card from a completed setup session, makes it the default and 
 });
 
 it('ignores a setup event whose customer is unknown or whose session was not completed', function () {
+    // Oturum tamamlanmış ama müşteri bilinmiyor: yalnız müşteri denetimi sınanır (tamamlanmamış oturumdan ayrı).
+    FakeGateway::completeSetup('fake_setup', new MethodSnapshot('fake_ok', 'fake_customer', 'visa', '1111', 6, (int) now()->addYears(3)->format('Y')));
     fakeWebhook(['id' => 'evt_setup_2', 'type' => 'payment_method.updated', 'session_ref' => 'fake_setup', 'payload' => ['setup' => ['customer_public_id' => '01UNKNOWNCUSTOMER000000000']]])->assertOk();
 
     $customer = $this->scenario->customer;

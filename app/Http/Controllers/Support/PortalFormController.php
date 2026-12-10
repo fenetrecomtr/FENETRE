@@ -7,6 +7,7 @@ use App\Services\Support\Portal\Forms\PlainFormResult;
 use App\Services\Support\Portal\Forms\PlainFormStamp;
 use App\Services\Support\Portal\Forms\PortalFormRejected;
 use App\Services\Support\Portal\Forms\TicketSubmission;
+use App\Support\ValidationErrors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -29,12 +30,12 @@ final class PortalFormController
         $files = PlainFormInput::files($request, 'attachments');
         // Damgasız ya da değiştirilmiş gönderim "çok hızlı" sayılır ve forma geri döner.
         $stamp = PlainFormStamp::open(PlainFormInput::text($request, '_form'))
-            ?? ['renderedAt' => now()->timestamp, 'submissionId' => (string) Str::ulid()];
+            ?? ['renderedAt' => now()->getTimestamp(), 'submissionId' => (string) Str::ulid()];
 
         $validator = Validator::make([...$data, 'attachments' => $files], $submission->rules(), [], $submission->attributes());
 
         if ($validator->fails()) {
-            return $this->failed($request, [...$data, ...$stamp], $validator->errors()->messages(), $files !== []);
+            return $this->failed($request, [...$data, ...$stamp], ValidationErrors::fields($validator->errors()), $files !== []);
         }
 
         try {
@@ -51,12 +52,12 @@ final class PortalFormController
     public function lookup(Request $request, LookupSubmission $submission): RedirectResponse
     {
         $email = PlainFormInput::text($request, 'email');
-        $renderedAt = PlainFormStamp::open(PlainFormInput::text($request, '_form'))['renderedAt'] ?? now()->timestamp;
+        $renderedAt = PlainFormStamp::open(PlainFormInput::text($request, '_form'))['renderedAt'] ?? now()->getTimestamp();
         $validator = Validator::make(['email' => $email], $submission->rules(), [], $submission->attributes());
         $back = redirect()->to(route('support.portal.home').'#support-lookup-title');
 
         if ($validator->fails()) {
-            PlainFormResult::flash($request, PlainFormResult::LOOKUP, ['email' => $email, 'renderedAt' => $renderedAt], $validator->errors()->messages());
+            PlainFormResult::flash($request, PlainFormResult::LOOKUP, ['email' => $email, 'renderedAt' => $renderedAt], ValidationErrors::fields($validator->errors()));
 
             return $back;
         }

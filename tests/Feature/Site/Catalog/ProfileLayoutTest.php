@@ -3,6 +3,7 @@
 use App\Enums\Cms\PageKind;
 use App\Enums\Currency;
 use App\Models\Cms\CatalogProfileTranslation;
+use App\Models\Cms\PageTranslation;
 use Tests\Feature\Site\Pricing\PricingFixtures;
 use Tests\Feature\Site\SiteFixtures;
 
@@ -62,10 +63,13 @@ it('shows no price card for a quote-only module and keeps its status and action 
 });
 
 it('gives the module directory an introduction and a closing call in five languages', function (string $locale) {
+    // Giriş metni, sayfanın kendi özeti yoksa basılır.
+    PageTranslation::query()->update(['summary' => null]);
     $prefix = $locale === config('locales.default') ? '' : '/'.$locale;
     $text = html_entity_decode(strip_tags($this->get($prefix.'/moduller/')->assertOk()->getContent()), ENT_QUOTES);
 
-    expect($text)->toContain(__('site_catalog.module_grid.cta_title', [], $locale));
+    expect($text)->toContain(__('site_catalog.module_grid.intro', [], $locale))
+        ->toContain(__('site_catalog.module_grid.cta_title', [], $locale));
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
 it('does not repeat the same label on every directory row', function () {

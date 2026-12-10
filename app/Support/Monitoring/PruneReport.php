@@ -14,10 +14,4 @@ final readonly class PruneReport
         public int $dailyRollups,
         public int $stateChanges,
     ) {}
-
-    /** Silinen (silinecek) toplam satır sayısı. */
-    public function totalRows(): int
-    {
-        return $this->probeResults + $this->hourlyRollups + $this->dailyRollups + $this->stateChanges;
-    }
 }

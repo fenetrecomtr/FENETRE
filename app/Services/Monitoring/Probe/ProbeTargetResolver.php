@@ -47,7 +47,7 @@ class ProbeTargetResolver
         }
 
         return new ProbeTarget(
-            url: $scheme.'://'.$this->authority($host).($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : ''),
+            url: $scheme.'://'.self::authority($host).($parts['path'] ?? '/').(isset($parts['query']) ? '?'.$parts['query'] : ''),
             scheme: $scheme,
             host: $host,
             expectedStatus: ExpectedStatus::parse($monitor->expected_status),
@@ -75,7 +75,7 @@ class ProbeTargetResolver
     }
 
     /** IPv6 değişmez adresleri köşeli parantezle yazılır. */
-    private function authority(string $host): string
+    public static function authority(string $host): string
     {
         return str_contains($host, ':') ? '['.$host.']' : $host;
     }

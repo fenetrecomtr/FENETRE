@@ -283,7 +283,10 @@ final class Harness
     {
         self::assertSafe();
 
-        $monitor = InstallationMonitor::query()->where('public_id', $monitorPublicId)->firstOrFail();
+        // Yönetim adresi okunur anahtar taşır (`izleyici-2`): sondaki sayı kayıt numarasıdır; ULID de kabul edilir.
+        $monitor = preg_match('/(?:^|-)(\d+)$/', $monitorPublicId, $found) === 1
+            ? InstallationMonitor::query()->findOrFail((int) $found[1])
+            : InstallationMonitor::query()->where('public_id', $monitorPublicId)->firstOrFail();
         $evaluator = app(HealthEvaluator::class);
         $outcomeCase = ProbeOutcome::from($outcome);
 

@@ -76,11 +76,11 @@ it('ends the about page with its call to action, after the company details with 
 it('prints a module directory title once and marks modules with icons', function () {
     PricingFixtures::module('hr', 'Human Resources');
     PricingFixtures::module('custom_pack', 'Custom Pack', sort: 1);
-    $page = SiteFixtures::page(PageKind::ModulesIndex, ['tr' => 'moduller'], title: __('site_catalog.module_grid.title', [], 'tr'));
+    SiteFixtures::page(PageKind::ModulesIndex, ['tr' => 'moduller'], title: __('site_catalog.module_grid.title', [], 'tr'));
 
     $html = $this->get('/moduller/')->assertOk()->getContent();
 
-    expect($page)->not->toBeNull()
+    expect(substr_count($html, 'ui-section-services-index-heading'))->toBe(1)
         ->and($html)->toContain('ui-section-services-index-heading ui-sr-only')
         ->and(preg_match('/<span class="ui-section-services-index-mark" aria-hidden="true">\s*<svg/', $html))->toBe(1)
         ->and(preg_match('/<span class="ui-section-services-index-mark" aria-hidden="true">\s*2\s*<\/span>/', $html))->toBe(1);

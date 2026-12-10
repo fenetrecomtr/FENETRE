@@ -7,17 +7,18 @@ use App\Models\Cms\Menu;
 use App\Models\Cms\MenuItem;
 use App\Models\Cms\Page;
 use App\Models\Cms\PageTranslation;
-use App\Site\Rendering\Chrome\StarterMenu;
+use App\Site\Publishing\StarterMenu;
 use App\Site\Settings\SiteSettings;
 use App\Support\Seo\SeoEpoch;
 use Database\Seeders\CmsMenuSeeder;
 use Database\Seeders\CmsSystemPagesSeeder;
+use Tests\Feature\Site\Chrome\ChromeFixtures;
 
 /* Ortak sayfa kabuğu: komut paleti, başlangıç menüsü, kısa sekme adları, müşteri girişi, onay tercihi, sosyal adlar. */
 
 beforeEach(function (): void {
     $this->seed(CmsSystemPagesSeeder::class);
-    PageTranslation::query()->whereHas('page', fn ($query) => $query->where('is_system', true))
+    PageTranslation::query()->with('page')->whereHas('page', fn ($query) => $query->where('is_system', true))
         ->get()->each(fn (PageTranslation $translation) => $translation->forceFill(['status' => PublishStatus::Published, 'published_at' => now()->subDay()])->save());
     $this->seed(CmsMenuSeeder::class);
     SeoEpoch::bump();
@@ -36,9 +37,12 @@ it('builds the starter tree with a mega menu in every language', function (strin
         expect($html)->toContain(e(trans("site_chrome.starter.{$key}", [], $locale)));
     }
 
-    expect($html)->toContain('data-kind="mega"')
-        // Taslak referans ve proje sayfaları menüde görünmez.
-        ->not->toContain('href="/'.trans('site_chrome.starter_pages.references.slug', [], 'tr').'"');
+    expect($html)->toContain('data-kind="mega"');
+
+    // Taslak referans ve proje sayfaları menüde görünmez (dilin kendi slug'ı ve sondaki eğik çizgiyle).
+    foreach (['references', 'projects'] as $key) {
+        expect($html)->not->toContain('href="'.ChromeFixtures::path($locale, (string) trans("site_chrome.starter_pages.{$key}.slug", [], $locale)).'"');
+    }
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
 it('opens empty draft pages for references and projects', function (): void {

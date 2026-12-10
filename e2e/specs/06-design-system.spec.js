@@ -344,7 +344,8 @@ test.describe('katalog davranışı', () => {
       await open(page, design('fixtures/long-words', `?lang=${locale}`));
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       const outside = await page.evaluate(() => [...document.querySelectorAll('[data-sg-long-words] *')]
-        .filter((element) => element.checkVisibility() && !element.closest('.ui-table, .ui-tabs-list, [tabindex="0"]'))
+        // Süs katmanları (aria-hidden: ışık şeritleri vb.) kendi kabında kırpılır; okunan içerik değildir.
+        .filter((element) => element.checkVisibility() && !element.closest('.ui-table, .ui-tabs-list, [tabindex="0"], [aria-hidden="true"]'))
         .filter((element) => element.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
         .map((element) => element.outerHTML.slice(0, 80)));
       expect(outside).toEqual([]);
@@ -631,9 +632,10 @@ test.describe('canlı onay bandı', () => {
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     expect((await walkFocus(page, 40)).filter((entry) => !entry.includes('data-consent'))).toEqual([]);
 
+    const cookieName = await band.getAttribute('data-cookie');
     await band.locator('[data-consent="denied"]').click();
     await expect(band).toBeHidden();
-    expect((await context.cookies()).some((cookie) => cookie.value === 'denied')).toBe(true);
+    expect((await context.cookies()).find((cookie) => cookie.name === cookieName)?.value).toBe('denied');
     await page.reload({ waitUntil: 'networkidle' });
     await expect(band).toBeHidden();
   });

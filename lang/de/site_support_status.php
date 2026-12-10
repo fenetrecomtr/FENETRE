@@ -7,7 +7,7 @@
 
 return [
     'support' => [
-        'script_wait' => 'Das Formular wird vorbereitet. Bleibt die Schaltfläche gesperrt, prüfen Sie Ihre Verbindung und laden Sie die Seite neu.',
+        'script_wait' => 'Das Formular wird vorbereitet. Bleibt die Schaltfläche gesperrt, prüfen Sie Ihre Verbindung und laden Sie die Seite neu; Ihre Eingaben bleiben auf dieser Seite erhalten.',
         'request_error' => [
             'network' => 'Die Anfrage konnte nicht gesendet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut; Ihre Eingaben bleiben erhalten.',
             'offline' => 'Sie sind offline. Versuchen Sie es erneut, sobald die Verbindung wieder besteht; Ihre Eingaben bleiben erhalten.',
@@ -40,6 +40,7 @@ return [
                 'description' => 'Diese Artikel zu Ihrem Thema lösen das Problem möglicherweise.',
                 'dismiss' => 'Nicht hilfreich',
             ],
+            'aside_label' => 'Hilfe und Kontakt',
             'lookup' => [
                 'title' => 'Meine Anfragen finden',
                 'description' => 'Geben Sie Ihre E-Mail-Adresse ein; wir senden Ihnen einen Link zu Ihren letzten Anfragen.',
@@ -113,7 +114,6 @@ return [
                 'title' => 'Verlauf',
                 'you' => 'Sie',
                 'redacted' => 'Diese Nachricht wurde aus Datenschutzgründen entfernt.',
-                'attachments' => 'Anhänge',
                 'empty' => 'In dieser Anfrage gibt es noch keine anzeigbaren Nachrichten.',
             ],
             'reply' => [

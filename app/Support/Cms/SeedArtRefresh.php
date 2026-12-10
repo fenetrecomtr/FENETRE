@@ -2,10 +2,10 @@
 
 namespace App\Support\Cms;
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Support\Media\MediaFolders;
 use App\Support\Media\MediaMove;
 use App\Support\Media\MediaRelocator;
+use App\Support\Media\MediaUploader;
 use App\Support\Media\UniqueFileName;
 use Illuminate\Contracts\Filesystem\Factory as Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -91,7 +91,7 @@ final class SeedArtRefresh
             }
 
             if ($folder !== $media->getCustomProperty('folder') || $fileName !== $media->file_name) {
-                $this->relocator->apply(new MediaMove($media->getKey(), $media->collection_name, $path, $folder, $fileName, $media->file_name));
+                $this->relocator->apply(new MediaMove($media->getKey(), $media->collection_name, $path, $folder, $fileName));
                 $media->refresh();
             }
 

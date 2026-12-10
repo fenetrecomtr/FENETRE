@@ -16,10 +16,14 @@ use Throwable;
  */
 class BackupService
 {
-    /** Eşzamanlı yedeği engelleyen kilidin adı ve en uzun ömrü (saniye). */
+    /** Eşzamanlı yedeği engelleyen kilidin adı. */
     private const LOCK = 'ops-backup';
 
-    private const LOCK_SECONDS = 3600;
+    /** Kilit ömrünün alt sınırı (saniye); gerçek ömür, ayarlı süreç zaman aşımından türetilir. */
+    private const MIN_LOCK_SECONDS = 3600;
+
+    /** Üretim zaman aşımına ek pay (saniye): sayım, şifreleme ve özet hesabı süreç zaman aşımının dışındadır. */
+    private const LOCK_MARGIN_SECONDS = 1800;
 
     public function __construct(
         private readonly BackupSettings $settings,
@@ -37,7 +41,8 @@ class BackupService
      */
     public function run(BackupType $type, BackupTrigger $trigger = BackupTrigger::Manual, ?User $actor = null): BackupRun
     {
-        $lock = Cache::lock(self::LOCK, self::LOCK_SECONDS);
+        // Kilit, tek bir yedeğin olası en uzun süresinden kısa olamaz: düşerse ikinci çalışma süren yedeği 'kesildi' sayardı.
+        $lock = Cache::lock(self::LOCK, max(self::MIN_LOCK_SECONDS, $this->settings->timeoutSeconds() * 2 + self::LOCK_MARGIN_SECONDS));
 
         if (! $lock->get()) {
             throw BackupException::because('backup_in_progress');
@@ -95,6 +100,7 @@ class BackupService
 
         $partial = null;
         $encryptedPartial = null;
+        $finalPath = null;
 
         try {
             $directory = $this->storage->directory();
@@ -115,14 +121,15 @@ class BackupService
                 $finalName .= '.enc';
             }
 
-            $finalPath = $this->storage->path($finalName);
+            $target = $this->storage->path($finalName);
             $this->storage->secure($partial);
 
-            if (! rename($partial, $finalPath)) {
+            if (! rename($partial, $target)) {
                 throw BackupException::because('disk_write_failed');
             }
 
             $partial = null;
+            $finalPath = $target;
             $sha256 = hash_file('sha256', $finalPath) ?: throw BackupException::because('file_unreadable');
             $size = (int) filesize($finalPath);
             $counts = $artifact->countsAfter;
@@ -149,7 +156,8 @@ class BackupService
                 'duration_ms' => $this->elapsed($started),
             ]);
         } catch (Throwable $exception) {
-            $this->discard($partial, $encryptedPartial);
+            // Son ada taşındıktan sonra hata oluştuysa dosya ve manifesti yetim kalmaz (kayıt `failed`, bütçeleme görmez).
+            $this->discard($partial, $encryptedPartial, $finalPath, $finalPath === null ? null : $this->storage->manifestPath(basename($finalPath)));
             $reason = $exception instanceof BackupException ? $exception->reason : 'unexpected';
 
             if (! $exception instanceof BackupException) {
@@ -204,7 +212,10 @@ class BackupService
         ];
 
         $path = $this->storage->manifestPath((string) $metadata['file_name']);
-        file_put_contents($path, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+        if (file_put_contents($path, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES)) === false) {
+            throw BackupException::because('disk_write_failed');
+        }
+
         $this->storage->secure($path);
     }
 

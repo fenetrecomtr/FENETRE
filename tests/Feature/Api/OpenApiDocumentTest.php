@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\Api\ApiOperation;
 use App\Services\Api\ApiScope;
 use App\Services\Api\OpenApiBuilder;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,4 +49,17 @@ it('serves the document publicly and hides it when docs are not public', functio
 
 it('keeps the generated document stable between builds', function (): void {
     expect(app(OpenApiBuilder::class)->build())->toEqual(app(OpenApiBuilder::class)->build());
+});
+
+it('documents extra error codes under their own HTTP status and merges codes sharing a status', function (): void {
+    $document = app(OpenApiBuilder::class)->build();
+
+    expect($document['paths']['/tickets/{publicId}/replies']['post']['responses'])->toHaveKey('409');
+
+    $operation = new ApiOperation(summary: 'x', tag: 'x', errors: ['first_conflict' => 409, 'second_conflict' => 409, 'gone' => 410]);
+    $schemas = [];
+    $responses = (new ReflectionMethod(OpenApiBuilder::class, 'responses'))->invokeArgs(app(OpenApiBuilder::class), [$operation, false, &$schemas]);
+
+    expect($responses['409']['description'])->toBe('first_conflict, second_conflict')
+        ->and($responses['410']['description'])->toBe('gone');
 });

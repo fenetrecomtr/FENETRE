@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Concerns;
 
 use Closure;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
@@ -29,7 +30,8 @@ trait UsesReadableRouteKey
     /** `{başlık-slug}-{numara}`; başlık yoksa yalnız numara. */
     public static function readableRouteKey(Model $record): string
     {
-        $slug = Str::slug(Str::limit(strip_tags((string) static::getRecordTitle($record)), 80, ''));
+        $title = static::getRecordTitle($record);
+        $slug = Str::slug(Str::limit(strip_tags($title instanceof Htmlable ? $title->toHtml() : (string) $title), 80, ''));
 
         return $slug === '' ? (string) $record->getKey() : $slug.'-'.$record->getKey();
     }

@@ -10,6 +10,7 @@ use App\Enums\BillingPeriod;
 use App\Enums\Currency;
 use App\Filament\Resources\Billing\Support\MoneyDisplay;
 use App\Models\Billing\Subscription;
+use App\Services\Billing\Subscriptions\PlanItems;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Enums\FiltersLayout;
@@ -58,16 +59,16 @@ class SubscriptionsTable
             ->recordActions([ViewAction::make()->iconButton()]);
     }
 
-    /** Aylık yinelenen gelir: etkin kalemlerin dondurulmuş birim fiyat toplamı (yıllık abonelikte 12'ye bölünür). */
+    /** Aylık yinelenen gelir: bugün yürürlükte olan kalemlerin (planlı düşürmede yalnız mevcut plan) dondurulmuş birim fiyat toplamı (yıllık abonelikte 12'ye bölünür). */
     public static function monthlyRecurring(Subscription $subscription): string
     {
         $money = app(MoneyCalculator::class);
         $currency = $subscription->currency->value;
 
-        $total = $money->sum($subscription->items
-            ->where('status', '!=', ItemStatus::Removed)
+        $total = $money->sum(array_values($subscription->items
+            ->filter(fn ($item): bool => PlanItems::inEffect($item, now()))
             ->map(fn ($item): string => $money->multiply($item->unit_amount, (string) $item->quantity, $currency))
-            ->all());
+            ->all()));
 
         return match ($subscription->billing_period) {
             BillingPeriod::Yearly => $money->ratio($total, 1, 12, $currency),

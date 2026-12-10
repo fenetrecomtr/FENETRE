@@ -5,7 +5,6 @@ namespace App\Filament\Resources\Cms\Concerns;
 use App\Enums\Cms\PublishStatus;
 use App\Enums\Cms\RevisionEvent;
 use App\Filament\Forms\Cms\SeoState;
-use App\Models\Cms\ContentTranslation;
 use App\Models\Cms\Contracts\PublishableContent;
 use App\Site\Publishing\RevisionRecorder;
 use App\Site\Routing\SlugGuard;
@@ -56,7 +55,7 @@ trait SavesLocaleRows
     protected function withLocaleState(Model&PublishableContent $record, array $data): array
     {
         $record->loadMissing('seo');
-        $rows = $record->translations()->get()->filter(fn (Model $row): bool => $row instanceof ContentTranslation)->keyBy('locale');
+        $rows = $record->translations()->get()->keyBy('locale');
         $state = [];
 
         foreach (array_keys(config('locales.supported')) as $locale) {
@@ -102,10 +101,6 @@ trait SavesLocaleRows
             }
 
             $row = $record->translations()->make(['locale' => $locale, 'status' => PublishStatus::Draft]);
-        }
-
-        if (! $row instanceof ContentTranslation) {
-            throw new LogicException('İçerik dil satırı oluşturulamadı.');
         }
 
         if ($row->exists) {

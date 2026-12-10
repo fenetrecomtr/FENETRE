@@ -17,7 +17,7 @@ it('links each language to the translation of the current page with hreflang and
 
     expect($html)->toMatch('#<a href="/hakkimizda/"(?=[^>]*\shreflang="tr")(?=[^>]*\srel="alternate")#')
         ->toMatch('#<a href="/en/about/"(?=[^>]*\sdata-current="true")(?=[^>]*\saria-current="true")#')
-        ->toMatch('#<a href="/ueber-uns/"|<a href="/de/ueber-uns/"#');
+        ->toMatch('#<a href="/de/ueber-uns/"(?=[^>]*\shreflang="de")#');
 });
 
 it('falls back to the language home with a visible explanation where the page has no translation', function () {

@@ -7,6 +7,7 @@ use App\Services\Monitoring\Probe\IpRanges;
 use App\Services\Monitoring\Status\Subscriptions\SubscriberStatus;
 use App\Services\Monitoring\Status\Subscriptions\SubscriptionService;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Tests\Feature\Monitoring\Status\StatusFixtures;
@@ -25,9 +26,16 @@ it('still treats ordinary public addresses as public', function (string $ip): vo
     expect(IpRanges::isPublic($ip))->toBeTrue();
 })->with(['93.184.216.34', '2606:2800:220:1::1']);
 
-it('rejects malformed incident identifiers without touching the cache', function (): void {
+it('rejects malformed incident identifiers at the routing layer, before any controller or cache work', function (): void {
     StatusFixtures::enable();
     Cache::flush();
+
+    // Rota kısıtı ULID dışı değerleri denetleyiciye (ve önbelleğe) ulaşmadan eler.
+    foreach (['not-a-ulid', str_repeat('a', 500)] as $identifier) {
+        $route = rescue(fn () => app('router')->getRoutes()->match(Request::create('/status/incidents/'.$identifier)), null, false);
+
+        expect($route?->getName())->not->toBe('status.incident');
+    }
 
     $this->get('/status/incidents/'.str_repeat('a', 500))->assertNotFound();
     $this->get('/status/incidents/not-a-ulid')->assertNotFound();

@@ -39,7 +39,8 @@ for (const route of ROUTES) {
           const style = getComputedStyle(el);
           const hasText = [...el.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim() !== '');
 
-          if (hasText) {
+          // SVG çizimlerinin (sahne, sistem haritası) yazısı viewBox birimiyle ölçeklenir: hesaplanmış `font-size` ekran pikseli değildir; okunurluk ayrıca ölçülür.
+          if (hasText && !el.closest('svg')) {
             if (!sizes.includes(parseFloat(style.fontSize))) out.push(`${label(el)} font-size ${style.fontSize}`);
             if (!new RegExp(family).test(style.fontFamily)) out.push(`${label(el)} font-family ${style.fontFamily}`);
           }

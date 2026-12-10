@@ -19,6 +19,8 @@ function accTaggedTests(): array
         preg_match_all("/\bit\('\[([A-Za-z0-9]+)\]/", (string) file_get_contents($file), $matches);
 
         foreach ($matches[1] as $tag) {
+            // Aynı etiketi iki test taşırsa harita birini ezer ve matris yanlış teste bağlanır: etiketler benzersiz olmalıdır.
+            expect(array_key_exists($tag, $tags))->toBeFalse("[{$tag}] etiketi birden çok kabul testinde geçiyor: ".($tags[$tag] ?? '').' ve '.basename($file));
             $tags[$tag] = basename($file);
         }
     }

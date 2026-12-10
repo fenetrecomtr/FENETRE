@@ -24,6 +24,7 @@ function titles(iterable $results): array
 it('does not match JSON language keys when searching translated names', function () {
     Plan::create(['code' => 'starter', 'name' => ['tr' => 'Başlangıç', 'en' => 'Starter']]);
     Plan::create(['code' => 'business', 'name' => ['tr' => 'İşletme', 'en' => 'Business']]);
+    Module::create(['key' => 'accounting', 'name' => ['tr' => 'Muhasebe', 'en' => 'Bookkeeping']]);
 
     expect(PlanResource::getGlobalSearchResults('tr'))->toBeEmpty()
         ->and(ModuleResource::getGlobalSearchResults('en'))->toBeEmpty();
@@ -36,6 +37,12 @@ it('finds plans and modules by a name in any language, case-insensitively', func
     expect(titles(PlanResource::getGlobalSearchResults('EINSTIEG')))->toHaveCount(1)
         ->and(titles(ModuleResource::getGlobalSearchResults('comptabilité')))->toHaveCount(1)
         ->and(PlanResource::getGlobalSearchResults('Muhasebe'))->toBeEmpty();
+});
+
+it('finds names starting with the Turkish dotted capital I', function () {
+    Plan::create(['code' => 'advanced', 'name' => ['tr' => 'İleri', 'en' => 'Advanced']]);
+
+    expect(titles(PlanResource::getGlobalSearchResults('İleri')))->toHaveCount(1);
 });
 
 it('finds plans and modules by code and key', function () {

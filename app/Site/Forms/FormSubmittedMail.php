@@ -5,6 +5,7 @@ namespace App\Site\Forms;
 use App\Filament\Resources\Cms\Forms\FormSubmissionResource;
 use App\Models\Cms\FormSubmission;
 use App\Settings\GeneralSettings;
+use App\Site\Routing\SiteUrlPolicy;
 use App\Support\Seo\SiteIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -74,6 +75,17 @@ final class FormSubmittedMail extends Mailable implements ShouldQueue
     }
 
     /**
+     * Kaynak sayfanın sitedeki adresi: kayıtlı yol dil köküne göredir; dil öneki ve sondaki eğik çizgi `SiteUrlPolicy` ile
+     * eklenir. Desteklenmeyen bir dil kaydı ana dile düşer.
+     */
+    private function sourcePath(string $language, string $source): string
+    {
+        $policy = app(SiteUrlPolicy::class);
+
+        return $policy->path(in_array($language, $policy->locales(), true) ? $language : $policy->defaultLocale(), $source);
+    }
+
+    /**
      * Bilgi tablosunun satırları (etiket, değer); boş değerler basılmaz.
      *
      * @return list<array{0: string, 1: string}>
@@ -91,7 +103,7 @@ final class FormSubmittedMail extends Mailable implements ShouldQueue
             'company' => $submission->company,
             'subject' => $submission->subject,
             'language' => config('locales.supported.'.$language, $language),
-            'source' => $source === '' ? null : $identity->url($source),
+            'source' => $source === '' ? null : $identity->url($this->sourcePath($language, $source)),
             'received' => $submission->created_at?->isoFormat('LLL'),
         ];
 

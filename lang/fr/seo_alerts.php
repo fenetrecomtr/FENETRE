@@ -1,10 +1,6 @@
 <?php
 
 return [
-    'validation' => [
-        'jsonld_context' => 'Données structurées : @context ne peut être que schema.org.',
-        'contact_invalid' => 'La valeur du contact doit être une adresse e-mail, un numéro de téléphone ou une URL https valide, sans saut de ligne ni espace.',
-    ],
     'security_expiry' => [
         'soon' => [
             'title' => 'Le fichier security.txt arrive bientôt à expiration',
@@ -18,7 +14,7 @@ return [
     'command' => [
         'disabled' => 'Le fichier security.txt n’est pas activé ; il n’y a rien à vérifier.',
         'ok' => 'La date d’expiration du fichier security.txt est suffisamment lointaine.',
-        'notified_soon' => 'Le fichier security.txt arrive bientôt à expiration ; :count administrateurs ont été notifiés.',
-        'notified_expired' => 'Le fichier security.txt a expiré ; :count administrateurs ont été notifiés.',
+        'notified_soon' => '{0} Le fichier security.txt arrive bientôt à expiration ; aucun administrateur n’a été notifié.|{1} Le fichier security.txt arrive bientôt à expiration ; :count administrateur a été notifié.|[2,*] Le fichier security.txt arrive bientôt à expiration ; :count administrateurs ont été notifiés.',
+        'notified_expired' => '{0} Le fichier security.txt a expiré ; aucun administrateur n’a été notifié.|{1} Le fichier security.txt a expiré ; :count administrateur a été notifié.|[2,*] Le fichier security.txt a expiré ; :count administrateurs ont été notifiés.',
     ],
 ];

@@ -158,7 +158,7 @@ final class PostQuery
             ->get();
 
         $scores = $candidates->mapWithKeys(fn (PostTranslation $item): array => [
-            $item->getKey() => ($item->post->category_id === $post->category_id ? 2 : 0) + count(array_intersect($tagIds, $item->post->tags->modelKeys())),
+            $item->getKey() => ($post->category_id !== null && $item->post->category_id === $post->category_id ? 2 : 0) + count(array_intersect($tagIds, $item->post->tags->modelKeys())),
         ]);
 
         $best = $candidates->sortByDesc(fn (PostTranslation $item): int => $scores[$item->getKey()])->take($limit)->values();

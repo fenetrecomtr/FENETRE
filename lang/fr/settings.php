@@ -26,7 +26,7 @@ return [
         'new' => 'Nouvelle adresse du panneau',
         'rules' => ':min à :max caractères : lettres anglaises minuscules, chiffres et traits d’union. Doit commencer par une lettre.',
         'confirm' => 'Modifier l’adresse',
-        'warning' => 'L’ancienne adresse cesse immédiatement de fonctionner et renvoie une erreur 404. Les favoris, les liens d’invitation et de réinitialisation du mot de passe déjà envoyés, les liens des notifications et l’application du panneau installée ne seront plus valides. Notez la nouvelle adresse ; en cas de perte, seule la commande « php artisan panel:path --reset » exécutée sur le serveur permet de revenir.',
+        'warning' => 'L’ancienne adresse cesse immédiatement de fonctionner et renvoie une erreur 404. Les favoris, les liens d’invitation et de réinitialisation du mot de passe déjà envoyés, les liens des notifications et l’application du panneau installée ne seront plus valides. Notez la nouvelle adresse ; en cas de perte, seule la commande « php artisan panel:path --reset » exécutée sur le serveur permet de revenir.',
         'changed' => 'Adresse du panneau modifiée',
         'errors' => [
             'length' => 'L’adresse doit contenir entre :min et :max caractères.',
@@ -35,7 +35,7 @@ return [
             'route' => 'Cette adresse est déjà utilisée par une autre page du site.',
             'content' => 'Cette adresse est utilisée par une page du site ou une redirection.',
             'unchanged' => 'La nouvelle adresse est identique à l’adresse actuelle.',
-            'storage' => 'L’adresse du panneau n’a pas pu être enregistrée ; elle n’a pas été modifiée.',
+            'storage' => 'L’adresse du panneau n’a pas pu être enregistrée ; elle n’a pas été modifiée.',
         ],
     ],
     'days' => [

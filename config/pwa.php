@@ -60,8 +60,7 @@ return [
         'business', 'productivity', 'utilities', 'finance', 'shopping', 'lifestyle', 'education', 'news',
     ],
 
-    // Kısayol kataloğu anahtarları (sıra panel sırasıdır); çözümleme ShortcutCatalog'dadır.
-    'shortcut_keys' => ['dashboard', 'customers', 'plans', 'modules', 'settings'],
+    // Kısayol kataloğunun içeriği ve sırası `ShortcutCatalog`'dadır; burada yalnız üst sınır tutulur.
     'shortcuts_max' => 4,
 
     // Service worker: önbelleğe alınabilecek statik varlık önekleri ve dokunulmayacak yollar.

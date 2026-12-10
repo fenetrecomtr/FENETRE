@@ -24,7 +24,7 @@ class SanitizedLogActivityAction extends LogActivityAction
             return;
         }
 
-        $masked = (array) config('security.activity.masked_attributes.'.$activity->log_name, []);
+        $masked = array_values(array_filter((array) config('security.activity.masked_attributes.'.$activity->log_name, []), is_string(...)));
 
         foreach (['attribute_changes', 'properties'] as $column) {
             $value = $activity->{$column};

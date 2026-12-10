@@ -27,7 +27,7 @@ final class FilesBackupService
 
     public function create(string $partialPath): BackupArtifact
     {
-        $base = storage_path('app');
+        $base = (string) (config('ops.backup.files_root') ?: storage_path('app'));
         $directories = array_values(array_filter(self::INCLUDED, fn (string $name): bool => is_dir($base.'/'.$name)));
 
         if ($directories === []) {

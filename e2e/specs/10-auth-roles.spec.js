@@ -21,7 +21,7 @@ test.describe('Giriş ve MFA', () => {
     await expect(input).toBeVisible();
 
     await input.fill('000000');
-    await page.locator('button[type=submit]:visible').first().click().catch(() => {});
+    await page.locator('button[type=submit]:visible').first().click();
     await expect(page).toHaveURL(/\/admin\/login/);
     await expect(page.locator('.fi-fo-field-wrp-error-message, [data-validation-error]').first()).toBeVisible();
 

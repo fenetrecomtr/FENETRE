@@ -11,6 +11,7 @@ use App\Site\Routing\RouteResolver;
 use App\Site\Settings\SiteSettings;
 use App\Support\Seo\SeoEpoch;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\Feature\Site\SiteFixtures;
@@ -47,7 +48,7 @@ it('never lets a failed form response (which echoes personal data) into shared c
 });
 
 it('issues a fresh single-use token that cannot be replayed', function () {
-    $token = ($this->aged)(fn (): string => app(FormToken::class)->issueFresh(FormKey::Contact, 'tr'));
+    $token = ($this->aged)(fn (): string => app(FormToken::class)->issue(FormKey::Contact, 'tr'));
 
     $this->post('/forms/contact', ($this->payload)($token))->assertRedirect('/forms/thanks/contact/');
     $this->post('/forms/contact', ($this->payload)($token))->assertOk()->assertSee(__('site_forms.notices.resubmit'));
@@ -64,26 +65,23 @@ it('serves a fresh token from an uncacheable endpoint', function () {
     $this->getJson('/forms/token/unknown')->assertNotFound();
 });
 
-it('allows the shared static token until captcha is on, then requires a fresh token plus a passing challenge', function () {
+it('requires a passing challenge on top of the single-use token once captcha is on', function () {
     $settings = app(SiteSettings::class);
     $settings->forms_captcha_enabled = true;
     $settings->save();
 
     config(['api.turnstile.enabled' => true, 'api.turnstile.site_key' => 'site-key', 'api.turnstile.secret_key' => 'secret']);
 
-    $static = ($this->aged)(fn (): string => app(FormToken::class)->issue(FormKey::Contact, 'tr'));
-    $this->post('/forms/contact', ($this->payload)($static))->assertOk()->assertSee(__('site_forms.notices.resubmit'));
-
     // Eşleşen ilk sahte yanıt kazandığından iki sonuç tek sırada verilir: önce ret, sonra kabul.
     Http::fake(['challenges.cloudflare.com/*' => Http::sequence()
         ->push(['success' => false, 'error-codes' => ['invalid-input-response']])
         ->push(['success' => true, 'hostname' => parse_url((string) config('app.url'), PHP_URL_HOST)])]);
 
-    $fresh = ($this->aged)(fn (): string => app(FormToken::class)->issueFresh(FormKey::Contact, 'tr'));
+    $fresh = ($this->aged)(fn (): string => app(FormToken::class)->issue(FormKey::Contact, 'tr'));
     $this->post('/forms/contact', ($this->payload)($fresh, ['cf-turnstile-response' => 'bad']))
         ->assertStatus(422)->assertSee(__('site_ui.forms.errors.captcha'));
 
-    $fresh = ($this->aged)(fn (): string => app(FormToken::class)->issueFresh(FormKey::Contact, 'tr'));
+    $fresh = ($this->aged)(fn (): string => app(FormToken::class)->issue(FormKey::Contact, 'tr'));
     $this->post('/forms/contact', ($this->payload)($fresh, ['cf-turnstile-response' => 'good']))->assertRedirect('/forms/thanks/contact/');
 
     expect(FormSubmission::query()->count())->toBe(1);
@@ -137,6 +135,21 @@ it('prunes form submissions past retention and old 404 counters', function () {
 
     expect(FormSubmission::withTrashed()->pluck('id')->all())->toBe([$fresh->getKey()])
         ->and(NotFoundHit::query()->pluck('path')->all())->toBe(['/yeni']);
+});
+
+it('prunes expired page cache files and keeps live ones', function () {
+    $directory = sys_get_temp_dir().'/page-cache-'.uniqid();
+    config(['cache.stores.page.path' => $directory, 'cache.stores.page.lock_path' => $directory.'/locks']);
+    mkdir($directory.'/ab', 0777, true);
+    file_put_contents($directory.'/ab/expired', (now()->getTimestamp() - 60).'x');
+    file_put_contents($directory.'/ab/live', (now()->getTimestamp() + 3600).'x');
+
+    $this->artisan('site:prune')->assertSuccessful();
+
+    expect(file_exists($directory.'/ab/expired'))->toBeFalse()
+        ->and(file_exists($directory.'/ab/live'))->toBeTrue();
+
+    File::deleteDirectory($directory);
 });
 
 it('stops recording new 404 paths once the counter table reaches its cap', function () {

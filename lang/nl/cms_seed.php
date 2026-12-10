@@ -30,14 +30,6 @@ return [
             'secondary' => 'Contact opnemen',
             'image_alt' => 'Schematische weergave van het dashboardscherm',
         ],
-        'stats' => [
-            'title' => 'Het platform in cijfers',
-            'items' => [
-                ['value' => '5', 'label' => 'Aparte portalen'],
-                ['value' => '5', 'label' => 'Interfacetalen'],
-                ['value' => '4', 'label' => 'Valuta'],
-            ],
-        ],
         'features' => [
             'title' => 'Alles wat uw bedrijf nodig heeft',
             'intro' => 'Het meeste dagelijkse werk draait op dezelfde kern, zodat u geen gegevens tussen losse hulpmiddelen hoeft over te zetten.',

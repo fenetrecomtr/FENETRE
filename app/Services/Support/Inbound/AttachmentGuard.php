@@ -80,11 +80,12 @@ class AttachmentGuard
             return AttachmentVerdict::rejected('too_large');
         }
 
+        $blocked = array_values(array_filter((array) $config['blocked_extensions'], 'is_string'));
         $segments = array_map('strtolower', explode('.', $name));
         $extension = count($segments) > 1 ? end($segments) : '';
 
         // Her parça denetlenir: `a.php.jpg` gibi çift uzantı da yürütülebilir sayılır.
-        if (array_intersect(array_slice($segments, 1), (array) $config['blocked_extensions']) !== []) {
+        if (array_intersect(array_slice($segments, 1), $blocked) !== []) {
             return AttachmentVerdict::rejected('blocked_extension');
         }
 
@@ -96,7 +97,7 @@ class AttachmentGuard
             return AttachmentVerdict::rejected('mime_mismatch');
         }
 
-        if (in_array($extension, self::ARCHIVE_EXTENSIONS, true) && ! $this->archiveIsSafe($attachment->content, (array) $config['blocked_extensions'])) {
+        if (in_array($extension, self::ARCHIVE_EXTENSIONS, true) && ! $this->archiveIsSafe($attachment->content, $blocked)) {
             return AttachmentVerdict::rejected('suspicious_content');
         }
 

@@ -100,6 +100,15 @@ it('returns problem+json 404 for unknown records and unknown paths', function ()
     $this->getJson('/api/v1/nothing-here', apiHeaders($this->plain))->assertNotFound()->assertJsonPath('code', 'not_found');
 });
 
+it('answers unknown v1 paths with the same problem body for every method, and a wrong method on a known path with 405', function (): void {
+    foreach (['post', 'put', 'patch', 'delete'] as $method) {
+        $this->{$method.'Json'}('/api/v1/nothing-here', [], apiHeaders($this->plain))->assertNotFound()->assertJsonPath('code', 'not_found');
+    }
+
+    $this->postJson('/api/v1/customers', [], apiHeaders($this->plain))
+        ->assertStatus(405)->assertJsonPath('code', 'method_not_allowed')->assertHeader('Allow', 'GET');
+});
+
 it('reads tickets and exposes only customer-visible messages', function (): void {
     $ticket = Ticket::factory()->create();
     SupportMessage::factory()->create(['ticket_id' => $ticket->getKey(), 'body_text' => 'visible']);

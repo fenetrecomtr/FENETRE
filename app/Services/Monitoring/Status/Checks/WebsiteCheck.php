@@ -45,6 +45,6 @@ final class WebsiteCheck implements ComponentCheck
             return false;
         }
 
-        return $oldest !== null && now()->timestamp - (int) $oldest > self::QUEUE_LAG_SECONDS;
+        return $oldest !== null && now()->getTimestamp() - (int) $oldest > self::QUEUE_LAG_SECONDS;
     }
 }

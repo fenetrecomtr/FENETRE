@@ -16,6 +16,7 @@ return [
         'referanslar' => 'References',
         'projeler' => 'Projects',
         'blog' => 'Blog',
+        'belgeler' => 'Documents',
     ],
 
     'command' => [
@@ -23,9 +24,9 @@ return [
         'collection' => 'Collection',
         'from' => 'Current Path',
         'to' => 'New Path',
-        'meaningless' => ':count files have names made only of digits; upload them again with a meaningful name.',
-        'dry_run' => ':count records will be moved. Run the command with --apply to apply the plan.',
-        'applied' => ':count records were moved.',
+        'meaningless' => ':count file has a name made only of digits; upload it again with a meaningful name.|:count files have names made only of digits; upload them again with a meaningful name.',
+        'dry_run' => ':count record will be moved. Run the command with --apply to apply the plan.|:count records will be moved. Run the command with --apply to apply the plan.',
+        'applied' => ':count record was moved.|:count records were moved.',
     ],
 
     'alt' => [

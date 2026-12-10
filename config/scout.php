@@ -16,7 +16,7 @@ return [
     /* Aynı Meilisearch örneğini paylaşan ortamları ayırmak için dizin ön eki. */
     'prefix' => env('SCOUT_PREFIX', ''),
 
-    /* Dizin güncellemeleri kuyrukta yapılır (kullanıcı isteğini bekletmez). */
+    /* Varsayılan eşzamanlıdır (kuyruk işçisi olmayan barındırmada dizin güncel kalır); işçi çalışan kurulumda SCOUT_QUEUE=true ile kuyruğa alınır. */
     'queue' => env('SCOUT_QUEUE', false),
 
     'after_commit' => true,

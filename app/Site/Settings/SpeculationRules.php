@@ -2,6 +2,8 @@
 
 namespace App\Site\Settings;
 
+use App\Support\Panel\PanelPath;
+
 /**
  * Sayfa ön getirme kuralları (Speculation Rules). Panelden `speculation_rules = moderate` seçiliyse site düzeni bu betiği basar.
  *
@@ -21,7 +23,7 @@ final class SpeculationRules
     {
         $paths = [];
 
-        foreach ((array) config('site.reserved_segments') as $segment) {
+        foreach (PanelPath::sharedSegments() as $segment) {
             array_push($paths, "/{$segment}", "/{$segment}/*");
         }
 

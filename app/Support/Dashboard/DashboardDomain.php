@@ -17,6 +17,7 @@ enum DashboardDomain: string
     case ModuleRequests = 'module_requests';
     case Security = 'security';
     case Activity = 'activity';
+    case Content = 'content';
 
     /** Bu alanın gerçek zamanlı kanalında yayın yapabilmek için gereken özel kanal adı. */
     public function channel(): string

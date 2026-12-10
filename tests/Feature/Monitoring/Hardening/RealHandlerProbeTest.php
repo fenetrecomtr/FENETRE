@@ -21,6 +21,9 @@ require_once __DIR__.'/../Engine/EngineFixtures.php';
 
 const PIN_HOST = 'pinned.example.test';
 
+// Gerçek işleyici yerel sahte sunucuya bağlanır; kazara ağ çağrılarını yasaklayan genel kural bu dosya için kapatılır.
+beforeEach(fn () => Http::allowStrayRequests());
+
 beforeAll(function (): void {
     $socket = stream_socket_server('tcp://127.0.0.1:0');
     $port = (int) substr((string) stream_socket_get_name($socket, false), strlen('127.0.0.1:'));

@@ -28,8 +28,9 @@ final class PortalOverview
         return Subscription::query()
             ->where('customer_id', $customer->id)
             ->with(['items.plan', 'items.module', 'defaultPaymentMethod'])
+            // `FIELD` bilinmeyen durum için 0 döndürür; öncelik (Active > PastDue > Trialing > Unpaid) için liste TERS verilir.
             ->orderByRaw('FIELD(status, ?, ?, ?, ?) DESC', [
-                SubscriptionStatus::Active->value, SubscriptionStatus::PastDue->value, SubscriptionStatus::Trialing->value, SubscriptionStatus::Unpaid->value,
+                SubscriptionStatus::Unpaid->value, SubscriptionStatus::Trialing->value, SubscriptionStatus::PastDue->value, SubscriptionStatus::Active->value,
             ])
             ->orderByDesc('id')
             ->get();
@@ -46,7 +47,8 @@ final class PortalOverview
         return License::query()
             ->where('customer_id', $customer->id)
             ->with([
-                'plan',
+                'plan.modules',
+                'modules.module',
                 'activations' => fn ($query) => $query
                     ->where('status', ActivationStatus::Active->value)
                     ->with('installation')

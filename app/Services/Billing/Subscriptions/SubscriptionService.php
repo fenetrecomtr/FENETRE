@@ -6,6 +6,7 @@ use App\Contracts\Billing\MoneyCalculator;
 use App\Enums\Billing\CancelReason;
 use App\Enums\Billing\CollectionMethod;
 use App\Enums\Billing\GatewayKey;
+use App\Enums\Billing\InvoiceStatus;
 use App\Enums\Billing\ItemKind;
 use App\Enums\Billing\ItemStatus;
 use App\Enums\Billing\OrderSource;
@@ -25,6 +26,7 @@ use App\Services\Billing\Checkout\CheckoutRejected;
 use App\Services\Billing\Checkout\PaymentSessionOpener;
 use App\Services\Billing\Coupons\CouponService;
 use App\Services\Billing\Fulfillment\BillingNotifier;
+use App\Services\Billing\Fulfillment\EntitlementSync;
 use App\Services\Billing\Invoicing\InvoiceException;
 use App\Services\Billing\Invoicing\InvoiceService;
 use App\Services\Billing\Orders\OrderService;
@@ -55,6 +57,7 @@ final class SubscriptionService
         private readonly CouponService $coupons,
         private readonly MoneyCalculator $money,
         private readonly BillingNotifier $notifier,
+        private readonly EntitlementSync $entitlements,
     ) {}
 
     /**
@@ -194,7 +197,7 @@ final class SubscriptionService
         $present = $subscription->items()->where('kind', ItemKind::Module->value)->where('module_id', $module->id)->where('status', '!=', ItemStatus::Removed->value)->exists();
 
         if ($present) {
-            throw new SubscriptionChangeRejected('Modül zaten bu abonelikte.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.module_present');
         }
 
         return $this->orders->place(new PlaceOrderRequest(
@@ -207,7 +210,7 @@ final class SubscriptionService
     public function scheduleModuleRemoval(SubscriptionItem $item): SubscriptionItem
     {
         if ($item->kind !== ItemKind::Module || $item->status !== ItemStatus::Active) {
-            throw new SubscriptionChangeRejected('Yalnız etkin modül kalemi kaldırılabilir.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.module_not_removable');
         }
 
         $item->forceFill(['status' => ItemStatus::ScheduledRemoval, 'removal_at' => $item->subscription->current_period_end])->save();
@@ -231,7 +234,7 @@ final class SubscriptionService
         $next = PlanItems::pending($items, $now)->first() ?? $current;
 
         if ($current === null || $next->plan_id === $plan->id) {
-            throw new SubscriptionChangeRejected('Geçerli plan bulunamadı veya plan aynı.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.plan_unchanged');
         }
 
         if ($current->plan_id === $plan->id) {
@@ -241,7 +244,7 @@ final class SubscriptionService
         $price = PlanPrice::query()->where('plan_id', $plan->id)->where('currency', $subscription->currency->value)->where('billing_period', $subscription->billing_period->value)->first();
 
         if ($price === null || ! $plan->is_active) {
-            throw new SubscriptionChangeRejected('Plan bu para birimi ve dönemde satılmıyor.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.plan_not_sold');
         }
 
         $difference = $this->money->subtract($price->amount, $current->unit_amount);
@@ -393,7 +396,7 @@ final class SubscriptionService
     public function resume(Subscription $subscription): Subscription
     {
         if (! $subscription->cancel_at_period_end || ! $subscription->status->isLive()) {
-            throw new SubscriptionChangeRejected('Yalnız dönem sonunda iptal edilecek canlı abonelik devam ettirilebilir.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.not_resumable');
         }
 
         $subscription->forceFill([
@@ -405,6 +408,27 @@ final class SubscriptionService
         ])->save();
 
         return $subscription;
+    }
+
+    /**
+     * İkram dönem uzatması: dönem sonunu ileri alır, bir sonraki fatura tarihini yeniden hesaplar ve yetkileri yeniden
+     * yazar. Yenileme/tahsilat işleri gibi satırı kilitleyerek okur; aynı anda çalışan bir yenileme dönemi ezemez.
+     */
+    public function extendPeriod(Subscription $subscription, int $days): Subscription
+    {
+        return DB::transaction(function () use ($subscription, $days): Subscription {
+            $locked = Subscription::query()->lockForUpdate()->findOrFail($subscription->id);
+            $end = $locked->current_period_end->addDays($days);
+
+            $locked->forceFill([
+                'current_period_end' => $end,
+                'next_invoice_at' => $locked->cancel_at_period_end ? null : $this->clock->nextInvoiceAt($end, $locked->billing_period),
+            ])->save();
+
+            $this->entitlements->syncSubscription($locked->refresh());
+
+            return $locked;
+        });
     }
 
     /** Dönem sonu gelen ve iptali istenmiş aboneliği sonlandırır: yenileme yok, kalemler kapanır. */
@@ -436,7 +460,7 @@ final class SubscriptionService
     {
         return Order::query()
             ->where('subscription_id', $subscription->id)->where('type', OrderType::Renewal->value)
-            ->whereIn('status', ['pending', 'failed'])
+            ->whereIn('status', [OrderStatus::Pending->value, OrderStatus::Failed->value])
             ->get()
             ->each(fn (Order $order) => $this->voidAndCancel($order, $reason))
             ->count();
@@ -452,7 +476,7 @@ final class SubscriptionService
                 return;
             }
 
-            foreach ($locked->invoices()->where('status', 'issued')->get() as $invoice) {
+            foreach ($locked->invoices()->where('status', InvoiceStatus::Issued->value)->get() as $invoice) {
                 try {
                     $this->invoices->void($invoice, $reason);
                 } catch (InvoiceException) {
@@ -491,7 +515,7 @@ final class SubscriptionService
     private function replacePlanItem(Subscription $subscription, string $difference): string
     {
         $now = CarbonImmutable::now();
-        $old = PlanItems::effective($subscription->items()->get(), $now) ?? throw new SubscriptionChangeRejected('Geçerli plan bulunamadı.');
+        $old = PlanItems::effective($subscription->items()->get(), $now) ?? throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.current_plan_missing');
 
         $this->supersedePendingPlans($subscription);
         $old->forceFill(['status' => ItemStatus::Removed, 'removed_at' => $now, 'removal_reason' => 'plan_changed'])->save();
@@ -525,7 +549,7 @@ final class SubscriptionService
     private function assertLive(Subscription $subscription): void
     {
         if (! $subscription->status->isLive() || $subscription->cancel_at_period_end) {
-            throw new SubscriptionChangeRejected('Abonelik değişikliğe uygun değil.');
+            throw SubscriptionChangeRejected::translated('billing_panel.subscriptions.errors.not_eligible');
         }
     }
 }

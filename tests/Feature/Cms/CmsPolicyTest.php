@@ -53,22 +53,42 @@ it('gives editors content rights and viewers read only access', function () {
         ->and(Gate::forUser($viewer)->allows('publish', $page))->toBeFalse();
 });
 
-it('denies support users and inactive accounts any content write', function () {
+it('denies support users any content write', function () {
     $support = User::factory()->support()->create();
-    $inactive = User::factory()->admin()->inactive()->create();
     $page = Page::factory()->create();
 
     expect(Gate::forUser($support)->allows('publish', $page))->toBeFalse()
-        ->and(Gate::forUser($inactive)->allows('view', $page))->toBeFalse();
+        ->and(Gate::forUser($support)->allows('update', $page))->toBeFalse()
+        ->and(Gate::forUser($support)->allows('delete', $page))->toBeFalse();
 });
 
-it('keeps revisions and form submissions append only for everyone', function () {
+it('denies inactive accounts any content access, owners included', function (string $role) {
+    $inactive = User::factory()->{$role}()->inactive()->create();
+    $page = Page::factory()->create();
+
+    expect(Gate::forUser($inactive)->allows('view', $page))->toBeFalse()
+        ->and(Gate::forUser($inactive)->allows('update', $page))->toBeFalse()
+        ->and(Gate::forUser($inactive)->allows('publish', $page))->toBeFalse()
+        ->and(Gate::forUser($inactive)->allows('delete', $page))->toBeFalse();
+})->with(['owner', 'admin']);
+
+it('keeps revisions append only for admins', function () {
+    $user = User::factory()->admin()->create();
+
+    expect(Gate::forUser($user)->allows('update', new Revision))->toBeFalse()
+        ->and(Gate::forUser($user)->allows('delete', new Revision))->toBeFalse();
+});
+
+it('never lets anyone create form submissions by hand and force deletes only trashed ones', function () {
     $admin = User::factory()->admin()->create();
     $submission = FormSubmission::factory()->create();
 
-    expect(Gate::forUser($admin)->allows('delete', $submission))->toBeTrue()
-        ->and(Gate::forUser($admin)->allows('update', new Revision))->toBeFalse()
-        ->and(Gate::forUser($admin)->allows('delete', new Revision))->toBeFalse();
+    expect(Gate::forUser($admin)->allows('create', FormSubmission::class))->toBeFalse()
+        ->and(Gate::forUser($admin)->allows('forceDelete', $submission))->toBeFalse();
+
+    $submission->delete();
+
+    expect(Gate::forUser($admin)->allows('forceDelete', $submission))->toBeTrue();
 });
 
 it('resolves a policy for every cms model', function (string $model) {

@@ -8,9 +8,11 @@ use App\Filament\Forms\Cms\LocaleTabs;
 use App\Filament\Forms\Cms\SeoSection;
 use App\Filament\Forms\Cms\SlugInput;
 use App\Models\Cms\Author;
+use App\Models\Cms\Post;
 use App\Models\Cms\PostCategory;
 use App\Models\Cms\Tag;
 use App\Site\Routing\SlugGuard;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +25,8 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 /** Yazı formu: solda dil sekmeleri (başlık, adres, özet, bloklar) ve SEO; sağda sınıflandırma ile yayın durumu. */
 class PostForm
@@ -74,12 +78,13 @@ class PostForm
             ->schema([
                 Select::make('category_id')
                     ->label(__('cms_panel.posts.category'))
-                    ->options(fn (): array => PostCategory::query()->where('is_active', true)->orderBy('sort_order')->get()->mapWithKeys(fn (PostCategory $category): array => [$category->getKey() => (string) $category->getTranslation('name', config('locales.default'))])->all())
+                    // Pasifleştirilmiş olsa da yazının mevcut kategorisi seçenekte kalır; aksi halde yazı kaydedilemez.
+                    ->options(fn (?Post $record): array => PostCategory::query()->where(fn (Builder $query) => $query->where('is_active', true)->when($record?->category_id, fn (Builder $inner, int $id) => $inner->orWhereKey($id)))->orderBy('sort_order')->get()->mapWithKeys(fn (PostCategory $category): array => [$category->getKey() => (string) $category->getTranslation('name', config('locales.default'))])->all())
                     ->searchable()
                     ->native(false),
                 Select::make('author_id')
                     ->label(__('cms_panel.posts.author'))
-                    ->options(fn (): array => Author::query()->where('is_active', true)->orderBy('sort_order')->pluck('name', 'id')->all())
+                    ->options(fn (?Post $record): array => Author::query()->where(fn (Builder $query) => $query->where('is_active', true)->when($record?->author_id, fn (Builder $inner, int $id) => $inner->orWhereKey($id)))->orderBy('sort_order')->pluck('name', 'id')->all())
                     ->searchable()
                     ->native(false),
                 Select::make('tag_ids')
@@ -95,6 +100,7 @@ class PostForm
                             ->required()
                             ->maxLength(80),
                     ])
+                    ->createOptionAction(fn (Action $action): Action => $action->visible(fn (): bool => Gate::allows('create', Tag::class)))
                     ->createOptionUsing(fn (array $data): int => self::createTag((string) $data['name'])),
                 Toggle::make('is_featured')->label(__('cms_panel.posts.featured')),
             ]);
@@ -113,6 +119,8 @@ class PostForm
     /** Hızlı etiket: ad ve adres varsayılan dilde, diğer dillerde yayımlanana dek boş (etiket o dilde yayımlanmaz). */
     private static function createTag(string $name): int
     {
+        Gate::authorize('create', Tag::class);
+
         $locale = (string) config('locales.default');
 
         $tag = Tag::query()->create([

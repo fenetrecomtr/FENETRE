@@ -27,6 +27,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 use UnitEnum;
@@ -172,6 +173,15 @@ class ManageSiteSettings extends SettingsPage
         return $this->withoutUnauthorizedCriticalFields($data);
     }
 
+    /** Başka bir ayar sayfasına bağlantı üretir; yetki yoksa adres `#` olur. Metin ve adres kaçışlanır, işaretleme çeviri dosyasında tutulmaz. */
+    private function settingsLink(Permission $permission, string $url, string $labelKey): string
+    {
+        return trim(Blade::render('<x-filament::link :href="$href">{{ $label }}</x-filament::link>', [
+            'href' => Gate::allows($permission->value) ? $url : '#',
+            'label' => __($labelKey),
+        ]));
+    }
+
     /** @return list<mixed> */
     private function generalTab(): array
     {
@@ -181,8 +191,8 @@ class ManageSiteSettings extends SettingsPage
                 ->icon(Heroicon::OutlinedTag)
                 ->schema([
                     Text::make(new HtmlString(__('cms_panel.site_settings.brand_links', [
-                        'general' => e(Gate::allows(Permission::SettingsGeneralView->value) ? ManageGeneralSettings::getUrl() : '#'),
-                        'seo' => e(Gate::allows(Permission::SettingsSeoView->value) ? ManageSeoSettings::getUrl() : '#'),
+                        'general' => $this->settingsLink(Permission::SettingsGeneralView, ManageGeneralSettings::getUrl(), 'cms_panel.site_settings.brand_link_general'),
+                        'seo' => $this->settingsLink(Permission::SettingsSeoView, ManageSeoSettings::getUrl(), 'cms_panel.site_settings.brand_link_seo'),
                     ]))),
                     Repeater::make('social_links')
                         ->label(__('cms_panel.site_settings.social'))

@@ -74,13 +74,14 @@ it('keeps privileged columns out of every model\'s fillable list', function () {
     expect($violations)->toBe([]);
 });
 
-it('permits an empty guarded list only on server-written log models', function () {
+it('permits an open (non-wildcard) guarded list only on server-written models', function () {
     $open = [];
 
     foreach (allModelClasses() as $class) {
         $model = new $class;
 
-        if ($model->getFillable() === [] && $model->getGuarded() === []) {
+        // `$guarded = ['id']` gibi kısmi listeler de neredeyse tamamen açıktır: yalnız `['*']` (varsayılan) kapalı sayılır.
+        if ($model->getFillable() === [] && ! in_array('*', $model->getGuarded(), true)) {
             $open[] = $class;
         }
     }

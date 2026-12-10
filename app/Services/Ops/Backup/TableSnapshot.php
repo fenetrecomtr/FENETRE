@@ -3,6 +3,7 @@
 namespace App\Services\Ops\Backup;
 
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 /**
  * Veritabanındaki her temel tablonun satır sayısı. Yedek alınırken (öncesi ve sonrası) ve geri yükleme
@@ -17,7 +18,7 @@ final class TableSnapshot
         $schema = $database ?? (string) $db->getDatabaseName();
 
         $names = array_map(
-            fn (object $row): string => (string) $row->name,
+            fn (stdClass $row): string => (string) $row->name,
             $db->select('SELECT table_name AS name FROM information_schema.tables WHERE table_schema = ? AND table_type = ? ORDER BY table_name', [$schema, 'BASE TABLE']),
         );
 

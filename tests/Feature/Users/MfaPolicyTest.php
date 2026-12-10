@@ -85,7 +85,7 @@ it('resets MFA with sessions ended, a security log entry and a notice to the use
     Notification::assertSentTo($target, MfaResetNotice::class);
 });
 
-it('refuses to reset the MFA of the last active owner from the panel but not of one of two owners', function () {
+it('lets an owner reset the MFA of another owner but never their own', function () {
     $actor = mfaUser(UserRole::Owner, withMfa: true);
     $this->actingAs($actor);
     $service = app(UserAdministration::class);
@@ -95,5 +95,15 @@ it('refuses to reset the MFA of the last active owner from the panel but not of 
     expect($other->refresh()->hasMfaEnabled())->toBeFalse();
 
     // Sahip kendi MFA'sını panelden sıfırlayamaz (kendi hesabı kuralı).
-    expect(fn () => $service->resetMfa($actor, $actor))->toThrow(AuthorizationException::class);
+    expect(fn () => $service->resetMfa($actor, $actor))->toThrow(AuthorizationException::class, __('users.protection.self_change'));
+});
+
+it('keeps the MFA of the only owner out of an administrator\'s reach', function () {
+    $admin = mfaUser(UserRole::Admin, withMfa: true);
+    $owner = mfaUser(UserRole::Owner, withMfa: true);
+    $this->actingAs($admin);
+
+    // Tek etkin Sahip'in MFA'sı yalnız sunucu erişimli `user:mfa-reset` komutuyla sıfırlanır; panelde rütbe kuralı engeller.
+    expect(fn () => app(UserAdministration::class)->resetMfa($owner, $admin))->toThrow(AuthorizationException::class, __('users.protection.rank'))
+        ->and($owner->refresh()->hasMfaEnabled())->toBeTrue();
 });

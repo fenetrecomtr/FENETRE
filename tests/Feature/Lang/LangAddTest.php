@@ -43,6 +43,7 @@ it('keeps the skeleton file loadable and excluded from the fallback chain', func
     $this->artisan('lang:add', ['code' => 'es'])->assertExitCode(0);
 
     expect(is_file($this->root.'/lang/es/demo.php'))->toBeTrue()
+        ->and(require $this->root.'/lang/es/demo.php')->toBeArray()
         ->and(file_get_contents($this->root.'/config/locales.php'))->not->toContain("'es'");
 });
 

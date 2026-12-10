@@ -58,18 +58,36 @@ it('opens and resolves incidents on the live stream through the engine events', 
 });
 
 it('carries only identifiers and states, never customer data or database ids', function (): void {
-    $monitor = InstallationMonitor::factory()->down()->create();
-    $incident = MonitoringIncident::factory()->create(['monitor_id' => $monitor->id]);
+    Event::fake([MonitoringLiveEvent::class]);
 
-    $event = new MonitoringLiveEvent('monitor.state', $monitor->public_id, 'up', 'down', StateReason::Timeout->value, now()->toIso8601String(), $monitor->public_id);
-    $payload = $event->broadcastWith();
-    $json = json_encode($payload, JSON_THROW_ON_ERROR);
+    // Motor gerçek yolları tetikler: durum değişimi, olay açılışı ve çözülmesi canlı akışa yazılır.
+    $monitor = EngineFixtures::monitor();
+    $evaluator = app(HealthEvaluator::class);
 
-    expect(array_keys($payload))->toBe(['kind', 'subject', 'from', 'to', 'reason', 'at'])
-        ->and($payload['subject'])->toBe($monitor->public_id)
-        ->and($json)->not->toContain($monitor->installation->domain)
-        ->and($json)->not->toContain((string) $monitor->installation->label)
-        ->and($incident->public_id)->not->toBe((string) $incident->id);
+    $evaluator->onProbe($monitor, EngineFixtures::ok());
+    foreach (range(1, 3) as $_) {
+        $evaluator->onProbe($monitor->fresh(), EngineFixtures::fail());
+    }
+    foreach (range(1, 2) as $_) {
+        $evaluator->onProbe($monitor->fresh(), EngineFixtures::ok());
+    }
+
+    $incident = MonitoringIncident::query()->where('monitor_id', $monitor->id)->firstOrFail();
+    $events = Event::dispatched(MonitoringLiveEvent::class)->map(fn (array $args): MonitoringLiveEvent => $args[0]);
+
+    expect($events->pluck('kind')->unique()->all())->toContain('monitor.state', 'incident.opened', 'incident.resolved');
+
+    foreach ($events as $event) {
+        $payload = $event->broadcastWith();
+        $json = json_encode($payload, JSON_THROW_ON_ERROR);
+
+        expect(array_keys($payload))->toBe(['kind', 'subject', 'from', 'to', 'reason', 'at'])
+            ->and($json)->not->toContain((string) $monitor->installation->domain)
+            ->and($json)->not->toContain((string) $monitor->installation->label)
+            ->and($payload['subject'])->not->toBe((string) $monitor->id)
+            ->and($payload['subject'])->not->toBe((string) $incident->id)
+            ->and($payload['subject'])->toBeIn([$monitor->public_id, $incident->public_id]);
+    }
 });
 
 it('publishes on private channels only', function (): void {

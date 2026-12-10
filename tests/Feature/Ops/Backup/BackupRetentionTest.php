@@ -1,11 +1,14 @@
 <?php
 
 use App\Models\Ops\BackupRun;
+use App\Services\Ops\Backup\BackupException;
 use App\Services\Ops\Backup\BackupRetentionService;
 use App\Services\Ops\Backup\BackupStatus;
 use App\Services\Ops\Backup\BackupTrigger;
 use App\Services\Ops\Backup\BackupType;
+use App\Services\Ops\Backup\RestoreVerifier;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 
 require_once __DIR__.'/BackupHelpers.php';
 
@@ -50,8 +53,15 @@ it('keeps the newest backup of each of the latest 14 days, 8 weeks and 12 months
         expect($keptDays)->toContain(now()->subDays($daysAgo)->toDateString());
     }
 
-    expect($kept->count())->toBeLessThan(14 + 8 + 12 + 1)
-        ->and($kept->count())->toBeGreaterThanOrEqual(14 + 8)
+    // Beklenen küme açıkça türetilir: 14 gün + son 8 ISO haftasının en yeni günü + son 12 ayın en yeni günü.
+    $allDays = $runs->map(fn (BackupRun $run) => $run->started_at->copy())->sortByDesc(fn ($day) => $day->getTimestamp())->values();
+    $newestOf = fn (string $format, int $limit) => $allDays->groupBy(fn ($day) => $day->format($format))->take($limit)->map(fn ($group) => $group->first()->toDateString());
+    $expectedDays = $allDays->take(14)->map(fn ($day) => $day->toDateString())
+        ->merge($newestOf('o-W', 8))->merge($newestOf('Y-m', 12))
+        ->unique()->sort()->values()->all();
+
+    expect($keptDays->unique()->sort()->values()->all())->toBe($expectedDays)
+        ->and($kept->count())->toBe(count($expectedDays))
         ->and($pruned->count())->toBe(400 - $kept->count())
         ->and(BackupRun::query()->count())->toBe(400);
 
@@ -134,4 +144,30 @@ it('never deletes a pruned row', function () {
     app(BackupRetentionService::class)->prune();
 
     expect(BackupRun::query()->whereKey($run->id)->exists())->toBeTrue();
+});
+
+it('prefers a verified-intact backup over a failed-verification one as the bucket representative', function () {
+    $good = backupAt('2026-12-02 02:00:00');
+    backupAt('2026-12-02 14:00:00', BackupStatus::VerifyFailed);
+    backupAt('2026-12-03 02:00:00');
+
+    $pruned = app(BackupRetentionService::class)->prune(dryRun: true);
+
+    expect($pruned->pluck('id')->all())->not->toContain($good->id);
+});
+
+it('refuses to prune while a verification holds the lock, leaving files and records untouched', function () {
+    config(['ops.backup.retention' => ['daily' => 1, 'weekly' => 0, 'monthly' => 0]]);
+    backupAt('2026-12-02 02:00:00');
+    $old = backupAt('2026-10-01 02:00:00');
+
+    $lock = Cache::lock(RestoreVerifier::LOCK, 60);
+    expect($lock->get())->toBeTrue();
+
+    expect(fn () => app(BackupRetentionService::class)->prune())->toThrow(BackupException::class, 'verify_in_progress')
+        ->and($old->fresh()->status)->toBe(BackupStatus::Succeeded)
+        ->and(is_file(config('filesystems.disks.backups.root').'/'.$old->file_name))->toBeTrue();
+
+    $lock->release();
+    expect(app(BackupRetentionService::class)->prune())->toHaveCount(1)->and($old->fresh()->status)->toBe(BackupStatus::Pruned);
 });

@@ -56,8 +56,8 @@ it('opens a ticket with a gap-free number, first message, SLA dates and notifica
         ->and($ticket->messages)->toHaveCount(1)
         // 240 dk iş saati: 10:00 -> 14:00 İstanbul = 11:00 UTC
         ->and($ticket->first_response_due_at->utc()->format('H:i'))->toBe('11:00')
-        // 2880 dk iş saati = 5 iş günü x 9 saat = 2880 dk: Pazartesi 10:00'dan 5 iş günü sonrası
-        ->and($ticket->resolution_due_at)->not->toBeNull()
+        // 2880 dk iş saati: Pazartesi 10:00 İstanbul'dan başlayıp hafta sonunu atlayarak sonraki Pazartesi 13:00'e varır
+        ->and($ticket->resolution_due_at->copy()->setTimezone('Europe/Istanbul')->format('Y-m-d H:i'))->toBe('2026-12-14 13:00')
         ->and($this->notifications->has(SupportNotificationEvent::NewTicketInQueue))->toBeTrue()
         ->and($this->notifications->has(SupportNotificationEvent::TicketOpenedAcknowledgement))->toBeTrue();
 

@@ -19,14 +19,17 @@ use Illuminate\Support\MessageBag;
  */
 final class FormPresenter
 {
-    /** Metin alanı üst sınırları (`SubmitFormRequest` ile aynı). */
+    /** Rıza metni sürümü verilmediğinde kullanılan varsayılan (blok, sunucu doğrulaması ve çizim aynı değeri kullanır). */
+    public const DEFAULT_CONSENT_VERSION = 'v1';
+
+    /** Alan tanımları: tür, tarayıcı otomatik doldurma ipucu, üst sınır (`SubmitFormRequest` ile aynı) ve yerleşim (`span`: `full` = tam genişlik, `null` = yan yana). */
     private const FIELDS = [
-        'name' => ['type' => 'text', 'autocomplete' => 'name', 'max' => 150],
-        'email' => ['type' => 'email', 'autocomplete' => 'email', 'max' => 190],
-        'phone' => ['type' => 'tel', 'autocomplete' => 'tel', 'max' => 40],
-        'company' => ['type' => 'text', 'autocomplete' => 'organization', 'max' => 190],
-        'subject' => ['type' => 'text', 'autocomplete' => 'off', 'max' => 190],
-        'message' => ['type' => 'textarea', 'autocomplete' => 'off', 'max' => 5000],
+        'name' => ['type' => 'text', 'autocomplete' => 'name', 'max' => 150, 'span' => 'full'],
+        'email' => ['type' => 'email', 'autocomplete' => 'email', 'max' => 190, 'span' => 'full'],
+        'phone' => ['type' => 'tel', 'autocomplete' => 'tel', 'max' => 40, 'span' => null],
+        'company' => ['type' => 'text', 'autocomplete' => 'organization', 'max' => 190, 'span' => null],
+        'subject' => ['type' => 'text', 'autocomplete' => 'off', 'max' => 190, 'span' => 'full'],
+        'message' => ['type' => 'textarea', 'autocomplete' => 'off', 'max' => 5000, 'span' => 'full'],
     ];
 
     /** Zorunlu alanlar. */
@@ -45,7 +48,7 @@ final class FormPresenter
      * @param  string  $path  Formun çizildiği sayfanın dil köküne göre yolu (hatalı gönderimde aynı sayfaya dönmek için).
      * @return array<string, mixed>
      */
-    public function make(FormKey $form, string $locale, string $path, bool $showPhone = true, bool $showCompany = true, string $consentVersion = 'v1'): array
+    public function make(FormKey $form, string $locale, string $path, bool $showPhone = true, bool $showCompany = true, string $consentVersion = self::DEFAULT_CONSENT_VERSION): array
     {
         $this->outcomes->markRendered($form);
 

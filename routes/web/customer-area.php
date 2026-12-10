@@ -2,13 +2,14 @@
 
 use App\Http\Controllers\Billing\InvoiceDownloadController;
 use App\Http\Controllers\Billing\LegacyAreaRedirectController;
-use App\Http\Controllers\Billing\Middleware\NoIndex;
 use App\Http\Controllers\Billing\PortalController;
 use App\Http\Controllers\Billing\PortalProfileController;
 use App\Http\Controllers\Billing\PortalSubscriptionController;
 use App\Http\Controllers\Billing\PortalSupportController;
 use App\Http\Middleware\AuthenticateCustomer;
+use App\Http\Middleware\Billing\NoIndex;
 use App\Services\Accounts\CustomerAreaUrls;
+use App\Site\Routing\SiteUrlPolicy;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Route;
 */
 $urls = app(CustomerAreaUrls::class);
 
-foreach (array_keys((array) config('locales.supported')) as $locale) {
+foreach (app(SiteUrlPolicy::class)->locales() as $locale) {
     $at = fn (string $page, array $params = []): string => trim($urls->path($page, $locale, $params), '/');
 
     Route::middleware([NoIndex::class, AuthenticateCustomer::class, 'throttle:120,1,billing'])->group(function () use ($at, $locale): void {

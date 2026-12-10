@@ -16,8 +16,15 @@ it('labels every state with a non-empty translated name, icon and colour in all 
     expect(__('monitoring_panel.actions.check_now'))->not->toBe('monitoring_panel.actions.check_now');
 })->with(['tr', 'en', 'de', 'fr', 'nl']);
 
-it('gives each state a distinct text pattern so colour is never the only cue', function () {
-    $patterns = collect(HealthState::cases())->map(fn (HealthState $state): string => StatePresentation::pattern($state) ?? 'solid');
+it('gives each problem state its own text pattern and keeps healthy states solid', function () {
+    $problemStates = [HealthState::Down, HealthState::Degraded, HealthState::Flapping, HealthState::Stale];
 
-    expect($patterns->unique()->count())->toBeGreaterThan(3);
+    $patterns = collect($problemStates)->map(fn (HealthState $state): ?string => StatePresentation::pattern($state));
+
+    // Sorunlu her durum ayrı bir desen taşır (renk tek başına ipucu olmaz); diğer durumlar ikon ve metinle ayrışır.
+    expect($patterns->filter()->unique()->count())->toBe(count($problemStates));
+
+    foreach (array_filter(HealthState::cases(), fn (HealthState $state): bool => ! in_array($state, $problemStates, true)) as $state) {
+        expect(StatePresentation::pattern($state))->toBeNull();
+    }
 });

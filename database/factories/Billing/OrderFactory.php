@@ -30,7 +30,7 @@ class OrderFactory extends Factory
             'tax_total' => '20.0000',
             'total' => '120.0000',
             'tax_rate' => '20.0000',
-            'locale' => 'tr',
+            'locale' => config('locales.default'),
         ];
     }
 

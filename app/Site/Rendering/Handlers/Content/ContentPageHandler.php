@@ -123,7 +123,7 @@ abstract class ContentPageHandler implements ProvidesMarkdown, SiteHandler
         }
 
         $base = $this->pages->handle($context);
-        $translation = $this->translation($page, $context);
+        $translation = $base->translation ?? $this->translation($page, $context);
         $data = [
             ...$base->data,
             'outline' => $scope->items(),
@@ -176,10 +176,29 @@ abstract class ContentPageHandler implements ProvidesMarkdown, SiteHandler
         return false;
     }
 
+    /**
+     * Aynı üst sayfanın altındaki, aynı türdeki diğer sayfalar (özellik ve hizmet sayfalarının "ilgili" listesi).
+     *
+     * @return Collection<int, Page>
+     */
+    protected function siblings(Page $page, PageKind $kind): Collection
+    {
+        return $page->parent === null
+            ? new Collection
+            : Page::query()
+                ->where('parent_id', $page->parent->getKey())
+                ->where('kind', $kind->value)
+                ->whereKeyNot($page->getKey())
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get()
+                ->toBase();
+    }
+
     /** Dildeki içerik satırı: yayımda olan; önizlemede taslak da (çekirdek işleyici bulunamazsa zaten 404 vermiştir). */
     private function translation(Page $page, SiteContext $context): PageTranslation
     {
-        $translation = $context->preview ? $page->translationFor($context->locale) : $page->publishedTranslationFor($context->locale);
+        $translation = $page->visibleTranslationFor($context->locale, $context->preview);
 
         if (! $translation instanceof PageTranslation) {
             throw new NotFoundHttpException;
@@ -199,7 +218,7 @@ abstract class ContentPageHandler implements ProvidesMarkdown, SiteHandler
             return null;
         }
 
-        $moment = CarbonImmutable::instance($translation->content_updated_at)->locale($locale);
+        $moment = CarbonImmutable::instance($translation->content_updated_at)->settings(['locale' => $locale]);
 
         return ['iso' => $moment->toDateString(), 'label' => $moment->isoFormat('LL')];
     }
@@ -225,7 +244,7 @@ abstract class ContentPageHandler implements ProvidesMarkdown, SiteHandler
      */
     protected function links(iterable $pages, string $locale): array
     {
-        return Collection::make($pages)
+        return array_values(Collection::make($pages)
             ->map(function (Page $page) use ($locale): ?array {
                 $translation = $page->publishedTranslationFor($locale);
                 $href = $this->urls->path($page, $locale);
@@ -235,7 +254,6 @@ abstract class ContentPageHandler implements ProvidesMarkdown, SiteHandler
                     : ['title' => $translation->displayTitle(), 'summary' => (string) $translation->summary, 'href' => $href];
             })
             ->filter()
-            ->values()
-            ->all();
+            ->all());
     }
 }

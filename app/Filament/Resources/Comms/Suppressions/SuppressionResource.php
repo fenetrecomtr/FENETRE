@@ -147,7 +147,7 @@ class SuppressionResource extends Resource
                     ->options(collect(SuppressionReason::cases())->mapWithKeys(fn (SuppressionReason $reason): array => [$reason->value => __('comms.suppression_reasons.'.$reason->value)])->all()),
                 TernaryFilter::make('effective')->label(__('comms_panel.suppressions.filters.active'))
                     ->queries(
-                        true: fn (Builder $query): Builder => Suppression::query()->mergeConstraintsFrom($query)->effective(),
+                        true: fn (Builder $query): Builder => $query->scopes(['effective']),
                         false: fn (Builder $query): Builder => $query->whereNotNull('lifted_at'),
                     )
                     ->default(true),

@@ -2,6 +2,7 @@
 
 use App\Enums\Monitoring\MonitorSource;
 use App\Models\Monitoring\InstallationMonitor;
+use App\Services\Monitoring\Core\MonitorLifecycle;
 use App\Services\Monitoring\Passive\HeartbeatService;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Route;
@@ -64,10 +65,13 @@ it('limits calls per token', function (): void {
     $this->postJson('/api/monitor/heartbeat/'.$this->token)->assertStatus(429);
 });
 
-it('stores only the hash of the token', function (): void {
-    $stored = $this->monitor->fresh()->heartbeat_token_hash;
+it('stores only the hash of an issued token', function (): void {
+    // Belirteç fikstürden değil, üretim yolundan (MonitorLifecycle) üretilir ve saklanan değer ondan okunur.
+    $token = app(MonitorLifecycle::class)->issueHeartbeatToken($this->monitor);
+    $stored = $this->monitor->fresh();
 
-    expect($stored)->toBe(hash('sha256', $this->token))->and(strlen($stored))->toBe(64)
-        ->and(app(HeartbeatService::class)->ping($this->token))->toBeTrue()
+    expect($stored->heartbeat_token_hash)->toBe(hash('sha256', $token))->and(strlen($stored->heartbeat_token_hash))->toBe(64)
+        ->and(json_encode($stored->getAttributes()))->not->toContain($token)
+        ->and(app(HeartbeatService::class)->ping($token))->toBeTrue()
         ->and(app(HeartbeatService::class)->ping('not-the-token'))->toBeFalse();
 });

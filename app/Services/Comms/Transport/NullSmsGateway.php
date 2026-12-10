@@ -5,7 +5,7 @@ namespace App\Services\Comms\Transport;
 use App\Contracts\Comms\SmsGateway;
 use Illuminate\Http\Request;
 
-/** Hiçbir şey göndermeyen SMS sürücüsü: kabul eder ve atar. */
+/** Hiçbir şey göndermeyen SMS sürücüsü: kabul eder ve atar. Üretimde reddedilir (`DevOnlyDriverGuard`). */
 class NullSmsGateway implements SmsGateway
 {
     public function name(): string
@@ -15,6 +15,10 @@ class NullSmsGateway implements SmsGateway
 
     public function send(SmsMessage $message): SmsResult
     {
+        if (DevOnlyDriverGuard::blocked()) {
+            return SmsResult::permanentFailure($this->name(), DevOnlyDriverGuard::reason($this->name()));
+        }
+
         return SmsResult::accepted($this->name());
     }
 
@@ -40,6 +44,6 @@ class NullSmsGateway implements SmsGateway
 
     public function validateConfiguration(): array
     {
-        return [];
+        return DevOnlyDriverGuard::blocked() ? [DevOnlyDriverGuard::reason($this->name())] : [];
     }
 }

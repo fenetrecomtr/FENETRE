@@ -21,7 +21,7 @@ class DeployStatus extends Command
         try {
             $layout = ReleaseLayout::fromConfig($this->option('root') ?: null);
         } catch (DeployException $exception) {
-            $this->components->error($exception->getMessage());
+            $this->components->error($exception->translated());
 
             return self::FAILURE;
         }

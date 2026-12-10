@@ -23,7 +23,7 @@ return [
     ],
     'notices' => [
         'invalid' => 'Le formulaire contient des champs manquants ou incorrects. Veuillez corriger les champs signalés et renvoyer le formulaire.',
-        'resubmit' => 'La vérification de sécurité n’a pas pu être effectuée. Vos informations ont été conservées ; veuillez renvoyer le formulaire.',
+        'resubmit' => 'La vérification de sécurité n’a pas pu être effectuée. Vos informations ont été conservées ; veuillez renvoyer le formulaire.',
     ],
     'hints' => [
         'phone' => 'Indiquez l’indicatif du pays (par exemple +33 …).',

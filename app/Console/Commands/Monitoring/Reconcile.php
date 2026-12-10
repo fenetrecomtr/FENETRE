@@ -14,7 +14,7 @@ class Reconcile extends Command
 
     public function handle(ActivationReconciler $reconciler): int
     {
-        $this->info(__('monitoring_engine.reconcile.done', ['count' => $reconciler->reconcile()]));
+        $this->info(trans_choice('monitoring_engine.reconcile.done', $reconciler->reconcile()));
 
         return self::SUCCESS;
     }

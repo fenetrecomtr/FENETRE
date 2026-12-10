@@ -5,6 +5,7 @@ use App\Enums\Cms\PublishStatus;
 use App\Enums\Cms\RedirectStatus;
 use App\Models\Cms\NotFoundHit;
 use App\Models\Cms\Redirect;
+use App\Site\Routing\RedirectHitCounter;
 use App\Site\Routing\RouteOutcome;
 use App\Site\Routing\RouteResolver;
 use Illuminate\Support\Facades\Cache;
@@ -103,12 +104,17 @@ it('accepts external redirect targets only for allowed hosts', function () {
         ->and(fn () => Redirect::factory()->create(['to_url' => 'https://other.example.test/x']))->toThrow(InvalidArgumentException::class);
 });
 
-it('counts hits atomically and counts missing paths', function () {
+it('counts redirect hits straight in the database and stamps the last hit', function () {
     $redirect = Redirect::factory()->create();
-    $redirect->recordHit();
-    $redirect->recordHit();
+    $counter = app(RedirectHitCounter::class);
+
+    $counter->hit($redirect->getKey());
+    $counter->hit($redirect->getKey());
 
     expect($redirect->refresh()->hits)->toBe(2)->and($redirect->last_hit_at)->not->toBeNull();
+});
+
+it('counts missing paths', function () {
 
     NotFoundHit::record('tr', 'yok/sayfa', 'https://x.test');
     NotFoundHit::record('tr', 'yok/sayfa');

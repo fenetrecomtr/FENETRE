@@ -12,8 +12,9 @@ use Illuminate\Support\Carbon;
  * Talebin SLA politikasını seçer ve vade alanlarını hesaplar. Talebi KAYDETMEZ: alanları doldurur,
  * kaydetme çağıran servise (`TicketService`) aittir.
  *
- * Politika seçimi: planına özel → kuyruk politikası → varsayılan. Yeni vade = başlangıç + yeni hedef;
- * geçmiş ihlal kayıtları silinmez.
+ * Politika seçimi: planına özel → kuyruk politikası → varsayılan. Yeni talepte vade = başlangıç + hedef. Öncelik/kuyruk
+ * değişince çözüm vadesi başlangıçtan değil kalan süreden yeniden kurulur (harcanan süre korunur): duraklama uzatması ve
+ * yeniden açılma sayacı kaybolmaz. Geçmiş ihlal kayıtları silinmez.
  */
 class SlaScheduler
 {
@@ -52,12 +53,51 @@ class SlaScheduler
      */
     public function reschedule(Ticket $ticket): void
     {
-        $planId = $ticket->slaPolicy?->plan_id;
-        $policy = $this->resolvePolicy($ticket, $planId) ?? $ticket->slaPolicy;
+        $previousPolicy = $ticket->slaPolicy;
+        $previousTarget = $this->previousTarget($ticket, $previousPolicy);
+        $previousDue = $ticket->resolution_due_at;
+        $previousBusinessHours = $previousPolicy !== null && $previousPolicy->use_business_hours;
+
+        $policy = $this->resolvePolicy($ticket, $previousPolicy?->plan_id) ?? $previousPolicy;
         $ticket->sla_policy_id = $policy?->getKey();
         $ticket->unsetRelation('slaPolicy');
 
         $this->applyDueDates($ticket, $policy, $ticket->priority, $ticket->created_at ?? now());
+
+        if ($policy !== null && $previousTarget !== null && $previousDue !== null && $ticket->resolved_at === null) {
+            $this->keepConsumedResolutionTime($ticket, $policy, $previousTarget, $previousDue, $previousBusinessHours);
+        }
+    }
+
+    /** Değişiklikten ÖNCEKİ öncelik ve politikanın çözüm hedefi (dakika); bilinmiyorsa null. */
+    private function previousTarget(Ticket $ticket, ?SupportSlaPolicy $previousPolicy): ?int
+    {
+        $original = $ticket->getOriginal('priority');
+        $priority = $original instanceof TicketPriority ? $original : TicketPriority::tryFrom((string) $original);
+
+        return $priority === null ? null : $previousPolicy?->targetFor($priority)?->resolution_minutes;
+    }
+
+    /**
+     * Çözüm vadesini harcanan süreyi koruyarak yeniden kurar: harcanan = önceki hedef - önceki vadeye kalan; yeni kalan =
+     * yeni hedef - harcanan. Saat, duraklamadaysa duraklama anından ilerletilmez. Hedef zaten tükenmişse mevcut (geçmiş)
+     * vade korunur, böylece ihlal anı ileri kaymaz.
+     */
+    private function keepConsumedResolutionTime(Ticket $ticket, SupportSlaPolicy $policy, int $previousTarget, CarbonInterface $previousDue, bool $previousBusinessHours): void
+    {
+        $target = $policy->targetFor($ticket->priority);
+
+        if ($target === null) {
+            return;
+        }
+
+        $reference = $ticket->sla_paused_at ?? now();
+        $consumed = max(0, $previousTarget - $this->calculator->remainingMinutes($reference, $previousDue, $previousBusinessHours));
+        $remaining = $target->resolution_minutes - $consumed;
+
+        $ticket->resolution_due_at = $remaining > 0
+            ? $this->storable($this->calculator->dueAt($reference, $remaining, $policy->use_business_hours))
+            : $this->storable($previousDue->getTimestamp() < $reference->getTimestamp() ? $previousDue : $reference);
     }
 
     /** Yeniden açılan talepte çözüm sayacını `$now` anından yeniden başlatır (ihlal geçmişi korunur). */

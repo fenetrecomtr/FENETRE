@@ -5,13 +5,22 @@ use Illuminate\Support\Facades\File;
 
 /**
  * Bildirim kataloğundaki her olayın uygulama kodunda en az bir tetikleyicisi olmalıdır. Katalog tanımı, fabrikalar ve
- * testler tetikleyici sayılmaz; kod ya olayı doğrudan (`NotificationEvent::X`) ya da `NotificationEvent::from('x')` ile kullanır.
+ * testler tetikleyici sayılmaz; yorum satırları da sayılmaz. Yalnız doğrudan `NotificationEvent::X` kullanımı tetikleyici kabul edilir.
  */
+/** PHP kaynağından yorumları ayıklar: yalnız yorumda geçen bir olay adı tetikleyici sayılmaz. */
+function integrationCodeWithoutComments(string $php): string
+{
+    return collect(token_get_all($php))
+        ->reject(fn (mixed $token): bool => is_array($token) && in_array($token[0], [T_COMMENT, T_DOC_COMMENT], true))
+        ->map(fn (mixed $token): string => is_array($token) ? $token[1] : $token)
+        ->implode('');
+}
+
 function integrationAppSource(): string
 {
     return collect(File::allFiles(app_path()))
         ->reject(fn (SplFileInfo $file): bool => $file->getPathname() === app_path('Enums/Comms/NotificationEvent.php'))
-        ->map(fn (SplFileInfo $file): string => $file->getContents())
+        ->map(fn (SplFileInfo $file): string => integrationCodeWithoutComments($file->getContents()))
         ->implode("\n");
 }
 

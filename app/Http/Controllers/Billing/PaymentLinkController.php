@@ -25,6 +25,7 @@ final class PaymentLinkController extends BillingController
         private readonly PaymentSessionOpener $sessions,
         private readonly CheckoutSummaryPresenter $summaries,
         private readonly CheckoutPageRenderer $pages,
+        private readonly AccountUrls $accounts,
     ) {}
 
     public function show(Request $request, Order $order): Response
@@ -65,7 +66,7 @@ final class PaymentLinkController extends BillingController
                 'error' => $error,
                 'startUrl' => URL::temporarySignedRoute('billing.pay.start', $order->expires_at ?? now()->addDay(), ['order' => $order->public_id]),
                 // Tahsilat bağlantısı iletilebilir: sonuç ya da müşteri alanı verisi basılmaz, hesapla giriş istenir.
-                'accessUrl' => app(AccountUrls::class)->url('login', $locale),
+                'accessUrl' => $this->accounts->url('login', $locale),
                 'newOrderUrl' => route('billing.checkout', ['lang' => $locale]),
             ],
             status: $status,

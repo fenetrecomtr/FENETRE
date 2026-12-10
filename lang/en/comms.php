@@ -49,6 +49,21 @@ return [
         'operations' => 'Operations',
     ],
 
+    /* SMS sürücü hataları (`SmsFailure`): kayda dil-nötr kod yazılır, panelde bu metinlerle okunur. */
+    'sms_failures' => [
+        'connection' => ':provider connection error: :detail',
+        'rejected' => ':provider rejected the message (code :code).',
+        'temporary' => ':provider reported a temporary error (code :code).',
+        'missing_setting' => ':provider: :setting is not set.',
+        'settings' => [
+            'account_sid' => 'Account SID',
+            'password' => 'Password / Auth Token',
+            'from' => 'Sender (number or Messaging Service SID)',
+            'usercode' => 'User code',
+            'header' => 'Message header',
+        ],
+    ],
+
     'severities' => [
         'info' => 'Info',
         'notice' => 'Notice',
@@ -72,28 +87,17 @@ return [
         'manual' => 'Added Manually',
     ],
 
-    'decision_reasons' => [
-        'allowed' => 'Allowed',
-        'forced_critical' => 'Critical event: preferences overridden',
-        'rule_disabled' => 'Disabled in the notification rules',
-        'user_disabled' => 'Disabled in the user preferences',
-        'permission_missing' => 'The recipient lacks permission for this event',
-        'no_address' => 'The recipient has no address for this channel',
-        'suppressed' => 'The address is on the suppression list',
-        'unsubscribed' => 'The recipient unsubscribed from this category',
-        'digested' => 'Included in the daily digest',
-        'opt_in_missing' => 'The recipient has not opted in',
-        'inactive_recipient' => 'The recipient is inactive',
-        'template_inactive' => 'The template is inactive',
-        'channel_unsupported' => 'The channel is not available for this recipient',
-    ],
-
     'mail' => [
         'greeting' => 'Hello :name,',
         'greeting_anonymous' => 'Hello,',
         'footer' => 'This message was sent automatically because of an action related to your :brand account.',
         'link_redacted' => 'For your security, the link is not stored in this record; use the link in your email.',
         'unsubscribe' => 'Manage email preferences or unsubscribe',
+    ],
+
+    /* Şablon yer tutucusu `{{ days:yol }}`: gün sayısı alıcı dilinde tekil/çoğul olarak yazılır (Almanca: "in 5 Tagen" kalıbı, yani yönelme hâli). */
+    'units' => [
+        'days' => '{1} :count day|[2,*] :count days',
     ],
 
 ];

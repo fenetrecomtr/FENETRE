@@ -26,6 +26,9 @@
         <testsuite name="ErpLive">
             <directory>tests/ErpLive</directory>
         </testsuite>
+        <testsuite name="Load">
+            <directory>tests/Load</directory>
+        </testsuite>
         <testsuite name="Acceptance">
             <directory>tests/Acceptance</directory>
         </testsuite>
@@ -36,7 +39,7 @@
         </include>
     </source>
     <php>
-        <!-- Tüm takım tek süreçte çalışır; varsayılan 128M sınırı test sayısı arttıkça yetmez. -->
+        <!-- Her test süreci (paralel koşuda her işçi) bu sınırı alır; varsayılan 128M sınırı test sayısı arttıkça yetmez. -->
         <ini name="memory_limit" value="1024M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
@@ -48,7 +51,10 @@
         <env name="DB_CONNECTION" value="mysql"/>
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="COMMS_INBOUND_HOST" value=""/>
+        <env name="COMMS_INBOUND_USERNAME" value=""/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="LICENSE_RELEASE_QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="SECURITY_MFA_REQUIRED_ROLES" value=""/>

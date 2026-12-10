@@ -2,22 +2,21 @@
 
 namespace App\Services\Billing\Checkout;
 
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
+use App\Services\Api\Turnstile\TurnstileVerifier as SiteverifyClient;
+use App\Site\Forms\FormCaptcha;
 use Illuminate\Support\Facades\Log;
 
 /**
  * Cloudflare Turnstile sunucu doğrulaması. Anahtarlar `config('billing.checkout.turnstile')` altından okunur.
  * Anahtarlar yoksa doğrulama yalnız zorunlu değilse (`required`: üretimde varsayılan zorunlu) kapalı sayılır; zorunluyken
  * anahtar unutulmuşsa form her isteği reddeder ve yöneticiye kritik günlük düşer (bot koruması sessizce kapanmaz).
- * Doğrulama açıkken ağ hatası da ret sayılır (güvenli taraf).
+ * Doğrulama açıkken ağ hatası da ret sayılır (güvenli taraf). `siteverify` çağrısı, alan adı denetimi ve yeniden deneme
+ * API doğrulayıcısıyla ortak çekirdekte yapılır (`App\Services\Api\Turnstile\TurnstileVerifier::confirm`); bu sınıf yalnız
+ * ödeme akışının yapılandırma ağacını ve zorunluluk kuralını taşır.
  */
 final class TurnstileVerifier
 {
-    private const DEFAULT_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-
-    /** Bileşen betiğinin varsayılan adresi; site formlarıyla ortak `config('site.forms.turnstile_script_url')` ile değiştirilebilir. */
-    private const DEFAULT_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+    public function __construct(private readonly SiteverifyClient $siteverify) {}
 
     public function enabled(): bool
     {
@@ -38,9 +37,7 @@ final class TurnstileVerifier
      */
     public function scriptUrl(): string
     {
-        $url = config('site.forms.turnstile_script_url');
-
-        return is_string($url) && str_starts_with($url, 'https://') ? $url : self::DEFAULT_SCRIPT_URL;
+        return FormCaptcha::configuredScriptUrl();
     }
 
     /** Doğrulama zorunlu ama anahtarlar eksik mi? (yapılandırma hatası; form kapalı kalır) */
@@ -65,17 +62,8 @@ final class TurnstileVerifier
             return false;
         }
 
-        try {
-            $response = Http::asForm()->timeout(5)->post((string) config('billing.checkout.turnstile.verify_url', self::DEFAULT_VERIFY_URL), array_filter([
-                'secret' => $this->secret(),
-                'response' => $token,
-                'remoteip' => $ip,
-            ]));
-        } catch (ConnectionException) {
-            return false;
-        }
-
-        return $response->successful() && $response->json('success') === true;
+        // Güvenli taraf: Cloudflare'e ulaşılamazsa ödeme formu reddeder.
+        return $this->siteverify->confirm((string) $this->secret(), $token, $ip, null, 'closed')->passed;
     }
 
     private function secret(): ?string

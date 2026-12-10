@@ -1,12 +1,12 @@
 <?php
 
-use App\Auth\Permission;
 use App\Enums\Monitoring\HealthState;
 use App\Filament\Resources\Monitoring\Components\ComponentResource;
 use App\Filament\Resources\Monitoring\Components\Pages\CreateComponent;
 use App\Filament\Resources\Monitoring\Components\Pages\EditComponent;
 use App\Filament\Resources\Monitoring\Components\Pages\ListComponents;
 use App\Models\Monitoring\Component;
+use App\Models\Monitoring\MonitoringIncident;
 use App\Models\User;
 use App\Services\Monitoring\Status\Checks\WebsiteCheck;
 use Illuminate\Support\Facades\Gate;
@@ -71,24 +71,28 @@ it('edits a component and sets a manual status', function (): void {
     expect($component->fresh()->status_override)->toBe(HealthState::Maintenance);
 });
 
-it('keeps the status page resource away from roles without the settings permissions', function (): void {
-    $this->actingAs(User::factory()->editor()->create());
+it('keeps the status page resource away from roles without the settings permissions', function (string $role): void {
+    $this->actingAs(User::factory()->{$role}()->create());
 
     expect(ComponentResource::canViewAny())->toBeFalse()
         ->and(Gate::allows('create', Component::class))->toBeFalse();
-});
-
-it('lets a role with only view permission look but not change', function (): void {
-    $user = User::factory()->support()->create();
-    $this->actingAs($user);
-
-    $canView = $user->hasPermission(Permission::MonitoringSettingsView);
-    expect(ComponentResource::canViewAny())->toBe($canView)
-        ->and(Gate::allows('create', Component::class))->toBe($user->hasPermission(Permission::MonitoringSettingsManage));
-});
+})->with(['editor', 'support', 'viewer']);
 
 it('shows the resource under the monitoring navigation group', function (): void {
     $this->actingAs(User::factory()->owner()->create());
 
     expect(ComponentResource::getNavigationGroup())->toBe(__('navigation.monitoring'));
+});
+
+it('does not let anyone delete a component that has uptime history or incidents', function (): void {
+    $owner = User::factory()->owner()->create();
+    $fresh = StatusFixtures::component('fresh_service');
+    $withHistory = StatusFixtures::component('old_service');
+    $withHistory->daily()->create(['day' => now()->toDateString(), 'up_seconds' => 3600]);
+    $withIncident = StatusFixtures::component('incident_service');
+    MonitoringIncident::factory()->create(['component_id' => $withIncident->id, 'monitor_id' => null]);
+
+    expect(Gate::forUser($owner)->allows('delete', $fresh))->toBeTrue()
+        ->and(Gate::forUser($owner)->allows('delete', $withHistory))->toBeFalse()
+        ->and(Gate::forUser($owner)->allows('delete', $withIncident))->toBeFalse();
 });

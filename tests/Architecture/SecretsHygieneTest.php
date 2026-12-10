@@ -73,7 +73,7 @@ it('keeps secret files out of version control and the distribution package', fun
     expect($attributes)->toContain('/auth.json export-ignore');
 });
 
-it('holds no private key in storage, public or the bootstrap cache', function () {
+it('holds no private key in storage or public', function () {
     foreach (ProjectFiles::in(['storage/app', 'public']) as $file) {
         if (filesize(base_path($file)) < 2_000_000) {
             expect(ProjectFiles::read($file))->not->toMatch('/-----BEGIN [A-Z ]*PRIVATE KEY-----/', $file);

@@ -34,7 +34,11 @@
     $tag = SectionHeading::tag($headingTag);
     $uid = SectionIds::make($title, $id);
     // Adı ya da fiyatı boş plan ve etiketi boş özellik satırı atılır; hiç plan kalmazsa bölüm basılmaz.
-    $plans = SectionItems::keep($plans, ['name', 'price']);
+    // Atılan planın değer sütunu da atılmalıdır: her plan, süzmeden önceki sırasını `position` ile taşır ve satır değerleri ondan okunur.
+    $plans = SectionItems::keep(
+        array_map(fn (mixed $plan, int $position): mixed => is_array($plan) ? [...$plan, 'position' => $position] : $plan, array_values($plans), array_keys(array_values($plans))),
+        ['name', 'price'],
+    );
     $groups = array_map(
         fn (array $group): array => [...$group, 'rows' => SectionItems::keep($group['rows'] ?? [], ['label'])],
         SectionItems::keep($groups),
@@ -113,8 +117,8 @@
                                             <span class="ui-pricing-compare-hint">{{ $row['hint'] }}</span>
                                         @endisset
                                     </th>
-                                    @foreach ($plans as $index => $plan)
-                                        @php($value = $row['values'][$index] ?? null)
+                                    @foreach ($plans as $plan)
+                                        @php($value = $row['values'][$plan['position']] ?? null)
                                         <td class="ui-pricing-compare-cell" @if ($plan['featured'] ?? false) data-featured @endif>
                                             @if ($value === true)
                                                 <x-ui.icon name="check" size="md" class="ui-pricing-compare-yes" />

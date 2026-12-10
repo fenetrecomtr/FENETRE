@@ -33,7 +33,7 @@ return [
         'mfa_reset' => [
             'label' => 'MFA opnieuw ingesteld',
             'subject' => 'De MFA van uw {{ brand.name }}-account is opnieuw ingesteld',
-            'body' => "Een beheerder heeft de meerstapsverificatie (MFA) van uw account gereset. Bij uw volgende aanmelding wordt u gevraagd MFA opnieuw in te stellen.\n\nAls u dit niet verwachtte, wijzig dan uw wachtwoord en informeer direct uw beheerder.",
+            'body' => "Een beheerder heeft de meerstapsverificatie (MFA) van uw account opnieuw ingesteld. Bij uw volgende aanmelding wordt u gevraagd MFA opnieuw in te stellen.\n\nAls u dit niet verwachtte, wijzig dan uw wachtwoord en informeer direct uw beheerder.",
         ],
         'login_new_device' => [
             'label' => 'Aanmelding vanaf nieuw apparaat',
@@ -87,9 +87,9 @@ return [
         ],
         'expiring' => [
             'label' => 'Licentie loopt af',
-            'subject' => 'Uw licentie verloopt over {{ license.days_left }} dagen',
-            'body' => "De {{ plan.name }}-licentie ({{ license.hint }}) van {{ customer.name }} verloopt op {{ date:license.expires_at }}, dus over {{ license.days_left }} dagen.\n\nVerlengt u de licentie vóór het verlopen, dan voorkomt u onderbrekingen.",
-            'short' => 'De licentie ({{ license.hint }}) van {{ customer.name }} verloopt over {{ license.days_left }} dagen.',
+            'subject' => 'Uw licentie verloopt over {{ days:license.days_left }}',
+            'body' => "De {{ plan.name }}-licentie ({{ license.hint }}) van {{ customer.name }} verloopt op {{ date:license.expires_at }}, dus over {{ days:license.days_left }}.\n\nVerlengt u de licentie vóór het verlopen, dan voorkomt u onderbrekingen.",
+            'short' => 'De licentie ({{ license.hint }}) van {{ customer.name }} verloopt over {{ days:license.days_left }}.',
         ],
         'expired' => [
             'label' => 'Licentie verlopen',
@@ -118,12 +118,12 @@ return [
         'activation_limit_reached' => [
             'label' => 'Activeringslimiet bereikt',
             'subject' => 'De activeringslimiet van de licentie is bereikt',
-            'body' => 'De licentie ({{ license.hint }}) van {{ customer.name }} heeft alle {{ limit }} toegestane activeringen bereikt. Om haar op een nieuw domein te gebruiken, verwijdert u een bestaande activering of upgrade u uw licentie.',
+            'body' => 'De licentie ({{ license.hint }}) van {{ customer.name }} heeft alle {{ limit }} toegestane activeringen bereikt. Om haar op een nieuw domein te gebruiken, verwijdert u een bestaande activering of upgradet u uw licentie.',
             'short' => 'De licentie ({{ license.hint }}) van {{ customer.name }} heeft de activeringslimiet ({{ limit }}) bereikt.',
         ],
         'module_requested' => [
-            'label' => 'Modulaanvraag',
-            'subject' => 'Nieuwe modulaanvraag: {{ module.name }}',
+            'label' => 'Moduleaanvraag',
+            'subject' => 'Nieuwe moduleaanvraag: {{ module.name }}',
             'body' => '{{ customer.name }} heeft de module “{{ module.name }}” aangevraagd voor de installatie op {{ installation.domain }}. Beoordeel de aanvraag en keur haar goed of wijs haar af.',
             'short' => '{{ customer.name }} heeft de module “{{ module.name }}” aangevraagd ({{ installation.domain }}).',
         ],
@@ -165,8 +165,8 @@ return [
         'rotation_due' => [
             'label' => 'Rotatie van ondertekeningssleutel nodig',
             'subject' => 'De ondertekeningssleutel moet worden vernieuwd',
-            'body' => 'Er zijn nog {{ days_left }} dagen tot de geplande rotatie van de ondertekeningssleutel ({{ key.fingerprint }}). Vernieuw de sleutel op tijd om verstoringen te voorkomen.',
-            'short' => 'Nog {{ days_left }} dagen tot de rotatie van de ondertekeningssleutel ({{ key.fingerprint }}).',
+            'body' => 'De ondertekeningssleutel ({{ key.fingerprint }}) is al {{ days:key_age_days }} in gebruik, dus de geplande rotatie is aan de beurt. Vernieuw de sleutel op tijd om verstoringen te voorkomen.',
+            'short' => 'De ondertekeningssleutel ({{ key.fingerprint }}) is al {{ days:key_age_days }} in gebruik; rotatie nodig.',
         ],
     ],
 
@@ -200,6 +200,12 @@ return [
             'body' => 'De betaling van {{ provider }} komt niet overeen met bestelling {{ order.number }}. Verwacht: {{ expected_amount }}, ontvangen: {{ received_amount }}. De bestelling is niet automatisch afgehandeld; controleer de betaling handmatig.',
             'short' => 'Kritiek: bedragverschil bij bestelling {{ order.number }} (verwacht {{ expected_amount }}, ontvangen {{ received_amount }}).',
         ],
+        'ledger_drift' => [
+            'label' => 'Afwijking grootboeksaldo',
+            'subject' => 'Kritiek: klantsaldo in het grootboek komt niet overeen met de documenten',
+            'body' => 'Het {{ currency }}-saldo van {{ customer.name }} in het grootboek komt niet overeen met de uit de documenten berekende vordering. Verwacht: {{ expected_amount }}, in het grootboek: {{ actual_amount }}, afwijking: {{ drift }}. Er is geen automatische correctie uitgevoerd; controleer de boekingen en de bijbehorende documenten.',
+            'short' => 'Kritiek: grootboekafwijking bij {{ customer.name }} (verwacht {{ expected_amount }}, in het grootboek {{ actual_amount }}, afwijking {{ drift }}).',
+        ],
     ],
 
     'subscription' => [
@@ -207,6 +213,11 @@ return [
             'label' => 'Verlenging nadert',
             'subject' => 'Uw abonnement wordt binnenkort verlengd',
             'body' => "Het abonnement {{ plan.name }} van {{ customer.name }} wordt op {{ date:subscription.renews_at }} verlengd voor {{ money:payment.amount }}.\n\nZorg ervoor dat uw betaalmethode actueel is; het abonnement beheert u in uw account.",
+        ],
+        'trial_ending' => [
+            'label' => 'Proefperiode eindigt',
+            'subject' => 'Uw proefperiode eindigt binnenkort',
+            'body' => "De proefperiode van {{ plan.name }} voor {{ customer.name }} eindigt op {{ date:subscription.trial_ends_at }}. Daarna wordt het abonnement niet automatisch verlengd en vervalt uw toegang tot de dienst.\n\nWilt u zonder onderbreking doorgaan, koop dan vóór de einddatum een abonnement in uw account.",
         ],
         'renewal_failed' => [
             'label' => 'Verlenging mislukt',
@@ -246,6 +257,11 @@ return [
             'label' => 'Aanvraag ontvangen',
             'subject' => 'Wij hebben uw supportaanvraag ontvangen (#{{ ticket.number }})',
             'body' => "Wij hebben uw supportaanvraag “{{ ticket.subject }}” ontvangen. Uw ticketnummer is {{ ticket.number }}.\n\nOns team neemt binnenkort contact met u op. U kunt op deze e-mail antwoorden om aanvullende informatie toe te voegen.",
+        ],
+        'ticket_lookup' => [
+            'label' => 'Link naar supportaanvragen',
+            'subject' => 'Uw link naar uw supportaanvragen',
+            'body' => "Gebruik de onderstaande link om uw supportaanvragen te bekijken. De link is beperkt geldig en is alleen naar uw adres verzonden.\n\nHebt u dit verzoek niet gedaan, dan kunt u deze e-mail negeren.",
         ],
         'ticket_created' => [
             'label' => 'Nieuw supportticket',
@@ -338,8 +354,8 @@ return [
         'security_txt_expiring' => [
             'label' => 'security.txt verloopt',
             'subject' => 'Het bestand security.txt verloopt binnenkort',
-            'body' => 'Het bestand security.txt verloopt op {{ date:expires_at }}, dus over {{ days_left }} dagen. Vernieuw het bestand zodat beveiligingsonderzoekers actuele contactgegevens blijven vinden.',
-            'short' => 'Het bestand security.txt verloopt over {{ days_left }} dagen ({{ date:expires_at }}).',
+            'body' => 'Het bestand security.txt verloopt op {{ date:expires_at }}, dus over {{ days:days_left }}. Vernieuw het bestand zodat beveiligingsonderzoekers actuele contactgegevens blijven vinden.',
+            'short' => 'Het bestand security.txt verloopt over {{ days:days_left }} ({{ date:expires_at }}).',
         ],
         'audit_regression' => [
             'label' => 'SEO-audit verslechterd',
@@ -431,8 +447,8 @@ return [
         'token_expiring' => [
             'label' => 'API-token verloopt',
             'subject' => 'Uw API-token verloopt binnenkort: {{ token.name }}',
-            'body' => 'Het API-token “{{ token.name }}” verloopt op {{ date:token.expires_at }}, dus over {{ days_left }} dagen. Maak een nieuw token aan, zodat integraties die dit token gebruiken niet worden onderbroken.',
-            'short' => 'Het API-token “{{ token.name }}” verloopt over {{ days_left }} dagen.',
+            'body' => 'Het API-token “{{ token.name }}” verloopt op {{ date:token.expires_at }}, dus over {{ days:days_left }}. Maak een nieuw token aan, zodat integraties die dit token gebruiken niet worden onderbroken.',
+            'short' => 'Het API-token “{{ token.name }}” verloopt over {{ days:days_left }}.',
         ],
         'token_abuse_suspected' => [
             'label' => 'Misbruik van API-token',

@@ -1,6 +1,8 @@
 <?php
 
+use App\Auth\Permission;
 use App\Enums\Monitoring\IncidentStatus;
+use App\Enums\Monitoring\IncidentUpdateKind;
 use App\Filament\Resources\Monitoring\Incidents\Pages\ListIncidents;
 use App\Filament\Resources\Monitoring\Incidents\Pages\ViewIncident;
 use App\Filament\Resources\Monitoring\MaintenanceWindows\Pages\CreateMaintenanceWindow;
@@ -11,6 +13,7 @@ use App\Models\Monitoring\MaintenanceWindow;
 use App\Models\Monitoring\MonitoringIncident;
 use App\Models\User;
 use Filament\Actions\Testing\TestAction;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -43,7 +46,9 @@ describe('incidents', function () {
 
         Livewire::test(ViewIncident::class, ['record' => $incident->public_id])
             ->callAction('addUpdate', ['kind' => 'identified', 'body' => 'Sunucu yeniden başlatılıyor.']);
-        expect($incident->updates()->count())->toBeGreaterThanOrEqual(1);
+        $update = $incident->updates()->sole();
+        expect($update->kind)->toBe(IncidentUpdateKind::Identified)
+            ->and($update->body)->toBe('Sunucu yeniden başlatılıyor.');
 
         Livewire::test(ViewIncident::class, ['record' => $incident->public_id])
             ->callAction('resolveManually', ['note' => 'Elle çözüldü.']);
@@ -114,9 +119,22 @@ describe('maintenance windows', function () {
         expect($future->refresh()->is_active)->toBeFalse();
     });
 
-    it('keeps public publishing away from roles without the publish permission', function () {
+    it('hides window creation from roles without the manage permission', function () {
         $this->actingAs(User::factory()->support()->create());
 
         $this->get('/admin/maintenance-windows/create')->assertForbidden();
+    });
+
+    it('drops the public fields sent by a user without the publish permission', function () {
+        $this->actingAs(User::factory()->admin()->create());
+        Gate::define(Permission::IncidentsPublish->value, fn (): bool => false);
+
+        Livewire::test(CreateMaintenanceWindow::class)
+            ->fillForm(['title' => 'Gizli Bakım', 'applies_to_all' => 1, 'starts_at' => now()->addDay()->toDateTimeString(), 'duration_minutes' => 30, 'timezone' => 'UTC', 'recurrence' => 'none'])
+            ->set('data.is_public', true)
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        expect(MaintenanceWindow::query()->where('title', 'Gizli Bakım')->sole()->is_public)->toBeFalse();
     });
 });

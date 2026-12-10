@@ -2,7 +2,8 @@
 
 namespace App\Filament\Forms\Cms;
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
+use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -15,52 +16,69 @@ use Illuminate\Support\Facades\Gate;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * Medya kütüphanesinden görsel seçici. Değer, kütüphane kaydının kimliğidir (`media.id`); içerik ve
+ * Medya kütüphanesinden görsel (ya da `documents: true` ile belge) seçici. Değer, kütüphane kaydının kimliğidir (`media.id`); içerik ve
  * blok verisi görseli bu kimlikle anar. Yetkisi olan kullanıcı seçiciden yeni görsel de yükleyebilir:
  * dosya özgün adıyla saklanır ve beş dilin tamamında alternatif metin girilmesi zorunludur.
  */
 final class MediaPicker
 {
-    public static function make(string $name): Select
+    public static function make(string $name, bool $documents = false): Select
     {
         return Select::make($name)
             ->searchable()
             ->preload(false)
-            ->getSearchResultsUsing(fn (string $search): array => self::query()
+            ->getSearchResultsUsing(fn (string $search): array => self::query($documents)
                 ->where('file_name', 'like', '%'.$search.'%')
                 ->limit(30)
                 ->pluck('file_name', 'id')
                 ->all())
-            ->getOptionLabelUsing(fn (mixed $value): ?string => Media::query()->find($value)?->file_name)
-            ->options(fn (): array => self::query()->limit(30)->pluck('file_name', 'id')->all())
+            ->getOptionLabelUsing(fn (mixed $value): ?string => self::query($documents)->whereKey($value)->value('file_name'))
+            ->options(fn (): array => self::query($documents)->limit(30)->pluck('file_name', 'id')->all())
             ->dehydrateStateUsing(fn (mixed $state): ?int => filled($state) ? (int) $state : null)
-            ->createOptionForm(self::uploadForm())
-            ->createOptionUsing(fn (array $data): int => self::upload($data)->getKey())
+            ->createOptionForm(self::uploadForm($documents))
+            ->createOptionUsing(fn (array $data): int => self::upload($data, $documents)->getKey())
             ->createOptionAction(fn (Action $action): Action => $action
                 ->tooltip(__('cms_panel.media.upload'))
                 ->visible(fn (): bool => Gate::allows('create', Media::class)));
     }
 
     /** @return Builder<Media> */
-    private static function query(): Builder
+    private static function query(bool $documents): Builder
     {
-        return Media::query()
-            ->whereIn('collection_name', MediaUploader::COLLECTIONS)
-            ->whereIn('mime_type', MediaUploader::IMAGE_TYPES)
-            ->latest('id');
+        $query = Media::query()->latest('id');
+
+        return $documents
+            ? $query->where('collection_name', MediaFolders::DOCUMENT_COLLECTION)
+            : $query->whereIn('collection_name', MediaFolders::imageCollections())->whereIn('mime_type', MediaUploader::IMAGE_TYPES);
     }
 
     /**
-     * Yükleme formu: dosya + her dil için alternatif metin.
+     * Yükleme formu. Görselde: dosya + koleksiyon + her dil için alternatif metin. Belgede: yalnız dosya (koleksiyon
+     * sabit `cms-downloads`; alternatif metin yoktur).
      *
      * @return list<mixed>
      */
-    public static function uploadForm(): array
+    public static function uploadForm(bool $documents = false): array
     {
+        if ($documents) {
+            return [
+                FileUpload::make('file')
+                    ->label(__('cms_panel.media.document'))
+                    ->storeFiles(false)
+                    ->preventFilePathTampering()
+                    ->preserveFilenames()
+                    ->acceptedFileTypes(array_keys(MediaUploader::DOCUMENT_EXTENSIONS))
+                    ->maxSize(MediaUploader::MAX_KILOBYTES)
+                    ->required(),
+            ];
+        }
+
         return [
             FileUpload::make('file')
                 ->label(__('cms_panel.media.file'))
                 ->storeFiles(false)
+                // Durumdaki bir yol, geçici yüklemeye izlenemiyorsa reddedilir: istemci özel diskteki başka bir dosyayı gösteremez.
+                ->preventFilePathTampering()
                 ->preserveFilenames()
                 ->image()
                 ->acceptedFileTypes(MediaUploader::IMAGE_TYPES)
@@ -68,7 +86,7 @@ final class MediaPicker
                 ->required(),
             Select::make('collection')
                 ->label(__('cms_panel.media.collection'))
-                ->options(self::collectionOptions())
+                ->options(self::collectionOptions(MediaFolders::imageCollections()))
                 ->default('cms-pages')
                 ->required()
                 ->native(false),
@@ -98,10 +116,13 @@ final class MediaPicker
         return $fields;
     }
 
-    /** @return array<string, string> Koleksiyon adı => çevrilmiş ad. */
-    public static function collectionOptions(): array
+    /**
+     * @param  list<string>|null  $collections  Listelenecek koleksiyonlar; verilmezse tüm kütüphane koleksiyonları.
+     * @return array<string, string> Koleksiyon adı => çevrilmiş ad.
+     */
+    public static function collectionOptions(?array $collections = null): array
     {
-        return collect(MediaUploader::COLLECTIONS)
+        return collect($collections ?? MediaUploader::COLLECTIONS)
             ->mapWithKeys(fn (string $collection): array => [$collection => __('cms_panel.media.collections.'.$collection)])
             ->all();
     }
@@ -111,7 +132,7 @@ final class MediaPicker
      *
      * @param  array<string, mixed>  $data
      */
-    public static function upload(array $data): Media
+    public static function upload(array $data, bool $documents = false): Media
     {
         abort_unless(Gate::allows('create', Media::class), 403);
 
@@ -119,6 +140,10 @@ final class MediaPicker
 
         abort_unless($file instanceof UploadedFile, 422);
 
-        return app(MediaUploader::class)->store($file, (array) $data['alt'], (string) ($data['collection'] ?? 'cms-pages'));
+        return app(MediaUploader::class)->store(
+            $file,
+            $documents ? [] : (array) $data['alt'],
+            $documents ? MediaFolders::DOCUMENT_COLLECTION : (string) ($data['collection'] ?? 'cms-pages'),
+        );
     }
 }

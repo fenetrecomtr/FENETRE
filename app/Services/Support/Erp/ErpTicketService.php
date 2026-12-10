@@ -16,6 +16,7 @@ use App\Services\Support\Exceptions\TicketOperationRejected;
 use App\Services\Support\Inbound\SystemNoteWriter;
 use App\Services\Support\TicketActivity;
 use App\Services\Support\TicketService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -43,12 +44,12 @@ class ErpTicketService
 
         $idempotencyKey = $input->idempotencyKey !== null ? hash('sha256', $context->license->getKey().'|'.$input->idempotencyKey) : null;
 
-        if ($idempotencyKey !== null && ($existing = Ticket::query()->where('idempotency_key', $idempotencyKey)->where('license_id', $context->license->getKey())->first()) !== null) {
+        if ($idempotencyKey !== null && ($existing = $this->existing($context, $idempotencyKey)) !== null) {
             return ['ticket' => $existing, 'created' => false];
         }
 
         try {
-            $ticket = DB::transaction(function () use ($context, $input, $idempotencyKey): Ticket {
+            $ticket = $this->guarded(fn (): Ticket => DB::transaction(function () use ($context, $input, $idempotencyKey): Ticket {
                 $ticket = $this->tickets->open(new OpenTicketData(
                     subject: $input->subject,
                     body: $input->message,
@@ -74,13 +75,13 @@ class ErpTicketService
                 TicketActivity::record($ticket, 'erp_opened', null, ['license_id' => $context->license->getKey()]);
 
                 return $ticket;
-            });
-        } catch (SenderBlocked) {
-            throw SupportErpException::senderBlocked();
-        } catch (TicketOperationRejected $exception) {
-            report($exception);
+            }));
+        } catch (UniqueConstraintViolationException $exception) {
+            // Aynı anahtarla eşzamanlı çağrı yarışı kaybetti: kazanan işlem commit olduktan sonra, işlem DIŞINDA
+            // (taze görüntüyle) yeniden okunur; dış işlemin eski anlık görüntüsü kazananı göremezdi.
+            $existing = $idempotencyKey === null ? null : $this->existing($context, $idempotencyKey);
 
-            throw SupportErpException::unavailable();
+            return $existing === null ? throw $exception : ['ticket' => $existing, 'created' => false];
         }
 
         return ['ticket' => $ticket->refresh(), 'created' => true];
@@ -115,12 +116,13 @@ class ErpTicketService
 
         $ticket = $this->owned($context, $publicId);
 
-        $message = $this->tickets->receiveCustomerMessage($ticket, new MessageData(
+        // Kapalı talepte takip talebi açılır; `open()` ile aynı alan istisnaları ERP hata sözleşmesine çevrilir.
+        $message = $this->guarded(fn (): SupportMessage => $this->tickets->receiveCustomerMessage($ticket, new MessageData(
             body: $body,
             channel: TicketChannel::Erp,
             authorName: $ticket->requester_name,
             authorEmail: $ticket->requester_email,
-        ));
+        )));
 
         $landed = $message->ticket;
         $followUp = $landed->getKey() !== $ticket->getKey() && $landed->follow_up_of_id === $ticket->getKey();
@@ -166,6 +168,33 @@ class ErpTicketService
             'messages' => $messages,
             'next_after' => $hasMore ? (string) $messages->last()?->public_id : null,
         ];
+    }
+
+    /** Bu lisansın aynı idempotency anahtarıyla açılmış talebi (yoksa null). */
+    private function existing(ErpLicenseContext $context, string $idempotencyKey): ?Ticket
+    {
+        return Ticket::query()->where('idempotency_key', $idempotencyKey)->where('license_id', $context->license->getKey())->first();
+    }
+
+    /**
+     * Servis çağrısını çalıştırır; gönderen engelli ya da talep işlemi reddedildiyse ERP istisnasına çevirir.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $operation
+     * @return T
+     */
+    private function guarded(callable $operation): mixed
+    {
+        try {
+            return $operation();
+        } catch (SenderBlocked) {
+            throw SupportErpException::senderBlocked();
+        } catch (TicketOperationRejected $exception) {
+            report($exception);
+
+            throw SupportErpException::unavailable();
+        }
     }
 
     /** Talep yalnız bu lisansa aitse döner; başka lisans veya olmayan talep için aynı `404`. */

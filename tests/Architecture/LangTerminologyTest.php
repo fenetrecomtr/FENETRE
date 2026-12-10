@@ -52,10 +52,12 @@ it('translates every English password message with the term Parola (or encryptio
     expect($checked)->toBeGreaterThan(10)->and($offenders)->toBe([]);
 });
 
-it('keeps the Turkish control panel term in the navigation and page titles', function () {
+it('keeps the Turkish control panel term in the dashboard navigation label and page title', function () {
     $turkish = LangCatalog::entries('tr');
 
-    expect(collect($turkish)->filter(fn (mixed $text): bool => $text === 'Kontrol Paneli')->isNotEmpty())->toBeTrue();
+    // Kontrol paneli sayfası hem menü etiketini hem sayfa başlığını `dashboard.title` anahtarından okur.
+    expect($turkish['dashboard.title'] ?? null)->toBe('Kontrol Paneli')
+        ->and(__('dashboard.title', [], 'tr'))->toBe('Kontrol Paneli');
 });
 
 it('leaves no key of the translation catalog identical to its source in a way that suggests it was never translated', function (string $locale) {

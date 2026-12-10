@@ -6,9 +6,9 @@
 
 return [
     'commands' => [
-        'published' => ':published item(s) published, :failed failed.',
-        'pruned' => ':forms form submission(s) and :hits 404 counter row(s) deleted.',
-        'hits_flushed' => 'Hit counters written for :count redirect(s).',
+        'published' => 'Published: :published; failed: :failed.',
+        'pruned' => 'Deleted. Form submissions: :forms; 404 counter rows: :hits.',
+        'pruned_cache' => 'Deleted. Page cache files: :files; expired cache rows: :rows.',
     ],
     'scheduled_failed' => [
         'title' => 'Scheduled Publish Failed',
@@ -45,9 +45,11 @@ return [
     ],
     'audit_links' => [
         'clean' => 'No broken internal links.',
-        'found' => ':count broken internal link(s) found.',
+        'found' => ':count broken internal link found.|:count broken internal links found.',
         'content' => 'Content',
         'locale' => 'Language',
         'link' => 'Link',
+        'notification_title' => 'Broken internal links found',
+        'notification_body' => 'The weekly audit found broken internal links (:count); run the `site:audit-links` command for details.',
     ],
 ];

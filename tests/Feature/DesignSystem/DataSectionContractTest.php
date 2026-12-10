@@ -48,6 +48,10 @@ it('documents exactly the props each component declares', function () {
 
             expect($prop->required)->toBe($required, "{$contract->name}: {$prop->name} required");
 
+            if (! $required && $default === null) {
+                expect($prop->default)->toBeNull("{$contract->name}: {$prop->name} default");
+            }
+
             if (! $required && $default !== null) {
                 // Sayısal seçenekler (stat.group.columns) manifestte metin listesidir.
                 expect($prop->default)->toEqual(is_int($default) && $prop->type === 'enum' ? (string) $default : $default, "{$contract->name}: {$prop->name} default");

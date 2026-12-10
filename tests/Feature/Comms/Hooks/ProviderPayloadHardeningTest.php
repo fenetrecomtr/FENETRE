@@ -57,4 +57,7 @@ it('does not count successful deliveries toward the limit', function () {
     foreach (range(1, 40) as $i) {
         $this->postJson('/hooks/comms/mail/postmark', ['RecordType' => 'Delivery', 'MessageID' => 'ok-'.$i], ['X-Comms-Token' => 'pm-token'])->assertAccepted();
     }
+
+    // Kırk geçerli istek kovayı doldurmadıysa ilk geçersiz istek 429 değil 401 alır.
+    $this->postJson('/hooks/comms/mail/postmark', ['RecordType' => 'Delivery', 'MessageID' => 'x'], ['X-Comms-Token' => 'wrong'])->assertUnauthorized();
 });

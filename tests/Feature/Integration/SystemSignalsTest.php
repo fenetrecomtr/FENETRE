@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\Integration\Sweeps\PwaHealthSweep;
 use App\Services\Ops\Health\HealthCheckKey;
 use App\Services\Ops\Health\HealthStatus;
+use App\Settings\PwaSettings;
 use App\Support\Pwa\HealthReport;
 use App\Support\Security\SecurityLog;
 use Carbon\CarbonImmutable;
@@ -67,8 +68,8 @@ it('turns worsening health results into the specific system events, once per tra
 
     $disk = collect($recorder->calls)->where('event', NotificationEvent::SystemDiskSpaceLow)->values();
 
-    expect($disk[0]['context']['data'])->toBe(['usage_percent' => '87.5%', 'threshold' => '85%'])
-        ->and($disk[1]['context']['data'])->toBe(['usage_percent' => '97%', 'threshold' => '95%'])
+    expect($disk[0]['context']['data'])->toBe(['usage_percent' => '87.5', 'threshold' => '85'])
+        ->and($disk[1]['context']['data'])->toBe(['usage_percent' => '97', 'threshold' => '95'])
         ->and($recorder->contextOf(NotificationEvent::SystemQueueFailuresHigh)['data'])->toBe(['failed_count' => '31', 'threshold' => '20']);
 });
 
@@ -78,7 +79,8 @@ it('routes signing key problems to the signing key events', function () {
     integrationHealth(HealthCheckKey::SigningKeys, HealthStatus::Warning, 'rotation_due', ['key_age_days' => 400]);
     integrationHealth(HealthCheckKey::SigningKeys, HealthStatus::Critical, 'no_active_key');
 
-    expect($recorder->events())->toBe(['signing_key.rotation_due', 'signing_key.check_failed']);
+    expect($recorder->events())->toBe(['signing_key.rotation_due', 'signing_key.check_failed'])
+        ->and($recorder->contextOf(NotificationEvent::SigningKeyRotationDue)['data']['key_age_days'])->toBe('400');
 });
 
 it('alerts staff when an account is locked and owners when owner rights are granted from the command line', function () {
@@ -96,15 +98,23 @@ it('alerts staff when an account is locked and owners when owner rights are gran
 
 it('notifies about PWA readiness problems when the failed check count grows', function () {
     $recorder = RecordingDispatcher::install();
+
+    // Ortamdan bağımsız: renk ve TWA kontrollerini bilerek bozarız; en az iki madde başarısız olur.
+    $settings = app(PwaSettings::class);
+    $settings->theme_color = 'not-a-color';
+    $settings->twa_package_name = 'com.example.app';
+    $settings->twa_sha256_fingerprints = [];
+    $settings->save();
+    app()->forgetInstance(HealthReport::class);
+
     $failed = count(array_filter(app(HealthReport::class)->checks(), fn (bool $passed, string $key): bool => ! $passed && $key !== 'https', ARRAY_FILTER_USE_BOTH));
     Cache::forget('integration:pwa-health:issues');
 
     $first = app(PwaHealthSweep::class)->run(CarbonImmutable::now());
     $second = app(PwaHealthSweep::class)->run(CarbonImmutable::now());
 
-    expect($first)->toBe($failed > 0 ? 1 : 0)->and($second)->toBe(0);
-
-    if ($failed > 0) {
-        expect($recorder->contextOf(NotificationEvent::PwaHealthDegraded)['data']['issue_count'])->toBe((string) $failed);
-    }
+    expect($failed)->toBeGreaterThanOrEqual(2)
+        ->and($first)->toBe(1)
+        ->and($second)->toBe(0)
+        ->and($recorder->contextOf(NotificationEvent::PwaHealthDegraded)['data']['issue_count'])->toBe((string) $failed);
 });

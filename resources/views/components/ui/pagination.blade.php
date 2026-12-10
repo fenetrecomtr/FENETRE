@@ -46,14 +46,16 @@
     // Gösterilecek numaralar: null = "…" boşluğu.
     $pages = [];
     $previous = 0;
-    foreach (range(1, $last) as $page) {
-        if ($page === 1 || $page === $last || abs($page - $current) <= 1) {
-            if ($previous && $page - $previous > 1) {
-                $pages[] = $page - $previous === 2 ? $previous + 1 : null;
-            }
-            $pages[] = $page;
-            $previous = $page;
+    // Adaylar sabit sayıdadır (ilk, son, geçerli ve komşuları): sayfa numarası ne kadar büyük olursa olsun `range()` ile liste kurulmaz.
+    $candidates = array_unique(array_filter([1, $last, $current - 1, $current, $current + 1], fn (int $page): bool => $page >= 1 && $page <= $last));
+    sort($candidates);
+
+    foreach ($candidates as $page) {
+        if ($previous && $page - $previous > 1) {
+            $pages[] = $page - $previous === 2 ? $previous + 1 : null;
         }
+        $pages[] = $page;
+        $previous = $page;
     }
 
     // Seyreltilmiş (dar dokunmatik) görünüm yalnız ilk, geçerli ve son sayfayı bırakır; diğerleri `data-extra` taşır.

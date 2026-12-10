@@ -94,6 +94,9 @@ it('accepts the insecure local package address only when explicitly allowed', fu
     $envelope = $this->signedEnvelope($local, 'update/download');
 
     expect(fn () => ContractVerifier::verify($envelope, $this->publicKeyPem(), $this->license->key, 'Erp.EXAMPLE.test', 'update/download', serverUrl: 'http://license.example.test', allowInsecureLocal: true))->not->toThrow(ContractViolation::class);
+
+    // Aynı kaynaklı ama düz `http` adres, yerel izin verilmediğinde HTTPS kuralından reddedilir (aynı-kaynak kuralından değil).
+    expect(fn () => ContractVerifier::verify($envelope, $this->publicKeyPem(), $this->license->key, 'Erp.EXAMPLE.test', 'update/download', serverUrl: 'http://license.example.test', allowInsecureLocal: false))->toThrow(ContractViolation::class, 'url_not_https');
 });
 
 it('rejects an answer that omits or mistypes the envelope fields', function (array $drop, string $expected) {

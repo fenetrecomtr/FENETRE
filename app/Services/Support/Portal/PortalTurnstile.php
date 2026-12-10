@@ -3,6 +3,7 @@
 namespace App\Services\Support\Portal;
 
 use App\Services\Api\Turnstile\TurnstileVerifier;
+use App\Site\Forms\FormCaptcha;
 
 /**
  * Genel destek formlarının (talep formu, "Taleplerimi bul") bot doğrulaması. Anahtarlar tek kaynaktan, `config('api.turnstile')`
@@ -14,9 +15,6 @@ use App\Services\Api\Turnstile\TurnstileVerifier;
  */
 class PortalTurnstile
 {
-    /** Turnstile bileşen betiğinin varsayılan adresi; `config('site.forms.turnstile_script_url')` ile değiştirilebilir. */
-    private const DEFAULT_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-
     public function __construct(private readonly TurnstileVerifier $verifier) {}
 
     /** Widget'ın çizileceği site anahtarı; doğrulama kapalıysa null. */
@@ -31,9 +29,7 @@ class PortalTurnstile
      */
     public function scriptUrl(): string
     {
-        $url = config('site.forms.turnstile_script_url');
-
-        return is_string($url) && str_starts_with($url, 'https://') ? $url : self::DEFAULT_SCRIPT_URL;
+        return FormCaptcha::configuredScriptUrl();
     }
 
     /** Doğrulama zorunlu ama yapılandırılmamış: form gönderimi reddedilmeli ve yönetici uyarılmalı. */

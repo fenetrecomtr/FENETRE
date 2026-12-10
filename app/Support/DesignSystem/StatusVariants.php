@@ -2,6 +2,8 @@
 
 namespace App\Support\DesignSystem;
 
+use Illuminate\Support\Facades\Lang;
+
 /**
  * Durum anlamı taşıyan bileşenlerin (uyarı, çağrı kutusu, toast) ortak varyant tablosu.
  *
@@ -41,6 +43,6 @@ final class StatusVariants
      */
     public static function prefix(string $variant): ?string
     {
-        return isset(self::PREFIX_KEYS[$variant]) ? __(self::PREFIX_KEYS[$variant]) : null;
+        return isset(self::PREFIX_KEYS[$variant]) ? Lang::string(self::PREFIX_KEYS[$variant]) : null;
     }
 }

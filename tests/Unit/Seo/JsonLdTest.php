@@ -18,7 +18,16 @@ use App\Support\Seo\SeoResolver;
 use App\Support\Seo\SiteIdentity;
 use App\Support\Seo\Text;
 
-function site(): SiteIdentity
+/** Marka ve adres ayar tohumundan bağımsız, nötr değerlere sabitlenir: beklentiler bu değerlerden türer. */
+beforeEach(function () {
+    $general = app(GeneralSettings::class);
+    $general->brand_name = 'Acme';
+    $general->site_name = 'Acme';
+    $general->site_url = 'https://acme.example';
+    $general->save();
+});
+
+function seoSiteIdentity(): SiteIdentity
 {
     return app(SiteIdentity::class);
 }
@@ -44,11 +53,11 @@ it('escapes script-breaking characters and keeps unicode readable', function () 
 });
 
 it('builds an organization from settings with an absolute @id', function () {
-    $node = (new OrganizationBuilder(site()))->build();
+    $node = (new OrganizationBuilder(seoSiteIdentity()))->build();
 
     expect($node['@type'])->toBe(['Organization', 'LocalBusiness'])
-        ->and($node['@id'])->toBe('https://www.fenetre.com.tr/#organization')
-        ->and($node['name'])->toBe('FENETRE')
+        ->and($node['@id'])->toBe('https://acme.example/#organization')
+        ->and($node['name'])->toBe('Acme')
         ->and($node['contactPoint'][0]['availableLanguage'])->toBe(['tr', 'en', 'de', 'fr', 'nl']);
 });
 
@@ -64,7 +73,7 @@ it('maps working hours to opening hours specifications and skips closed days', f
     $general->working_hours = $hours;
     $general->save();
 
-    $node = (new LocalBusinessBuilder(site()))->build();
+    $node = (new LocalBusinessBuilder(seoSiteIdentity()))->build();
     $specs = collect($node['openingHoursSpecification']);
 
     expect($node['@type'])->toBe('LocalBusiness')
@@ -80,7 +89,7 @@ it('skips the local business node when no address is configured', function () {
     $seo->address = ['street' => '', 'postal_code' => '', 'city' => '', 'region' => '', 'country' => ''];
     $seo->save();
 
-    expect((new LocalBusinessBuilder(site()))->build())->toBeNull();
+    expect((new LocalBusinessBuilder(seoSiteIdentity()))->build())->toBeNull();
 });
 
 it('merges the local business node into the organization node', function () {
@@ -88,7 +97,7 @@ it('merges the local business node into the organization node', function () {
     $seo->address = ['street' => 'Sk. 1', 'postal_code' => '', 'city' => 'Gebze', 'region' => '', 'country' => 'TR'];
     $seo->save();
 
-    $graph = (new JsonLdGraph)->add((new OrganizationBuilder(site()))->build())->add((new LocalBusinessBuilder(site()))->build())->toArray();
+    $graph = (new JsonLdGraph)->add((new OrganizationBuilder(seoSiteIdentity()))->build())->add((new LocalBusinessBuilder(seoSiteIdentity()))->build())->toArray();
 
     expect($graph['@graph'])->toHaveCount(1)
         ->and($graph['@graph'][0]['@type'])->toBe(['Organization', 'LocalBusiness'])
@@ -98,11 +107,11 @@ it('merges the local business node into the organization node', function () {
 it('builds website, breadcrumb and webpage nodes that reference each other', function () {
     $seo = app(SeoResolver::class)->resolve(new PageSeoInput(
         path: '/plans/basic/', locale: 'tr', title: 'Temel Plan', description: 'Açıklama',
-        breadcrumbs: [['name' => 'Ana Sayfa', 'url' => 'https://www.fenetre.com.tr/'], ['name' => 'Temel', 'url' => 'https://www.fenetre.com.tr/plans/basic/']],
+        breadcrumbs: [['name' => 'Ana Sayfa', 'url' => 'https://acme.example/'], ['name' => 'Temel', 'url' => 'https://acme.example/plans/basic/']],
     ));
 
-    $site = (new WebSiteBuilder(site(), 'tr', 'https://www.fenetre.com.tr/search/?q={search_term_string}'))->build();
-    $page = (new WebPageBuilder(site(), $seo, 'tr'))->build();
+    $site = (new WebSiteBuilder(seoSiteIdentity(), 'tr', 'https://acme.example/search/?q={search_term_string}'))->build();
+    $page = (new WebPageBuilder(seoSiteIdentity(), $seo, 'tr'))->build();
     $crumbs = (new BreadcrumbListBuilder($seo->canonicalUrl, $seo->breadcrumbs))->build();
 
     expect($site['potentialAction']['@type'])->toBe('SearchAction')
@@ -114,11 +123,11 @@ it('builds website, breadcrumb and webpage nodes that reference each other', fun
 
 it('omits the breadcrumb node and search action when they do not apply', function () {
     expect((new BreadcrumbListBuilder('https://x/a', [['name' => 'A', 'url' => 'https://x']]))->build())->toBeNull()
-        ->and((new WebSiteBuilder(site(), 'tr'))->build()['potentialAction'])->toBeNull();
+        ->and((new WebSiteBuilder(seoSiteIdentity(), 'tr'))->build()['potentialAction'])->toBeNull();
 });
 
 it('formats product prices with brick/math strings and billing units', function () {
-    $node = (new ProductBuilder(site(), 'https://x/p', 'Plan', 'D', [
+    $node = (new ProductBuilder(seoSiteIdentity(), 'https://x/p', 'Plan', 'D', [
         ['amount' => '199.0000', 'currency' => 'TRY', 'period' => 'monthly'],
         ['amount' => '1999.995', 'currency' => 'USD', 'period' => 'yearly'],
     ]))->build();
@@ -133,7 +142,7 @@ it('formats product prices with brick/math strings and billing units', function 
 });
 
 it('builds articles with a capped headline and FAQ pages without empty questions', function () {
-    $article = (new ArticleBuilder(site(), 'https://x/a', str_repeat('b', 150), '2026-01-01T10:00:00+03:00', '2026-01-02T10:00:00+03:00', ['https://x/i.jpg'], ['name' => 'Yazar']))->build();
+    $article = (new ArticleBuilder(seoSiteIdentity(), 'https://x/a', str_repeat('b', 150), '2026-01-01T10:00:00+03:00', '2026-01-02T10:00:00+03:00', ['https://x/i.jpg'], ['name' => 'Yazar']))->build();
     $faq = (new FaqPageBuilder('https://x/f', [['question' => 'S?', 'answer' => '<p>Cevap</p>'], ['question' => '', 'answer' => 'x']]))->build();
 
     expect(mb_strlen($article['headline']))->toBe(110)
@@ -147,8 +156,12 @@ it('reports missing required fields without a network call', function () {
     $validator = new JsonLdValidator;
     $findings = $validator->validate(['@graph' => [['@type' => 'Article', 'headline' => 'x'], ['@type' => 'BreadcrumbList', 'itemListElement' => [['a']]]]]);
 
-    expect($findings)->toHaveCount(4);
-    expect($validator->validate((new JsonLdGraph)->add((new OrganizationBuilder(site()))->build())->toArray()))->toBe([]);
+    $missing = fn (string $type, string $field): string => __('seo.validation.jsonld.missing_field', ['type' => $type, 'field' => $field]);
+
+    expect($findings)->toHaveCount(4)
+        ->toContain($missing('Article', 'image'), $missing('Article', 'datePublished'), $missing('Article', 'author'))
+        ->toContain(__('seo.validation.jsonld.breadcrumb_items'));
+    expect($validator->validate((new JsonLdGraph)->add((new OrganizationBuilder(seoSiteIdentity()))->build())->toArray()))->toBe([]);
 });
 
 it('validates custom JSON-LD strictly', function () {

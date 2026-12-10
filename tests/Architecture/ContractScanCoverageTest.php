@@ -12,7 +12,7 @@ use Tests\Support\ProjectFiles;
 const SCAN_COVERAGE_ARCH_TESTS = ['ForbiddenStackTest', 'NoBrandLiteralsTest', 'NoEmojiTest', 'ErpIsolationTest'];
 
 /** Mevcut testlerin kapsamadığı, ama kod/betik taşıyan kök dizin ve dosyalar (ek taramanın hedefi). */
-const SCAN_COVERAGE_EXTRA_ROOTS = ['deploy', 'e2e'];
+const SCAN_COVERAGE_EXTRA_ROOTS = ['deploy', 'e2e', 'public/boot', 'public/errors'];
 
 const SCAN_COVERAGE_EXTRA_FILES = ['playwright.config.js'];
 
@@ -96,10 +96,19 @@ it('scans every application, route, config and view directory through the shared
                 continue;
             }
 
-            $relative = ProjectFiles::under($root, [$root]) ? $root.'/'.basename($directory) : '';
-            $codeFiles = ProjectFiles::in([$relative], ['php', 'js', 'css']);
+            // Ham dosya sistemi listesi (tarayıcının dışlamalarından bağımsız): her kod dosyası taranan kümede olmalı.
+            $relative = $root.'/'.basename($directory);
+            $rawFiles = [];
 
-            if ($codeFiles !== [] && array_diff($codeFiles, $scanned) !== []) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)) as $file) {
+                $path = ltrim(substr($file->getPathname(), strlen(base_path())), '/');
+
+                if (in_array($file->getExtension(), ['php', 'js', 'css'], true) && ! str_contains($path, '/vendor/')) {
+                    $rawFiles[] = $path;
+                }
+            }
+
+            if (array_diff($rawFiles, $scanned) !== []) {
                 $uncovered[] = $relative;
             }
         }
@@ -191,7 +200,7 @@ it('keeps the contract and architecture test code free of ERP code, namespaces a
     }
 });
 
-it('keeps the contract test code free of secrets: no key material, tokens or passwords in files', function () {
+it('keeps the contract test code free of key material: no private or public PEM blocks in files', function () {
     foreach (ProjectFiles::in(['tests/Contract', 'tests/Fixtures'], ['php', 'json']) as $file) {
         expect(ProjectFiles::read($file))
             ->not->toMatch('/-----BEGIN (?:RSA |ENCRYPTED |EC )?PRIVATE KEY-----/')

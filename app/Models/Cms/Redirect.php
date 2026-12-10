@@ -13,7 +13,6 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
 
 /**
  * Elle tanımlanan yönlendirme (veya 410). Kaynak yol dil köküne göredir; kapsam `*` tüm dilleri kapsar.
@@ -55,14 +54,5 @@ class Redirect extends Model
             $redirect->from_path = PathNormalizer::normalize((string) $redirect->from_path);
             app(RedirectTargetValidator::class)->assertValid($redirect);
         });
-    }
-
-    /** İsabeti sayar; eşzamanlı isteklerde sayaç kaybolmasın diye tek güncelleme sorgusu kullanır. */
-    public function recordHit(): void
-    {
-        static::query()->whereKey($this->getKey())->update([
-            'hits' => DB::raw('hits + 1'),
-            'last_hit_at' => now(),
-        ]);
     }
 }

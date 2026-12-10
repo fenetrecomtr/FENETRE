@@ -5,6 +5,7 @@ namespace App\Site\Pwa;
 use App\Settings\PwaSettings;
 use App\Site\Routing\SiteUrlPolicy;
 use App\Support\DesignSystem\FontFiles;
+use App\Support\Panel\PanelPath;
 use App\Support\Pwa\BuildFingerprint;
 use App\Support\Pwa\PwaSurface;
 use App\Support\Pwa\SiteThemeColor;
@@ -121,7 +122,7 @@ final class SiteServiceWorker
     private function pagePattern(): string
     {
         // Noktalı ayrılmış adlar (`sw.js`, `sitemap.xml`) zaten noktasızlık kuralıyla dışarıdadır.
-        $reserved = array_filter((array) config('site.reserved_segments'), fn (string $segment): bool => ! str_contains($segment, '.'));
+        $reserved = array_filter(PanelPath::sharedSegments(), fn (string $segment): bool => ! str_contains($segment, '.'));
 
         return '^/(?!(?:'.$this->alternation($reserved).')(?:/|$))[^.]*$';
     }

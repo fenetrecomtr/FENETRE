@@ -2,11 +2,12 @@
 
 namespace Tests\Feature\Site\Content;
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Models\Cms\FaqGroup;
 use App\Models\Cms\FaqItem;
 use App\Settings\GeneralSettings;
 use App\Site\Settings\SiteSettings;
+use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -73,7 +74,7 @@ final class ContentFixtures
         return app(MediaUploader::class)->owner()
             ->addMediaFromString('%PDF-1.4 '.str_repeat('x', 2048))
             ->usingFileName($name)
-            ->toMediaCollection('cms-pages');
+            ->toMediaCollection(MediaFolders::DOCUMENT_COLLECTION);
     }
 
     /**

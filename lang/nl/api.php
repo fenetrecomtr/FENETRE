@@ -106,7 +106,7 @@ return [
             'owner' => 'Eigenaar',
             'days' => 'Geldigheidsduur (dagen)',
             'days_help' => 'Tussen 1 en :max dagen.',
-            'scopes' => 'Bevoegdheden',
+            'scopes' => 'Token-scopes',
             'scopes_help' => 'Alleen scopes die de rol van de eigenaar toestaat, worden getoond.',
             'ip_allowlist' => 'Toegestane IP-adressen',
             'ip_allowlist_help' => 'Optioneel. IP-adressen of CIDR-bereiken; laat leeg voor geen beperking.',
@@ -274,16 +274,24 @@ return [
         'navigation' => 'API-overzicht',
         'title' => 'API-overzicht',
         'download' => 'OpenAPI-document downloaden',
+        'columns' => [
+            'scope' => 'Bereik (scope)',
+            'description' => 'Beschrijving',
+            'method' => 'Methode',
+            'path' => 'Pad',
+            'required_scope' => 'Vereiste scope',
+            'summary' => 'Samenvatting',
+        ],
         'sections' => [
             'base' => 'Basisadres',
-            'scopes' => 'Bevoegdheden',
+            'scopes' => 'Token-scopes',
             'endpoints' => 'Eindpunten',
         ],
     ],
     'console' => [
         'openapi_written' => 'OpenAPI-document geschreven: :path',
         'prune_done' => ':logs API-logregels opgeschoond en :payloads webhook-inhoud gewist.',
-        'recover_done' => ':count leveringen zijn opnieuw in de wachtrij gezet.',
+        'recover_done' => ':count bezorging is opnieuw in de wachtrij gezet.|:count bezorgingen zijn opnieuw in de wachtrij gezet.',
     ],
 
     'settings' => [
@@ -299,12 +307,12 @@ return [
         ],
         'fields' => [
             'enabled' => 'API-status',
-            'require_ip_allowlist' => 'IP-toegangslijst verplicht',
-            'token_default_days' => 'Standaard tokenlooptijd (dagen)',
-            'token_max_days' => 'Maximale tokenlooptijd (dagen)',
+            'require_ip_allowlist' => 'IP-toelatingslijst verplicht',
+            'token_default_days' => 'Standaard geldigheidsduur token (dagen)',
+            'token_max_days' => 'Maximale geldigheidsduur token (dagen)',
             'rate_limit_per_minute' => 'Verzoeken per minuut (per token)',
             'webhooks_enabled' => 'Webhookstatus',
-            'webhooks_max_endpoints' => 'Maximaal aantal webhookeindpunten',
+            'webhooks_max_endpoints' => 'Maximaal aantal webhook-eindpunten',
         ],
     ],
 ];

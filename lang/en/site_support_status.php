@@ -7,7 +7,7 @@
 
 return [
     'support' => [
-        'script_wait' => 'The form is getting ready. If the button stays disabled, check your connection and reload the page.',
+        'script_wait' => 'The form is getting ready. If the button stays disabled, check your connection and reload the page; your text stays on this page.',
         'request_error' => [
             'network' => 'The request could not be sent. Check your connection and try again; your text is still here.',
             'offline' => 'You are offline. Try again when the connection is back; your text is still here.',
@@ -40,6 +40,7 @@ return [
                 'description' => 'These articles about your topic may solve the problem.',
                 'dismiss' => 'Not Helpful',
             ],
+            'aside_label' => 'Help and Contact',
             'lookup' => [
                 'title' => 'Find My Requests',
                 'description' => 'Enter your email address and we will send a link to your recent requests.',
@@ -113,7 +114,6 @@ return [
                 'title' => 'Conversation',
                 'you' => 'You',
                 'redacted' => 'This message was removed for privacy reasons.',
-                'attachments' => 'Attachments',
                 'empty' => 'There are no messages to show in this request yet.',
             ],
             'reply' => [

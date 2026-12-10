@@ -37,6 +37,9 @@ class MaintenanceWindow extends Model
     /** @use HasFactory<MaintenanceWindowFactory> */
     use HasCleanTranslations, HasFactory, HasPublicId, LogsModelActivity, SoftDeletes, TracksAuthors;
 
+    /** Bir bakım penceresinin azami süresi (dakika, 7 gün): form doğrulaması ve tek seferlik pencere taraması tek kaynaktan okur. */
+    public const MAX_DURATION_MINUTES = 10080;
+
     protected $table = 'monitoring_maintenance_windows';
 
     protected static string $activityLogName = 'monitoring';

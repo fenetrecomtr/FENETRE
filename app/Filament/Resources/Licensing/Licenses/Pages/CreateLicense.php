@@ -8,7 +8,6 @@ use App\Models\Customer;
 use App\Models\License;
 use App\Models\Plan;
 use App\Services\Licensing\LicenseIssuer;
-use App\Services\Licensing\Release\ReleaseChannel;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -26,7 +25,8 @@ class CreateLicense extends CreateRecord
     {
         parent::mount();
 
-        $customer = Customer::query()->where('public_id', (string) request()->query('customer'))->first();
+        $publicId = request()->query('customer');
+        $customer = is_string($publicId) ? Customer::query()->where('public_id', $publicId)->first() : null;
 
         if ($customer !== null) {
             $this->form->fill(['customer_id' => $customer->getKey()]);
@@ -35,18 +35,12 @@ class CreateLicense extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $customer = Customer::query()->findOrFail($data['customer_id']);
-        $plan = Plan::query()->findOrFail($data['plan_id']);
+        $customer = Customer::query()->findOrFail((int) $data['customer_id']);
+        $plan = Plan::query()->findOrFail((int) $data['plan_id']);
         $channel = ChannelInput::from($data['update_channel'] ?? null);
         unset($data['customer_id'], $data['plan_id'], $data['update_channel']);
 
-        $license = app(LicenseIssuer::class)->issue($customer, $plan, $data);
-
-        if ($channel !== null && $channel !== ReleaseChannel::Stable) {
-            $license->forceFill(['update_channel' => $channel->value])->save();
-        }
-
-        return $license;
+        return app(LicenseIssuer::class)->issue($customer, $plan, $data, $channel);
     }
 
     protected function getCreatedNotification(): ?Notification

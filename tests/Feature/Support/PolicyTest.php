@@ -14,7 +14,7 @@ use App\Models\Support\Ticket;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
-/** Rol => yetenek => beklenen sonuç. Sahip her şeyi yapabilir (kayıt durumu değişmezleri hariç). */
+/** Verilen rol için fabrika durumuyla (state) bir kullanıcı üretir. */
 function roleUser(string $role): User
 {
     return User::factory()->{$role}()->create();
@@ -64,7 +64,7 @@ it('denies everything to inactive users', function () {
         ->and(Gate::forUser($user)->allows('update', Ticket::factory()->create()))->toBeFalse();
 });
 
-it('limits configuration resources to managers and keeps support read-only', function (string $model, string $factoryState) {
+it('limits configuration resources to managers and keeps support read-only', function (string $model) {
     $record = match ($model) {
         SupportQueue::class => SupportQueue::factory()->create(),
         SupportSlaPolicy::class => SupportSlaPolicy::factory()->create(),
@@ -83,12 +83,12 @@ it('limits configuration resources to managers and keeps support read-only', fun
         ->and(Gate::forUser($support)->allows('create', $model))->toBeFalse()
         ->and(Gate::forUser($editor)->allows('viewAny', $model))->toBeFalse();
 })->with([
-    'queue' => [SupportQueue::class, ''],
-    'sla policy' => [SupportSlaPolicy::class, ''],
-    'tag' => [SupportTag::class, ''],
-    'category' => [SupportCategory::class, ''],
-    'holiday' => [SupportHoliday::class, ''],
-    'rule' => [AssignmentRule::class, ''],
+    'queue' => [SupportQueue::class],
+    'sla policy' => [SupportSlaPolicy::class],
+    'tag' => [SupportTag::class],
+    'category' => [SupportCategory::class],
+    'holiday' => [SupportHoliday::class],
+    'rule' => [AssignmentRule::class],
 ]);
 
 it('lets support read queues, SLA policies and rules', function () {

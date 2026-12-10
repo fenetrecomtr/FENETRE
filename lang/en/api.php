@@ -172,7 +172,7 @@ return [
         'status' => [
             'active' => 'Active',
             'disabled' => 'Disabled',
-            'auto_disabled' => 'Automatically disabled',
+            'auto_disabled' => 'Automatically Disabled',
         ],
         'actions' => [
             'create' => 'Create Webhook Endpoint',
@@ -274,6 +274,14 @@ return [
         'navigation' => 'API Overview',
         'title' => 'API Overview',
         'download' => 'Download OpenAPI Document',
+        'columns' => [
+            'scope' => 'Scope',
+            'description' => 'Description',
+            'method' => 'Method',
+            'path' => 'Path',
+            'required_scope' => 'Required Scope',
+            'summary' => 'Summary',
+        ],
         'sections' => [
             'base' => 'Base Address',
             'scopes' => 'Scopes',
@@ -283,7 +291,7 @@ return [
     'console' => [
         'openapi_written' => 'OpenAPI document written to :path',
         'prune_done' => 'Pruned :logs API log records and cleared :payloads webhook payloads.',
-        'recover_done' => ':count deliveries were requeued.',
+        'recover_done' => ':count delivery was requeued.|:count deliveries were requeued.',
     ],
 
     'settings' => [

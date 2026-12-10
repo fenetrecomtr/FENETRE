@@ -40,6 +40,7 @@ return [
         'name' => 'Ad Soyad',
         'job_title' => 'Unvan',
         'is_primary' => 'Birincil Kişi',
+        'receives_billing' => 'Fatura Alıcısı',
         'singular' => 'İletişim Kişisi',
     ],
     'installations' => [

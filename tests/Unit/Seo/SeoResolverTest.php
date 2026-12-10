@@ -1,16 +1,27 @@
 <?php
 
+use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use App\Support\Seo\Data\PageSeoInput;
 use App\Support\Seo\Html\HtmlTags;
 use App\Support\Seo\SeoResolver;
 use App\Support\Seo\Templates\TemplateRenderer;
 
+/** Marka ve adres ayar tohumundan bağımsız, nötr değerlere sabitlenir: beklentiler bu değerlerden türer. */
+beforeEach(function () {
+    $general = app(GeneralSettings::class);
+    $general->brand_name = 'Acme';
+    $general->site_name = 'Acme';
+    $general->site_url = 'https://acme.example';
+    $general->save();
+});
+
 it('renders template variables, strips html and trims dangling separators', function () {
     $renderer = app(TemplateRenderer::class);
 
-    expect($renderer->render('%title% %sep% %site_name%', ['title' => '<b>Merhaba</b>   dünya']))->toBe('Merhaba dünya - FENETRE')
-        ->and($renderer->render('%title% %sep% %site_name%', ['title' => '']))->toBe('FENETRE')
+    expect($renderer->render('%title% %sep% %site_name%', ['title' => '<b>Merhaba</b>   dünya']))->toBe('Merhaba dünya - Acme')
+        ->and($renderer->render('%title% %sep% %site_name%', ['title' => '']))->toBe('Acme')
+        ->and($renderer->render('%title% %sep% %site_name%', ['title' => 'A', 'site_name' => 'Sahte']))->toBe('A - Acme')
         ->and($renderer->render('%unknown%x', []))->toBe('x')
         ->and($renderer->unknown('%title% %nope% %other%'))->toBe(['nope', 'other']);
 });
@@ -35,8 +46,8 @@ it('resolves with the record, template, default, site chain', function () {
     $site = $resolver->resolve(new PageSeoInput(path: '/p/', locale: 'tr', type: 'page'));
 
     expect($own->title)->toBe('Elle Başlık')
-        ->and($template->title)->toBe('Temel - FENETRE')
-        ->and($site->title)->toBe('FENETRE')
+        ->and($template->title)->toBe('Temel - Acme')
+        ->and($site->title)->toBe('Acme')
         ->and($site->description)->toBe('Site açıklaması');
 });
 
@@ -50,14 +61,14 @@ it('builds canonical, robots, social fallbacks and hreflang with x-default', fun
         alternates: ['tr' => '/hakkimizda/', 'en' => '/en/about/'],
     ));
 
-    expect($seo->canonicalUrl)->toBe('https://www.fenetre.com.tr/hakkimizda/')
+    expect($seo->canonicalUrl)->toBe('https://acme.example/hakkimizda/')
         ->and($seo->robots)->toStartWith('index,follow,max-image-preview:large')
         ->and($seo->og['title'])->toBe('Başlık')
-        ->and($seo->og['image']['url'])->toBe('https://www.fenetre.com.tr/media/og.jpg')
+        ->and($seo->og['image']['url'])->toBe('https://acme.example/media/og.jpg')
         ->and($seo->twitter['card'])->toBe('summary_large_image')
         ->and($seo->twitter['description'])->toBe('Açıklama')
         ->and(array_column($seo->alternates, 'hreflang'))->toBe(['tr', 'en', 'x-default'])
-        ->and($seo->alternates[2]['href'])->toBe('https://www.fenetre.com.tr/hakkimizda/');
+        ->and($seo->alternates[2]['href'])->toBe('https://acme.example/hakkimizda/');
 });
 
 it('marks noindex pages and the staging switch as non indexable', function () {
@@ -82,7 +93,7 @@ it('renders a clean escaped head without empty attributes', function () {
     $html = (string) app(HtmlTags::class)->render($seo, '{"a": 1}');
 
     expect($html)->toContain('<title>A &quot;q&quot; &amp;</title>')
-        ->and($html)->toContain('<link rel="canonical" href="https://www.fenetre.com.tr/">')
+        ->and($html)->toContain('<link rel="canonical" href="https://acme.example/">')
         ->and($html)->toContain('<meta name="google-site-verification" content="abc123">')
         ->and($html)->toContain('<meta property="og:locale" content="tr_TR">')
         ->and($html)->toContain('<script type="application/ld+json">')

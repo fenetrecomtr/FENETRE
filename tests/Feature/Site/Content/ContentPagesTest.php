@@ -72,9 +72,16 @@ it('emits a single FAQPage node on the faq page even when the panel selects the 
 
 it('shows only the groups that have questions in the page language and links the site search', function () {
     faqFixtures();
+    ContentFixtures::faqGroup('yalniz-tr', ['tr' => 'Yalnız Türkçe', 'en' => 'Turkish Only'], [
+        ['question' => ['tr' => 'Sadece Türkçe soru?'], 'answer' => ['tr' => '<p>Evet.</p>']],
+    ]);
     SiteFixtures::everywhere(PageKind::Faq, 'faq');
 
     $html = $this->get('/en/faq/')->assertOk()->getContent();
+
+    expect($html)->not->toContain('id="faq-yalniz-tr"')->not->toContain('href="#faq-yalniz-tr"')->not->toContain('Sadece Türkçe soru?')
+        ->toContain('id="faq-kurulum"')->toContain('href="#faq-kurulum"')
+        ->and($this->get('/faq/')->assertOk()->getContent())->toContain('id="faq-yalniz-tr"')->toContain('Sadece Türkçe soru?');
 
     expect($html)->toContain('How is it installed?')->toContain('Search Questions')
         ->toContain('action="/en/search/"')->toContain('name="q"')
@@ -197,7 +204,7 @@ it('renders a feature page with its product as eyebrow and the sibling features'
 
     $html = $this->get('/erp/stok-takibi/')->assertOk()->getContent();
 
-    expect($html)->toContain('ui-page-header-eyebrow')->toContain('Erp')
+    expect($html)->toMatch('#class="ui-page-header-eyebrow"[^>]*>\s*Erp\s*<#')
         ->toContain('Diğer Özellikler')->toContain('href="/erp/fatura/"')
         ->not->toContain('href="/erp/taslak/"')
         ->and(SiteFixtures::h1Count($html))->toBe(1);

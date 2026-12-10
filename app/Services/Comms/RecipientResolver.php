@@ -66,9 +66,9 @@ class RecipientResolver
     /** @return list<Recipient> */
     private function staff(): array
     {
-        return User::query()->where('is_active', true)->get()
+        return array_values(User::query()->where('is_active', true)->get()
             ->map(fn (User $user): Recipient => Recipient::forUser($user))
-            ->all();
+            ->all());
     }
 
     /**
@@ -83,16 +83,19 @@ class RecipientResolver
             return [];
         }
 
-        return [Recipient::forCustomer($customer), ...$this->billingContacts($event, $customer)];
+        $customerRecipient = Recipient::forCustomer($customer);
+
+        return [$customerRecipient, ...$this->billingContacts($event, $customer, $customerRecipient)];
     }
 
     /**
      * Ödeme/abonelik (billing) iletileri, müşterinin kendi adresine ek olarak "fatura iletilerini al" bayrağı taşıyan
-     * kişilere de gider. Müşteri adresiyle aynı adresi taşıyan kişi atlanır (aynı iletinin iki kez gitmesini önler).
+     * kişilere de gider. Müşteri alıcısının ÇÖZÜMLENMİŞ adresiyle (birincil kişi varsa onun adresi) aynı adresi taşıyan kişi
+     * atlanır (aynı iletinin iki kez gitmesini önler).
      *
      * @return list<Recipient>
      */
-    private function billingContacts(NotificationEvent $event, Customer $customer): array
+    private function billingContacts(NotificationEvent $event, Customer $customer, Recipient $customerRecipient): array
     {
         if ($event->spec()->category !== NotificationCategory::Billing || ! $event->spec()->hasAudience(Audience::Customer)) {
             return [];
@@ -100,13 +103,13 @@ class RecipientResolver
 
         $audience = $this->audienceFor($event, [Audience::Contact, Audience::Customer]);
 
-        return $customer->contacts()
+        return array_values($customer->contacts()
             ->where('receives_billing', true)
             ->whereNotNull('email')
-            ->when($customer->email, fn ($query, string $email) => $query->where('email', '!=', $email))
+            ->when($customerRecipient->email, fn ($query, string $email) => $query->where('email', '!=', $email))
             ->get()
             ->map(fn (CustomerContact $contact): Recipient => Recipient::forContact($contact, $audience))
-            ->all();
+            ->all());
     }
 
     /**

@@ -1,5 +1,5 @@
 {{-- "Önce / Sonra" değişiklik tablosu: $getState() = alan => [old, new] --}}
-@php($changes = $getState())
+@php($changes = $getState() ?? [])
 
 @if ($changes === [])
     <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('activity.no_changes') }}</p>

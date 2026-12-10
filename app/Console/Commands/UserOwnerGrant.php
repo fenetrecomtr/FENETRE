@@ -25,7 +25,7 @@ class UserOwnerGrant extends Command
         $user = User::withTrashed()->where('email', mb_strtolower((string) $this->argument('email')))->first();
 
         if ($user === null) {
-            $this->error('Bu e-postayla kayıtlı hesap yok.');
+            $this->error(__('console.account_missing'));
 
             return self::FAILURE;
         }
@@ -48,7 +48,7 @@ class UserOwnerGrant extends Command
 
         SecurityLog::security('owner_granted', $user);
 
-        $this->info('Hesap etkin Sahip yapıldı; ilk girişte MFA kurulumu istenecek.');
+        $this->info(__('console.owner_granted'));
 
         return self::SUCCESS;
     }

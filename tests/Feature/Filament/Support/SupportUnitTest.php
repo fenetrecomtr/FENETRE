@@ -72,7 +72,8 @@ it('scopes ticket tabs consistently', function () {
         ->and($ids('sla_risk'))->toBe([$risk->getKey()])
         ->and($ids('spam'))->toBe([$spam->getKey()])
         ->and($ids('trash'))->toBe([$trashed->getKey()])
-        ->and($ids('open'))->not->toContain($spam->getKey(), $waiting->getKey(), $trashed->getKey())
+        // "Açık" sekmesi bekleyen (pending) talepleri de içerir; spam ve silinmişler dışarıda kalır.
+        ->and($ids('open'))->toBe(collect([$mine, $unassigned, $waiting, $risk])->map->getKey()->sort()->values()->all())
         ->and(TicketTabs::count('mine', $me))->toBe(1);
 });
 

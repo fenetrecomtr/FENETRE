@@ -3,9 +3,10 @@
 namespace App\Filament\Resources\Monitoring\Monitors\Actions;
 
 use App\Auth\Permission;
-use App\Enums\Monitoring\IncidentResolveReason;
 use App\Enums\Monitoring\ProbeOutcome;
+use App\Filament\Support\PanelUser;
 use App\Models\Monitoring\InstallationMonitor;
+use App\Models\Monitoring\MaintenanceWindow;
 use App\Models\User;
 use App\Services\Monitoring\Core\MonitorLifecycle;
 use App\Services\Monitoring\Engine\MonitorChecker;
@@ -40,7 +41,7 @@ final class MonitorActions
             ->icon(Heroicon::OutlinedBolt)
             ->color('primary')
             ->authorize('update')
-            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled)
+            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled && ! $record->trashed())
             ->action(function (InstallationMonitor $record): void {
                 $key = 'monitoring:check-now:'.$record->getKey();
 
@@ -83,7 +84,7 @@ final class MonitorActions
      */
     public static function consumeUserQuota(int $count): bool
     {
-        $key = 'monitoring:check-user:'.(auth()->id() ?? 'guest');
+        $key = 'monitoring:check-user:'.(PanelUser::id() ?? 'guest');
         $max = (int) config('monitoring.manual_probe_per_minute', 20);
 
         if ($count < 1 || RateLimiter::attempts($key) + $count > $max) {
@@ -103,7 +104,7 @@ final class MonitorActions
             ->icon(Heroicon::OutlinedPauseCircle)
             ->color('gray')
             ->authorize('update')
-            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled)
+            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled && ! $record->trashed())
             ->requiresConfirmation()
             ->modalHeading(__('monitoring_panel.actions.pause_heading'))
             ->modalDescription(__('monitoring_panel.actions.pause_description'))
@@ -125,7 +126,7 @@ final class MonitorActions
             ->icon(Heroicon::OutlinedPlayCircle)
             ->color('success')
             ->authorize('update')
-            ->visible(fn (InstallationMonitor $record): bool => ! $record->is_enabled)
+            ->visible(fn (InstallationMonitor $record): bool => ! $record->is_enabled && ! $record->trashed())
             ->action(function (InstallationMonitor $record): void {
                 app(MonitorLifecycle::class)->resume($record);
 
@@ -140,8 +141,9 @@ final class MonitorActions
             ->label(__('monitoring_panel.actions.maintenance'))
             ->icon(Heroicon::OutlinedWrenchScrewdriver)
             ->color('gray')
-            ->authorize('update')
-            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled)
+            // Bakım penceresi oluşturmak pencere yönetim iznidir; yalnız izleyici güncelleme izni yetmez.
+            ->authorize(fn (InstallationMonitor $record): bool => Gate::allows('update', $record) && Gate::allows('create', MaintenanceWindow::class))
+            ->visible(fn (InstallationMonitor $record): bool => $record->is_enabled && ! $record->trashed())
             ->modalHeading(__('monitoring_panel.actions.maintenance_heading'))
             ->schema([
                 Select::make('minutes')
@@ -168,13 +170,13 @@ final class MonitorActions
             ->icon(Heroicon::OutlinedBellAlert)
             ->color('danger')
             // Olay açmak olay iznidir (Destek rolü izleyiciyi yönetemese de olay açabilir).
-            ->authorize(fn (): bool => (bool) auth()->user()?->can(Permission::IncidentsManage->value))
+            ->authorize(fn (): bool => (bool) PanelUser::find()?->can(Permission::IncidentsManage->value))
             ->modalHeading(__('monitoring_panel.actions.open_incident'))
             ->schema([
                 Textarea::make('note')->label(__('monitoring_panel.fields.incident_note'))->rows(3)->maxLength(2000),
             ])
             ->action(function (InstallationMonitor $record, array $data): void {
-                $user = auth()->user();
+                $user = PanelUser::find();
                 $note = filled($data['note'] ?? null) ? [app()->getLocale() => $data['note']] : [];
                 app(IncidentManager::class)->openManual($record, $user instanceof User ? $user : null, $note);
 
@@ -184,7 +186,7 @@ final class MonitorActions
 
     /**
      * Yeni bir heartbeat anahtarı üretir ve YALNIZ bir kez gösterir (veritabanında yalnız özeti saklanır).
-     * Özellik ortam ayarıyla kapalıysa eylem görünmez.
+     * Kritik: parola doğrulaması ister. Özellik ortam ayarıyla kapalıysa eylem görünmez.
      */
     public static function heartbeatKey(): Action
     {
@@ -197,7 +199,14 @@ final class MonitorActions
             ->requiresConfirmation()
             ->modalHeading(__('monitoring_panel.actions.heartbeat_key'))
             ->modalDescription(__('monitoring_panel.actions.heartbeat_key_description'))
-            ->action(function (InstallationMonitor $record): void {
+            ->schema(fn (): array => SudoMode::fields())
+            ->action(function (InstallationMonitor $record, array $data): void {
+                Gate::authorize('manageHeartbeatToken', $record);
+
+                if (! SudoMode::verify($data)) {
+                    return;
+                }
+
                 $token = app(MonitorLifecycle::class)->issueHeartbeatToken($record);
 
                 Notification::make()->success()->persistent()
@@ -226,8 +235,7 @@ final class MonitorActions
                     return;
                 }
 
-                app(IncidentManager::class)->resolveOpenFor($record, IncidentResolveReason::MonitoringDisabled, auth()->user());
-                $record->delete();
+                app(MonitorLifecycle::class)->delete($record, PanelUser::find());
 
                 Notification::make()->success()->title(__('monitoring_panel.notifications.deleted'))->send();
             });

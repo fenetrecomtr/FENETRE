@@ -66,11 +66,11 @@ final class AcceptanceMatrix
         return [
             'T2' => self::item('§2', 'Tam Tallstack, ERP ile aynı teknolojiler, yasaklar', ['T2', 'R10'], ['tests/Architecture/ForbiddenStackTest.php']),
             'T21' => self::item('§2.1', 'Kesin teknoloji tablosu (paketler ve dışlananlar)', ['T21'], ['composer.json']),
-            'P31' => self::item('§3.1', 'Dashboard: ilk önizleme, gerçek veri', ['D1'], ['tests/Feature/Dashboard/Sources/CustomerAndLicenseMetricsTest.php', 'tests/Feature/Filament/Dashboard/DashboardWidgetsTest.php']),
+            'P31' => self::item('§3.1', 'Dashboard: ilk önizleme, gerçek veri', ['DB1'], ['tests/Feature/Dashboard/Sources/CustomerAndLicenseMetricsTest.php', 'tests/Feature/Filament/Dashboard/DashboardWidgetsTest.php']),
             'P32' => self::item('§3.2', 'Müşteriler: üyelik bilgileri, 360 sekmeleri', ['CU'], ['tests/Feature/Resources/CustomerTest.php']),
             'P33' => self::item('§3.3', 'CMS: ana sayfa, sayfalar, blog (gelişmiş)', ['S1', 'S1b'], ['tests/Feature/Filament/Cms/CmsPanelWorkflowTest.php'], self::PASS, 'Sayfa, yazı, menü, SSS, form ve ana sayfa panelden düzenlenir; menü, plan/modül profili ve özellik grubu kaynakları vardır.'),
-            'P34' => self::item('§3.4', 'Fiyatlarımız tablosu ve karşılaştırma sayfası', ['S2', 'S1b'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PARTIAL, 'Genel arayüz kaldırıldı (arayuz.md, W10); veri/mantık katmanı korunur, görünüm yeni design system ile yeniden kurulacak. Fiyat/karşılaştırma verisi ve panelden düzenleme sürer.'),
-            'P35' => self::item('§3.5', 'ERP ve CRM için özel alan', ['S3'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PARTIAL, 'Genel arayüz kaldırıldı (arayuz.md, W10); veri/mantık katmanı korunur, görünüm yeni design system ile yeniden kurulacak.'),
+            'P34' => self::item('§3.4', 'Fiyatlarımız tablosu ve karşılaştırma sayfası', ['S2', 'S1b'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PASS, 'Fiyat ve karşılaştırma sayfaları genel sayfa işleyicisiyle her dilde çizilir (S2); menü, karşılaştırma satırı ve plan profilleri panelden düzenlenir (S1b).'),
+            'P35' => self::item('§3.5', 'ERP ve CRM için özel alan', ['S3'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PASS, 'ERP ve CRM ürün alanları yol dizininde yer alır ve her dilde çizilir (S3).'),
             'P36' => self::item('§3.6', 'Lisans sunucusu takibi ve yapacakları', ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7'], ['tests/Feature/Filament/Licensing/LicenseResourceTest.php']),
             'P37' => self::item('§3.7', 'Çok gelişmiş destek sistemi', ['SU1', 'SU2', 'SU3', 'SU4'], ['tests/Feature/Support/TicketLifecycleTest.php', 'tests/Feature/Support/SlaTest.php']),
             'P38' => self::item('§3.8', 'Monitoring: 5 durum, manuel+otomatik, anlık, profesyonel model', ['M1', 'M2', 'M3', 'M4'], ['tests/Feature/Monitoring/Engine/HealthEvaluatorTest.php', 'tests/Feature/Monitoring/Status/StatusPageTest.php']),
@@ -87,12 +87,12 @@ final class AcceptanceMatrix
     private static function decisions(): array
     {
         return [
-            'K50' => self::item('§5 proje klasörü', 'Proje klasörü kararı; ayrı git deposu alt sorusu', ['R1', 'D0'], ['.gitignore', '.gitattributes'], self::PARTIAL, 'Klasör kararı kapalı; ayrı git deposu kararı kullanıcıda (proje şu an depo değil).'),
+            'K50' => self::item('§5 proje klasörü', 'Proje klasörü kararı; ayrı git deposu alt sorusu', ['R1', 'D0'], ['.gitignore', '.gitattributes'], self::PASS, 'Proje klasörü kararı kapalı; proje bir git deposudur, dağıtım dışı dosyalar `.gitattributes` export-ignore ve dağıtım dalı betiğiyle hariç tutulur.'),
             'K51' => self::item('§5 yetki modeli', 'Paketsiz rol modeli (5 rol, politika/Gate)', ['D1'], ['tests/Feature/Auth/RolePermissionMatrixTest.php']),
             'K52' => self::item('§5 ödeme', 'Ödeme sağlayıcısı ve fatura akışı (iyzico TRY, Stripe EUR/USD)', ['D2'], ['tests/Feature/Billing/Gateways', 'tests/Feature/Billing/OrderInvoiceLifecycleTest.php']),
             'K53' => self::item('§5 e-posta/SMS', 'E-posta sürücüsü (yedekli) ve SMS (NetGSM)', ['D3'], ['tests/Feature/Comms/MailFailoverTest.php', 'tests/Feature/Comms/Drivers']),
             'K54' => self::item('§5 B-10', 'Lisans projesi: Filament ile yeniden yazım', ['D4'], ['tests/Feature/Licensing/ArchitectureTest.php']),
-            'K55' => self::item('§5 site sayfaları', 'Sayfa listesi, 5 dil kapsamı, site dil öneki', ['D5'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PARTIAL, 'Genel arayüz kaldırıldı (arayuz.md, W10); veri/mantık katmanı korunur, görünüm yeni design system ile yeniden kurulacak.'),
+            'K55' => self::item('§5 site sayfaları', 'Sayfa listesi, 5 dil kapsamı, site dil öneki', ['D5'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PASS, 'Sayfa listesi beş dilde ve dil önekiyle çizilir (D5, SiteAcceptanceTest).'),
             'K56' => self::item('§5 monitoring', 'Araştırma, durum modeli, eşikler', ['D6'], ['tests/Feature/Monitoring/ThresholdsResolverTest.php']),
             'K57' => self::item('§5 destek', 'Destek kapsamı: kanallar, SLA, bilgi, ERP bağlantısı', ['D7'], ['tests/Feature/Support/SlaTest.php', 'tests/Feature/Support/Erp/ErpEndpointTest.php']),
             'K58' => self::item('§5 fiyat', 'Fiyatlandırma modeli', ['D8'], ['tests/Feature/Billing/PriceQuoterTest.php']),
@@ -104,7 +104,7 @@ final class AcceptanceMatrix
     private static function additional(): array
     {
         return [
-            'E1' => self::item('§10.1', 'SSR / hız: tam sayfa önbellek, ETag/304, sıkıştırma', ['S8'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PARTIAL, 'Genel arayüz kaldırıldı (arayuz.md, W10); veri/mantık katmanı korunur, görünüm yeni design system ile yeniden kurulacak. Tam sayfa önbelleği ve sıkıştırma yeni katmanla gelecek.'),
+            'E1' => self::item('§10.1', 'SSR / hız: tam sayfa önbellek, ETag/304, sıkıştırma', ['S8'], ['tests/Acceptance/SiteAcceptanceTest.php'], self::PASS, 'Yayımlanan sayfa ETag ve genel önbellek başlıklarıyla sunulur, koşullu istek 304 döner (S8).'),
             'E2' => self::item('§10.2', 'Her içerikte kayda özel SEO alanları (5 dil)', ['S5', 'S5b'], ['tests/Feature/Site/Seo/ContentSourcesTest.php'], self::PASS, 'Sayfa, yazı, kategori, etiket, yazar ve plan/modül profili SEO bölümünü panelde taşır.'),
             'E3' => self::item('§10.3', 'GEO dosyaları panelden düzenlenir', ['S7'], ['tests/Feature/Seo/SeoPagesTest.php', 'tests/Feature/Seo/TextFileControllerTest.php']),
             'E4' => self::item('§10.4', 'JSON-LD / schema / structured data', ['S6'], ['tests/Feature/Site/Seo/StructuredDataTest.php']),
@@ -113,7 +113,7 @@ final class AcceptanceMatrix
             'E7' => self::item('§10.7', 'Gelişmiş arama + Ctrl/Cmd+K', ['K1', 'S9'], ['tests/Feature/Search/Panel/PanelSearchTest.php', 'tests/Feature/Site/Search/SearchEndpointsTest.php']),
             'E8' => self::item('§10.8', 'Klavye kısayolları + yardım penceresi (?)', ['K2'], ['tests/Feature/Panel/ShortcutsTest.php']),
             'E9' => self::item('§10.9', 'Gelişmiş filtre: çoklu koşul, tarih, kayıtlı filtre', ['F1'], ['tests/Feature/Resources/CustomerFilterTest.php']),
-            'E10' => self::item('§10.10', 'Çeviri altyapısı: denetim, yönetim, fallback, hreflang', ['TR1', 'S4'], ['tests/Feature/Lang/TranslationManagerTest.php', 'tests/Feature/Lang/HreflangTest.php']),
+            'E10' => self::item('§10.10', 'Çeviri altyapısı: denetim, yönetim, fallback, hreflang', ['TR1', 'S4'], ['tests/Feature/Lang/TranslationManagerTest.php', 'tests/Unit/Seo/SeoResolverTest.php']),
             'E11' => self::item('§10.11', 'Marka bilgileri varsayılan olarak ayarlarda', ['B1'], ['tests/Feature/Settings/GeneralSettingsTest.php']),
         ];
     }

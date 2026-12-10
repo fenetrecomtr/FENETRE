@@ -2,6 +2,7 @@
 
 use App\Enums\Licensing\SigningKeyStatus;
 use App\Models\LicenseSigningKey;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Licensing\Support\ContractVerifier;
 use Tests\Feature\Licensing\Support\InteractsWithLicenseServer;
 
@@ -92,5 +93,11 @@ it('rejects an answer whose server time is outside the allowed window', function
 })->throws(RuntimeException::class, 'server_time');
 
 it('exposes only the public part of the signing key', function () {
-    expect(LicenseSigningKey::query()->first()->makeVisible([])->toJson())->not->toContain('PRIVATE KEY');
+    $privateColumns = array_filter(Schema::getColumnListing('license_signing_keys'), fn (string $column): bool => str_contains($column, 'private'));
+    $json = LicenseSigningKey::query()->first()->toJson();
+
+    // Özel anahtar için sütun yoktur; serileştirilen kayıtta yalnız genel anahtar bulunur.
+    expect($privateColumns)->toBe([])
+        ->and($json)->toContain('PUBLIC KEY')
+        ->and($json)->not->toContain('PRIVATE KEY');
 });

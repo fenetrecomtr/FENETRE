@@ -26,6 +26,7 @@ class TemplateTestSender
     public function __construct(
         private readonly MessageSender $sender,
         private readonly TemplatePreviewer $previewer,
+        private readonly SuppressionService $suppressions,
     ) {}
 
     /**
@@ -46,7 +47,7 @@ class TemplateTestSender
         $address = $recipient->addressFor($template->channel);
 
         // Test gönderimi bastırma listesini aşamaz (üçüncü kişinin numarasına/adresine istenmeyen ileti gitmesin).
-        if ($address !== null && app(SuppressionService::class)->isSuppressed($template->channel, $address, $template->event->spec()->category)) {
+        if ($address !== null && $this->suppressions->isSuppressed($template->channel, $address, $template->event->spec()->category)) {
             throw ValidationException::withMessages([$template->channel === MessageChannel::Sms ? 'phone' : 'locale' => __('comms_panel.messages.resend.suppressed')]);
         }
 

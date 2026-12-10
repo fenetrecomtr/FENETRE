@@ -91,7 +91,7 @@ return [
             ],
             'scheduler' => [
                 'never_ran' => 'The scheduler has never run.',
-                'stalled' => 'The scheduler has stalled: the last run is more than 3 minutes old.',
+                'stalled' => 'The scheduler has stalled: the last run is more than :minutes minutes old.',
                 'late' => 'The scheduler is running late.',
             ],
             'cache' => [
@@ -200,7 +200,7 @@ return [
         ],
         'run' => [
             'heading' => 'Back Up Now',
-            'description' => 'The backup runs in the background on the queue worker. For safety you must confirm your password, and only one backup can be started every 10 minutes.',
+            'description' => 'The backup runs in the background on the queue worker. For safety you must confirm your password, and only one backup can be started every :minutes minutes.',
             'scope' => 'Scope',
             'throttled' => 'A backup was started recently. Try again in :minutes minutes.',
             'failed' => 'The backup failed: :reason',
@@ -210,10 +210,10 @@ return [
         'checks' => [
             'checksum' => 'Checksum',
             'restore' => 'Restore',
-            'tables' => 'Table set',
-            'migrations' => 'Migration record',
-            'rows' => 'Row counts',
-            'archive' => 'Archive readability',
+            'tables' => 'Table Set',
+            'migrations' => 'Migration Record',
+            'rows' => 'Row Counts',
+            'archive' => 'Archive Readability',
         ],
         'check_passed' => 'Passed',
         'check_failed' => 'Failed',
@@ -224,9 +224,10 @@ return [
             'not_found' => 'No suitable backup was found.',
             'verified' => 'Backup verified: :file',
             'verify_failed' => 'Backup could not be verified (:file): :reason',
-            'pruned' => ':count backups were removed according to the retention policy.',
+            'pruned' => ':count backup was removed according to the retention policy.|:count backups were removed according to the retention policy.',
             'production_requires_force' => 'In the production environment a restore requires the --force flag.',
             'restored' => 'Backup restored: :file',
+            'restore_target_empty' => 'The target database (:database) was dropped and recreated, so it may be empty after the load failure; restore the backup again.',
         ],
         'errors' => [
             'unknown' => 'Unknown error; details are in the log.',

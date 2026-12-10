@@ -6,7 +6,9 @@ use App\Models\SeoTextFile;
 use App\Models\User;
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
+use App\Support\Panel\PanelPath;
 use App\Support\Seo\TrustedHosts;
+use Filament\Facades\Filament;
 use Illuminate\Http\Request;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
@@ -25,6 +27,12 @@ it('follows the configured panel path for the noindex header', function () {
     expect(config('seo.disallowed_paths'))->not->toContain('/admin');
 
     $this->get('/admin')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+
+    // Panel yolu değişince başlık kuralı da yeni yolu izler, eskisini bırakır.
+    Filament::getPanel('admin')->path('yonetim');
+
+    expect(PanelPath::matches(Request::create('/yonetim/login')))->toBeTrue()
+        ->and(PanelPath::matches(Request::create('/admin/login')))->toBeFalse();
 });
 
 describe('trusted hosts', function () {

@@ -62,6 +62,7 @@ final class ComponentExamples
         'x-ui.table-of-contents' => '<x-ui.table-of-contents {attrs} :title="\'{id}\'" :items="[[\'id\' => \'{id}\', \'label\' => $s[\'item\'], \'level\' => 2]]" />',
         'x-ui.tabs' => '<x-ui.tabs name="{id}" {attrs}><x-ui.tabs.list :label="$s[\'title\']"><x-ui.tabs.trigger tab="a">{{ $s[\'item\'] }}</x-ui.tabs.trigger><x-ui.tabs.trigger tab="b">{{ $s[\'other\'] }}</x-ui.tabs.trigger></x-ui.tabs.list><x-ui.tabs.panel tab="a">{{ $s[\'text\'] }}</x-ui.tabs.panel><x-ui.tabs.panel tab="b">{{ $s[\'value\'] }}</x-ui.tabs.panel></x-ui.tabs>',
         'x-ui.tag-list' => '<x-ui.tag-list {attrs} :label="\'{id}\'"><x-ui.tag-list.item>{{ $s[\'item\'] }}</x-ui.tag-list.item><x-ui.tag-list.item>{{ $s[\'other\'] }}</x-ui.tag-list.item></x-ui.tag-list>',
+        'x-ui.tag-list.item' => '<x-ui.tag-list :label="\'{id}\'"><x-ui.tag-list.item {attrs}>{{ $s[\'item\'] }}</x-ui.tag-list.item></x-ui.tag-list>',
         'x-ui.text' => '<x-ui.text {attrs}>{{ $s[\'text\'] }}</x-ui.text>',
         'x-ui.timeline' => '<x-ui.timeline {attrs}><x-ui.timeline.item :title="$s[\'item\']" status="complete" icon="check" /><x-ui.timeline.item :title="$s[\'other\']" status="current" icon="check" /></x-ui.timeline>',
         'x-ui.toast' => '<x-ui.toast {attrs} :title="$s[\'title\']" :description="$s[\'text\']" />',

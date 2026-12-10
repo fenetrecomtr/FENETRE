@@ -32,7 +32,12 @@ class SecurityHeaders
         $this->setDefault($response, 'X-Permitted-Cross-Domain-Policies', 'none');
         $this->setDefault($response, 'Permissions-Policy', (string) config('ops.security_headers.permissions_policy'));
 
+        // PHP'nin kendi `X-Powered-By` başlığı yanıt nesnesinde değil SAPI katmanındadır; ikisi de kaldırılır.
         $response->headers->remove('X-Powered-By');
+
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
 
         $this->applyHsts($request, $response);
         $this->applyContentSecurityPolicy($request, $response);

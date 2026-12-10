@@ -37,8 +37,9 @@ final class InvoiceDocumentBuilder extends BaseDocumentBuilder
         return [new SearchDocumentData(
             type: SearchEntityType::Invoice,
             publicId: $record->public_id,
-            title: (string) $record->number,
-            subtitle: $this->text(implode(' · ', array_filter([$record->customer?->name, $record->total.' '.$record->currency->value]))),
+            // Numarasız (taslak) kayıt boş başlıkla dizine girmesin.
+            title: (string) ($record->number ?? $record->bill_name ?? $record->public_id),
+            subtitle: $this->text(implode(' · ', array_filter([$record->customer?->name, $record->money()->format((string) config('app.locale'))]))),
             keywords: [$record->number, $record->customer?->name, $record->bill_name, $record->bill_email],
             requiredPermission: Permission::InvoicesView->value,
             sourceUpdatedAt: $record->updated_at,

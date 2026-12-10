@@ -18,13 +18,14 @@
 @php
     $language = $language ? preg_replace('/[^a-z0-9+#-]/i', '', $language) : null;
     $hasHead = filled($title) || filled($language) || $copy;
+    $codeName = filled($title) ? $title : $language;
 @endphp
 
 <figure {{ $attributes->merge(['class' => 'ui-code', 'data-wrap' => $wrap ? 'true' : null, 'x-data' => $copy ? 'uiCopy' : null, 'data-label-copy' => __('ds.copy'), 'data-label-copied' => __('ds.copied'), 'data-label-failed' => __('ds_data.copy_failed')]) }}>
     @if ($hasHead)
         <figcaption class="ui-code-head">
             @if (filled($title) || filled($language))
-                <span class="ui-code-title">{{ filled($title) ? $title : $language }}</span>
+                <span class="ui-code-title">{{ $codeName }}</span>
             @endif
             @if (filled($title) && filled($language))
                 <span>{{ $language }}</span>
@@ -36,10 +37,10 @@
                     <x-ui.icon name="exclamation-triangle" size="sm" class="ui-code-copy-failed" />
                     <span class="ui-sr-only" x-text="label">{{ __('ds.copy') }}</span>
                 </button>
-                {{-- Sonuç duyurusu düğmenin dışındaki kalıcı canlı bölgededir (düğme içindeki bölge bazı ekran okuyucularda okunmaz). --}}
-                <span class="ui-sr-only" role="status" x-text="label"></span>
+                {{-- Sonuç duyurusu düğmenin dışındaki kalıcı canlı bölgededir (düğme içindeki bölge bazı ekran okuyucularda okunmaz); bölge yalnız sonuç varken dolar, açılışta ve sıfırlamada boştur. --}}
+                <span class="ui-sr-only" role="status" x-text="copied || failed ? label : ''"></span>
             @endif
         </figcaption>
     @endif
-    <pre class="ui-code-pre" tabindex="0" role="region" aria-label="{{ __('ds_data.code_label') }}{{ filled($title ?? $language) ? ': '.($title ?: $language) : '' }}"><code x-ref="code" @if ($language) class="language-{{ $language }}" @endif>{{ $code ?? $slot }}</code></pre>
+    <pre class="ui-code-pre" tabindex="0" role="region" aria-label="{{ __('ds_data.code_label') }}{{ filled($codeName) ? ': '.$codeName : '' }}"><code x-ref="code" @if ($language) class="language-{{ $language }}" @endif>{{ $code ?? $slot }}</code></pre>
 </figure>

@@ -15,7 +15,6 @@ use App\Services\Accounts\IntendedDestination;
 use App\Services\Accounts\VerificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -118,7 +117,7 @@ final class VerificationController
             $wait = $this->throttle->form('confirm', $request->ip());
             $error = match (true) {
                 $wait !== null => trans_choice('accounts.errors.throttled', $wait, ['seconds' => $wait]),
-                ! Hash::check((string) $request->validated('password'), (string) $record->password) => __('accounts.verify.wrong_password'),
+                ! $this->verification->passwordMatches($record, $request->validated('password')) => __('accounts.verify.wrong_password'),
                 default => null,
             };
 

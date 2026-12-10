@@ -62,5 +62,8 @@ it('dispatches the failure event with the reason', function () {
     $this->travel(2)->hours();
     $this->artisan('site:publish-scheduled');
 
-    Event::assertDispatched(ScheduledPublishFailed::class);
+    Event::assertDispatched(
+        ScheduledPublishFailed::class,
+        fn (ScheduledPublishFailed $event): bool => $event->translation->is(PageTranslation::query()->where('page_id', $page->getKey())->sole()) && trim($event->reason) !== '',
+    );
 });

@@ -91,13 +91,16 @@ it('records money collected on an attempt we had already cancelled instead of dr
         ->and($order->refresh()->status)->toBeIn([OrderStatus::Paid, OrderStatus::Fulfilled]);
 });
 
-it('only allows cancelled payments to move to succeeded', function () {
+it('lets a cancelled payment move to succeeded but not to failed', function () {
     $states = app(PaymentStateMachine::class);
 
     expect($states->can(PaymentStatus::Cancelled, PaymentStatus::Succeeded))->toBeTrue()
-        ->and($states->can(PaymentStatus::Cancelled, PaymentStatus::Failed))->toBeFalse()
-        ->and($states->can(PaymentStatus::Refunded, PaymentStatus::Succeeded))->toBeFalse();
+        ->and($states->can(PaymentStatus::Cancelled, PaymentStatus::Failed))->toBeFalse();
 });
+
+it('never moves a refunded payment anywhere', function (PaymentStatus $target) {
+    expect(app(PaymentStateMachine::class)->can(PaymentStatus::Refunded, $target))->toBeFalse();
+})->with(PaymentStatus::cases());
 
 it('limits password link mails per e-mail even when the source address rotates', function () {
     Mail::fake();

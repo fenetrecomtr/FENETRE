@@ -143,7 +143,7 @@ test('betiksiz: kayıt, doğrulama, giriş ve çıkış çalışır; parola dü�
 test('parola göster/gizle, büyük harf kilidi uyarısı ve gönderim beklemesi', async ({ page }) => {
   await page.goto('/giris/', { waitUntil: 'networkidle' });
   const password = page.locator('#password');
-  const toggle = page.getByRole('button', { name: t('accounts.common.show_password', 'tr') });
+  const toggle = page.getByRole('button', { name: t('ds_primitives.password.show', 'tr') });
 
   await password.fill('deneme');
   await toggle.click();
@@ -153,7 +153,7 @@ test('parola göster/gizle, büyük harf kilidi uyarısı ve gönderim beklemesi
   await expect(password).toHaveAttribute('type', 'password');
 
   await password.evaluate((input) => input.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', modifierCapsLock: true, bubbles: true })));
-  await expect(page.getByRole('status').filter({ hasText: t('accounts.common.caps_lock', 'tr') })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: t('ds_primitives.password.caps_lock', 'tr') })).toBeVisible();
 
   // Gezinme durdurulur (sayfanın kendi dinleyicisinden sonra): düğme meşgul görünür.
   await page.locator('form:has(#password)').evaluate((form) => form.addEventListener('submit', (event) => event.preventDefault()));

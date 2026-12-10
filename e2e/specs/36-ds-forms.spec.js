@@ -213,9 +213,13 @@ test.describe('kabuk ve yerleşim', () => {
             expect(await overflow(page), String(width)).toBeLessThanOrEqual(1);
 
             const aside = page.locator('.ui-contact-layout .ui-split-aside');
-            if (width >= 1280 && (await aside.count()) > 0) {
+            if (width >= 1280) {
+                // Yan sütun yoksa (iletişim bilgisi boş ya da şablon bozuk) test sessizce geçmesin.
+                await expect(aside).toHaveCount(1);
                 const main = await page.locator('.ui-contact-layout .ui-split-main').boundingBox();
-                expect((await aside.boundingBox()).x).toBeGreaterThan(main.x + main.width - 1);
+                // Dengeli yerleşim: bilgi kartı solda, form sağda; ikisi yan yana durur (alta inmez).
+                const side = await aside.boundingBox();
+                expect(side.x + side.width).toBeLessThanOrEqual(main.x + 1);
             }
         }
     });

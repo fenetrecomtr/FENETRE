@@ -94,7 +94,7 @@ SH);
     }
 
     /**
-     * Sahte `curl`: durum kodu `FAKE_CURL_CODE` (varsayılan 200), imzalı sağlık yanıtı gövdesi `FAKE_CURL_BODY`.
+     * Sahte `curl`: argümanlarını `FAKE_CURL_LOG` dosyasına yazar; durum kodu `FAKE_CURL_CODE` (varsayılan 200), imzalı sağlık yanıtı gövdesi `FAKE_CURL_BODY`.
      * Dönen dizin `PATH` başına eklenir; ağa hiç çıkılmaz.
      */
     public static function fakeCurl(string $directory): string
@@ -103,6 +103,7 @@ SH);
         mkdir($bin, 0o755, true);
         file_put_contents($bin.'/curl', <<<'SH'
 #!/bin/sh
+[ -n "${FAKE_CURL_LOG:-}" ] && echo "$*" >> "$FAKE_CURL_LOG"
 case "$*" in
   *"%{http_code}"*) printf '%s' "${FAKE_CURL_CODE:-200}" ;;
   *" -I "*|*"-sSI"*|*"-sI"*) printf 'HTTP/2 200\r\ncontent-type: text/html\r\n' ;;

@@ -38,9 +38,14 @@ trait GuardsContentErrors
         }
     }
 
+    /** Bu istekte kayıt reddedildi mi? Yaşam döngüsü eylemleri kayıt başarısızsa devam etmez. */
+    protected bool $contentWriteFailed = false;
+
     /** @throws Halt */
     protected function failWith(string $message): never
     {
+        $this->contentWriteFailed = true;
+
         Notification::make()
             ->danger()
             ->title(__('cms_panel.notifications.save_failed'))

@@ -22,7 +22,7 @@ return [
         'edit_tags' => 'Edit Tags',
         'hold' => 'Put on Hold',
         'link_customer' => 'Link Customer',
-        'markPending' => 'Await Customer',
+        'mark_pending' => 'Await Customer',
         'mark_spam' => 'Mark as Spam',
         'merge' => 'Merge',
         'more' => 'More',
@@ -40,6 +40,7 @@ return [
     'blocked' => [
         'expires_at' => 'Expires At',
         'expires_help' => 'Leave empty for a permanent block.',
+        'invalid_value' => 'Enter a value that matches the selected type (email address, domain, or IP address).',
         'model' => 'Blocked Sender',
         'permanent' => 'Permanent',
         'plural' => 'Blocked Senders',
@@ -47,7 +48,8 @@ return [
         'value' => 'Value',
     ],
     'bulk' => [
-        'result' => ':done tickets updated, :skipped skipped.',
+        'result' => 'Tickets updated: :done; skipped: :skipped.',
+        'target_missing' => 'The selected target (user or queue) was not found; nothing was changed.',
         'too_many' => 'You can process at most :max tickets at once.',
     ],
     'canned' => [
@@ -270,7 +272,7 @@ return [
         'conditions_help' => 'The rule runs when all conditions match. With no conditions it applies to every ticket.',
         'dry_run' => 'Test Rules',
         'dry_run_help' => 'The rules run against sample ticket data; nothing is created or changed.',
-        'dry_run_matched' => ':count rules matched',
+        'dry_run_matched' => ':count rule matched|:count rules matched',
         'dry_run_none' => 'No rules matched',
         'dry_run_submit' => 'Run Test',
         'event' => 'Event',
@@ -341,6 +343,8 @@ return [
     ],
     'timeline' => [
         'assigned' => 'Assigned to :name',
+        'category_changed' => 'Category changed: :to',
+        'category_cleared' => 'Category removed',
         'customer_linked' => 'Customer link updated',
         'deleted' => 'Moved to the trash',
         'erp_opened' => 'Ticket opened from the ERP application',

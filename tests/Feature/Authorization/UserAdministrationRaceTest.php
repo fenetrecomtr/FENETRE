@@ -74,7 +74,7 @@ it('serialises two owners demoting each other so the last owner survives', funct
         // İstek 2: `second` adına `first` düşürülmek istenir; "kalan Sahip" satırı kilitli olduğundan beklemek zorundadır.
         $this->actingAs($second);
         expect(fn () => app(UserAdministration::class)->changeRole(User::findOrFail($first->id), UserRole::Viewer))
-            ->toThrow(QueryException::class);
+            ->toThrow(QueryException::class, 'Lock wait timeout');
 
         $peer->commit();
 

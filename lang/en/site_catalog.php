@@ -39,7 +39,7 @@ return [
         'details' => 'Learn More',
         'includes' => 'Included Modules',
         'trial' => ':days-day free trial',
-        'more_modules' => '+:count more modules',
+        'more_modules' => '{1} +:count more module|[2,*] +:count more modules',
         'core_label' => 'Included in Every License',
         /* Her lisansa dahil çekirdek (modül değildir, ayrıca satılmaz). */
         'core' => [

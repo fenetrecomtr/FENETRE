@@ -29,7 +29,7 @@ it('does not cast to float anywhere in the billing sources', function () {
 
     foreach (['app/Services/Billing', 'app/Models/Billing'] as $dir) {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(base_path($dir))) as $file) {
-            if ($file->isFile() && str_ends_with($file->getFilename(), '.php') && preg_match('/\(\s*(float|double)\s*\)|\bfloat\s+\$/', file_get_contents($file->getPathname()))) {
+            if ($file->isFile() && str_ends_with($file->getFilename(), '.php') && preg_match('/\(\s*(float|double)\s*\)|\bfloat\s+\$|:\s*\??float\b|\bfloat\s*\|/', file_get_contents($file->getPathname()))) {
                 $offenders[] = $file->getPathname();
             }
         }

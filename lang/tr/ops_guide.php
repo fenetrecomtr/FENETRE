@@ -13,6 +13,8 @@ return [
         'command_hint' => 'Aynı içerik terminalde: :command',
     ],
     'command' => [
+        'invalid_locale' => 'Desteklenmeyen dil: :locale',
+        'invalid_format' => 'Desteklenmeyen biçim: :format (markdown ya da text kullanın)',
         'written' => 'Rehber yazıldı: :path',
         'unwritable' => 'Rehber dosyası yazılamadı: :path',
     ],
@@ -40,7 +42,7 @@ return [
     ],
 
     'env' => [
-        'app' => ['title' => 'Uygulama', 'note' => 'Kimlik ve adres. APP_KEY bir kez üretilir. TRUSTED_PROXIES Nginx arkasında zorunludur; tüm vekilleri açan yıldız kabul edilmez. TRUSTED_HOST_ALIASES, APP_URL ve site adresi dışında kabul edilecek ana makine adlarını (virgülle) listeler.'],
+        'app' => ['title' => 'Uygulama', 'note' => 'Kimlik ve adres. APP_KEY bir kez üretilir. TRUSTED_PROXIES Nginx arkasında zorunludur; tüm vekilleri açan yıldız kabul edilmez. TRUSTED_HOST_ALIASES, APP_URL ve site adresi dışında kabul edilecek ana makine adlarını (virgülle) listeler; alt alan adlarına kendiliğinden güvenilmez.'],
         'database' => ['title' => 'Veritabanı', 'note' => 'Yalnız bu uygulamaya ait bir MySQL veritabanı ve kullanıcı. Test veritabanı adı üretimde kabul edilmez.'],
         'mail' => ['title' => 'E-posta (SMTP)', 'note' => 'Giden e-posta. Üretimde log sürücüsü reddedilir. Kimlik bilgileri panelden de şifreli girilebilir.'],
         'imap' => ['title' => 'Geri Dönüş Kutusu (IMAP)', 'note' => 'Bounce ve şikayet iletilerini okuyan kutu. Sunucu ve kullanıcı boşsa kutu kapalı sayılır.'],
@@ -103,7 +105,7 @@ return [
         'status' => 'Etkin ve emekli anahtarları listeler',
         'rotate' => 'Yeni anahtara geçer; eski anahtar geçiş süresince geçerli kalır',
         'retire' => 'Belirtilen anahtarı emekli eder',
-        'reencrypt' => 'Parola değişiminden sonra özel anahtarları yeniden şifreler (önce deneme çalıştırması)',
+        'reencrypt' => 'APP_KEY döndürüldükten sonra tüm şifreli verileri yeniden şifreler (önce deneme çalıştırması)',
     ],
 
     'processes_notes' => [
@@ -126,7 +128,7 @@ return [
     'keys_notes' => [
         'heading' => 'Anahtar Notları',
         'steps' => [
-            'APP_KEY döndürülürken eski değer APP_PREVIOUS_KEYS içine eklenir; şifreli veriler okunmaya devam eder.',
+            'APP_KEY döndürülürken eski değer APP_PREVIOUS_KEYS içine eklenir; şifreli veriler okunmaya devam eder. Eski değeri, licensing:keys:reencrypt komutu hatasız bitmeden kaldırmayın.',
             'Lisans imza özel anahtarları sürüm dizininin dışında kalıcı bir dizindedir (deploy/scripts/keys-setup.sh). Genel anahtarı ürün tarafına yalnız yayın sürecinde verin.',
             'Anahtarları depoya, sohbet ortamlarına ya da e-postaya koymayın; sızdığından şüphelenilen her anahtar derhal döndürülür.',
             'Ödeme, SMS ve e-posta sağlayıcı sırları yalnız sunucudaki .env dosyasındadır; sağlayıcı panelinde yetkileri en dar düzeyde tutun.',

@@ -78,5 +78,7 @@ it('skips an unconfigured mailbox', function () {
     $poller = new InboundMailPoller(new DsnBounceParser, app(MailEventProcessor::class), fakeMailbox([], configured: false));
 
     expect($poller->poll())->toBeNull();
-    $this->artisan('comms:poll-inbound')->assertSuccessful();
+    // Geliştirici ortamındaki gerçek IMAP bilgisi teste sızmasın: kutu açıkça kapatılır.
+    config(['comms.mail.inbound.host' => null, 'comms.mail.inbound.username' => null]);
+    $this->artisan('comms:poll-inbound')->expectsOutputToContain(__('comms_channels.commands.inbound_not_configured'))->assertSuccessful();
 });

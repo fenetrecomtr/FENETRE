@@ -39,7 +39,7 @@ it('forbids users without monitoring.view', function (): void {
 });
 
 it('forbids guests on the page', function (): void {
-    $this->get('/admin/monitoring-live')->assertRedirect();
+    $this->get('/admin/monitoring-live')->assertRedirect('/admin/login');
 });
 
 it('restricts the page to monitoring.view', function (): void {

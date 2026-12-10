@@ -1,6 +1,6 @@
 <?php
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
+use App\Support\Media\MediaUploader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;

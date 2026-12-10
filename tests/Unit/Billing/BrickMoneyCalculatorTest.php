@@ -57,6 +57,7 @@ it('allocates a total across weights without losing a cent', function (string $t
     'unequal weights' => ['100.01', ['70', '30'], ['70.0100', '30.0000']],
     'zero weight gets nothing' => ['10.00', ['0', '5'], ['0.0000', '10.0000']],
     'single line' => ['59.99', ['3'], ['59.9900']],
+    'negative total keeps every cent' => ['-100.00', ['1', '1', '1'], ['-33.3300', '-33.3300', '-33.3400']],
 ]);
 
 it('rejects invalid allocation input', function () {

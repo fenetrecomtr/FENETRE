@@ -7,6 +7,9 @@ use App\Filament\Forms\Cms\MediaPicker;
 use App\Filament\Resources\Cms\CmsResource;
 use App\Filament\Resources\Cms\Media\Pages\ListMedia;
 use App\Filament\Resources\Concerns\UsesReadableRouteKey;
+use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
+use App\Support\Media\MediaUsage;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -38,7 +41,7 @@ class MediaResource extends CmsResource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhoto;
 
-    protected static ?int $navigationSort = 75;
+    protected static ?int $navigationSort = 77;
 
     protected static function recordTitle(Model $record): string
     {
@@ -52,6 +55,9 @@ class MediaResource extends CmsResource
 
     public static function table(Table $table): Table
     {
+        // Liste isteği başına tek nesne: kullanım taraması bir kez yapılır, satırlar aynı sonucu paylaşır.
+        $usage = new MediaUsage;
+
         return $table
             ->columns([
                 ImageColumn::make('preview')->label(__('cms_panel.media.preview'))->state(fn (Media $record): ?string => str_starts_with((string) $record->mime_type, 'image/') ? $record->getUrl() : null)->height(44),
@@ -59,7 +65,7 @@ class MediaResource extends CmsResource
                 TextColumn::make('collection_name')->label(__('cms_panel.media.collection'))->badge()->formatStateUsing(fn (string $state): string => __('cms_panel.media.collections.'.$state)),
                 TextColumn::make('size')->label(__('cms_panel.media.size'))->formatStateUsing(fn (int $state): string => Number::fileSize($state))->sortable(),
                 TextColumn::make('dimensions')->label(__('cms_panel.media.dimensions'))->state(fn (Media $record): ?string => $record->getCustomProperty('width') ? $record->getCustomProperty('width').' x '.$record->getCustomProperty('height') : null)->placeholder('-'),
-                TextColumn::make('usage')->label(__('cms_panel.media.usage'))->state(fn (Media $record): int => app(MediaUsage::class)->count($record))->badge()->color(fn (int $state): string => $state > 0 ? 'success' : 'gray'),
+                TextColumn::make('usage')->label(__('cms_panel.media.usage'))->state(fn (Media $record): int => $usage->countFromSnapshot($record))->badge()->color(fn (int $state): string => $state > 0 ? 'success' : 'gray'),
                 TextColumn::make('created_at')->label(__('cms_panel.fields.created_at'))->dateTime()->sortable()->toggleable(),
             ])
             ->defaultSort('id', 'desc')
@@ -67,7 +73,7 @@ class MediaResource extends CmsResource
                 SelectFilter::make('collection_name')->label(__('cms_panel.media.collection'))->options(MediaPicker::collectionOptions()),
                 Filter::make('unused')
                     ->label(__('cms_panel.media.unused_only'))
-                    ->query(fn (Builder $query): Builder => $query->whereIn('id', Media::query()->whereIn('collection_name', MediaUploader::COLLECTIONS)->get()->reject(fn (Media $media): bool => app(MediaUsage::class)->isUsed($media))->pluck('id'))),
+                    ->query(fn (Builder $query): Builder => $query->whereIn('id', $usage->unusedIds())),
             ])
             ->recordActions([
                 self::editAltAction(),
@@ -90,7 +96,7 @@ class MediaResource extends CmsResource
         return Action::make('editAlt')
             ->label(__('cms_panel.media.edit_alt'))
             ->icon(Heroicon::OutlinedLanguage)
-            ->visible(fn (): bool => Gate::allows(Permission::CmsMediaManage->value))
+            ->visible(fn (Media $record): bool => $record->collection_name !== MediaFolders::DOCUMENT_COLLECTION && Gate::allows(Permission::CmsMediaManage->value))
             ->fillForm(fn (Media $record): array => ['alt' => (array) $record->getCustomProperty('alt')])
             ->schema(MediaPicker::altFields())
             ->action(function (array $data, Media $record): void {

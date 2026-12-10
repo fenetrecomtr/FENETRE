@@ -21,7 +21,7 @@ return [
             'version' => 'Sürüm',
             'updated_at' => 'Güncellenme',
             'subject' => 'Konu',
-            'preheader' => 'Ön İzleme Metni',
+            'preheader' => 'Önizleme Metni',
             'body' => 'İçerik',
             'action_label' => 'Düğme Etiketi',
             'locale' => 'Dil',
@@ -63,6 +63,7 @@ return [
             'description_mail' => 'Örnek verilerle dolu bir test e-postası :email adresine gönderilir. Mesaj günlükte “test” olarak işaretlenir.',
             'description_sms' => 'Örnek verilerle dolu bir test SMS’i girdiğiniz numaraya gönderilir. Mesaj günlükte “test” olarak işaretlenir.',
             'phone' => 'Telefon Numarası',
+            'phone_placeholder' => '+905321234567',
             'sent' => 'Test mesajı kuyruğa alındı',
             'sent_hint' => 'Durumu Mesaj Günlüğü’nden izleyebilirsiniz.',
             'inactive' => 'Şablon pasif olduğu için test mesajı gönderilmedi.',
@@ -139,6 +140,8 @@ return [
             'sensitive' => 'Tek kullanımlık bağlantı içeren mesajlar güvenlik nedeniyle yeniden gönderilemez; ilgili işlemi baştan başlatın.',
             'suppressed' => 'Alıcı adresi şu anda bastırma listesinde; mesaj gönderilmedi.',
             'unsubscribed' => 'Alıcı bu kategoriden abonelikten çıkmış; mesaj yeniden gönderilmedi.',
+            'already_resent' => 'Mesaj daha önce yeniden gönderilmiş; aynı mesaj ikinci kez gönderilmez.',
+            'recipient_unavailable' => 'Alıcı hesabı artık etkin değil ya da bu bildirimi alma yetkisi kalmamış; mesaj yeniden gönderilmedi.',
         ],
         'reveal' => [
             'heading' => 'Alıcıyı Göster',
@@ -236,7 +239,7 @@ return [
         'locked' => 'Bu bildirim zorunludur, kapatılamaz.',
         'save' => 'Tercihleri Kaydet',
         'digest' => 'Günlük Özet E-postası',
-        'digest_hint' => 'Düşük öncelikli bildirimlerin e-postasını anında değil, günde bir özet e-postasında al (panel bildirimleri değişmez).',
+        'digest_hint' => 'Düşük öncelikli bildirimlerin e-postasını anında değil, günde bir özet e-postasında alın (panel bildirimleri değişmez).',
         'saved' => 'Bildirim tercihleriniz kaydedildi',
     ],
     'settings' => [
@@ -255,6 +258,12 @@ return [
             'ssl' => 'SSL (Örtük TLS)',
             'none' => 'Yok',
         ],
+        'imap_encryptions' => [
+            'ssl' => 'SSL (Örtük TLS)',
+            'tls' => 'TLS',
+            'starttls' => 'STARTTLS',
+            'none' => 'Yok',
+        ],
         'sections' => [
             'sender' => 'Gönderen',
             'primary' => 'Birincil SMTP',
@@ -262,6 +271,9 @@ return [
             'imap' => 'Gelen Kutusu (IMAP)',
             'sms' => 'SMS Sağlayıcıları',
             'dns' => 'E-posta DNS Sağlığı',
+        ],
+        'units' => [
+            'seconds' => 'sn',
         ],
         'fields' => [
             'from_address' => 'Gönderen Adresi',

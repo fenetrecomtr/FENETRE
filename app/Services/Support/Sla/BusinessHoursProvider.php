@@ -34,12 +34,12 @@ class BusinessHoursProvider
     /** @return list<array{date: string, recurring: bool, half_day_closes_at: string|null}> */
     private function holidays(): array
     {
-        return SupportHoliday::query()->get()
+        return array_values(SupportHoliday::query()->get()
             ->map(fn (SupportHoliday $holiday): array => [
                 'date' => $holiday->date->format('Y-m-d'),
                 'recurring' => $holiday->is_recurring_yearly,
                 'half_day_closes_at' => $holiday->half_day_closes_at,
             ])
-            ->all();
+            ->all());
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Widgets\Dashboard;
 
 use App\Auth\Concerns\AuthorizesWidgetByPermission;
 use App\Auth\Permission;
+use App\Filament\Resources\Activities\ActivityPresenter;
 use App\Livewire\Dashboard\Concerns\HasDashboardPlacement;
 use App\Livewire\Dashboard\Concerns\RefreshesOnDomainChange;
 use App\Support\Dashboard\DashboardDomain;
@@ -42,20 +43,24 @@ class RecentActivity extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(fn () => Activity::query()->latest()->limit(10))
+            ->query(fn () => Activity::query()->with('causer')->latest()->limit(10))
             ->columns([
                 TextColumn::make('created_at')
                     ->label(__('dashboard.activity.when'))
                     ->since(),
                 TextColumn::make('description')
-                    ->label(__('dashboard.activity.description')),
+                    ->label(__('dashboard.activity.description'))
+                    ->formatStateUsing(fn (?string $state): string => ActivityPresenter::event($state)),
                 TextColumn::make('causer.name')
                     ->label(__('dashboard.activity.causer'))
                     ->placeholder(__('dashboard.activity.system')),
                 TextColumn::make('log_name')
                     ->label(__('dashboard.activity.log'))
+                    ->formatStateUsing(fn (?string $state): string => ActivityPresenter::logName($state))
                     ->badge(),
             ])
+            // Sorgu zaten created_at ile sıralı; Filament'in kimlik (id) eşitlik bozucusu tam tarama yaptırmasın.
+            ->defaultKeySort(false)
             ->paginated(false)
             ->emptyStateHeading(__('dashboard.activity.empty'));
     }

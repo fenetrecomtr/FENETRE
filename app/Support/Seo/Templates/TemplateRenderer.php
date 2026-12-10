@@ -23,7 +23,7 @@ final class TemplateRenderer
      */
     public function render(string $template, array $variables = [], ?string $locale = null): string
     {
-        $values = [...$this->systemVariables($locale), ...$variables];
+        $values = [...$variables, ...$this->systemVariables($locale)];
 
         $text = preg_replace_callback('/%([a-z_]+)%/', function (array $match) use ($values): string {
             return in_array($match[1], self::VARIABLES, true) ? (string) ($values[$match[1]] ?? '') : '';

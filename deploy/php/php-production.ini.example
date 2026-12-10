@@ -20,15 +20,17 @@ opcache.validate_timestamps = 0
 opcache.memory_consumption = 256
 opcache.interned_strings_buffer = 32
 opcache.max_accelerated_files = 20000
-; JIT, PHP 8.5 üzerinde `ops:env:check --extensions` ve duman testiyle doğrulandıktan sonra açın.
-opcache.jit = tracing
-opcache.jit_buffer_size = 64M
+; JIT, PHP 8.5 üzerinde `ops:env:check --extensions` ve duman testiyle doğrulanana dek kapalıdır;
+; doğrulandıktan sonra `opcache.jit = tracing` ve `opcache.jit_buffer_size = 64M` yapın.
+opcache.jit = disable
 
 realpath_cache_size = 4096K
 realpath_cache_ttl = 600
 
-; Süreç çalıştıran işlevler FPM'de kapalıdır. Yedekleme (mysqldump) ve PDF (Chromium) işleri kuyruk
-; işçisinde (CLI) çalışır; CLI için php.ini ayrıdır ve bu kısıt orada UYGULANMAZ.
+; Süreç çalıştıran işlevler FPM'de kapalıdır. Yedekleme (mysqldump) ve PDF (Chromium) işleri CLI'de çalışır;
+; CLI için php.ini ayrıdır ve bu kısıt orada UYGULANMAZ. Fatura PDF'leri zamanlanmış `billing:render-invoice-pdfs`
+; komutuyla CLI'de önceden üretilir; FPM isteği (`proc_open` kapalı) PDF üretemez, yalnız diskteki dosyayı okur ya da
+; henüz üretilmemişse yazdırılabilir HTML'e düşer.
 disable_functions = exec,passthru,shell_exec,system,proc_open,popen
 
 ; Gerekli uzantılar: bcmath ctype curl dom fileinfo intl mbstring openssl pdo_mysql pcntl sodium zip gd|imagick opcache

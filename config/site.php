@@ -35,22 +35,16 @@ return [
     /*
      * Slug olarak kullanılamayan ilk yol parçaları: panel, API, teknik uçlar ve sabit site uçları
      * (sayfa yakalayıcıdan ÖNCE kayıtlı her üst düzey rota burada olmalıdır). `index` Markdown dil kökü ikizidir
-     * (`/index.md`). Desteklenen her dil kodu da ayrıca (SlugGuard içinde) ayrılmış sayılır.
+     * (`/index.md`). Desteklenen her dil kodu (SlugGuard içinde), lisans API öneki ve hesap ekranı slug'ları
+     * (`config/accounts.php`) da ayrıca ayrılmış sayılır (`PanelPath::sharedSegments()`).
      */
     'reserved_segments' => [
         'admin', 'api', 'livewire', 'build', 'storage', 'pwa', 'up', 'search', 'forms', 'sitemaps',
         'feed', 'sw.js', 'manifest.webmanifest', '.well-known', '_preview', '_design', 'hooks', 'sitemap.xml',
         'index', 'billing', 'checkout', 'pay', 'account', 'support', 'status', 'health', 'license', 'preferences',
         'csp-report', 'security.txt', 'favicon.ico',
-        // Hesap ekranları (`config/accounts.php` `slugs`; her dilde).
-        'giris', 'login', 'anmelden', 'connexion', 'inloggen', 'kayit-ol', 'register', 'registrieren', 'inscription', 'registreren',
-        'sifremi-unuttum', 'forgot-password', 'passwort-vergessen', 'mot-de-passe-oublie', 'wachtwoord-vergeten',
-        'sifre-sifirla', 'reset-password', 'passwort-zuruecksetzen', 'reinitialiser-mot-de-passe', 'wachtwoord-herstellen',
-        'e-posta-dogrula', 'verify-email', 'e-mail-bestaetigen', 'verifier-email', 'e-mail-bevestigen',
-        'iki-adimli-dogrulama', 'two-factor', 'zwei-faktor', 'double-authentification', 'tweestapsverificatie',
-        'cikis', 'logout', 'abmelden', 'deconnexion', 'uitloggen',
-        // Müşteri alanı kökü (`accounts.slugs.area`; `account` yukarıda zaten ayrılmıştır).
-        'hesabim', 'konto', 'compte',
+        // Sunucu şablonundaki (`deploy/nginx`) sabit önekler: Reverb vekili (`app`, `apps`) ve statik hata sayfaları (`errors`).
+        'app', 'apps', 'errors',
     ],
 
     /* Sayfa hiyerarşisinin en çok derinliği (kök = 1). */
@@ -84,6 +78,8 @@ return [
     'forms' => [
         'rate_limit_per_minute' => 5,
         'retention_days' => 365,
+        /* Turnstile bileşen betiği adresi (https); boşsa `FormCaptcha::DEFAULT_SCRIPT_URL` kullanılır. Tek okuma noktası `FormCaptcha::configuredScriptUrl()`. */
+        'turnstile_script_url' => env('TURNSTILE_SCRIPT_URL'),
     ],
 
     /*
@@ -96,7 +92,12 @@ return [
         'store' => env('PAGE_CACHE_STORE', 'page'),
         'ttl' => (int) env('PAGE_CACHE_TTL', 86400),
         /* Önbellek nesli: artırılınca tüm eski girdiler geçersiz olur (yanlış üretilmiş sayfaları sunucuya dokunmadan atmak için). */
-        'generation' => 2,
+        'generation' => 3,
+        /*
+         * Yalnız izleme amaçlı sorgu parametreleri: sayfa gövdesini değiştirmez, bu yüzden önbellek kararında yok sayılır
+         * (her farklı `?utm_x=` değeri önbelleği atlayıp sayfayı yeniden çizmesin). Sonu `*` olan öğe önek eşleşmesidir.
+         */
+        'ignored_query' => ['utm_*', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'dclid', 'yclid', 'twclid', 'ttclid', 'li_fat_id', 'mc_cid', 'mc_eid', '_ga', '_gl'],
     ],
 
     /* 404 sayacı: kayıt saklama süresi (gün) ve en çok satır sayısı (aşılınca yeni yol kaydedilmez). */
@@ -108,5 +109,10 @@ return [
     'search' => [
         'min_chars' => 2,
         'limit_per_type' => 10,
+        /* Sorgu günlüğü: kayıt saklama süresi (gün) ve en çok satır sayısı (aşılınca yeni sorgu kaydedilmez; var olanlar sayılır). */
+        'query_log' => [
+            'retention_days' => 90,
+            'max_rows' => 10000,
+        ],
     ],
 ];

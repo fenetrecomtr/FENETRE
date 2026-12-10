@@ -15,12 +15,13 @@ use Throwable;
 /**
  * Ölçüm kaynaklarının ortak önbellek davranışı.
  *
- *  - Anahtar: `dashboard:{alan}:{ölçüm}:{çağ}:{süzgeç özeti}`; alan çağı artınca eski değerler erişilmez olur.
+ *  - Anahtar: `dashboard:{alan}:{ölçüm}:{çağ}:{süzgeç özeti}`; alan çağı artınca eski değerler erişilmez olur
+ *    (bayat kopya `dashboard:{alan}:{ölçüm}:stale:{süzgeç özeti}` çağdan bağımsızdır).
  *  - Hesap kısa süreli kilitle korunur (aynı anda tek hesap, sürü etkisi yok); kilit alınamazsa son bayat değer döner.
  *  - Kaynak sorgusu istisna fırlatırsa `report()` edilir ve `unavailable` döner (bileşen çökmez, hata "0" görünmez);
  *    başarısız sonuç ÖNBELLEĞE YAZILMAZ.
  *  - Özel tarih aralığı istemci kontrollüdür (yüzlerce farklı aralık = yüzlerce anahtar); bu yüzden kısa ömürlüdür
- *    (`panel.dashboard.custom_range_ttl`) ve bayat kopya tutulmaz; hazır dönemler normal süreyle önbelleklenir.
+ *    (`panel.dashboard.custom_range_ttl`) ve bayat kopya taze kopyadan uzun yaşamaz (çarpan 1); hazır dönemler normal süreyle önbelleklenir.
  *  - 250 ms'den yavaş hesaplar uyarı olarak günlüğe yazılır (alan + ölçüm adı; içerik yok).
  */
 trait RemembersMetric
@@ -54,7 +55,8 @@ trait RemembersMetric
             return $fresh;
         }
 
-        $staleKey = $key.':stale';
+        // Bayat kopya çağdan bağımsızdır: çağ artıp taze anahtar boşalsa da kilit zaman aşımında son değer sunulabilir.
+        $staleKey = sprintf('dashboard:%s:%s:stale:%s', $domain->value, $metric, $filter?->hash() ?? '-');
 
         try {
             return Cache::lock('lock:'.$key, 10)->block(2, function () use ($key, $staleKey, $domain, $metric, $ttl, $staleMultiplier, $compute): MetricResult {

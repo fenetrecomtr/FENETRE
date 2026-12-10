@@ -54,6 +54,7 @@ use App\Filament\Resources\Cms\Posts\PostResource;
 use App\Filament\Resources\Cms\Profiles\CatalogProfileResource;
 use App\Filament\Resources\Cms\Redirects\RedirectResource;
 use App\Filament\Resources\Cms\Screenshots\ScreenshotResource;
+use App\Filament\Resources\Cms\Services\ServiceResource;
 use App\Filament\Resources\Cms\Tags\TagResource;
 use App\Filament\Resources\Comms\Messages\OutboundMessageResource;
 use App\Filament\Resources\Comms\Rules\NotificationRuleResource;
@@ -124,6 +125,8 @@ final class ExpectedPanelMatrix
             MediaResource::class => ['owner' => '1111101', 'admin' => '1111101', 'editor' => '1111101', 'support' => '0000000', 'viewer' => '1000100'],
             NotFoundHitResource::class => ['owner' => '1011101', 'admin' => '1011101', 'editor' => '1000100', 'support' => '0000000', 'viewer' => '0000000'],
             PageResource::class => ['owner' => '1111100', 'admin' => '1111100', 'editor' => '1110100', 'support' => '1000100', 'viewer' => '1000100'],
+            // Hizmetler sayfa modeliyle aynı yetkiyi kullanır (ayrı ekran, aynı politika).
+            ServiceResource::class => ['owner' => '1111100', 'admin' => '1111100', 'editor' => '1110100', 'support' => '1000100', 'viewer' => '1000100'],
             PostResource::class => ['owner' => '1111100', 'admin' => '1111100', 'editor' => '1110100', 'support' => '1000100', 'viewer' => '1000100'],
             RedirectResource::class => ['owner' => '1111101', 'admin' => '1111101', 'editor' => '1000100', 'support' => '0000000', 'viewer' => '0000000'],
             ScreenshotResource::class => ['owner' => '1111101', 'admin' => '1111101', 'editor' => '1111101', 'support' => '0000000', 'viewer' => '1000100'],
@@ -136,7 +139,7 @@ final class ExpectedPanelMatrix
             LicenseActivationResource::class => ['owner' => '1110100', 'admin' => '1000100', 'editor' => '0000000', 'support' => '1000100', 'viewer' => '1000100'],
             LicenseCheckLogResource::class => ['owner' => '1110100', 'admin' => '1000100', 'editor' => '0000000', 'support' => '1000100', 'viewer' => '0000000'],
             LicenseModuleRequestResource::class => ['owner' => '1110100', 'admin' => '1010100', 'editor' => '0000000', 'support' => '1010100', 'viewer' => '1000100'],
-            LicenseReleaseResource::class => ['owner' => '1110100', 'admin' => '1100100', 'editor' => '0000000', 'support' => '1000100', 'viewer' => '1000100'],
+            LicenseReleaseResource::class => ['owner' => '1100100', 'admin' => '1100100', 'editor' => '0000000', 'support' => '1000100', 'viewer' => '1000100'],
             LicenseSigningKeyResource::class => ['owner' => '1110100', 'admin' => '0000000', 'editor' => '0000000', 'support' => '0000000', 'viewer' => '0000000'],
             LicenseResource::class => ['owner' => '1110100', 'admin' => '1110100', 'editor' => '0000000', 'support' => '1000100', 'viewer' => '1000100'],
             ModuleResource::class => ['owner' => '1111100', 'admin' => '1111100', 'editor' => '1000100', 'support' => '1000100', 'viewer' => '1000100'],
@@ -171,7 +174,7 @@ final class ExpectedPanelMatrix
         return [
             ApiOverview::class => ['owner' => '1', 'admin' => '1', 'editor' => '0', 'support' => '0', 'viewer' => '0'],
             ManageBillingSettings::class => ['owner' => '1', 'admin' => '1', 'editor' => '0', 'support' => '0', 'viewer' => '0'],
-            HomePageEditor::class => ['owner' => '1', 'admin' => '1', 'editor' => '1', 'support' => '1', 'viewer' => '1'],
+            HomePageEditor::class => ['owner' => '1', 'admin' => '1', 'editor' => '1', 'support' => '0', 'viewer' => '0'],
             ManageSiteSettings::class => ['owner' => '1', 'admin' => '1', 'editor' => '1', 'support' => '0', 'viewer' => '0'],
             ManageCommsSettings::class => ['owner' => '1', 'admin' => '1', 'editor' => '0', 'support' => '0', 'viewer' => '0'],
             NotificationCenter::class => ['owner' => '1', 'admin' => '1', 'editor' => '1', 'support' => '1', 'viewer' => '1'],

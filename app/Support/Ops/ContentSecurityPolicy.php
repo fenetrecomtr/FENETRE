@@ -3,6 +3,7 @@
 namespace App\Support\Ops;
 
 use App\Services\Billing\Gateways\ProviderRedirectOrigins;
+use App\Site\Forms\FormCaptcha;
 use App\Site\Rendering\Chrome\AnnouncementBoot;
 use App\Site\Settings\SpeculationRules;
 use Illuminate\Support\Facades\Vite;
@@ -27,9 +28,6 @@ use Illuminate\Support\Facades\Vite;
  */
 final class ContentSecurityPolicy
 {
-    /** Bot doğrulaması betiğinin varsayılan adresi; `config('site.forms.turnstile_script_url')` ile değiştirilebilir. */
-    private const CAPTCHA_SCRIPT_URL = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-
     /** Panel (Filament/Livewire/Alpine) için politika metni. */
     public static function forPanel(): string
     {
@@ -107,8 +105,7 @@ final class ContentSecurityPolicy
             return [];
         }
 
-        $url = (string) config('site.forms.turnstile_script_url');
-        $parts = parse_url(str_starts_with($url, 'https://') ? $url : self::CAPTCHA_SCRIPT_URL);
+        $parts = parse_url(FormCaptcha::configuredScriptUrl());
 
         return isset($parts['host']) ? ['https://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '')] : [];
     }
@@ -144,15 +141,27 @@ final class ContentSecurityPolicy
     }
 
     /**
-     * Gerçek zamanlı kanal kökeni (yapılandırılmışsa).
+     * Gerçek zamanlı kanal kökeni: istemcinin bağlandığı Reverb adresiyle (`broadcasting.connections.reverb.options`)
+     * aynı kaynaktan türetilir, böylece CSP ile istemci yapılandırması ayrışamaz. Gerçek zamanlı kapalıysa boştur.
      *
      * @return list<string>
      */
     private static function realtime(): array
     {
-        $origin = config('ops.security_headers.realtime_origin');
+        if (! config('panel.realtime.enabled')) {
+            return [];
+        }
 
-        return is_string($origin) && $origin !== '' ? [$origin] : [];
+        $options = (array) config('broadcasting.connections.reverb.options');
+        $host = (string) ($options['host'] ?? '');
+
+        if ($host === '') {
+            return [];
+        }
+
+        $scheme = ($options['scheme'] ?? 'https') === 'https' ? 'wss' : 'ws';
+
+        return [sprintf('%s://%s:%d', $scheme, $host, (int) ($options['port'] ?? 443))];
     }
 
     /** Yerel geliştirmede Vite sıcak yenileme sunucusunun kökeni; `public/hot` yoksa ya da yerel değilse null. */

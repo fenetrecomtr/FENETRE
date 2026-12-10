@@ -17,7 +17,10 @@ final class PortalProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge(['country_code' => strtoupper(trim((string) $this->input('country_code')))]);
+        // Dizi gelirse olduğu gibi bırakılır; `string` kuralı 422 verir.
+        $country = $this->input('country_code');
+
+        $this->merge(['country_code' => is_string($country) ? strtoupper(trim($country)) : $country]);
     }
 
     /** @return array<string, array<int, mixed>> */
@@ -28,7 +31,7 @@ final class PortalProfileRequest extends FormRequest
             'billing_name' => ['required', 'string', 'max:190'],
             'tax_office' => ['nullable', 'string', 'max:120'],
             'tax_id' => ['nullable', 'string', 'max:40'],
-            'country_code' => ['required', 'string', 'size:2', fn (string $attribute, mixed $value, Closure $fail) => app(CountryList::class)->has((string) $value) ? null : $fail(__('validation.in', ['attribute' => __('site_customer_area.fields.country')]))],
+            'country_code' => ['bail', 'required', 'string', 'size:2', fn (string $attribute, mixed $value, Closure $fail) => app(CountryList::class)->has((string) $value) ? null : $fail(__('validation.in', ['attribute' => __('site_customer_area.fields.country')]))],
             'city' => ['nullable', 'string', 'max:120'],
             'postal_code' => ['nullable', 'string', 'max:20'],
             'address' => ['required', 'string', 'max:300'],

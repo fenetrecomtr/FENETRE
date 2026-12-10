@@ -102,7 +102,7 @@ final class SeoSection
         return collect($values)->mapWithKeys(fn (string $value): array => [$value => __("cms_panel.seo_options.{$group}.{$value}")])->all();
     }
 
-    /** @return array<string, string> */
+    /** @return array<int|string, string> Değer anahtarı da kendisidir (`0.0`..`1.0`). */
     private static function priorities(): array
     {
         $options = [];

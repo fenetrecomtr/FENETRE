@@ -36,6 +36,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable $current_period_start
  * @property CarbonImmutable $current_period_end
  * @property CarbonImmutable|null $next_invoice_at
+ * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $ended_at
  * @property bool $cancel_at_period_end
  */
 class Subscription extends Model
@@ -86,7 +88,8 @@ class Subscription extends Model
     /** @return HasMany<SubscriptionItem, $this> */
     public function items(): HasMany
     {
-        return $this->hasMany(SubscriptionItem::class);
+        // `chaperone()`: kalemin `subscription` ilişkisi ek sorgu olmadan üst kayıttan doldurulur.
+        return $this->hasMany(SubscriptionItem::class)->chaperone();
     }
 
     /** @return BelongsTo<PaymentMethod, $this> */

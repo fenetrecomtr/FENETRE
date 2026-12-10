@@ -3,6 +3,8 @@
 use App\Enums\Cms\MenuKey;
 use App\Enums\Cms\PageKind;
 use App\Models\Cms\Menu;
+use App\Models\Cms\MenuItem;
+use Illuminate\Support\Facades\Cache;
 use Tests\Feature\Cms\CmsFixtures;
 use Tests\Feature\Site\Chrome\ChromeFixtures;
 use Tests\Feature\Site\SiteFixtures;
@@ -13,6 +15,17 @@ use Tests\Feature\Site\SiteFixtures;
 */
 
 /** Hizmetler kökü, iki başlıklı grup, bir CTA çocuk ve açıklamalı/ikonlu çocuklarla geniş menü kurar. */
+/** Sayfa HTML'ini sorgulanabilir DOM olarak verir (işaretleme yapısı üzerine kesin denetim için). */
+function megaXPath(string $html): DOMXPath
+{
+    $document = new DOMDocument;
+    libxml_use_internal_errors(true);
+    $document->loadHTML('<?xml encoding="utf-8" ?>'.$html);
+    libxml_clear_errors();
+
+    return new DOMXPath($document);
+}
+
 function megaMenuFixture(): array
 {
     SiteFixtures::everywhere(PageKind::Home, '');
@@ -32,21 +45,35 @@ function megaMenuFixture(): array
     return compact('root', 'web', 'mobile', 'cloud', 'menu', 'parent');
 }
 
-it('turns a menu with heading children into a mega menu: headings open groups, descriptions and icons carry over', function () {
+it('turns a menu with heading children into a mega menu: headings open groups and descriptions carry over, panel entries draw no icon', function () {
     megaMenuFixture();
 
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('data-kind="mega"')
-        ->toMatch('/class="ui-mega-group-title" id="[^"]+">Uygulamalar</')
+        ->toMatch('/class="ui-mega-title" id="[^"]+">Uygulamalar</')
         ->toContain('Kurumsal siteler')
         ->toContain('href="/web/"')->toContain('href="/mobil/"')
-        ->toContain('Web Yazılımı')
-        ->toContain('ui-mega-link-icon');
+        ->toContain('Web Yazılımı');
+
+    // Panel girdileri simge basmaz: simgeli çocuk da olsa panel sütunlarında <svg> yoktur.
+    expect(megaXPath($html)->query("//*[contains(@class,'ui-mega-columns')]//svg")->length)->toBe(0);
 
     // Başlıktan önceki çocuk başlıksız ilk gruba, başlıktan sonrakiler o başlığın grubuna girer.
-    expect(strpos($html, 'href="/web/"'))->toBeLessThan(strpos($html, 'ui-mega-group-title" id='))
-        ->and(strpos($html, 'ui-mega-group-title" id='))->toBeLessThan(strpos($html, 'href="/mobil/"'));
+    expect(strpos($html, 'href="/web/"'))->toBeLessThan(strpos($html, 'ui-mega-title" id='))
+        ->and(strpos($html, 'ui-mega-title" id='))->toBeLessThan(strpos($html, 'href="/mobil/"'));
+});
+
+it('renders an item with an image as a featured card in the last column', function () {
+    ['mobile' => $mobile, 'menu' => $menu] = megaMenuFixture();
+    $item = $menu->items()->where('target_id', $mobile->getKey())->firstOrFail();
+    $item->addMediaFromString((string) base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg=='))->usingFileName('vitrin.png')->toMediaCollection(MenuItem::MEDIA_COLLECTION);
+    Cache::flush();
+
+    $html = $this->get('/')->getContent();
+
+    expect($html)->toContain('data-featured')->toContain('ui-mega-card')->toContain('/vitrin.png')
+        ->and(substr_count($html, 'ui-mega-card-media"'))->toBe(1);
 });
 
 it('builds the bottom strip from cta children and a view-all link to the root address', function () {
@@ -128,9 +155,11 @@ it('pulls a childless root item flagged as call to action out of the menu row in
 
     $html = $this->get('/')->getContent();
 
-    expect($html)->toContain('Bize Ulaşın')
-        ->toContain('data-variant="outline"')
-        ->not->toMatch('#<li><a href="/iletisim/"[^>]*ui-nav-link#');
+    $xpath = megaXPath($html);
+
+    expect($html)->toContain('data-variant="outline"')
+        ->and($xpath->query("//nav[contains(@class,'ui-header-nav')]//a[@href='/iletisim/']")->length)->toBe(0)
+        ->and($xpath->query("//*[contains(@class,'ui-header-actions')]//a[@href='/iletisim/']")->length)->toBe(1);
 });
 
 it('renders the menu without any script: plain links and details elements carry the whole navigation', function () {

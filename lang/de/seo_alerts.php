@@ -1,10 +1,6 @@
 <?php
 
 return [
-    'validation' => [
-        'jsonld_context' => 'Strukturierte Daten: @context darf nur schema.org sein.',
-        'contact_invalid' => 'Der Kontaktwert muss eine gültige E-Mail-Adresse, Telefonnummer oder https-URL sein und darf weder Zeilenumbrüche noch Leerzeichen enthalten.',
-    ],
     'security_expiry' => [
         'soon' => [
             'title' => 'security.txt läuft bald ab',
@@ -18,7 +14,7 @@ return [
     'command' => [
         'disabled' => 'security.txt ist nicht aktiviert; es gibt nichts zu prüfen.',
         'ok' => 'Das Ablaufdatum der security.txt liegt weit genug in der Zukunft.',
-        'notified_soon' => 'security.txt läuft bald ab; :count Administratoren wurden benachrichtigt.',
-        'notified_expired' => 'security.txt ist abgelaufen; :count Administratoren wurden benachrichtigt.',
+        'notified_soon' => '{0} security.txt läuft bald ab; es wurde kein Administrator benachrichtigt.|{1} security.txt läuft bald ab; :count Administrator wurde benachrichtigt.|[2,*] security.txt läuft bald ab; :count Administratoren wurden benachrichtigt.',
+        'notified_expired' => '{0} security.txt ist abgelaufen; es wurde kein Administrator benachrichtigt.|{1} security.txt ist abgelaufen; :count Administrator wurde benachrichtigt.|[2,*] security.txt ist abgelaufen; :count Administratoren wurden benachrichtigt.',
     ],
 ];

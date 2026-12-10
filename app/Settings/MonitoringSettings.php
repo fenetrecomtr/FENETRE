@@ -28,7 +28,7 @@ class MonitoringSettings extends Settings
 
     public int $up_after_successes;
 
-    // Yavaşlayan.
+    // Kısıtlı.
     public int $degraded_latency_ms;
 
     public int $degraded_slow_count;

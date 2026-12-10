@@ -53,28 +53,33 @@ it('allocates unique contiguous numbers across concurrent processes', function (
     $year = 9999;
     $processes = [];
 
-    foreach (range(1, 6) as $worker) {
-        // Paralel Pest işçisinde veritabanı adı çalışma anında değişir; çocuk süreç aynı veritabanını kullanmalı.
-        $process = new Process(
-            [PHP_BINARY, base_path('tests/Support/Billing/number-worker.php'), BillingSequenceScope::Order->value, (string) $year, '10'],
-            null,
-            ['DB_DATABASE' => (string) config('database.connections.'.config('database.default').'.database')],
-        );
-        $process->start();
-        $processes[] = $process;
-    }
-
-    $numbers = [];
-
-    foreach ($processes as $process) {
-        $process->wait();
-        expect($process->getExitCode())->toBe(0, $process->getErrorOutput().$process->getOutput());
-        $numbers = array_merge($numbers, array_map('intval', array_filter(explode("\n", trim($process->getOutput())))));
-    }
-
-    // Çocuk süreçler kendi bağlantılarında kalıcı yazdı; temizlik de ayrı bir bağlantıyla yapılır.
+    // Çocuk süreçler kendi bağlantılarında kalıcı yazar; hazırlık ve temizlik de ayrı bir bağlantıyla yapılır.
     config(['database.connections.billing_probe' => config('database.connections.'.config('database.default'))]);
-    DB::connection('billing_probe')->table('billing_sequences')->where('year', $year)->delete();
+    $probe = DB::connection('billing_probe');
+    $probe->table('billing_sequences')->where('year', $year)->delete();
+
+    try {
+        foreach (range(1, 6) as $worker) {
+            // Paralel Pest işçisinde veritabanı adı çalışma anında değişir; çocuk süreç aynı veritabanını kullanmalı.
+            $process = new Process(
+                [PHP_BINARY, base_path('tests/Support/Billing/number-worker.php'), BillingSequenceScope::Order->value, (string) $year, '10'],
+                null,
+                ['DB_DATABASE' => (string) config('database.connections.'.config('database.default').'.database')],
+            );
+            $process->start();
+            $processes[] = $process;
+        }
+
+        $numbers = [];
+
+        foreach ($processes as $process) {
+            $process->wait();
+            expect($process->getExitCode())->toBe(0, $process->getErrorOutput().$process->getOutput());
+            $numbers = array_merge($numbers, array_map('intval', array_filter(explode("\n", trim($process->getOutput())))));
+        }
+    } finally {
+        $probe->table('billing_sequences')->where('year', $year)->delete();
+    }
 
     sort($numbers);
 

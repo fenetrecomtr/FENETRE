@@ -108,11 +108,11 @@ class CustomerFilters
                 $indicators = [];
 
                 if (filled($data['min'] ?? null)) {
-                    $indicators[] = Indicator::make(__('filters.installations_min', ['count' => $data['min']]))->removeField('min');
+                    $indicators[] = Indicator::make(trans_choice('filters.installations_min', (int) $data['min']))->removeField('min');
                 }
 
                 if (filled($data['max'] ?? null)) {
-                    $indicators[] = Indicator::make(__('filters.installations_max', ['count' => $data['max']]))->removeField('max');
+                    $indicators[] = Indicator::make(trans_choice('filters.installations_max', (int) $data['max']))->removeField('max');
                 }
 
                 return $indicators;

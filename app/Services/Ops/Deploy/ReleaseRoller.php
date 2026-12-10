@@ -18,15 +18,15 @@ final class ReleaseRoller
      */
     public function rollback(ReleaseLayout $layout, ?string $target = null, bool $dryRun = false, bool $withHooks = false): array
     {
-        $from = $layout->currentRelease() ?? throw new DeployException('Canlı sürüm belirlenemedi (current bağı yok).');
+        $from = $layout->currentRelease() ?? throw DeployException::because('current_unknown');
         $to = $target ?? $this->previousOf($layout, $from);
 
         if ($to === $from) {
-            throw new DeployException('Hedef sürüm zaten canlı sürümdür.');
+            throw DeployException::because('target_is_current');
         }
 
         if (! $layout->isValidName($to) || ! in_array($to, $layout->releases(), true)) {
-            throw new DeployException("Hedef sürüm bulunamadı: {$to}");
+            throw DeployException::because('target_missing', ['release' => $to]);
         }
 
         $hooks = $withHooks ? array_values(config('ops.deploy.hooks', [])) : [];
@@ -50,7 +50,7 @@ final class ReleaseRoller
     {
         $older = array_values(array_filter($layout->releases(), fn (string $name): bool => strcmp($name, $current) < 0));
 
-        return $older[0] ?? throw new DeployException('Geri dönülecek eski bir sürüm yok.');
+        return $older[0] ?? throw DeployException::because('no_older_release');
     }
 
     /** Geri alınan sürümün kaydını (varsa ve başarılıysa) `rolled_back` yapar. */

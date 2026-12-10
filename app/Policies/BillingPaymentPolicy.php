@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BillingPaymentPolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

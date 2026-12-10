@@ -96,7 +96,6 @@ it('turns pulled reports into delivered/failed events idempotently', function ()
         ['jobid' => 'J1', 'status' => 1], ['jobid' => 'J2', 'status' => 3], ['jobid' => 'J3', 'status' => 0],
     ]])]);
     config(['comms.sms.netgsm' => ['usercode' => 'u', 'password' => 'p', 'header' => 'H']]);
-    app(SmsGatewayManager::class);
     CommsDriverRegistrar::sms($manager = app(SmsGatewayManager::class));
     $poller = new SmsReportPoller($manager, app(SmsReportProcessor::class));
 

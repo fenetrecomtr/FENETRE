@@ -40,12 +40,12 @@ class DeployPackage extends Command
                     $this->line(implode(PHP_EOL, $files));
                 }
 
-                $this->components->info(__('ops_deploy.package.dry_run', ['count' => count($files)]));
+                $this->components->info(trans_choice('ops_deploy.package.dry_run', count($files)));
 
                 $development = $builder->developmentPackages($source);
 
                 if ($development !== []) {
-                    $this->components->warn(__('ops_deploy.package.dev_dependencies', ['count' => count($development)]));
+                    $this->components->warn(trans_choice('ops_deploy.package.dev_dependencies', count($development)));
                 }
 
                 return self::SUCCESS;
@@ -71,12 +71,12 @@ class DeployPackage extends Command
                 }
             }
         } catch (DeployException $exception) {
-            $this->components->error($exception->getMessage());
+            $this->components->error($exception->translated());
 
             return self::FAILURE;
         }
 
-        $this->components->info(__('ops_deploy.package.built', ['count' => $result['files']]));
+        $this->components->info(trans_choice('ops_deploy.package.built', $result['files']));
         $this->line($result['archive']);
         $this->line($result['sha256']);
 

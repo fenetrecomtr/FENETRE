@@ -1,6 +1,12 @@
 <?php
 
+use App\Enums\Billing\SubscriptionStatus;
+use App\Models\Billing\Invoice;
+use App\Models\Billing\Subscription;
 use App\Models\Customer;
+use App\Models\License;
+use App\Models\LicenseModule;
+use App\Models\LicenseRelease;
 use App\Models\Module;
 use App\Models\Plan;
 use App\Models\SeoTextFile;
@@ -64,4 +70,30 @@ it('keeps an inactive owner out of record-state abilities as well', function () 
     $module = Module::create(['key' => 'crm', 'name' => ['tr' => 'CRM'], 'is_active' => true]);
 
     expect(Gate::forUser($inactive)->allows('delete', $module))->toBeFalse();
+});
+
+it('keeps state rules on update and adjust in force for the owner', function () {
+    $issued = Invoice::factory()->issuedWithLine()->create();
+    $revoked = License::factory()->revoked()->create();
+    $published = LicenseRelease::factory()->published()->create();
+    $module = LicenseModule::factory()->create(['license_id' => $revoked->id]);
+    $canceled = Subscription::factory()->create(['status' => SubscriptionStatus::Cancelled]);
+    $owner = Gate::forUser($this->owner);
+
+    expect($owner->allows('update', $issued))->toBeFalse()
+        ->and($owner->allows('update', $revoked))->toBeFalse()
+        ->and($owner->allows('update', $published))->toBeFalse()
+        ->and($owner->allows('update', $module))->toBeFalse()
+        ->and($owner->allows('adjust', $canceled))->toBeFalse()
+        ->and($owner->allows('update', License::factory()->create()))->toBeTrue();
+});
+
+it('does not let the owner delete a plan that a license depends on', function () {
+    $license = License::factory()->create();
+
+    expect(Gate::forUser($this->owner)->allows('delete', $license->plan))->toBeFalse();
+
+    $license->forceDelete();
+
+    expect(Gate::forUser($this->owner)->allows('delete', $license->plan->fresh()))->toBeTrue();
 });

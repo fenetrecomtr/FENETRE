@@ -8,7 +8,9 @@ use App\Models\Module;
 use App\Site\Publishing\PublishingService;
 use App\Support\Cms\SeedModuleContent;
 use App\Support\Cms\SeedSeo;
+use App\Support\Lang\Locales;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Katalogdaki etkin modüller için pazarlama profili (sayfa) oluşturur ve 5 dilde yayımlar. Profili zaten olan modüle
@@ -18,7 +20,7 @@ class CmsModuleProfileSeeder extends Seeder
 {
     public function run(SeedModuleContent $content, PublishingService $publishing, SeedSeo $seo): void
     {
-        $locales = array_keys(config('locales.supported'));
+        $locales = Locales::codes();
 
         foreach (Module::query()->where('is_active', true)->orderBy('sort_order')->get() as $module) {
             $contentKey = $content->contentKey($module->key);
@@ -27,25 +29,28 @@ class CmsModuleProfileSeeder extends Seeder
                 continue;
             }
 
-            $profile = CatalogProfile::query()->create(['profilable_type' => CatalogSubject::Module, 'profilable_id' => $module->getKey()]);
+            // Profil ve çevirileri tek işlemdir: yarıda kalırsa profil kalmaz, yeniden çalıştırma baştan yazar.
+            DB::transaction(function () use ($module, $content, $contentKey, $locales, $seo, $publishing): void {
+                $profile = CatalogProfile::query()->create(['profilable_type' => CatalogSubject::Module, 'profilable_id' => $module->getKey()]);
 
-            foreach ($locales as $locale) {
-                $data = $content->for($contentKey, $locale);
+                foreach ($locales as $locale) {
+                    $data = $content->for($contentKey, $locale);
 
-                $profile->translations()->create([
-                    'locale' => $locale,
-                    'slug' => $data['slug'],
-                    'headline' => $data['headline'],
-                    'tagline' => $data['tagline'],
-                    'summary' => $data['summary'],
-                    'blocks' => $data['blocks'],
-                    'features' => $data['features'],
-                ]);
+                    $profile->translations()->create([
+                        'locale' => $locale,
+                        'slug' => $data['slug'],
+                        'headline' => $data['headline'],
+                        'tagline' => $data['tagline'],
+                        'summary' => $data['summary'],
+                        'blocks' => $data['blocks'],
+                        'features' => $data['features'],
+                    ]);
 
-                $seo->write($profile, $locale, $data['seo_title'], $data['summary'], 'Product');
+                    $seo->write($profile, $locale, $data['seo_title'], $data['summary'], 'Product');
 
-                $publishing->publish($profile, $locale);
-            }
+                    $publishing->publish($profile, $locale);
+                }
+            });
         }
     }
 

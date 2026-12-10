@@ -53,7 +53,7 @@ class ProjectHygiene extends Command
             [__('ops_deploy.hygiene.column_rule'), __('ops_deploy.hygiene.column_subject'), __('ops_deploy.hygiene.column_detail')],
             array_map(fn (HygieneFinding $finding): array => [$finding->rule, $finding->subject, $finding->message()], $findings),
         );
-        $this->components->error(__('ops_deploy.hygiene.failed', ['count' => count($findings)]));
+        $this->components->error(trans_choice('ops_deploy.hygiene.failed', count($findings)));
 
         return self::FAILURE;
     }

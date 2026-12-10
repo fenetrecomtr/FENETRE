@@ -35,11 +35,10 @@ final class FaqCatalog
     {
         $groups = FaqGroup::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get();
 
-        return $groups
+        return array_values($groups
             ->map(fn (FaqGroup $group): ?array => $this->describe($group, $context))
             ->filter()
-            ->values()
-            ->all();
+            ->all());
     }
 
     /**
@@ -47,14 +46,13 @@ final class FaqCatalog
      */
     private function describe(FaqGroup $group, SiteContext $context, bool $onlyFeatured = false): ?array
     {
-        $items = $group->items()
+        $items = array_values($group->items()
             ->where('is_active', true)
             ->when($onlyFeatured, fn ($query) => $query->where('is_featured', true))
             ->get()
             ->map(fn (FaqItem $item): ?array => $this->item($item, $context))
             ->filter()
-            ->values()
-            ->all();
+            ->all());
 
         if ($items === []) {
             return null;

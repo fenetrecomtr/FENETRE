@@ -40,7 +40,7 @@ final class CannedResponseRenderer
     {
         return self::fill($body, [
             'requester_name' => __('support_panel.canned.sample.requester_name'),
-            'ticket_no' => 'TKT-'.now()->year.'-000123',
+            'ticket_no' => config('support.ticket_prefix').'-'.now()->year.'-000123',
             'subject' => __('support_panel.canned.sample.subject'),
             'agent_name' => __('support_panel.canned.sample.agent_name'),
             'brand_name' => Brand::name(),

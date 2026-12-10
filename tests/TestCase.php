@@ -3,6 +3,7 @@
 namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\TestSafety;
@@ -24,5 +25,8 @@ abstract class TestCase extends BaseTestCase
         // `storage/app/private` dizinlerine yazmasın.
         Storage::fake('public');
         Storage::fake('local');
+
+        // Testler gerçek ağ çağrısı yapmaz: sahtelenmemiş her HTTP isteği hata verir (kazara dış servis çağrısı sessiz geçmesin).
+        Http::preventStrayRequests();
     }
 }

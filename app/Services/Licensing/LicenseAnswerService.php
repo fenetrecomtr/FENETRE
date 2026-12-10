@@ -5,6 +5,7 @@ namespace App\Services\Licensing;
 use App\Enums\Licensing\CheckOutcome;
 use App\Enums\Licensing\LicenseEndpoint;
 use App\Models\License;
+use Carbon\CarbonInterface;
 
 /**
  * Uç noktaların iş akışı: çözümle, yan etkileri uygula, ERP istemci sözleşmesindeki cevap yükünü kur.
@@ -41,7 +42,7 @@ final class LicenseAnswerService
         $payload = $this->envelope(LicenseEndpoint::ModuleRequest, $resolution, $key, $domain);
 
         if ($resolution->isActive()) {
-            $this->activations->touchSeen($resolution->activation, $context);
+            $this->activations->touchSeen($resolution->activation, $context, LicenseEndpoint::ModuleRequest);
 
             $payload['module'] = $module;
             $url = $this->moduleRequests->request($resolution->license, $module, $context);
@@ -61,7 +62,7 @@ final class LicenseAnswerService
         $payload = $this->envelope($endpoint, $resolution, $key, $domain);
 
         $payload['entitlements'] = $resolution->isActive() ? $this->entitlements->keysFor($license) : [];
-        $payload['expires_at'] = $resolution->isActive() ? $license->expires_at?->utc()->toIso8601String() : null;
+        $payload['expires_at'] = $resolution->isActive() ? $this->effectiveEnd($license)?->utc()->toIso8601String() : null;
         $payload['grace_ends_at'] = $resolution->isActive() ? $this->graceEndsAt($license) : null;
 
         if ($license !== null) {
@@ -69,7 +70,7 @@ final class LicenseAnswerService
         }
 
         if ($resolution->activation !== null) {
-            $this->activations->touchSeen($resolution->activation, $context);
+            $this->activations->touchSeen($resolution->activation, $context, $endpoint);
         }
 
         return new Answer($this->withNonce($payload, $context), CheckOutcome::from($resolution->verdict->value), $license, $resolution->activation);
@@ -104,13 +105,27 @@ final class LicenseAnswerService
         return $payload;
     }
 
+    /** Geçerli bitiş: lisans süresi dolduysa yenileme toleransı (courtesy) günleri eklenmiş bitiş; yoksa `expires_at`. */
+    private function effectiveEnd(License $license): ?CarbonInterface
+    {
+        if ($license->expires_at === null) {
+            return null;
+        }
+
+        return $license->expires_at->isPast()
+            ? $license->expires_at->copy()->addDays($this->options->renewalCourtesyDays())
+            : $license->expires_at;
+    }
+
     /** Kayan tolerans penceresi: `min(şimdi + tolerans günü, bitiş)`; bitiş yoksa yalnızca tolerans. */
     private function graceEndsAt(License $license): string
     {
         $grace = now()->addDays($license->grace_days ?? $this->options->defaultGraceDays());
 
-        if ($license->expires_at !== null && $license->expires_at->lt($grace)) {
-            $grace = $license->expires_at;
+        $end = $this->effectiveEnd($license);
+
+        if ($end !== null && $end->lt($grace)) {
+            $grace = $end;
         }
 
         return $grace->copy()->utc()->toIso8601String();

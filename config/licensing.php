@@ -81,6 +81,12 @@ return [
         'max_bytes' => (int) env('LICENSE_PACKAGE_MAX_BYTES', 2147483648),
     ],
 
+    /* Paket incelemesi uzun sürebilir: iş, `retry_after` değeri yüksek uzun ömürlü bağlantıda çalışır (`config/queue.php` -> `ops_long`). */
+    'release_queue' => [
+        'connection' => env('LICENSE_RELEASE_QUEUE_CONNECTION', env('BACKUP_QUEUE_CONNECTION', 'ops_long')),
+        'name' => env('LICENSE_RELEASE_QUEUE_NAME', env('BACKUP_QUEUE_NAME', 'ops')),
+    ],
+
     /* Yüklenen sürüm paketinin denetim sınırları (zip bombası ve yol geçişi önlemi). */
     'inspection' => [
         'max_entries' => (int) env('LICENSE_PACKAGE_MAX_ENTRIES', 20000),

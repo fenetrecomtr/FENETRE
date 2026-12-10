@@ -2,6 +2,8 @@
 
 use App\Enums\Billing\OrderType;
 use App\Enums\Billing\TaxIdType;
+use App\Models\Billing\Order;
+use App\Services\Billing\Checkout\PaymentSessionOpener;
 use App\Services\Billing\Gateways\Data\BuyerDetails;
 use App\Services\Billing\Gateways\Data\ChargeRequest;
 use App\Services\Billing\Gateways\Data\CheckoutItem;
@@ -211,6 +213,9 @@ it('normalizes a completed Stripe setup session into a method event carrying the
         ->and($verified->payload['setup'])->toBe(['customer_public_id' => 'c1', 'subscription_public_id' => 's1']);
 });
 
-it('keeps OrderType values the opener relies on for saving cards', function () {
-    expect(array_map(fn (OrderType $type): string => $type->value, OrderType::cases()))->toContain('new_subscription', 'renewal', 'one_time', 'manual');
-});
+it('saves the card for every recurring order type but never for one-time or manual orders', function (OrderType $type) {
+    $opener = app(PaymentSessionOpener::class);
+    $shouldSave = new ReflectionMethod($opener, 'shouldSaveMethod');
+
+    expect($shouldSave->invoke($opener, (new Order)->forceFill(['type' => $type])))->toBe(! in_array($type, [OrderType::OneTime, OrderType::Manual], true));
+})->with(OrderType::cases());

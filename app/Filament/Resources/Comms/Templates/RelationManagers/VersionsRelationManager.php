@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Comms\Templates\RelationManagers;
 
+use App\Filament\Support\PanelUser;
 use App\Models\Comms\CommsTemplate;
 use App\Models\Comms\CommsTemplateVersion;
 use Filament\Actions\Action;
@@ -80,7 +81,7 @@ class VersionsRelationManager extends RelationManager
         }
 
         DB::transaction(function () use ($template, $version): void {
-            $locked = CommsTemplate::query()->lockForUpdate()->findOrFail($template->getKey());
+            $locked = CommsTemplate::query()->lockForUpdate()->findOrFail((int) $template->getKey());
 
             $locked->setTranslations('subject', (array) $version->subject);
             $locked->setTranslations('body', (array) $version->body);
@@ -89,7 +90,7 @@ class VersionsRelationManager extends RelationManager
             $locked->version++;
             $locked->customized_at = now();
             $locked->save();
-            $locked->recordVersion(auth()->id(), 'restore');
+            $locked->recordVersion(PanelUser::id(), 'restore');
         });
     }
 

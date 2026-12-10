@@ -5,6 +5,8 @@ use App\Contracts\Dashboard\LicenseMetrics;
 use App\Contracts\Dashboard\MonitoringMetrics;
 use App\Contracts\Dashboard\RevenueMetrics;
 use App\Filament\Resources\Customers\CustomerResource;
+use App\Filament\Resources\Customers\Pages\ViewCustomer;
+use App\Filament\Resources\Customers\RelationManagers\ActivitiesRelationManager;
 use App\Filament\Resources\Modules\ModuleResource;
 use App\Filament\Resources\Plans\PlanResource;
 use App\Filament\Resources\Users\UserResource;
@@ -31,7 +33,11 @@ it('shows a record activity tab to owners through the resource page', function (
     Filament::setCurrentPanel('admin');
     $customer = Customer::create(['type' => 'organization', 'name' => 'Örnek A.Ş.', 'locale' => 'tr']);
 
-    $this->get(CustomerResource::getUrl('view', ['record' => $customer]))->assertOk();
+    expect(ActivitiesRelationManager::canViewForRecord($customer, ViewCustomer::class))->toBeTrue();
+
+    $this->get(CustomerResource::getUrl('view', ['record' => $customer]))
+        ->assertOk()
+        ->assertSee(__('activity.plural'));
 });
 
 it('logs a translation revert through the model so it reaches the activity log', function () {

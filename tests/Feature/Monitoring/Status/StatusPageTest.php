@@ -21,9 +21,17 @@ it('answers 404 on every public endpoint while the page is disabled', function (
 })->with(['/status', '/status/summary.json', '/status/feed.atom', '/status/feed.rss', '/status/incidents/01JABCDEFGHJKMNPQRSTVWXYZ0']);
 
 it('keeps unpublished maintenance windows off the page', function (): void {
-    MaintenanceWindow::factory()->create(['is_public' => false, 'title' => 'Secret window', 'starts_at' => now()->addDay()]);
+    MaintenanceWindow::factory()->create(['is_public' => false, 'title' => 'Secret window', 'public_message' => 'Hidden notice', 'starts_at' => now()->addDay()]);
 
-    $this->get('/status?lang=en')->assertDontSee('Secret window')->assertDontSee('Scheduled maintenance');
+    $this->get('/status?lang=en')->assertDontSee('Secret window')->assertDontSee('Hidden notice');
+    expect($this->get('/status/summary.json?lang=en')->json('scheduled_maintenances'))->toBe([]);
+
+    // Karşı deneme: aynı pencere yayımlanınca besleme ve sayfada görünür.
+    MaintenanceWindow::factory()->create(['is_public' => true, 'public_message' => 'Visible notice', 'starts_at' => now()->addDay()]);
+    Cache::flush();
+
+    expect($this->get('/status/summary.json?lang=en')->json('scheduled_maintenances'))->toHaveCount(1);
+    $this->get('/status?lang=en')->assertSee('Visible notice')->assertDontSee('Hidden notice');
 });
 
 it('never rounds a non-perfect uptime up to 100', function (): void {
@@ -65,4 +73,13 @@ it('rate-limits the public page per IP', function (): void {
     }
 
     $this->get('/status')->assertStatus(429);
+});
+
+it('answers rate-limited machine endpoints with JSON or plain text instead of the HTML error page', function (): void {
+    for ($i = 0; $i < 120; $i++) {
+        $this->get('/status/summary.json')->assertOk();
+    }
+
+    $this->get('/status/summary.json')->assertStatus(429)->assertHeader('Retry-After')->assertJsonStructure(['message']);
+    $this->get('/status/feed.atom')->assertStatus(429)->assertHeader('Content-Type', 'text/plain; charset=UTF-8');
 });

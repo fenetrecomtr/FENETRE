@@ -27,14 +27,21 @@ class InvoiceLine extends Model
     protected static function booted(): void
     {
         static::creating(fn (self $line) => self::assertDraft($line));
-        static::updating(fn (self $line) => self::assertDraft($line));
+        static::updating(function (self $line): void {
+            self::assertDraft($line);
+
+            // Satır başka faturaya taşınıyorsa kaynak fatura da taslak olmalı: kesilmiş faturadan satır çıkarılamaz.
+            if ($line->isDirty('invoice_id')) {
+                self::assertDraft($line, (int) $line->getOriginal('invoice_id'));
+            }
+        });
         static::deleting(fn (self $line) => self::assertDraft($line));
     }
 
-    /** Satırın faturası taslak değilse değişikliği reddeder. */
-    private static function assertDraft(self $line): void
+    /** Satırın (ya da verilen) faturası taslak değilse değişikliği reddeder. */
+    private static function assertDraft(self $line, ?int $invoiceId = null): void
     {
-        $status = Invoice::query()->whereKey($line->invoice_id)->value('status');
+        $status = Invoice::query()->whereKey($invoiceId ?? $line->invoice_id)->value('status');
 
         // Eloquent `value()` model cast'ini uygular: durum enum olarak döner.
         if ($status !== InvoiceStatus::Draft) {

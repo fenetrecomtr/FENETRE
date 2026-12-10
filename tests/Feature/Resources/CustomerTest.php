@@ -105,11 +105,13 @@ it('uses a readable name-based key in record URLs, never the ULID', function () 
 });
 
 it('finds customers through global search attributes', function () {
-    makeCustomer(['name' => 'Benzersiz Kuruluş', 'email' => 'iletisim@benzersiz.test']);
+    $match = makeCustomer(['name' => 'Benzersiz Kuruluş', 'email' => 'iletisim@benzersiz.test']);
+    $other = makeCustomer(['name' => 'Başka Şirket', 'email' => 'iletisim@baska.test']);
 
     Livewire::test(ListCustomers::class)
         ->searchTable('Benzersiz')
-        ->assertCanSeeTableRecords(Customer::all());
+        ->assertCanSeeTableRecords([$match])
+        ->assertCanNotSeeTableRecords([$other]);
 
     $results = CustomerResource::getGlobalSearchResults('benzersiz.test');
     expect($results)->toHaveCount(1);

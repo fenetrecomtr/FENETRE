@@ -36,11 +36,17 @@ it('contains no stray notes, backups or dump files', function () {
 });
 
 it('keeps development artifacts out of the public directory', function () {
-    $forbidden = '/(^|\/)(phpinfo|info|test|adminer)\.php$|\.(sql|bak|map)$|(^|\/)\.env/';
+    // `hot` / `hot.off`: Vite geliştirme sunucusunun işaret dosyası (canlıda tüm sayfaları kapalı sunucuya yönlendirir).
+    $forbidden = '/(^|\/)(phpinfo|info|test|adminer)\.php$|\.(sql|bak|map)$|(^|\/)\.env|(^|\/)hot(\..*)?$/';
 
     foreach (ProjectFiles::in(['public']) as $file) {
         expect(preg_match($forbidden, $file))->toBe(0, "Public dizininde olmaması gereken dosya: {$file}");
     }
+});
+
+// Derleme çıktısı (`public/build`) ortak tarayıcıdan dışlandığı için kaynak haritaları ayrıca aranır.
+it('ships no source maps in the build output', function () {
+    expect(glob(public_path('build/{,*/}*.map'), GLOB_BRACE) ?: [])->toBe([]);
 });
 
 it('has a single Laravel application and no nested installation', function () {

@@ -34,7 +34,12 @@ class ActivitiesTable
                     ->formatStateUsing(fn (?string $state): string => ActivityPresenter::event($state)),
                 TextColumn::make('description')->label(__('activity.fields.description'))
                     ->formatStateUsing(fn (string $state): string => ActivityPresenter::event($state))
-                    ->searchable(),
+                    // Hücrede çevrilmiş etiket görünür; arama hem ham anahtarda hem çevrilmiş etikette eşleşir.
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(
+                        fn (Builder $inner): Builder => $inner
+                            ->where('description', 'like', "%{$search}%")
+                            ->orWhereIn('description', ActivityPresenter::eventKeysMatching($search))
+                    )),
                 TextColumn::make('subject_type')->label(__('activity.fields.subject'))
                     ->state(fn (Activity $record): string => ActivityPresenter::subject($record))
                     ->placeholder('—'),

@@ -34,6 +34,7 @@ class ContactsRelationManager extends RelationManager
             TextInput::make('email')->label(__('customers.fields.email'))->email()->maxLength(255),
             TextInput::make('phone')->label(__('customers.fields.phone'))->tel()->regex('/^\+?[0-9 ()\-.]{6,30}$/')->maxLength(30),
             Toggle::make('is_primary')->label(__('customers.contacts.is_primary')),
+            Toggle::make('receives_billing')->label(__('customers.contacts.receives_billing')),
         ]);
     }
 
@@ -47,6 +48,7 @@ class ContactsRelationManager extends RelationManager
                 TextColumn::make('email')->label(__('customers.fields.email'))->copyable(),
                 TextColumn::make('phone')->label(__('customers.fields.phone')),
                 IconColumn::make('is_primary')->label(__('customers.contacts.is_primary'))->boolean(),
+                IconColumn::make('receives_billing')->label(__('customers.contacts.receives_billing'))->boolean(),
             ])
             ->headerActions([CreateAction::make()->pluralModelLabel(__('customers.contacts.title'))
                 ->modelLabel(__('customers.contacts.singular'))])

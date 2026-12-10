@@ -21,7 +21,7 @@ class ContactPreferenceFactory extends Factory
             'category' => NotificationCategory::Product,
             'channel' => MessageChannel::Mail,
             'is_subscribed' => false,
-            'consent_source' => 'preferences_page',
+            'consent_source' => 'preference_page',
         ];
     }
 }

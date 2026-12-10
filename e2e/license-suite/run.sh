@@ -46,7 +46,8 @@ if wanted 02; then
   echo "== 02 sağlık"
   (cd "$ROOT" && php artisan licensing:health >"$RESULTS/health.txt" 2>&1)
   CODE=$?
-  [ "$CODE" -le 1 ] && record 02a pass "licensing:health çalıştı" "çıkış=$CODE" || record 02a fail "licensing:health beklenmeyen çıkış" "çıkış=$CODE"
+  # Çıkış 0 = sorun yok; 1 = denetim sorun buldu (kanıt health.txt'te) ve geçmez.
+[ "$CODE" -eq 0 ] && record 02a pass "licensing:health temiz" "çıkış=$CODE" || record 02a fail "licensing:health sorun buldu ya da çalışmadı" "çıkış=$CODE (ayrıntı: health.txt)"
 fi
 
 if wanted 03 || wanted 24; then
@@ -81,7 +82,10 @@ WORKER_EOF
   ACTIVE="$(grep -c '^active$' "$RESULTS/concurrent.txt")"
   MISMATCH="$(grep -c '^domain_mismatch$' "$RESULTS/concurrent.txt")"
   OTHER=$((N - ACTIVE - MISMATCH))
-  if [ "$ACTIVE" -le "$MAX" ] && [ "$OTHER" -eq 0 ]; then
+  if [ "$ACTIVE" -eq 0 ]; then
+    # Hiç başarılı etkinleştirme yoksa yarış koşulu sınanmamıştır (lisans önceki koşudan bağlı kalmış olabilir).
+    record 24a not-verified "Hiçbir etkinleştirme başarılı olmadı; yarış koşulu sınanamadı" "aktif=0 uyuşmazlık=$MISMATCH diğer=$OTHER (test lisansının bağlarını bırakıp yeniden koşun)"
+  elif [ "$ACTIVE" -le "$MAX" ] && [ "$OTHER" -eq 0 ]; then
     record 24a pass "Aşırı etkinleştirme yok" "aktif=$ACTIVE uyuşmazlık=$MISMATCH (üst sınır $MAX)"
   else
     record 24a fail "Eşzamanlı etkinleştirme sınırı aşıldı ya da beklenmeyen cevap" "aktif=$ACTIVE uyuşmazlık=$MISMATCH diğer=$OTHER"

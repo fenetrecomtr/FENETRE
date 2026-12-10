@@ -26,7 +26,7 @@ class BillingProfileFactory extends Factory
             'city' => fake()->city(),
             'address' => fake()->streetAddress(),
             'invoice_email' => fake()->safeEmail(),
-            'locale' => 'tr',
+            'locale' => config('locales.default'),
         ];
     }
 

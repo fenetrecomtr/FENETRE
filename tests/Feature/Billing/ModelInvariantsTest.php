@@ -3,6 +3,7 @@
 use App\Enums\Billing\InvoiceStatus;
 use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\PaymentStatus;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\BillingProfile;
 use App\Models\Billing\Coupon;
 use App\Models\Billing\CouponRedemption;
@@ -15,6 +16,7 @@ use App\Models\Billing\Payment;
 use App\Models\Billing\PaymentMethod;
 use App\Models\Billing\Subscription;
 use App\Models\Billing\SubscriptionItem;
+use App\Models\License;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -77,7 +79,18 @@ it('keeps invoice numbers unique at the database level', function () {
     expect(fn () => Invoice::factory()->issuedWithLine('INV-2026-000001')->create())->toThrow(UniqueConstraintViolationException::class);
 });
 
-it('allows one active subscription per license and one default method per customer', function () {
+it('allows one live subscription per license, but a new one once the previous ended', function () {
+    $license = License::factory()->create()->id;
+    Subscription::factory()->create(['license_id' => $license]);
+
+    expect(fn () => Subscription::factory()->create(['license_id' => $license]))->toThrow(UniqueConstraintViolationException::class);
+
+    Subscription::query()->where('license_id', $license)->update(['status' => SubscriptionStatus::Cancelled]);
+
+    expect(Subscription::factory()->create(['license_id' => $license]))->toBeInstanceOf(Subscription::class);
+});
+
+it('allows one default payment method per customer', function () {
     $customer = BillingFixtures::customer();
 
     PaymentMethod::factory()->default()->create(['customer_id' => $customer->id]);

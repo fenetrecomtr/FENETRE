@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Sistem: Kurlar. Kurlar yalnız raporlama içindir (fiyat çevirisinde kullanılmaz); TCMB'den saatlik gelir, eksik gün
- * için elle kur girilebilir. Kayıtlar düzenlenmez/silinmez. Modelin ayrı politikası yoktur: erişim faturalama ayar
- * izinlerine bağlanır.
+ * için elle kur girilebilir. Kayıtlar düzenlenmez/silinmez. Erişim `BillingExchangeRatePolicy` ile
+ * (faturalama ayar izinleri) denetlenir.
  */
 class ExchangeRateResource extends Resource
 {

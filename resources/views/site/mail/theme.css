@@ -22,6 +22,7 @@ body {
     line-height: 1.45;
     margin: 0;
     padding: 0;
+    /* E-posta istemcileri (özellikle Outlook ve Gmail) gövde genişliğini kendi sarmalayıcı kurallarıyla ezer; bağımsız yüzey istisnası. */
     width: 100% !important;
 }
 
@@ -251,7 +252,6 @@ img {
     text-decoration: none;
 }
 
-.button-blue,
 .button-primary {
     background-color: #000000;
     border-bottom: 8px solid #000000;
@@ -260,7 +260,6 @@ img {
     border-top: 8px solid #000000;
 }
 
-.button-green,
 .button-success {
     background-color: #147138;
     border-bottom: 8px solid #147138;
@@ -269,7 +268,6 @@ img {
     border-top: 8px solid #147138;
 }
 
-.button-red,
 .button-error {
     background-color: #bc261e;
     border-bottom: 8px solid #bc261e;

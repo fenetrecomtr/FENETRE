@@ -67,9 +67,15 @@ it('retries a 5xx response with the configured exponential backoff and gives up 
     expect($delivery->fresh()->status)->toBe(WebhookDelivery::STATUS_RETRYING)->and($delivery->fresh()->attempt)->toBe(1);
     Queue::assertPushed(DeliverWebhookJob::class, fn (DeliverWebhookJob $job): bool => $job->queue === WebhookDispatcher::QUEUE && $job->delay?->diffInSeconds(now(), true) > 55 && $job->delay->diffInSeconds(now(), true) <= 61);
 
+    // Zamanı gelmemiş yeniden deneme çalışmaz; bekleme süresi dolunca çalışır.
+    runDelivery($delivery->fresh());
+    expect($delivery->fresh()->attempt)->toBe(1);
+
+    $this->travel(61)->seconds();
     runDelivery($delivery->fresh());
     expect($delivery->fresh()->status)->toBe(WebhookDelivery::STATUS_RETRYING)->and($delivery->fresh()->attempt)->toBe(2);
 
+    $this->travel(301)->seconds();
     runDelivery($delivery->fresh());
     $delivery->refresh();
 

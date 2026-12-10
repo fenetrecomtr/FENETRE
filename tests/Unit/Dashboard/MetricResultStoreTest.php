@@ -24,7 +24,9 @@ it('round-trips every metric value shape through the cache codec', function () {
         $decoded = MetricResultStore::decode(MetricResultStore::encode($result));
 
         expect($decoded)->toBeInstanceOf(MetricResult::class)
-            ->and($decoded->state)->toBe($result->state);
+            ->and($decoded->state)->toBe($result->state)
+            ->and($decoded->value)->toEqual($result->value)
+            ->and(str_contains(serialize($decoded), '__PHP_Incomplete_Class'))->toBeFalse();
     }
 });
 

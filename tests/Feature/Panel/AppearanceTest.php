@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\Panel\BlackPalette;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 
@@ -9,7 +10,8 @@ it('uses a black primary color on a light background and no topbar', function ()
 
     expect($panel->hasTopbar())->toBeFalse()
         ->and($panel->hasDatabaseNotifications())->toBeTrue()
-        ->and(array_keys($panel->getColors()))->toContain('primary', 'gray');
+        ->and($panel->getColors()['primary'])->toBe(BlackPalette::shades())
+        ->and($panel->getColors())->toHaveKey('gray');
 });
 
 it('declares the theme layers in the required order and leaves theme tokens untouched', function () {

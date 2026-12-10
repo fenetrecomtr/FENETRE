@@ -49,7 +49,8 @@ it('issues a partial credit note and keeps the invoice number', function () {
 
 it('rejects a credit note above the remaining creditable amount', function () {
     Livewire::test(ViewInvoice::class, ['record' => $this->invoice->public_id])
-        ->callAction('issueCreditNote', data: ['amount' => '99999.00', 'reason' => 'Fazla']);
+        ->callAction('issueCreditNote', data: ['amount' => '99999.00', 'reason' => 'Fazla'])
+        ->assertNotified();
 
     expect(Invoice::query()->where('series', InvoiceSeries::CreditNote->value)->count())->toBe(0);
 });
@@ -89,7 +90,8 @@ it('refunds a payment partially, creates the credit note and updates the ledger'
 
 it('does not refund more than the remaining amount', function () {
     Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])
-        ->callAction('refundPayment', data: ['amount' => '5000.00', 'reason' => 'customer_request']);
+        ->callAction('refundPayment', data: ['amount' => '5000.00', 'reason' => 'customer_request'])
+        ->assertNotified();
 
     expect(Refund::query()->count())->toBe(0)
         ->and($this->payment->refresh()->status)->toBe(PaymentStatus::Succeeded);
@@ -99,20 +101,32 @@ it('requires a correct password for a refund and leaves the payment untouched on
     session()->forget('sudo_confirmed_at');
 
     Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])
-        ->callAction('refundPayment', data: ['amount' => '100.00', 'reason' => 'customer_request', 'sudo_password' => 'wrong-password']);
+        ->callAction('refundPayment', data: ['amount' => '100.00', 'reason' => 'customer_request', 'sudo_password' => 'wrong-password'])
+        ->assertNotified(__('security.sudo.failed'));
 
     expect(Refund::query()->count())->toBe(0);
 });
 
-it('hides the refund action from viewers and from fully refunded payments', function () {
+it('hides the refund action from viewers', function () {
     $this->actingAs(User::factory()->viewer()->create());
     Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])->assertActionHidden('refundPayment');
 });
 
-it('shows only the card brand and last four digits on a payment, never a provider secret', function () {
+it('hides the refund action once a payment is fully refunded', function () {
+    Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])
+        ->callAction('refundPayment', data: ['amount' => $this->payment->amount, 'reason' => 'customer_request', 'revoke_entitlements' => false])
+        ->assertHasNoActionErrors();
+
+    expect($this->payment->refresh()->status)->toBe(PaymentStatus::Refunded);
+
+    Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])->assertActionHidden('refundPayment');
+});
+
+it('shows only the card brand and last four digits of the card on a payment', function () {
     $this->payment->forceFill(['card_brand' => 'visa', 'card_last4' => '4242'])->save();
 
+    // Kart verisinden yalnız marka ve son dört hane tutulur; sağlayıcı referansları yönetici ekranında bilerek görünür.
     Livewire::test(ViewPayment::class, ['record' => $this->payment->public_id])
         ->assertSee('4242')
-        ->assertDontSee('card_number');
+        ->assertSee('visa', false);
 });

@@ -5,7 +5,7 @@
 | Hesap ekranları (giriş, kayıt, parola, doğrulama)
 |--------------------------------------------------------------------------
 | Adres parçaları dile özeldir ve sitenin URL şemasını izler: ana dil öneksiz (`/giris/`), diğer diller önekli
-| (`/en/login/`). Her parça `config/site.php` `reserved_segments` listesinde de bulunur (içerik sayfasına verilemez,
+| (`/en/login/`). Her parça kendiliğinden ayrılmış yol parçasıdır (`PanelPath::sharedSegments()`: içerik sayfasına verilemez,
 | hizmet işçisi saklamaz).
 */
 
@@ -53,6 +53,10 @@ return [
         'ip_attempts_per_minute' => 20,
         // Bot doğrulaması anahtarları tanımlıysa, aynı IP'den bu kadar hatalı denemeden sonra istenir.
         'captcha_after_failures' => 3,
+        // Aynı e-postaya (IP'den bağımsız) saatte bu kadar hatalı denemeden sonra hesap geçici kilitlenir (dağıtık tahmin koruması).
+        'account_failures_per_hour' => 20,
+        // Hesap kilidinin süresi (dakika); bu sürede doğru parola da kabul edilmez, ileti hesabın varlığını ayırt ettirmez.
+        'account_lock_minutes' => 15,
     ],
 
     // Kayıt, parola ve doğrulama formlarının IP başına saatlik gönderim sınırı.

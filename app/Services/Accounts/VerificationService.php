@@ -6,6 +6,7 @@ use App\Models\CustomerAccount;
 use App\Services\Accounts\Mail\VerifyEmailMail;
 use App\Support\Ops\ConfiguredUrl;
 use App\Support\Security\SecurityLog;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -41,6 +42,12 @@ final class VerificationService
     public function matches(CustomerAccount $account, mixed $fingerprint): bool
     {
         return is_string($fingerprint) && hash_equals($this->fingerprint($account), $fingerprint);
+    }
+
+    /** Bağlantıyı açan kişinin hesabın sahibi olduğunu kanıtlayan parola kontrolü (oturumsuz doğrulamada zorunlu). */
+    public function passwordMatches(CustomerAccount $account, mixed $password): bool
+    {
+        return is_string($password) && $account->password !== null && Hash::check($password, (string) $account->password);
     }
 
     public function confirm(CustomerAccount $account): void

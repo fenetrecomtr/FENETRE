@@ -42,7 +42,7 @@ class ManagePwaSettings extends SettingsPage
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDevicePhoneMobile;
 
-    protected static ?int $navigationSort = 91;
+    protected static ?int $navigationSort = 92;
 
     protected static function requiredPermission(): Permission
     {

@@ -5,8 +5,8 @@ return [
         'title' => 'SEO Ayarları',
         'tabs' => [
             'general' => 'Genel',
-            'organization' => 'Kuruluş Ve Yapısal Veri',
-            'social' => 'Sosyal Ve Doğrulama',
+            'organization' => 'Kuruluş ve Yapısal Veri',
+            'social' => 'Sosyal ve Doğrulama',
             'crawlers' => 'Yapay Zekâ Tarayıcıları',
             'llms' => 'LLMs Dosyaları',
         ],
@@ -36,7 +36,7 @@ return [
             'logo' => 'Logo Adresi',
             'founding_date' => 'Kuruluş Tarihi',
             'same_as' => 'Sosyal Profil Adresleri',
-            'street' => 'Sokak Ve Kapı No',
+            'street' => 'Sokak ve Kapı No',
             'postal_code' => 'Posta Kodu',
             'city' => 'Şehir',
             'region' => 'Bölge',
@@ -93,7 +93,7 @@ return [
         'custom_rule' => 'Özel Tarayıcı Kuralı',
         'purposes' => [
             'training' => 'Model Eğitimi',
-            'search' => 'Arama Ve Yanıt Dizini',
+            'search' => 'Arama ve Yanıt Dizini',
             'user_action' => 'Kullanıcı İsteği',
         ],
         'purpose_hints' => [
@@ -202,6 +202,7 @@ return [
             'expires_past' => 'Geçerlilik sonu gelecekte olmalıdır.',
             'expires_too_far' => 'Geçerlilik sonu en fazla bir yıl ilerisi olabilir.',
             'expires_soon' => 'Geçerlilik sonu 30 günden yakın; yenilemeyi unutmayın.',
+            'contact_invalid' => 'İletişim (Contact) değeri geçerli bir e-posta, telefon veya https adresi olmalı; satır sonu ve boşluk içeremez.',
         ],
         'ads' => [
             'unknown_variable' => 'Satır :line: bilinmeyen değişken.',
@@ -219,6 +220,7 @@ return [
             'script_tag' => 'JSON-LD içinde </script> bulunamaz.',
             'invalid_json' => 'Geçerli bir JSON nesnesi girilmelidir.',
             'context_required' => 'JSON-LD içinde @context alanı zorunludur.',
+            'context_schema' => 'Yapısal veri: @context yalnızca schema.org olabilir.',
         ],
     ],
 ];

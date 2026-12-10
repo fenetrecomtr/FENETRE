@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Billing\CancelReason;
 use App\Enums\Billing\DisputeStatus;
 use App\Enums\Billing\GatewayKey;
 use App\Enums\Billing\LedgerAccount;
@@ -7,15 +8,16 @@ use App\Enums\Billing\OrderStatus;
 use App\Enums\Billing\PaymentEventStatus;
 use App\Enums\Billing\PaymentKind;
 use App\Enums\Billing\PaymentStatus;
+use App\Enums\Billing\SubscriptionStatus;
 use App\Models\Billing\LedgerEntry;
 use App\Models\Billing\Payment;
 use App\Models\Billing\PaymentDispute;
 use App\Models\Billing\PaymentEvent;
 use App\Models\Billing\Refund;
+use App\Models\Billing\Subscription;
 use App\Models\License;
 use App\Services\Billing\Gateways\Processing\PaymentRecorder;
 use App\Services\Billing\Ledger\LedgerService;
-use App\Services\Licensing\EntitlementResolver;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 
@@ -237,5 +239,6 @@ it('books a lost dispute as a chargeback and cancels the subscription', function
     expect($this->payment->refresh()->status)->toBe(PaymentStatus::Refunded)
         ->and(License::query()->sole()->status->value)->toBe('suspended')
         ->and(app(LedgerService::class)->balance($this->scenario->customer, 'TRY', LedgerAccount::Receivable))->toBe('1200.0000')
-        ->and(app(EntitlementResolver::class)->keysFor(License::query()->sole()))->toBeArray();
+        ->and(Subscription::query()->sole()->status)->toBe(SubscriptionStatus::Cancelled)
+        ->and(Subscription::query()->sole()->cancel_reason)->toBe(CancelReason::Chargeback);
 });

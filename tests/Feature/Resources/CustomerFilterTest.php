@@ -55,8 +55,8 @@ it('filters by created date range and shows trashed records on request', functio
 
 it('reports active filter indicators', function () {
     listed(['installations_range' => ['min' => 2, 'max' => 5], 'type' => ['values' => ['individual']]])
-        ->assertSee(__('filters.installations_min', ['count' => 2]))
-        ->assertSee(__('filters.installations_max', ['count' => 5]));
+        ->assertSee(trans_choice('filters.installations_min', 2))
+        ->assertSee(trans_choice('filters.installations_max', 5));
 });
 
 it('provides quick tabs with counts', function () {
@@ -92,15 +92,25 @@ it('isolates saved filters between users', function () {
     $other = User::factory()->owner()->create();
     $foreign = SavedFilter::create(['user_id' => $other->id, 'scope' => 'customers', 'name' => 'Gizli', 'filters' => []]);
 
+    // Kullanıcının kendi filtresi yokken iki eylem de gizlidir.
     Livewire::test(ListCustomers::class)
         ->assertActionHidden('applySavedFilter')
         ->assertActionHidden('deleteSavedFilter');
 
-    expect(fn () => Livewire::test(ListCustomers::class)->callAction('applySavedFilter', ['filter' => $foreign->public_id]))
-        ->toThrow(Exception::class);
+    // Kendi filtresi olunca eylemler görünür; yabancı kimlikle çağrı sahiplik denetiminde (404) düşer.
+    SavedFilter::create(['user_id' => $this->user->id, 'scope' => 'customers', 'name' => 'Benim', 'filters' => []]);
 
-    expect(fn () => Livewire::test(ListCustomers::class)->callAction('deleteSavedFilter', ['filter' => $foreign->public_id]))
-        ->toThrow(Exception::class);
+    Livewire::test(ListCustomers::class)
+        ->assertActionVisible('applySavedFilter')
+        ->assertActionVisible('deleteSavedFilter');
+
+    Livewire::test(ListCustomers::class)
+        ->callAction('applySavedFilter', ['filter' => $foreign->public_id])
+        ->assertHasActionErrors(['filter']);
+
+    Livewire::test(ListCustomers::class)
+        ->callAction('deleteSavedFilter', ['filter' => $foreign->public_id])
+        ->assertHasActionErrors(['filter']);
     expect(SavedFilter::whereKey($foreign->id)->exists())->toBeTrue();
 });
 

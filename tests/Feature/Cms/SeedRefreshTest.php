@@ -145,7 +145,7 @@ it('never seeds two sections of the same type back to back', function () {
     expect($repeats)->toBe([]);
 });
 
-it('reorders untouched home and ERP pages that still carry the adjacent split layout, keeping every block', function (PageKind $kind, int $from, int $to) {
+it('reorders untouched ERP pages that still carry the adjacent split layout, keeping every block', function (PageKind $kind, int $from, int $to) {
     $expected = [];
 
     foreach (array_keys(config('locales.supported')) as $locale) {
@@ -168,7 +168,6 @@ it('reorders untouched home and ERP pages that still carry the adjacent split la
 
     $this->artisan('site:seed-refresh', ['--apply' => true])->expectsOutputToContain(__('cms_seed_catalog.refresh.nothing'))->assertSuccessful();
 })->with([
-    'home' => [PageKind::Home, 4, 5],
     'erp' => [PageKind::ProductErp, 4, 5],
 ]);
 

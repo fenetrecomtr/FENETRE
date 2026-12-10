@@ -96,7 +96,10 @@ it('does not recompute while another worker holds the computation lock and serve
 
     // Taze kopya düşer, bayat kopya kalır (süre sonu simülasyonu; dondurulmuş saat kilit beklemesini sonsuz yapardı).
     $key = 'dashboard:monitoring:probe:'.DashboardEpoch::current(DashboardDomain::Monitoring).':-';
+    $staleKey = 'dashboard:monitoring:probe:stale:-';
+    expect(Cache::has($key))->toBeTrue();
     Cache::forget($key);
+    expect(Cache::has($key))->toBeFalse()->and(Cache::has($staleKey))->toBeTrue();
     $lock = Cache::lock('lock:'.$key, 30);
     expect($lock->get())->toBeTrue();
 

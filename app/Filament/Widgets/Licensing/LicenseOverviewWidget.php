@@ -44,7 +44,7 @@ class LicenseOverviewWidget extends StatsOverviewWidget
             Stat::make(__('license_panel.widget.expiring', ['days' => self::EXPIRING_DAYS]), $this->count($metrics->expiringWithin(self::EXPIRING_DAYS, self::EXPIRING_CAP)))
                 ->color('warning'),
             Stat::make(__('license_panel.widget.bindings'), $summary instanceof ActivationSummary ? (string) $summary->active : '—')
-                ->description($summary instanceof ActivationSummary ? __('license_panel.widget.released', ['count' => $summary->released]) : null),
+                ->description($summary instanceof ActivationSummary ? trans_choice('license_panel.widget.released', $summary->released) : null),
         ];
     }
 

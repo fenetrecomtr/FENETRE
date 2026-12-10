@@ -16,7 +16,8 @@ use Spatie\Activitylog\Models\Activity;
  * konu satırı, ileti gövdeleri, ekleri, izleyici adresleri, erişim jetonları, anket yorumları ve ham e-posta dosyaları
  * geri döndürülemez biçimde temizlenir. Talebin sayısal/durum verisi (SLA, kuyruk, zaman damgaları) raporlar için kalır.
  *
- * Açık (işlemdeki) talepler anonimleştirilmez: müşteriyle yazışma sürüyor olabilir; önce kapatılmalıdır.
+ * Yalnız KALICI durumdaki (kapalı/birleştirilmiş) talepler anonimleştirilir: açık ve çözüldü talepler müşteri yanıtı
+ * ya da yeniden açma ile işleme dönebilir, anonim bir talebin yeniden açılması ise kimliksiz yazışma doğurur; önce kapatılmalıdır.
  * İşlem tekrarlanabilir (idempotent): `anonymized_at` dolu talep atlanır.
  */
 class TicketPrivacyService
@@ -43,14 +44,23 @@ class TicketPrivacyService
         return ['anonymized' => $anonymized, 'skipped_open' => $skipped];
     }
 
-    /** Tek talebi anonimleştirir; açık talepte ya da zaten anonim olanda `false` döner. */
+    /** Tek talebi anonimleştirir; kalıcı durumda olmayan (açık/çözüldü) ya da zaten anonim talepte `false` döner. */
     public function anonymize(Ticket $ticket, ?User $actor = null): bool
     {
-        if ($ticket->anonymized_at !== null || $ticket->status->isOpenState()) {
+        if ($ticket->anonymized_at !== null || ! $ticket->status->isTerminal()) {
             return false;
         }
 
-        DB::transaction(function () use ($ticket, $actor): void {
+        return DB::transaction(function () use ($ticket, $actor): bool {
+            // Durum kilit altında yeniden okunur: eşzamanlı yeniden açma talebi artık kalıcı olmaktan çıkarmış olabilir.
+            $locked = Ticket::query()->withTrashed()->whereKey($ticket->getKey())->lockForUpdate()->firstOrFail();
+
+            if ($locked->anonymized_at !== null || ! $locked->status->isTerminal()) {
+                return false;
+            }
+
+            $ticket->setRawAttributes($locked->getAttributes(), true);
+
             $this->clearMessages($ticket);
             $this->clearSideRecords($ticket);
 
@@ -66,9 +76,9 @@ class TicketPrivacyService
             $this->scrubActivity($ticket);
 
             TicketActivity::record($ticket, 'anonymized', $actor);
-        });
 
-        return true;
+            return true;
+        });
     }
 
     /**

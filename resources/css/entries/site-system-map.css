@@ -1,0 +1,7 @@
+/*
+| Sistem haritalı giriş (`hero` bloğu harita doluyken): yalnız `x-ui.section.hero-system` ve `x-ui.system-map` stilleri. Genel pakete
+| (`ds.css`) girmez; sayfa bu girişi ilk haritalı girişin işaretlemesiyle ister (bkz. `HeroMapper`, `PageAssets`).
+*/
+@reference "./ds.css";
+
+@import "../ds/components/system-map.css" layer(components);

@@ -49,6 +49,11 @@ final class BackupCipher
             }
 
             $header = (string) fread($input, SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES);
+
+            if (strlen($header) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_HEADERBYTES) {
+                throw BackupException::because('decrypt_failed');
+            }
+
             $state = sodium_crypto_secretstream_xchacha20poly1305_init_pull($header, $key);
             $finished = false;
 
@@ -59,7 +64,19 @@ final class BackupCipher
                     throw BackupException::because('decrypt_failed');
                 }
 
-                $size = unpack('N', $length)[1];
+                $unpacked = unpack('N', $length);
+
+                if ($unpacked === false) {
+                    throw BackupException::because('decrypt_failed');
+                }
+
+                $size = $unpacked[1];
+
+                // Bozuk uzunluk alanı bellek ayırmaya yol açamaz: bir parça en az etiket, en çok parça sınırı + etiket kadardır.
+                if ($size < SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES || $size > self::CHUNK_BYTES + SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_ABYTES) {
+                    throw BackupException::because('decrypt_failed');
+                }
+
                 $cipher = (string) fread($input, $size);
                 $opened = strlen($cipher) === $size ? sodium_crypto_secretstream_xchacha20poly1305_pull($state, $cipher) : false;
 

@@ -25,7 +25,16 @@ class SupportSlaPolicyPolicy extends PermissionPolicy
 
     public function delete(User $user, Model $record): bool
     {
-        return $record instanceof SupportSlaPolicy && ! $record->is_default && parent::delete($user, $record);
+        return $record instanceof SupportSlaPolicy
+            && ! $record->is_default
+            && ! $this->hasTickets($record)
+            && parent::delete($user, $record);
+    }
+
+    /** Politikaya bağlı (silinmiş dahil) talep var mı; liste sorgusu `has_tickets` değerini önceden yüklediyse satır başına sorgu atılmaz. */
+    private function hasTickets(SupportSlaPolicy $policy): bool
+    {
+        return (bool) ($policy->getAttribute('has_tickets') ?? $policy->tickets()->withTrashed()->exists());
     }
 
     public function forceDelete(User $user, Model $record): bool

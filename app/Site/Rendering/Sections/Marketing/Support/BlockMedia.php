@@ -2,6 +2,7 @@
 
 namespace App\Site\Rendering\Sections\Marketing\Support;
 
+use App\Support\Media\MediaFolders;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -9,6 +10,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  *
  * Kayıtlar tek sorguyla toplu çözülür (logo bulutunda logo başına sorgu yok). Boyut, yükleme anında kayda
  * yazılan `width/height` özelliğidir; görünümler bunu `<img width height>` olarak basarak yerleşim kaymasını önler.
+ * Yalnız genel site kütüphanesinin koleksiyonları çözülür (özel diskteki destek ekleri için adres üretilmez).
  * Kütüphanede olmayan ya da görsel olmayan kayıt sessizce atlanır; bileşenler kendi yedeğini çizer.
  */
 final class BlockMedia
@@ -34,7 +36,7 @@ final class BlockMedia
 
         $images = [];
 
-        foreach (Media::query()->whereIn('id', $wanted)->get() as $media) {
+        foreach (Media::query()->whereIn('id', $wanted)->whereIn('collection_name', MediaFolders::siteCollections())->get() as $media) {
             if (! str_starts_with((string) $media->mime_type, 'image/')) {
                 continue;
             }

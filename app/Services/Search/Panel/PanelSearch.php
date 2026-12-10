@@ -63,11 +63,10 @@ final class PanelSearch
      */
     private function permissionsOf(User $user): array
     {
-        return collect(Permission::cases())
+        return array_values(collect(Permission::cases())
             ->filter(fn (Permission $permission): bool => str_ends_with($permission->value, '.view') && $user->hasPermission($permission))
             ->map(fn (Permission $permission): string => $permission->value)
-            ->values()
-            ->all();
+            ->all());
     }
 
     /** Telefon benzeri sorgular rakamlara indirilir (E.164 ve yerel yazımlar aynı biçime iner). */
@@ -92,7 +91,7 @@ final class PanelSearch
 
         foreach ($ordered->groupBy(fn (SearchDocument $document): string => $document->entity_type->value) as $type => $typeDocuments) {
             $entity = SearchEntityType::from($type);
-            $urls = $this->visibleUrls($user, $entity, $typeDocuments->pluck('entity_public_id')->unique()->all());
+            $urls = $this->visibleUrls($user, $entity, array_values($typeDocuments->map(fn (SearchDocument $document): string => $document->entity_public_id)->unique()->all()));
             $seen = [];
 
             foreach ($typeDocuments as $document) {

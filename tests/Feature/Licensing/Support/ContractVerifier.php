@@ -53,7 +53,7 @@ final class ContractVerifier
             throw new RuntimeException('domain');
         }
 
-        if ($action !== null && str_contains($action, '/') && ($payload['action'] ?? null) !== $action) {
+        if ($action !== null && ($payload['action'] ?? null) !== $action) {
             throw new RuntimeException('action');
         }
 

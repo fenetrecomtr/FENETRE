@@ -89,3 +89,15 @@ it('shows what it would do on a dry run without writing', function () {
     expect(app(SeoSettings::class)->refresh()->security_contacts)->toBe([])
         ->and(securityTxtFile()->is_enabled)->toBeFalse();
 });
+
+it('writes nothing and keeps the file closed when an existing contact is invalid', function () {
+    resetSecurityTxt();
+    $seo = app(SeoSettings::class);
+    $seo->security_contacts = ['not a valid contact'];
+    $seo->save();
+
+    $this->artisan('ops:security-txt:enable')->assertFailed();
+
+    expect(app(SeoSettings::class)->refresh()->security_expires)->toBeNull()
+        ->and(securityTxtFile()->is_enabled)->toBeFalse();
+});

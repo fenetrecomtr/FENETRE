@@ -42,28 +42,4 @@ return [
         'conflict' => 'Bu e-posta adresi zaten kayıtlı. Adres size aitse gönderdiğimiz bağlantıyla parolanızı belirleyip giriş yapın.',
     ],
 
-    'mail' => [
-        'profile_changed_subject' => 'Fatura bilgileriniz değiştirildi',
-        'profile_changed_title' => 'Fatura bilgileri değiştirildi',
-        'profile_changed_intro' => ':brand fatura hesabınızdaki fatura e-postası veya vergi numarası az önce değiştirildi.',
-        'profile_changed_notice' => 'Değişikliği siz yaptıysanız bu e-postayı yok sayabilirsiniz. Siz yapmadıysanız hesabınızı güvene almamız için hemen bizimle iletişime geçin.',
-    ],
-
-    'portal' => [
-        'cancel' => 'Aboneliği İptal Et',
-        'cancel_note' => 'Ayrılma nedeniniz (isteğe bağlı)',
-        'print' => 'Yazdır / PDF Olarak Kaydet',
-        'flash' => [
-            'cancelled' => 'Aboneliğiniz dönem sonunda iptal edilecek.',
-            'resumed' => 'İptal geri alındı; aboneliğiniz yenilenmeye devam edecek.',
-            'plan_scheduled' => 'Plan değişikliği mevcut dönemin sonunda uygulanacak.',
-            'method_submitted' => 'Ödeme yöntemi bilgileriniz gönderildi. Sağlayıcı onayladığında listede görünecek.',
-            'profile_saved' => 'Fatura bilgileriniz güncellendi.',
-        ],
-        'errors' => [
-            'cannot_resume' => 'Bu abonelik için iptal geri alınamaz.',
-            'plan_unavailable' => 'Seçilen plana geçiş yapılamıyor.',
-        ],
-    ],
-
 ];

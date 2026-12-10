@@ -29,6 +29,14 @@ class Warm extends Command
             return self::SUCCESS;
         }
 
+        $requested = (string) $this->option('locale');
+
+        if ($requested !== '' && ! in_array($requested, $identity->locales(), true)) {
+            $this->components->error(__('site.commands.warm_invalid_locale', ['locale' => $requested]));
+
+            return self::FAILURE;
+        }
+
         if ($this->option('fresh')) {
             $cache->flush();
         }
@@ -38,7 +46,7 @@ class Warm extends Command
         $port = parse_url($base, PHP_URL_PORT);
         $host = parse_url($base, PHP_URL_HOST).($port === null ? '' : ':'.$port);
         $secure = str_starts_with($base, 'https://');
-        $locales = $this->option('locale') ? [(string) $this->option('locale')] : $identity->locales();
+        $locales = $requested !== '' ? [$requested] : $identity->locales();
         [$warmed, $failed] = [0, 0];
 
         // İstek hattı dili sayfanın diline çevirir; komutun kendi çıktısı operatörün dilinde kalır.

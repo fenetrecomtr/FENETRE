@@ -7,6 +7,8 @@ use App\Models\Billing\Order;
 use App\Services\Accounts\Mail\PasswordLinkMail;
 use App\Services\Billing\Gateways\FakeGateway;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Spatie\LaravelPdf\Facades\Pdf;
 use Tests\Feature\Billing\Fulfillment\PurchaseScenario;
 use Tests\Support\Accounts;
 use Tests\Support\Billing\BillingFixtures;
@@ -58,14 +60,17 @@ it('denies another customer\'s invoice document and subscription actions with 40
 });
 
 it('downloads the customer\'s own invoice document', function () {
+    // PDF motoru ve billing diski sahtelenir: sonuç belirlenimcidir ve gerçek depoya yazılmaz.
+    Storage::fake('billing');
+    Pdf::shouldReceive('html')->andReturnSelf();
+    Pdf::shouldReceive('format')->andReturnSelf();
+    Pdf::shouldReceive('generatePdfContent')->andThrow(new RuntimeException('motor yok'));
+
     $response = $this->get(Accounts::area('invoice', params: ['invoice' => $this->invoice->public_id]))->assertOk();
 
-    expect($response->headers->get('Content-Type'))->toContain($response->getContent() !== '' && str_starts_with($response->getContent(), '%PDF') ? 'application/pdf' : 'text/html')
+    expect($response->headers->get('Content-Type'))->toContain('text/html')
         ->and($response->headers->get('X-Robots-Tag'))->toContain('noindex');
-
-    if (! str_starts_with($response->getContent(), '%PDF')) {
-        $response->assertSee($this->invoice->number)->assertSee('1.200,00', false);
-    }
+    $response->assertSee($this->invoice->number)->assertSee('1.200,00', false);
 });
 
 it('cancels at period end and lets the customer undo it', function () {

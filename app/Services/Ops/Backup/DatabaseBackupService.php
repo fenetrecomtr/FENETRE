@@ -33,20 +33,33 @@ final class DatabaseBackupService
         }
 
         $written = 0;
+        $writeFailed = false;
 
         try {
-            $result = $this->tools->withDefaultsFile(function (string $defaultsFile) use ($database, $gzip, &$written) {
+            $result = $this->tools->withDefaultsFile(function (string $defaultsFile) use ($database, $gzip, &$written, &$writeFailed) {
                 return $this->tools->process()->run(
                     $this->tools->dumpCommand($defaultsFile, $database),
-                    function (string $type, string $buffer) use ($gzip, &$written): void {
+                    function (string $type, string $buffer) use ($gzip, &$written, &$writeFailed): void {
                         if ($type === 'out' && $buffer !== '') {
-                            $written += (int) gzwrite($gzip, $buffer);
+                            $chunk = gzwrite($gzip, $buffer);
+
+                            // Kısa ya da başarısız yazma (disk dolu) kesik bir dökümün başarılı sayılmasına yol açmasın.
+                            if ($chunk === false || $chunk !== strlen($buffer)) {
+                                $writeFailed = true;
+                            }
+
+                            $written += (int) $chunk;
                         }
                     },
                 );
             });
         } finally {
-            gzclose($gzip);
+            // Son bloğun boşaltılması (flush) da burada yapılır; başarısızlığı yazma hatası sayılır.
+            $writeFailed = ! gzclose($gzip) || $writeFailed;
+        }
+
+        if ($writeFailed) {
+            throw BackupException::because('disk_write_failed');
         }
 
         if (! $result->successful() || $written === 0) {

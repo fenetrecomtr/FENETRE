@@ -9,12 +9,10 @@ function validRuleActions(): array
 }
 
 it('accepts a well-formed rule', function () {
-    (new RuleDefinitionValidator)->validate(
+    expect(fn () => (new RuleDefinitionValidator)->validate(
         [['field' => 'subject', 'operator' => 'contains', 'value' => 'invoice'], ['field' => 'channel', 'operator' => 'in', 'value' => ['email', 'erp']]],
         [...validRuleActions(), ['type' => 'add_tags', 'value' => ['billing']], ['type' => 'assign_via_queue']],
-    );
-
-    expect(true)->toBeTrue();
+    ))->not->toThrow(InvalidRuleDefinition::class);
 });
 
 it('rejects definitions outside the whitelist', function (array $conditions, array $actions) {

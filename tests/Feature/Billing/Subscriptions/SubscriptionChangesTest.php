@@ -28,15 +28,27 @@ beforeEach(function () {
     $this->service = app(SubscriptionService::class);
 });
 
-it('prorates an added module over the remaining days and caps it at the unit price', function () {
-    $this->travelTo($this->subscription->current_period_start->addDays(15));
+it('prorates an added module over the remaining days', function () {
+    // Sabit 30 günlük dönem: 15. günde kalan 15 gün, 200'lük modülün yarısı.
+    $start = CarbonImmutable::parse('2030-01-01 00:00:00');
+    $this->subscription->forceFill(['current_period_start' => $start, 'current_period_end' => $start->addDays(30)])->save();
+    $this->travelTo($start->addDays(15));
 
-    $order = $this->service->placeAddModuleOrder($this->subscription, $this->scenario->module);
+    $order = $this->service->placeAddModuleOrder($this->subscription->refresh(), $this->scenario->module);
 
     expect($order->type)->toBe(OrderType::AddModule)
-        ->and((float) $order->subtotal)->toBeLessThan(200.0)
-        ->and((float) $order->subtotal)->toBeGreaterThan(80.0)
+        ->and($order->subtotal)->toBe('100.0000')
         ->and($order->period_end->equalTo($this->subscription->current_period_end))->toBeTrue();
+});
+
+it('caps the prorated module price at the unit price when the whole period remains', function () {
+    $start = CarbonImmutable::parse('2030-01-01 00:00:00');
+    $this->subscription->forceFill(['current_period_start' => $start, 'current_period_end' => $start->addDays(30)])->save();
+    $this->travelTo($start->subDays(5));
+
+    $order = $this->service->placeAddModuleOrder($this->subscription->refresh(), $this->scenario->module);
+
+    expect($order->subtotal)->toBe('200.0000');
 });
 
 it('adds a module on payment: subscription item, license entitlement and the next renewal includes it', function () {
@@ -133,6 +145,20 @@ it('starts a trial once per customer, tax number and expires it without payment'
     expect($trials->expireEnded())->toBe(1)
         ->and($trial->refresh()->status)->toBe(SubscriptionStatus::Expired);
     expect(BillingProfile::query()->whereNotNull('trial_consumed_at')->count())->toBe(1);
+});
+
+it('reminds an ending trial once with the trial-ending event, not the renewal notice', function () {
+    $sent = PurchaseScenario::captureNotifications();
+    $plan = BillingFixtures::plan('trialremind');
+    $plan->forceFill(['trial_days' => 14])->save();
+    $trials = app(TrialService::class);
+    $trial = $trials->start(BillingFixtures::customer('TR', '5556667778', 'Hatırlatma A.Ş.'), $plan, 'TRY', BillingPeriod::Monthly);
+
+    $sent->exchangeArray([]);
+    $this->travelTo($trial->trial_ends_at->subDay());
+
+    expect($trials->remindEnding())->toBe(1)->and($trials->remindEnding())->toBe(0)
+        ->and($sent->getArrayCopy())->toBe(['subscription.trial_ending']);
 });
 
 it('converts a trial to a paid subscription on the same license when the order is paid', function () {

@@ -1,8 +1,8 @@
 <?php
 
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Models\Cms\Screenshot;
 use App\Support\Media\MediaFolders;
+use App\Support\Media\MediaUploader;
 use App\Support\Media\SiteMediaPathGenerator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

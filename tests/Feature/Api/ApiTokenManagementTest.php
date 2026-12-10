@@ -1,6 +1,7 @@
 <?php
 
 use App\Auth\Permission;
+use App\Filament\Pages\Api\ApiOverview;
 use App\Filament\Resources\Api\ApiTokens\ApiTokenResource;
 use App\Filament\Resources\Api\ApiTokens\Pages\ManageApiTokens;
 use App\Models\Api\PersonalAccessToken;
@@ -31,7 +32,7 @@ it('refuses scopes beyond the owner role permission, unknown scopes and over-lon
     $support = User::factory()->support()->create();
     $service = app(TokenService::class);
 
-    // Destek rolünün ödeme okuma izni yoktur: kapsam sahibin iznini aşamaz.
+    // Editör rolünün lisans okuma izni yoktur: kapsam sahibin iznini aşamaz.
     expect(fn () => $service->issue(User::factory()->editor()->create(), 'x', [ApiScope::LicensesRead->value]))->toThrow(InvalidArgumentException::class)
         ->and(fn () => $service->issue($support, 'x', ['nope:read']))->toThrow(InvalidArgumentException::class)
         ->and(fn () => $service->issue($support, 'x', [], 9999))->toThrow(InvalidArgumentException::class);
@@ -90,7 +91,10 @@ it('creates a token from the panel, shows the raw value once and never again', f
         ->and($token->created_by)->toBe($admin->getKey())
         ->and($token->token)->toHaveLength(64);
 
-    Livewire::test(ManageApiTokens::class)->assertSee('Deploy')->assertDontSee('navigator.clipboard');
+    // İkinci çizimde ne ham değer (`<id>|<rastgele>` biçimi) ne de saklanan özet görünür.
+    $again = Livewire::test(ManageApiTokens::class)->assertSee('Deploy')->assertDontSee('navigator.clipboard')->assertDontSee($token->token);
+
+    expect(preg_match('/\d+\|[A-Za-z0-9]{30,}/', $again->html()))->toBe(0);
 });
 
 it('lists only own tokens for non-owners and all tokens for the owner', function (): void {
@@ -114,7 +118,7 @@ it('forbids revoking someone else\'s token without revoke_all and requires sudo'
 
     $this->actingAs($admin);
 
-    // Sudo açık değilken iptal gerçekleşmez (parola alanı boş).
+    // Sudo açılmamışken, yanlış parolayla iptal gerçekleşmez.
     Livewire::test(ManageApiTokens::class)->callTableAction('revoke', $mine, ['sudo_password' => 'wrong']);
     expect($mine->fresh()->revoked_at)->toBeNull();
 
@@ -123,7 +127,7 @@ it('forbids revoking someone else\'s token without revoke_all and requires sudo'
     expect($mine->fresh()->revoked_at)->not->toBeNull();
 
     // Başkasının jetonu admin için sorguda bile yoktur.
-    expect(fn () => Livewire::test(ManageApiTokens::class)->callTableAction('revoke', $theirs))->toThrow(Exception::class);
+    Livewire::test(ManageApiTokens::class)->assertCanNotSeeTableRecords([$theirs])->assertCanSeeTableRecords([$mine]);
     expect($theirs->fresh()->revoked_at)->toBeNull();
 });
 
@@ -144,9 +148,11 @@ it('forbids creating a token for another user without the permission', function 
     withSudo();
 
     Livewire::test(ManageApiTokens::class)
-        ->callAction('create', ['name' => 'Sneaky', 'owner_id' => $other->getKey(), 'days' => 30, 'scopes' => [], 'ip_allowlist' => []]);
+        ->callAction('create', ['name' => 'Sneaky', 'owner_id' => $other->getKey(), 'days' => 30, 'scopes' => [ApiScope::CustomersRead->value], 'ip_allowlist' => []]);
 
-    expect(PersonalAccessToken::query()->where('name', 'Sneaky')->exists())->toBeFalse();
+    // Başka kullanıcı alanı yetkisiz rol için gizlidir: başkası adına jeton ASLA oluşmaz (oluşursa yalnız kendi adınadır).
+    expect(PersonalAccessToken::query()->where('tokenable_id', $other->getKey())->exists())->toBeFalse()
+        ->and(PersonalAccessToken::query()->where('name', 'Sneaky')->where('tokenable_id', '!=', $admin->getKey())->exists())->toBeFalse();
 });
 
 it('never issues a token for a higher-ranked account even with create_for_others', function (): void {
@@ -167,4 +173,28 @@ it('never issues a token for a higher-ranked account even with create_for_others
         ->callAction('create', ['name' => 'Downward', 'owner_id' => $editor->getKey(), 'days' => 30, 'scopes' => [ApiScope::CustomersRead->value], 'ip_allowlist' => []]);
 
     expect(PersonalAccessToken::query()->where('name', 'Downward')->exists())->toBeTrue();
+});
+
+it('renders the API overview tables with translated column headings', function (): void {
+    $this->actingAs(User::factory()->owner()->create());
+
+    Livewire::test(ApiOverview::class)
+        ->assertSuccessful()
+        ->assertSee(__('api.overview.columns.scope'))
+        ->assertSee(__('api.overview.columns.required_scope'))
+        ->assertSee(ApiScope::CustomersRead->value);
+});
+
+it('lets the policy decide token visibility and revocation by ownership', function () {
+    $service = app(TokenService::class);
+    $viewer = User::factory()->admin()->create();
+    $other = User::factory()->admin()->create();
+    $own = $service->issue($viewer, 'own', [ApiScope::CustomersRead->value])->token;
+    $foreign = $service->issue($other, 'foreign', [ApiScope::CustomersRead->value])->token;
+    $gate = Gate::forUser($viewer);
+
+    expect($gate->allows('view', $own))->toBe($viewer->hasPermission(Permission::ApiTokensView))
+        ->and($gate->allows('view', $foreign))->toBe($viewer->hasPermission(Permission::ApiTokensViewAll))
+        ->and($gate->allows('revoke', $own))->toBe($viewer->hasPermission(Permission::ApiTokensRevoke))
+        ->and($gate->allows('revoke', $foreign))->toBe($viewer->hasPermission(Permission::ApiTokensRevokeAll));
 });

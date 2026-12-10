@@ -40,6 +40,7 @@ return [
         'name' => 'Vor- und Nachname',
         'job_title' => 'Position',
         'is_primary' => 'Hauptansprechpartner',
+        'receives_billing' => 'Erhält Rechnungs-E-Mails',
         'singular' => 'Ansprechpartner',
     ],
     'installations' => [

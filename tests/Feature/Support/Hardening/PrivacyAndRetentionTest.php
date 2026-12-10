@@ -1,12 +1,15 @@
 <?php
 
 use App\Enums\Support\TicketChannel;
+use App\Filament\Resources\Support\Tickets\TicketTimeline;
 use App\Models\Support\AccessToken;
 use App\Models\Support\InboundEmail;
+use App\Models\Support\SupportCategory;
 use App\Models\Support\SupportMessage;
 use App\Models\Support\Ticket;
 use App\Services\Support\Data\MessageData;
 use App\Services\Support\Data\OpenTicketData;
+use App\Services\Support\Exceptions\TicketOperationRejected;
 use App\Services\Support\Portal\AccessTokenService;
 use App\Services\Support\TicketPrivacyService;
 use App\Services\Support\TicketService;
@@ -15,6 +18,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
+use Tests\Feature\Support\Portal\PortalTestHelpers;
 use Tests\Feature\Support\SupportTestHelpers;
 
 beforeEach(function () {
@@ -103,10 +108,15 @@ it('hides anonymized messages and attachments from the portal', function () {
     $message = $ticket->messages()->where('direction', 'inbound')->first();
     $uuid = $message->getMedia('attachments')->first()->uuid;
     $raw = app(AccessTokenService::class)->issueForTicket($ticket);
+    $attachment = route('support.portal.attachment', ['media' => $uuid]);
+
+    // Önce jetonla oturum açılır: ek, anonimleştirmeden önce portalda görünür.
+    PortalTestHelpers::follow($this, PortalTestHelpers::ticketUrl($ticket, $raw))->assertOk();
+    $this->get($attachment)->assertOk();
+
     app(TicketPrivacyService::class)->anonymize($ticket);
 
-    $this->get(route('support.portal.attachment', ['media' => $uuid]))->assertNotFound();
-    expect($raw)->toBeString();
+    $this->get($attachment)->assertNotFound();
 });
 
 it('prunes tickets past the retention window and leaves recent and open ones alone', function () {
@@ -142,4 +152,41 @@ it('is scheduled daily', function () {
     $events = collect(app(Schedule::class)->events())->filter(fn ($event) => str_ends_with((string) $event->command, ' support:prune'));
 
     expect($events)->toHaveCount(1)->and($events->first()->expression)->toBe('30 3 * * *');
+});
+
+it('does not anonymize a resolved ticket because it can still be reopened', function () {
+    $service = app(TicketService::class);
+    $ticket = $service->open(new OpenTicketData(subject: 'Çözüldü', body: 'Sorun giderildi mi bakalım.', requesterName: 'Ada', requesterEmail: 'ada@example.com', channel: TicketChannel::WebForm));
+    $service->resolve($ticket->refresh());
+
+    expect(app(TicketPrivacyService::class)->anonymize($ticket->refresh()))->toBeFalse()
+        ->and($ticket->refresh()->requester_email)->toBe('ada@example.com');
+});
+
+it('refuses to reopen or edit an anonymized ticket', function () {
+    $ticket = closedTicket('grace@example.com');
+    app(TicketPrivacyService::class)->anonymize($ticket);
+    $ticket->refresh();
+
+    // Eski veriden kalma çözüldü + anonim talep: yeniden açma ve alan değişikliği reddedilir.
+    $ticket->forceFill(['status' => 'resolved'])->saveQuietly();
+
+    expect(fn () => app(TicketService::class)->reopen($ticket->refresh()))->toThrow(TicketOperationRejected::class)
+        ->and(fn () => app(TicketService::class)->setCategory($ticket->refresh(), null))->toThrow(TicketOperationRejected::class);
+});
+
+it('records a category change on the ticket timeline', function () {
+    $service = app(TicketService::class);
+    $category = SupportCategory::query()->create(['name' => ['tr' => 'Fatura'], 'slug' => 'fatura']);
+    $ticket = $service->open(new OpenTicketData(subject: 'Kategori', body: 'Kategorisi değişecek bir talep.', requesterName: 'Ada', requesterEmail: 'ada@example.com', channel: TicketChannel::WebForm));
+
+    $service->setCategory($ticket->refresh(), $category, test()->agent);
+    $service->setCategory($ticket->refresh(), $category, test()->agent);
+
+    $events = Activity::query()->where('subject_id', $ticket->getKey())->where('event', 'category_changed')->get();
+    $texts = TicketTimeline::for($ticket->refresh())->where('kind', 'event')->pluck('text')->all();
+
+    expect($events)->toHaveCount(1)
+        ->and($events->first()->properties['to'])->toBe($category->getKey())
+        ->and(implode(' ', $texts))->toContain($category->name);
 });

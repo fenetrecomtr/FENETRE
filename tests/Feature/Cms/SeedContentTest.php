@@ -37,7 +37,7 @@ it('publishes rich home, ERP, CRM and about pages with SEO in every language', f
         }
     }
 
-    expect(Page::query()->where('kind', PageKind::Home->value)->first()->translationFor('en')->blocks)->toHaveCount(11);
+    expect(Page::query()->where('kind', PageKind::Home->value)->first()->translationFor('en')->blocks)->toHaveCount(10);
 });
 
 it('seeds six published posts per language with category, tags and author', function () {

@@ -214,7 +214,7 @@ it('does not let a user pre-snooze an alert that is not firing beyond the critic
 
     $until = app(SecurityAlertSnoozer::class)->snooze($admin, SecurityAlertKey::LockedAccounts, 24 * 30);
 
-    expect((int) round(now()->diffInHours($until, true)))->toBeLessThanOrEqual(24);
+    expect((int) round(now()->diffInHours($until, true)))->toBe(24);
 });
 
 it('shows an alert again when a long snooze outlives its escalation to critical', function () {

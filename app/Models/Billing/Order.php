@@ -43,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonImmutable|null $paid_at
  * @property CarbonImmutable|null $fulfilled_at
  * @property CarbonImmutable|null $cancelled_at
+ * @property CarbonImmutable|null $license_key_revealed_at
  */
 class Order extends Model
 {
@@ -80,6 +81,7 @@ class Order extends Model
             'paid_at' => 'immutable_datetime',
             'fulfilled_at' => 'immutable_datetime',
             'cancelled_at' => 'immutable_datetime',
+            'license_key_revealed_at' => 'immutable_datetime',
         ];
     }
 
@@ -128,7 +130,8 @@ class Order extends Model
     /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {
-        return $this->hasMany(OrderItem::class)->orderBy('sort_order');
+        // `chaperone()`: kalemin `order` ilişkisi ek sorgu olmadan üst kayıttan doldurulur.
+        return $this->hasMany(OrderItem::class)->orderBy('sort_order')->chaperone();
     }
 
     /** @return HasMany<Payment, $this> */

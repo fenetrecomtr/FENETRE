@@ -39,14 +39,16 @@ describe('broadcast authorization endpoint', function () {
     it('is rate limited per the configured attempts per minute', function () {
         $route = collect(Route::getRoutes()->getRoutes())->first(fn ($route) => $route->uri() === 'broadcasting/auth');
 
-        expect($route->gatherMiddleware())->toContain('throttle:60,1')
+        $limit = (int) config('panel.realtime.auth_attempts_per_minute');
+
+        expect($route->gatherMiddleware())->toContain('throttle:'.$limit.',1')
             ->and($route->gatherMiddleware())->toContain('web');
     });
 
     it('answers 429 once the limit is exhausted', function () {
         $user = User::factory()->owner()->create();
 
-        foreach (range(1, 60) as $_) {
+        foreach (range(1, (int) config('panel.realtime.auth_attempts_per_minute')) as $_) {
             $this->actingAs($user)->postJson('/broadcasting/auth', ['channel_name' => 'private-panel.customers', 'socket_id' => '1.2']);
         }
 
@@ -76,19 +78,22 @@ describe('custom range cache', function () {
         Cache::flush();
     });
 
-    it('keeps custom range results for a short time and drops the stale copy', function () {
+    it('keeps custom range results and their stale copy only for the short custom lifetime', function () {
         config(['panel.dashboard.custom_range_ttl' => 30]);
         $custom = DashboardFilter::custom(CarbonImmutable::parse('2026-01-01'), CarbonImmutable::parse('2026-01-31'));
 
         dashRangeSource()->read($custom);
 
         $key = 'dashboard:payments:range_probe:1:'.$custom->hash();
-        $fresh = DB::table('cache')->where('key', 'like', '%'.$key)->where('key', 'not like', '%:stale')->value('expiration');
-        $stale = DB::table('cache')->where('key', 'like', '%'.$key.':stale')->value('expiration');
+        $staleKey = 'dashboard:payments:range_probe:stale:'.$custom->hash();
+        $fresh = DB::table('cache')->where('key', 'like', '%'.$key)->value('expiration');
+        $stale = DB::table('cache')->where('key', 'like', '%'.$staleKey)->value('expiration');
 
         expect($fresh)->not->toBeNull()
             ->and($stale)->not->toBeNull()
+            ->and((int) $fresh)->toBeGreaterThan(now()->timestamp)
             ->and((int) $fresh)->toBeLessThanOrEqual(now()->addSeconds(31)->timestamp)
+            ->and((int) $stale)->toBeGreaterThan(now()->timestamp)
             ->and((int) $stale)->toBeLessThanOrEqual(now()->addSeconds(31)->timestamp);
     });
 
@@ -97,8 +102,8 @@ describe('custom range cache', function () {
 
         dashRangeSource()->read($preset);
 
-        $key = 'dashboard:payments:range_probe:1:'.$preset->hash();
-        $stale = DB::table('cache')->where('key', 'like', '%'.$key.':stale')->value('expiration');
+        $staleKey = 'dashboard:payments:range_probe:stale:'.$preset->hash();
+        $stale = DB::table('cache')->where('key', 'like', '%'.$staleKey)->value('expiration');
 
         expect($stale)->not->toBeNull()
             ->and((int) $stale)->toBeGreaterThan(now()->addSeconds(600)->timestamp);
@@ -128,7 +133,14 @@ describe('preference repository', function () {
     });
 
     it('is bound once per request (scoped) so every widget shares one memo', function () {
-        expect(app(DashboardPreferenceRepository::class))->toBe(app(DashboardPreferenceRepository::class));
+        $first = app(DashboardPreferenceRepository::class);
+
+        expect(app(DashboardPreferenceRepository::class))->toBe($first);
+
+        // Her istekte (kapsam) yeni örnek: tekil bağlama olsaydı bu örnek korunurdu.
+        app()->forgetScopedInstances();
+
+        expect(app(DashboardPreferenceRepository::class))->not->toBe($first);
     });
 });
 

@@ -78,11 +78,6 @@ return [
             'driver' => 'eloquent',
             'model' => CustomerAccount::class,
         ],
-
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
     ],
 
     /*

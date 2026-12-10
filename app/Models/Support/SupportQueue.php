@@ -52,8 +52,19 @@ class SupportQueue extends Model
     protected static function booted(): void
     {
         static::deleting(function (self $queue): void {
-            if ($queue->is_default || $queue->tickets()->withTrashed()->exists()) {
+            if ($queue->is_default) {
+                throw new \DomainException(__('support.errors.queue_default_locked'));
+            }
+
+            if ($queue->tickets()->withTrashed()->exists()) {
                 throw new \DomainException(__('support.errors.queue_not_deletable'));
+            }
+        });
+
+        // Varsayılan kuyruk yeni talepleri karşılar; pasif olursa talep açma "kuyruk yok" hatasıyla durur.
+        static::saving(function (self $queue): void {
+            if ($queue->is_default && $queue->is_active === false) {
+                throw new \DomainException(__('support.errors.queue_default_locked'));
             }
         });
     }

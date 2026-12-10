@@ -3,7 +3,8 @@
 use App\Settings\GeneralSettings;
 use App\Settings\PwaSettings;
 use App\Support\Pwa\PwaSurface;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Route;
 
 function adminManifest(): array
 {
@@ -93,14 +94,13 @@ it('serves the site manifest at the root scope without launch handler', function
 });
 
 it('is sessionless, cookieless and honours conditional requests', function () {
-    $before = DB::table('sessions')->count();
-
     $first = $this->get(route('pwa.admin.manifest'))->assertOk();
     $etag = $first->headers->get('ETag');
 
     expect($first->headers->getCookies())->toBeEmpty()
         ->and($first->headers->get('Cache-Control'))->toContain('public')
-        ->and(DB::table('sessions')->count())->toBe($before);
+        // Oturum ara katmanı hiç çalışmaz: manifest önbelleğe alınabilir ve çerezsizdir.
+        ->and(app('router')->gatherRouteMiddleware(Route::getRoutes()->getByName('pwa.admin.manifest')))->not->toContain(StartSession::class);
 
     $this->get(route('pwa.admin.manifest'), ['If-None-Match' => $etag])->assertStatus(304);
 });

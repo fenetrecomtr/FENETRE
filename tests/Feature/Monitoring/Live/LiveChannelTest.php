@@ -40,6 +40,6 @@ it('rejects guests', function (): void {
     liveAuthorize(null, 'monitoring')->assertForbidden();
 });
 
-it('registers both channels as private channels', function (): void {
+it('registers both monitoring channels', function (): void {
     expect(array_keys(Broadcast::driver()->getChannels()->all()))->toContain('monitoring', 'monitoring.monitor.{publicId}');
 });

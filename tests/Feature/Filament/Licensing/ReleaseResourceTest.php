@@ -89,9 +89,12 @@ it('reports a rejected package with the translated reason and creates no release
 
     Livewire::test(CreateLicenseRelease::class)
         ->fillForm(['version' => '1.3.1', 'channel' => 'stable', 'package' => $upload])
-        ->call('create');
+        ->call('create')
+        ->assertNotified(__('license_panel.created_release.failed'));
 
-    expect(LicenseRelease::query()->where('status', ReleaseStatus::Draft)->count())->toBe(0);
+    // Reddedilen paket yayımlanabilir bir taslak değil, Failed durumlu tek kayıt bırakır.
+    expect(LicenseRelease::query()->where('status', ReleaseStatus::Draft)->count())->toBe(0)
+        ->and(LicenseRelease::query()->sole()->status)->toBe(ReleaseStatus::Failed);
 });
 
 it('validates the version format and requires a package', function () {
@@ -188,7 +191,7 @@ it('discards a draft together with its package file', function () {
         ->and(LicenseRelease::query()->count())->toBe(0);
 });
 
-it('hides publish and withdraw from roles without the critical permissions', function () {
+it('hides publish and discard from roles without the critical permissions', function () {
     test()->actingAs(User::factory()->support()->create());
     $release = draftRelease($this->buildPackage('1.2.0'));
 
@@ -197,9 +200,26 @@ it('hides publish and withdraw from roles without the critical permissions', fun
         ->assertActionHidden(TestAction::make('discard')->table($release));
 });
 
+it('hides withdraw on a published release from roles without the critical permissions', function () {
+    activeSigningKey();
+    $release = app(ReleasePublisher::class)->publish(draftRelease($this->buildPackage('1.2.0')));
+
+    test()->actingAs(User::factory()->support()->create());
+
+    Livewire::test(ViewLicenseRelease::class, ['record' => $release->getRouteKey()])->assertActionHidden('withdraw');
+});
+
 it('renders the detail page with inspection and per-language changelog', function () {
     test()->actingAs(User::factory()->viewer()->create());
-    $release = draftRelease($this->buildPackage('1.2.0'));
+    $release = app(ReleasePublisher::class)->register('1.2.0', $this->buildPackage('1.2.0'), '1.2.0.zip', new ReleaseDraft(
+        changelog: ['tr' => 'Yeni sürüm notu', 'en' => 'New release note', 'de' => 'Neue Versionsnotiz', 'fr' => 'Nouvelle note de version', 'nl' => 'Nieuwe versienotitie'],
+    ));
 
-    Livewire::test(ViewLicenseRelease::class, ['record' => $release->getRouteKey()])->assertSuccessful();
+    Livewire::test(ViewLicenseRelease::class, ['record' => $release->getRouteKey()])
+        ->assertSee($release->sha256)
+        ->assertSee('Yeni sürüm notu')
+        ->assertSee('New release note')
+        ->assertSee('Neue Versionsnotiz')
+        ->assertSee('Nouvelle note de version')
+        ->assertSee('Nieuwe versienotitie');
 });

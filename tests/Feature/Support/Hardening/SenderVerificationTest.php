@@ -7,6 +7,7 @@ use App\Livewire\Support\TicketForm;
 use App\Models\Customer;
 use App\Models\License;
 use App\Models\LicenseActivation;
+use App\Models\Support\SupportSlaPolicy;
 use App\Models\Support\Ticket;
 use App\Models\User;
 use App\Services\Support\AutoResponderGuard;
@@ -105,6 +106,7 @@ it('carries license, plan and domain context into a follow-up ticket', function 
     $license = License::factory()->create();
     $activation = LicenseActivation::factory()->create(['license_id' => $license->getKey(), 'domain' => 'erp.customer.example.test']);
     $service = app(TicketService::class);
+    $policy = SupportSlaPolicy::factory()->withTargets()->create(['plan_id' => $license->plan_id]);
 
     $first = $service->open(new OpenTicketData(
         subject: 'ERP down', body: 'It is down for us.', requesterName: 'Ops', requesterEmail: 'ops@customer.example.test', channel: TicketChannel::Erp,
@@ -116,11 +118,13 @@ it('carries license, plan and domain context into a follow-up ticket', function 
 
     $followUp = $service->receiveCustomerMessage($first->refresh(), new MessageData('Still broken after the fix.', channel: TicketChannel::Erp))->ticket;
 
-    expect($followUp->getKey())->not->toBe($first->getKey())
+    expect($first->sla_policy_id)->toBe($policy->getKey())
+        ->and($followUp->getKey())->not->toBe($first->getKey())
         ->and($followUp->license_id)->toBe($license->getKey())
         ->and($followUp->reported_domain)->toBe('erp.customer.example.test')
         ->and($followUp->reported_version)->toBe('1.4.2')
-        ->and($followUp->slaPolicy?->plan_id ?? $first->slaPolicy?->plan_id)->toBe($first->slaPolicy?->plan_id)
+        ->and($followUp->sla_policy_id)->toBe($policy->getKey())
+        ->and($followUp->slaPolicy->plan_id)->toBe($license->plan_id)
         ->and($followUp->customer_id)->toBe($license->customer_id)
         ->and($followUp->sender_verified)->toBeTrue();
 });

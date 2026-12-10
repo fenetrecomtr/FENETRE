@@ -22,7 +22,7 @@ class LicenseResource extends ApiResource
             'status' => ['type' => 'string', 'enum' => ['active', 'suspended', 'revoked']],
             'key_hint' => ['type' => ['string', 'null'], 'description' => 'Last characters of the license key; the key itself is never exposed.'],
             'source' => ['type' => 'string'],
-            'issued_at' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+            'issued_at' => ['type' => 'string', 'format' => 'date-time'],
             'expires_at' => ['type' => ['string', 'null'], 'format' => 'date-time'],
             'grace_days' => ['type' => 'integer'],
             'max_activations' => ['type' => 'integer'],

@@ -3,6 +3,7 @@
 namespace App\Filament\Actions\Licensing;
 
 use App\Enums\Licensing\ReleaseStatus;
+use App\Filament\Support\PanelUser;
 use App\Models\LicenseRelease;
 use App\Services\Licensing\Release\OfflineReleaseSignature;
 use App\Services\Licensing\Release\ReleaseApproval;
@@ -47,7 +48,7 @@ final class ReleaseActions
                 Gate::authorize('publish', $record);
 
                 // İki kişi kuralı Sahip için de geçerlidir (`Gate::before` politikayı aştığından burada da denetlenir).
-                if (app(ReleaseApproval::class)->forbidsSelfApproval(auth()->user(), $record)) {
+                if (app(ReleaseApproval::class)->forbidsSelfApproval(PanelUser::find(), $record)) {
                     Notification::make()->danger()->title(__('license_releases.errors.self_approval'))->send();
 
                     return;

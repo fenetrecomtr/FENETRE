@@ -29,7 +29,7 @@ final class Overlays implements ProvidesComponentContracts
         return [
             new ComponentContract('x-ui.overlay-trigger', ComponentStatus::Stable, '1.0',
                 props: [
-                    self::required('for'), new ComponentProp('type', 'enum', ['dialog', 'popover'], 'dialog'),
+                    self::required('for'), new ComponentProp('type', 'enum', OverlayStyle::TRIGGER_TYPES, OverlayStyle::TRIGGER_TYPES[0]),
                     new ComponentProp('variant', 'enum', ButtonStyle::VARIANTS), ComponentProp::option('size', ButtonStyle::variants()),
                 ],
                 slots: ['default']),

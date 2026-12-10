@@ -1,9 +1,11 @@
 <?php
 
+use App\Enums\Comms\MessageEventType;
 use App\Enums\Comms\MessageStatus;
 use App\Models\Comms\OutboundMessage;
 use App\Models\User;
 use App\Notifications\Comms\CatalogNotification;
+use App\Services\Comms\DeliveryOutcome;
 use App\Services\Comms\MessageDelivery;
 use App\Services\Comms\Transport\MailEnvelope;
 use App\Services\Comms\Transport\MailTransportManager;
@@ -64,9 +66,11 @@ it('keeps a message queued for retry after a temporary failure and fails it on a
     commsUseTransports(['first']);
 
     $message = OutboundMessage::factory()->create();
-    app(MessageDelivery::class)->deliverMail($message, commsEnvelope());
+    $outcome = app(MessageDelivery::class)->deliverMail($message, commsEnvelope());
 
-    expect($message->fresh()->status)->not->toBe(MessageStatus::Failed);
+    expect($outcome)->toBe(DeliveryOutcome::Retry)
+        ->and($message->fresh()->status)->toBe(MessageStatus::Queued)
+        ->and($message->events()->where('type', MessageEventType::RetryScheduled->value)->count())->toBe(1);
 
     commsFakeTransport('perm', fn (string $n) => TransportResult::permanentFailure($n, 'rejected'));
     commsUseTransports(['perm']);

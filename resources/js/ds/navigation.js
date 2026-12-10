@@ -955,6 +955,8 @@ function attachStatusBanner(root) {
     let waiting = null;
     let registrationRef = null;
     let onlineTimer = null;
+    // Bileşen yıkıldıktan sonra çözülen `serviceWorker.ready` yeni dinleyici bağlamasın.
+    let disposed = false;
 
     const show = (state) => {
         inner.hidden = false;
@@ -987,6 +989,8 @@ function attachStatusBanner(root) {
     };
 
     const watchRegistration = (registration) => {
+        if (disposed) return;
+
         registrationRef = registration;
 
         const check = () => {
@@ -996,10 +1000,12 @@ function attachStatusBanner(root) {
         };
 
         check();
-        registration.addEventListener('updatefound', () => {
+        on(registration, 'updatefound', () => {
             const worker = registration.installing;
 
-            worker?.addEventListener('statechange', () => worker.state === 'installed' && check());
+            if (worker) {
+                on(worker, 'statechange', () => worker.state === 'installed' && check());
+            }
         });
     };
 
@@ -1059,6 +1065,7 @@ function attachStatusBanner(root) {
     render();
 
     return () => {
+        disposed = true;
         clearTimeout(onlineTimer);
         dispose();
     };

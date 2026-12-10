@@ -38,6 +38,13 @@ it('retires a pending key only after the password check and refuses when license
     $next = LicenseSigningKey::factory()->create();
     License::factory()->create(['signing_key_id' => $next->getKey()]);
 
+    // Yanlış parola: eylem çalışmaz, anahtar bekleyen durumda kalır.
+    Livewire::test(ListLicenseSigningKeys::class)
+        ->callAction(TestAction::make('retire')->table($next), ['sudo_password' => 'yanlis'])
+        ->assertNotified(__('security.sudo.failed'));
+
+    expect($next->refresh()->status)->toBe(SigningKeyStatus::Next);
+
     Livewire::test(ListLicenseSigningKeys::class)
         ->callAction(TestAction::make('retire')->table($next), ['sudo_password' => 'password'])
         ->assertNotified(__('license.keys.errors.licenses_pinned'));

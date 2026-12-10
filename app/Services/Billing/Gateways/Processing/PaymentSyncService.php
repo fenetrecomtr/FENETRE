@@ -14,10 +14,10 @@ final class PaymentSyncService
 
     public function __construct(private readonly GatewayRouter $gateways, private readonly PaymentProcessor $processor) {}
 
-    /** Ödeme sağlayıcıda sorgulanabilir referansa sahip mi? */
+    /** Ödeme henüz sonuçlanmamış ve sağlayıcıda sorgulanabilir referansa sahip mi? */
     public function canSync(Payment $payment): bool
     {
-        return $this->reference($payment) !== null;
+        return in_array($payment->status, self::OPEN, true) && $this->reference($payment) !== null;
     }
 
     public function sync(Payment $payment): ApplyResult

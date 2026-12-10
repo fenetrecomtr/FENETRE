@@ -49,7 +49,11 @@ it('reports invalid rows instead of importing them', function () {
 it('neutralizes spreadsheet formulas on export', function () {
     $customer = Customer::create(['type' => 'individual', 'name' => '=HYPERLINK("http://x")', 'locale' => 'tr']);
 
-    expect(CustomerExporter::test()->export($customer))->not->toContain('=HYPERLINK("http://x")');
+    $row = CustomerExporter::test()->export($customer);
+
+    // Değer silinmez, başına kesme işareti eklenerek metne çevrilir.
+    expect($row)->not->toContain('=HYPERLINK("http://x")')
+        ->and(collect($row)->first(fn ($cell): bool => str_contains((string) $cell, 'HYPERLINK')))->toBe('\'=HYPERLINK("http://x")');
 });
 
 it('imports without a type column and uppercases the country code', function () {
@@ -58,4 +62,23 @@ it('imports without a type column and uppercases the country code', function () 
         ->assertImported();
 
     expect(Customer::sole()->country_code)->toBe('TR');
+});
+
+it('rejects rows with a malformed phone number or an unknown country code', function () {
+    $import = CustomerImporter::test(['name' => 'name', 'phone' => 'phone', 'country_code' => 'country_code'])
+        ->import(['name' => 'Telefonlu', 'phone' => 'abc', 'country_code' => 'ZZ']);
+
+    expect($import->errors()->keys())->toContain('phone', 'country_code')
+        ->and(Customer::count())->toBe(0);
+});
+
+it('refuses to import over a soft-deleted customer with the same email', function () {
+    $deleted = Customer::create(['type' => 'individual', 'name' => 'Silinmiş', 'email' => 'silinmis@example.com', 'locale' => 'tr']);
+    $deleted->delete();
+
+    CustomerImporter::test(['name' => 'name', 'email' => 'email'])
+        ->import(['name' => 'Yeni Ad', 'email' => 'silinmis@example.com']);
+
+    expect(Customer::withTrashed()->count())->toBe(1)
+        ->and(Customer::withTrashed()->first()->name)->toBe('Silinmiş');
 });

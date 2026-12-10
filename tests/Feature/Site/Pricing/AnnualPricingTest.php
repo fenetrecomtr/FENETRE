@@ -47,13 +47,19 @@ it('writes nothing without a positive difference or without both prices', functi
 ]);
 
 it('shows the annual value under the price and in the period option in all five languages', function (string $locale) {
-    PricingFixtures::plan('basic', 'Basic', ['TRY' => ['monthly' => '100.00', 'yearly' => '1000.00']], featured: true);
+    $plan = PricingFixtures::plan('basic', 'Basic', ['TRY' => ['monthly' => '100.00', 'yearly' => '1000.00']], featured: true);
     PricingFixtures::pricingPage();
     $path = app(SiteUrlGenerator::class)->path(Page::query()->firstOrFail(), $locale);
 
     $html = html_entity_decode($this->get($path)->assertOk()->getContent(), ENT_QUOTES);
     $option = __('site_catalog.annual.option', ['period' => __('catalog.periods.yearly', [], $locale), 'percent' => 16], $locale);
 
+    // Teklif satırı dilin kendi biçimiyle yazılmış gerçek tutarları taşır (aylık 83,34 yukarı, tasarruf 200,00).
+    $annual = app(AnnualPricing::class)->for(new SiteContext($locale, 'pricing'), ItemKind::Plan, $plan->getKey());
+    $offer = html_entity_decode((string) $annual?->note, ENT_QUOTES);
+
     expect($html)->toContain($option)
-        ->toContain(mb_substr((string) __('site_catalog.annual.offer', ['monthly' => '', 'saving' => ''], $locale), 0, 6));
+        ->and($annual?->monthlyEquivalent)->toContain('83')->and($annual?->saving)->toContain('200')
+        ->and($offer)->toContain((string) $annual->monthlyEquivalent)->toContain((string) $annual->saving)
+        ->and($html)->toContain($offer);
 })->with(['tr', 'en', 'de', 'fr', 'nl']);

@@ -53,8 +53,8 @@ final class ButtonRows
         return [
             'label' => $label,
             'href' => $link->href,
-            // Dış bağlantı ve yeni sekme isteği tasarım sisteminde "yeni sekme + rel" olarak çizilir.
-            'external' => $link->external || $link->newTab,
+            // Dış bağlantı tasarım sisteminde "yeni sekme + rel" olarak çizilir (blok düğmelerinde ayrı yeni sekme alanı yoktur).
+            'external' => $link->external,
             'variant' => $style === 'secondary' ? 'outline' : 'default',
         ];
     }

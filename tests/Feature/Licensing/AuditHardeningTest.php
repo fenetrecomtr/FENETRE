@@ -20,10 +20,14 @@ it('reads the existing activations with a locking read so concurrent binds canno
 
     app(ActivationService::class)->bind($license, 'a.example.test', new RequestContext('req', '203.0.113.5'));
 
-    $locked = collect($queries)->filter(fn (string $sql): bool => str_contains($sql, 'license_activations') && str_ends_with(trim($sql), 'for update'));
+    // Lisansın bağlarını okuyan sorgu (alan adı koşulu olmayan, yalnız lisansa göre süzen) kilitli olmalıdır.
+    $bindingsRead = collect($queries)->first(fn (string $sql): bool => str_contains($sql, 'from `license_activations`')
+        && str_contains($sql, '`license_id` = ?')
+        && ! str_contains($sql, '`domain`'));
 
     // Düz okuma, işlemin anlık görüntüsünü kullanır ve sıra bekleyen eşzamanlı bağlamayı görmez.
-    expect($locked)->not->toBeEmpty();
+    expect($bindingsRead)->not->toBeNull()
+        ->and(trim($bindingsRead))->toEndWith('for update');
 });
 
 it('still refuses a second domain once the slot is taken and re-binds a released domain', function () {

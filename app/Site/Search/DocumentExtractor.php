@@ -12,6 +12,7 @@ use App\Models\Cms\Post;
 use App\Models\Cms\PostTranslation;
 use App\Site\Blocks\BlockRegistry;
 use App\Site\Blocks\BlockWindow;
+use App\Site\Blocks\HtmlText;
 use App\Site\Routing\SiteUrlGenerator;
 use App\Site\Search\Data\SearchDocumentData;
 use App\Support\Seo\Text;
@@ -95,9 +96,9 @@ final class DocumentExtractor
             return null;
         }
 
-        $labels = $post->tags->map(fn ($tag): string => (string) $tag->getTranslation('name', $locale, false));
+        $labels = $post->loadMissing('tags')->tags->map(fn ($tag): string => (string) $tag->getTranslation('name', $locale, false));
 
-        if ($post->category !== null) {
+        if ($post->loadMissing('category')->category !== null) {
             $labels->push((string) $post->category->getTranslation('name', $locale, false));
         }
 
@@ -147,8 +148,8 @@ final class DocumentExtractor
     private function faq(FaqItem $item, string $locale): ?SearchDocumentData
     {
         $question = trim((string) $item->getTranslation('question', $locale, false));
-        $answer = Text::singleLine(strip_tags((string) $item->getTranslation('answer', $locale, false)));
-        $group = $item->group;
+        $answer = Text::singleLine(HtmlText::plain((string) $item->getTranslation('answer', $locale, false)));
+        $group = $item->loadMissing('group')->group;
         $page = Page::query()->where('kind', PageKind::Faq->value)->first();
         $path = $page === null ? null : $this->urls->path($page, $locale);
 

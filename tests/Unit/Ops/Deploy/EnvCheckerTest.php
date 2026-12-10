@@ -117,10 +117,12 @@ it('fails when the key directory is missing or lives inside a release directory'
 it('parses env file contents without exposing values in messages', function () {
     expect(EnvChecker::parse("A=1\nB=\"two words\"\n# c\nEMPTY=\n"))->toBe(['A' => '1', 'B' => 'two words', 'EMPTY' => '']);
 
-    $results = (new EnvChecker)->check([...opsDeployValidEnv($this->keys), 'APP_DEBUG' => 'true'], $this->envFile, $this->work);
+    // Sır değerleri başarısız olan anahtarlara verilir: hata iletileri üretilir ve değerleri içermemelidir.
+    $results = (new EnvChecker)->check([...opsDeployValidEnv($this->keys), 'APP_DEBUG' => 'true', 'APP_KEY' => 'base64:token-secret-value', 'BACKUP_ENCRYPTION_KEY' => 'base64:pw-secret-value'], $this->envFile, $this->work);
     $messages = implode(' ', array_map(fn (EnvCheckResult $result): string => $result->message(), $results));
 
-    expect($messages)->not->toContain('pw-secret-value')->not->toContain('token-secret-value');
+    expect(opsDeployStatusOf($results, 'APP_KEY', 'app_key_invalid'))->toBe(EnvCheckResult::Fail)
+        ->and($messages)->not->toContain('pw-secret-value')->not->toContain('token-secret-value');
 });
 
 it('warns when the initial admin password is left in the environment or backups live inside the app', function () {

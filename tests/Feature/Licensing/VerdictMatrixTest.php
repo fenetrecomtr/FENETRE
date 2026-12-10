@@ -38,11 +38,11 @@ it('treats a soft deleted license as invalid', function () {
 });
 
 it('applies the documented precedence between conflicting states', function () {
-    $revokedAndSuspended = $this->makeLicense(['status' => LicenseStatus::Revoked, 'expires_at' => now()->subDay()]);
+    $revokedAndExpired = $this->makeLicense(['status' => LicenseStatus::Revoked, 'expires_at' => now()->subDay()]);
     $suspendedAndExpired = $this->makeLicense(['status' => LicenseStatus::Suspended, 'expires_at' => now()->subDay()]);
     $expiredUnbound = $this->makeLicense(['expires_at' => now()->subDay()]);
 
-    expect($this->answer('check', ['key' => $revokedAndSuspended->key, 'domain' => VERDICT_DOMAIN])['status'])->toBe('invalid')
+    expect($this->answer('check', ['key' => $revokedAndExpired->key, 'domain' => VERDICT_DOMAIN])['status'])->toBe('invalid')
         ->and($this->answer('check', ['key' => $suspendedAndExpired->key, 'domain' => VERDICT_DOMAIN])['status'])->toBe('suspended')
         ->and($this->answer('check', ['key' => $expiredUnbound->key, 'domain' => VERDICT_DOMAIN])['status'])->toBe('expired');
 });

@@ -177,14 +177,13 @@ class Dashboard extends BaseDashboard
             return [];
         }
 
-        return collect(app(DashboardLayoutResolver::class)->resolve($user))
+        return array_values(collect(app(DashboardLayoutResolver::class)->resolve($user))
             ->filter(fn (WidgetPlacement $placement): bool => $placement->class::canView())
             ->map(fn (WidgetPlacement $placement): Livewire => Livewire::make($placement->class, fn (): array => [
                 ...$this->getWidgetData(),
                 'span' => $placement->span,
                 'pageFilters' => $this->filters,
             ])->key($placement->key)->liberatedFromContainerGrid())
-            ->values()
-            ->all();
+            ->all());
     }
 }

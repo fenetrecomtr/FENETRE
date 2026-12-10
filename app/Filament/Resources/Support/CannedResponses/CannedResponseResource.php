@@ -11,6 +11,7 @@ use App\Filament\Resources\Support\CannedResponses\Pages\ListCannedResponses;
 use App\Filament\Resources\Support\CannedResponses\Schemas\CannedResponseForm;
 use App\Filament\Resources\Support\CannedResponses\Tables\CannedResponsesTable;
 use App\Filament\Resources\Support\Concerns\InSupportNavigation;
+use App\Filament\Support\PanelUser;
 use App\Models\Support\CannedResponse;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -56,7 +57,7 @@ class CannedResponseResource extends Resource
     /** Paylaşılan yanıtların yönetimi `support_canned.manage` ister; yoksa yalnız kişisel yanıt oluşturulabilir. */
     public static function canManageShared(): bool
     {
-        return auth()->user()?->hasPermission(Permission::SupportCannedManage) ?? false;
+        return PanelUser::find()?->hasPermission(Permission::SupportCannedManage) ?? false;
     }
 
     public static function form(Schema $schema): Schema
@@ -73,7 +74,7 @@ class CannedResponseResource extends Resource
     {
         return parent::getEloquentQuery()->where(fn (Builder $query): Builder => $query
             ->where('scope', CannedResponseScope::Shared->value)
-            ->orWhere('owner_id', auth()->id()));
+            ->orWhere('owner_id', PanelUser::id()));
     }
 
     public static function getPages(): array

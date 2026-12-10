@@ -67,17 +67,29 @@ final class PortalSubscriptionService
     }
 
     /**
-     * Değiştirilebilecek planlar: etkin, satın alınabilir ve aboneliğin para birimi/döneminde fiyatı olan, sonraki dönemde
-     * zaten geçerli OLMAYAN planlar (planlanmış değişiklik varsa yürürlükteki plana dönüş de seçilebilir).
+     * Satın alınabilir plan kataloğu (fiyatları ve modülleriyle).
      *
      * @return Collection<int, Plan>
      */
-    public function eligiblePlans(Subscription $subscription): Collection
+    public function purchasablePlans(): Collection
+    {
+        return $this->catalog->plans();
+    }
+
+    /**
+     * Değiştirilebilecek planlar: etkin, satın alınabilir ve aboneliğin para birimi/döneminde fiyatı olan, sonraki dönemde
+     * zaten geçerli OLMAYAN planlar (planlanmış değişiklik varsa yürürlükteki plana dönüş de seçilebilir). Birden çok abonelik için
+     * çağıran, kataloğu bir kez okuyup `$catalog` olarak geçer.
+     *
+     * @param  Collection<int, Plan>|null  $catalog
+     * @return Collection<int, Plan>
+     */
+    public function eligiblePlans(Subscription $subscription, ?Collection $catalog = null): Collection
     {
         $next = PlanItems::pending($subscription->items, now())->first() ?? PlanItems::effective($subscription->items, now());
         $current = $next?->plan_id;
 
-        return $this->catalog->plans()
+        return ($catalog ?? $this->purchasablePlans())
             ->reject(fn (Plan $plan): bool => $plan->id === $current)
             ->filter(fn (Plan $plan): bool => in_array($subscription->billing_period, $this->catalog->periods($plan, $subscription->currency->value), true))
             ->values();

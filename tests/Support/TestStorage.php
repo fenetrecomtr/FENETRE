@@ -36,7 +36,15 @@ final class TestStorage
         }
 
         // `BACKUP_DIRECTORY` verilmiş bir kurulumda yedek diski depolama kökünün dışına çıkar: testlerde boş sayılır.
-        foreach (['LARAVEL_STORAGE_PATH' => $root, 'BACKUP_DIRECTORY' => ''] as $name => $value) {
+        // Önbelleğe alınmış config/rota/olay dosyaları testlerde yüklenmez: `.env` yerine eski bir config önbelleği geliştirme
+        // veritabanını seçebilir ve `RefreshDatabase` güvenlik denetiminden önce çalışır. Yollar var olmayan dosyalara çevrilir.
+        $cache = [];
+
+        foreach (['APP_CONFIG_CACHE' => 'config', 'APP_ROUTES_CACHE' => 'routes', 'APP_EVENTS_CACHE' => 'events', 'APP_SERVICES_CACHE' => 'services', 'APP_PACKAGES_CACHE' => 'packages'] as $name => $file) {
+            $cache[$name] = $root.'/framework/testing/bootstrap-'.$file.'.php';
+        }
+
+        foreach (['LARAVEL_STORAGE_PATH' => $root, 'BACKUP_DIRECTORY' => ''] + $cache as $name => $value) {
             putenv("{$name}={$value}");
             $_ENV[$name] = $_SERVER[$name] = $value;
         }

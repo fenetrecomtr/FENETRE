@@ -31,7 +31,7 @@ class CmsDefaultContentSeeder extends Seeder
     {
         $kinds = [PageKind::Home, PageKind::Pricing, PageKind::Compare, PageKind::Contact, ...self::LEGAL, ...self::HANDLER_RENDERED];
 
-        foreach (Page::query()->whereIn('kind', array_map(fn (PageKind $kind): string => $kind->value, $kinds))->get() as $page) {
+        foreach (Page::query()->with('translations')->whereIn('kind', array_map(fn (PageKind $kind): string => $kind->value, $kinds))->get() as $page) {
             foreach ($page->translations as $translation) {
                 if (! $this->isUntouched($page, $translation)) {
                     continue;

@@ -1,12 +1,12 @@
 <?php
 
 use App\Enums\Licensing\ActivationStatus;
+use App\Events\Monitoring\InstallationSeen;
 use App\Models\Installation;
 use App\Models\LicenseActivation;
 use App\Services\Licensing\ActivationService;
 use App\Services\Licensing\Events\LicenseSharingSuspected;
 use App\Services\Licensing\RequestContext;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Event;
 use Tests\Feature\Licensing\Support\InteractsWithLicenseServer;
 
@@ -69,15 +69,28 @@ it('refuses a domain that is already actively bound to another license', functio
 it('turns a lost unique race into a domain mismatch', function () {
     $first = $this->makeLicense();
     $second = $this->makeLicense();
-    $this->answer('activate', ['key' => $first->key, 'domain' => 'erp.example.test']);
+    $armed = true;
 
-    // Servis kontrolünü atlatan eşzamanlı yazımı simüle eder: unique sütun son savunmadır.
-    expect(fn () => LicenseActivation::factory()->create([
-        'license_id' => $second->getKey(),
-        'domain' => 'erp.example.test',
-    ]))->toThrow(UniqueConstraintViolationException::class);
+    // Servis kontrolünü geçtikten sonra, kendi kaydı yazılmadan hemen önce başka bir lisansın aynı alan adını
+    // bağlaması simüle edilir: yalnız veritabanındaki unique sütun son savunma olarak yarışı yakalar.
+    LicenseActivation::creating(function (LicenseActivation $activation) use (&$armed, $first, $second): void {
+        if (! $armed || $activation->license_id !== $second->getKey()) {
+            return;
+        }
 
-    expect(app(ActivationService::class)->bind($second, 'erp.example.test', new RequestContext('r', '127.0.0.1')))->toBeNull();
+        $armed = false;
+        LicenseActivation::factory()->create(['license_id' => $first->getKey(), 'domain' => 'erp.example.test']);
+        $armed = true;
+    });
+
+    try {
+        $result = app(ActivationService::class)->bind($second, 'erp.example.test', new RequestContext('r', '127.0.0.1'));
+    } finally {
+        $armed = false;
+    }
+
+    expect($result)->toBeNull()
+        ->and(LicenseActivation::query()->where('license_id', $second->getKey())->exists())->toBeFalse();
 });
 
 it('reactivates a released binding and counts the second activation', function () {
@@ -126,7 +139,8 @@ it('raises a sharing alert once enough distinct domains were rejected', function
     $license = $this->makeLicense();
     $this->answer('activate', ['key' => $license->key, 'domain' => 'one.example.test']);
 
-    foreach (['two.example.test', 'three.example.test', 'four.example.test'] as $domain) {
+    // Eşiği aşan ek reddedilen alan adları uyarıyı yeniden tetiklemez.
+    foreach (['two.example.test', 'three.example.test', 'four.example.test', 'five.example.test', 'six.example.test'] as $domain) {
         $this->answer('activate', ['key' => $license->key, 'domain' => $domain]);
     }
 
@@ -141,5 +155,17 @@ it('suspends the license automatically on sharing when the option is on', functi
     $this->answer('activate', ['key' => $license->key, 'domain' => 'two.example.test']);
     $this->answer('activate', ['key' => $license->key, 'domain' => 'three.example.test']);
 
-    expect($license->fresh()->status->value)->toBe('suspended');
+    expect($license->fresh()->status->value)->toBe('suspended')
+        ->and($license->fresh()->status_reason)->toBe('system:sharing_detected');
+});
+
+it('tells monitoring about every call of an active installation', function () {
+    $license = $this->makeLicense();
+    $body = ['key' => $license->key, 'domain' => 'erp.example.test'];
+    $this->answer('activate', $body);
+
+    Event::fake([InstallationSeen::class]);
+    $this->answer('check', $body);
+
+    Event::assertDispatched(InstallationSeen::class, fn ($event): bool => $event->endpoint === 'check');
 });

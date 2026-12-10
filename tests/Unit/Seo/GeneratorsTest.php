@@ -4,6 +4,7 @@ use App\Enums\Cms\PageKind;
 use App\Models\Module;
 use App\Models\Plan;
 use App\Models\SeoTextFile;
+use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use App\Support\Seo\Geo\AiCrawlerRegistry;
 use App\Support\Seo\Geo\TextFileRenderer;
@@ -15,6 +16,15 @@ use App\Support\Seo\Geo\Validation\TextFilePathRule;
 use Tests\Feature\Site\Pricing\PricingFixtures;
 use Tests\Feature\Site\SiteFixtures;
 
+/** Marka ve adres ayar tohumundan bağımsız, nötr değerlere sabitlenir: beklentiler bu değerlerden türer. */
+beforeEach(function () {
+    $general = app(GeneralSettings::class);
+    $general->brand_name = 'Acme';
+    $general->site_name = 'Acme';
+    $general->site_url = 'https://acme.example';
+    $general->save();
+});
+
 function renderFile(string $path): string
 {
     return app(TextFileRenderer::class)->render(SeoTextFile::where('path', $path)->firstOrFail());
@@ -25,7 +35,7 @@ it('orders robots.txt as general rules, crawler groups and the own sitemap line'
 
     expect($text)->toStartWith("User-agent: *\nDisallow: /admin")
         ->and(strpos($text, 'User-agent: *'))->toBeLessThan(strpos($text, 'User-agent: GPTBot'))
-        ->and($text)->toContain('Sitemap: https://www.fenetre.com.tr/sitemap.xml')
+        ->and($text)->toContain('Sitemap: https://acme.example/sitemap.xml')
         ->and($text)->toEndWith("\n");
 });
 
@@ -33,6 +43,10 @@ it('takes the panel path from the panel configuration, not from the config file'
     expect(config('seo.disallowed_paths'))->not->toContain('/admin')
         ->and(renderFile('robots.txt'))->toContain("Disallow: /admin\n")
         ->and(substr_count(renderFile('robots.txt'), 'Disallow: /admin'))->toBe(substr_count(renderFile('robots.txt'), 'User-agent: *') + 1);
+});
+
+it('blocks form endpoints both without and with a locale prefix', function () {
+    expect(renderFile('robots.txt'))->toContain("Disallow: /forms/\n")->toContain("Disallow: /*/forms/\n");
 });
 
 it('groups crawlers with identical rules into one block', function () {
@@ -92,9 +106,9 @@ it('builds llms.txt in the llmstxt.org format from the catalog', function () {
 
     $text = renderFile('llms.txt');
 
-    expect($text)->toStartWith("# FENETRE\n\n> Kısa özet\n")
-        ->and($text)->toContain('- [Temel](https://www.fenetre.com.tr/fiyatlar/temel.md): Küçük işletmeler')
-        ->and($text)->toContain('- [CRM](https://www.fenetre.com.tr/moduller/crm.md)')
+    expect($text)->toStartWith("# Acme\n\n> Kısa özet\n")
+        ->and($text)->toContain('- [Temel](https://acme.example/fiyatlar/temel.md): Küçük işletmeler')
+        ->and($text)->toContain('- [CRM](https://acme.example/moduller/crm.md)')
         ->and(substr_count($text, "\n# "))->toBe(0);
 
     expect((new LlmsValidator)->validate($text)->warnings)->toBe([]);
@@ -108,7 +122,9 @@ it('truncates llms-full.txt at the configured size limit', function () {
 
     $text = renderFile('llms-full.txt');
 
-    expect(strlen($text))->toBeLessThan(400)->and($text)->toContain('<!--');
+    // Sınır içerik için geçerlidir; kesme notu sınırın dışında eklenir.
+    expect($text)->toContain('<!--')
+        ->and(strlen(strstr($text, "\n\n<!--", true)))->toBeLessThanOrEqual(200);
 });
 
 it('omits catalog links from llms.txt until the public pages exist but keeps the full content', function () {
@@ -124,6 +140,15 @@ it('skips inactive plans and modules', function () {
     expect(renderFile('llms.txt'))->not->toContain('Gizli Plan');
 });
 
+it('omits inactive modules from the plan section', function () {
+    $plan = Plan::create(['code' => 'pro', 'name' => ['tr' => 'Pro Plan']]);
+    $active = Module::create(['key' => 'crm', 'name' => ['tr' => 'Aktif Modül'], 'is_active' => true]);
+    $hidden = Module::create(['key' => 'old', 'name' => ['tr' => 'Gizli Modül'], 'is_active' => false]);
+    $plan->modules()->attach([$active->id, $hidden->id]);
+
+    expect(renderFile('llms-full.txt'))->toContain('Aktif Modül')->not->toContain('Gizli Modül');
+});
+
 it('generates security.txt in RFC 9116 field order', function () {
     $settings = app(SeoSettings::class);
     $settings->security_contacts = ['security@example.com', 'https://example.com/report', '+905000000000'];
@@ -136,9 +161,9 @@ it('generates security.txt in RFC 9116 field order', function () {
     expect($lines[0])->toBe('Contact: mailto:security@example.com')
         ->and($lines[1])->toBe('Contact: https://example.com/report')
         ->and($lines[2])->toBe('Contact: tel:+905000000000')
-        ->and($lines[3])->toBe('Expires: 2027-06-01T00:00:00Z')
+        ->and($lines[3])->toBe('Expires: 2027-06-01T23:59:59Z')
         ->and($lines)->toContain('Policy: https://example.com/policy')
-        ->and(array_search('Policy: https://example.com/policy', $lines))->toBeGreaterThan(array_search('Expires: 2027-06-01T00:00:00Z', $lines));
+        ->and(array_search('Policy: https://example.com/policy', $lines))->toBeGreaterThan(array_search('Expires: 2027-06-01T23:59:59Z', $lines));
 });
 
 it('requires Contact and a future Expires of at most one year for security.txt', function () {

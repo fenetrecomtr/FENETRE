@@ -6,6 +6,7 @@ use Closure;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\Lang;
 
 /**
  * Desteklenen her dil için bir sekme üretir. Sekme başlığındaki rozet, dilin içeriğinin henüz
@@ -30,7 +31,7 @@ final class LocaleTabs
             if ($filledPath !== null) {
                 $path = str_replace('{locale}', $locale, $filledPath);
 
-                $tab->badge(fn (Get $get): ?string => filled($get($path)) ? null : __('cms_panel.tabs.empty'))
+                $tab->badge(fn (Get $get): ?string => filled($get($path)) ? null : Lang::string('cms_panel.tabs.empty'))
                     ->badgeColor('gray');
             }
 

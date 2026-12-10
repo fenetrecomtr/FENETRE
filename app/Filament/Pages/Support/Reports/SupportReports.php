@@ -34,6 +34,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Number;
 use UnitEnum;
 
 /**
@@ -143,11 +144,11 @@ class SupportReports extends Dashboard implements HasTable
                 TextColumn::make('first_response_p90_seconds')->label(__('support_portal.reports.table.first_response_p90'))->formatStateUsing(fn (?int $state): string => DurationFormatter::short($state))->alignEnd()->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('resolution_p50_seconds')->label(__('support_portal.reports.table.resolution_p50'))->formatStateUsing(fn (?int $state): string => DurationFormatter::short($state))->alignEnd(),
                 TextColumn::make('sla_first_met')->label(__('support_portal.reports.table.sla_first'))->alignEnd()
-                    ->state(fn (DailyStat $record): string => $record->sla_first_total === 0 ? '—' : '%'.intdiv($record->sla_first_met * 100, $record->sla_first_total))->fontFamily(FontFamily::Mono),
+                    ->state(fn (DailyStat $record): string => $record->sla_first_total === 0 ? '—' : (Number::percentage(intdiv($record->sla_first_met * 100, $record->sla_first_total), locale: app()->getLocale()) ?: '—'))->fontFamily(FontFamily::Mono),
                 TextColumn::make('sla_resolution_met')->label(__('support_portal.reports.table.sla_resolution'))->alignEnd()
-                    ->state(fn (DailyStat $record): string => $record->sla_resolution_total === 0 ? '—' : '%'.intdiv($record->sla_resolution_met * 100, $record->sla_resolution_total))->fontFamily(FontFamily::Mono),
+                    ->state(fn (DailyStat $record): string => $record->sla_resolution_total === 0 ? '—' : (Number::percentage(intdiv($record->sla_resolution_met * 100, $record->sla_resolution_total), locale: app()->getLocale()) ?: '—'))->fontFamily(FontFamily::Mono),
                 TextColumn::make('csat_sum')->label(__('support_portal.reports.table.csat_avg'))->alignEnd()
-                    ->state(fn (DailyStat $record): string => $record->csat_count === 0 ? '—' : number_format($record->csat_sum / $record->csat_count, 2, app()->getLocale() === 'en' ? '.' : ',', '')),
+                    ->state(fn (DailyStat $record): string => $record->csat_count === 0 ? '—' : (Number::format($record->csat_sum / $record->csat_count, 2, locale: app()->getLocale()) ?: '—')),
             ])
             ->paginated([10, 25, 50]);
     }

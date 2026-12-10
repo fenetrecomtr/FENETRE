@@ -8,10 +8,11 @@ use App\Services\Support\Notifications\SupportNotifier;
 use App\Services\Support\TicketActivity;
 use App\Services\Support\TicketService;
 use Carbon\CarbonInterface;
+use Throwable;
 
 /**
  * Dakikalık SLA taraması: yaklaşan vadeler için uyarı, geçen vadeler için ihlal. Her uyarı ve ihlal bir talep için
- * BİR KEZ işaretlenir. `Duraklatılmış (`pending`) talebin çözüm saati ihlal sayılmaz; ilk yanıt saati durmaz. İhlalde kuyruğun yükseltme kuyruğu
+ * BİR KEZ işaretlenir. Duraklatılmış (`pending`) talebin çözüm saati ihlal sayılmaz; ilk yanıt saati durmaz. İhlalde kuyruğun yükseltme kuyruğu
  * varsa talep oraya taşınır.
  */
 class SlaSweeper
@@ -41,7 +42,12 @@ class SlaSweeper
             })
             ->chunkById(self::CHUNK, function ($tickets) use ($now, &$stats): void {
                 foreach ($tickets as $ticket) {
-                    $this->sweepTicket($ticket, $now, $stats);
+                    // Tek talebin hatası o dakikanın taramasını durdurmaz; hata raporlanır, diğer talepler işlenir.
+                    try {
+                        $this->sweepTicket($ticket, $now, $stats);
+                    } catch (Throwable $exception) {
+                        report($exception);
+                    }
                 }
             });
 

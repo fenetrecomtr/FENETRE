@@ -2,6 +2,7 @@
 
 namespace App\Models\Support;
 
+use App\Enums\Support\MessageKind;
 use App\Enums\Support\SlaBreachState;
 use App\Enums\Support\TicketChannel;
 use App\Enums\Support\TicketPriority;
@@ -120,7 +121,8 @@ class Ticket extends Model
     /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'assignee_id');
+        // Silinmiş ajanın adı geçmiş taleplerde okunur kalır ("Atanmamış" görünmez).
+        return $this->belongsTo(User::class, 'assignee_id')->withTrashed();
     }
 
     /** @return BelongsTo<Customer, $this> */
@@ -166,7 +168,7 @@ class Ticket extends Model
      */
     public function publicMessages(): HasMany
     {
-        return $this->messages()->where('kind', 'reply');
+        return $this->messages()->where('kind', MessageKind::Reply->value);
     }
 
     /** @return HasMany<TicketFollower, $this> */

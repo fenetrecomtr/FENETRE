@@ -43,6 +43,12 @@ trait HasContentTranslations
         return $translation instanceof ContentTranslation ? $translation : null;
     }
 
+    /** Çizilecek içerik satırı: genel sitede yayımda olan; önizlemede taslak da. Yoksa null (çağıran 404 verir). */
+    public function visibleTranslationFor(string $locale, bool $preview): ?ContentTranslation
+    {
+        return $preview ? $this->translationFor($locale) : $this->publishedTranslationFor($locale);
+    }
+
     /**
      * İçeriğin yayımda olduğu diller (hreflang ve dil değiştirici kaynağı).
      *
@@ -54,7 +60,7 @@ trait HasContentTranslations
             return [];
         }
 
-        return $this->translations()->published()->orderBy('locale')->pluck('locale')->all();
+        return array_values($this->translations()->published()->orderBy('locale')->pluck('locale')->all());
     }
 
     /** Verilen dildeki yayın durumu; satır yoksa null. */

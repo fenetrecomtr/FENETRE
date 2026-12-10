@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\Licensing\ActivationStatus;
 use App\Enums\Licensing\LicenseStatus;
 use App\Models\License;
 use App\Models\User;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * bağı kalmamış lisansta mümkündür; kalıcı silme hiç yoktur. Anahtarı gösterme/yenileme, iptal ve bağ sıfırlama
  * kritik izinlerdir (parola yeniden doğrulaması — sudo modu — gerektirir).
  */
-class LicensePolicy extends PermissionPolicy
+class LicensePolicy extends PermissionPolicy implements GuardsRecordState
 {
     protected array $actions = [
         'revealKey' => 'reveal_key',
@@ -37,7 +38,7 @@ class LicensePolicy extends PermissionPolicy
         return $record instanceof License
             && ! $record->trashed()
             && $record->status === LicenseStatus::Revoked
-            && ! $record->activations()->where('status', 'active')->exists()
+            && ! $record->activations()->where('status', ActivationStatus::Active)->exists()
             && parent::delete($user, $record);
     }
 

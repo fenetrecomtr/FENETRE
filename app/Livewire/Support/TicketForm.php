@@ -69,9 +69,13 @@ class TicketForm extends Component
     #[Locked]
     public array $shownIds = [];
 
+    /** @var list<string> Bu formda yazılmış geri bildirim olayları (`olay:makale`); aynı olay tekrar çağrılınca istatistik şişmez. */
+    #[Locked]
+    public array $recordedEvents = [];
+
     public function mount(): void
     {
-        $this->renderedAt = now()->timestamp;
+        $this->renderedAt = now()->getTimestamp();
         $this->submissionId = (string) Str::ulid();
         $this->restorePlainResult(PlainFormResult::take(PlainFormResult::TICKET));
     }
@@ -96,18 +100,29 @@ class TicketForm extends Component
     /** Öneri açıldı: bilgi bankası kaydı "işe yaradı" sayılır. */
     public function articleOpened(int $entryId): void
     {
-        if (in_array($entryId, $this->shownIds, true)) {
-            app(DeflectionRecorder::class)->record($entryId, DeflectionEvent::Helpful, app()->getLocale());
-        }
+        $this->recordOnce($entryId, DeflectionEvent::Helpful);
     }
 
     /** Öneri işe yaramadı: listeden kalkar ve olay yazılır. */
     public function articleDismissed(int $entryId): void
     {
         if (in_array($entryId, $this->shownIds, true)) {
-            app(DeflectionRecorder::class)->record($entryId, DeflectionEvent::NotHelpful, app()->getLocale());
+            $this->recordOnce($entryId, DeflectionEvent::NotHelpful);
             $this->suggestions = array_values(array_filter($this->suggestions, fn (array $row): bool => $row['id'] !== $entryId));
         }
+    }
+
+    /** Gösterilmiş makale için olayı form başına yalnız bir kez yazar. */
+    private function recordOnce(int $entryId, DeflectionEvent $event): void
+    {
+        $key = $event->value.':'.$entryId;
+
+        if (! in_array($entryId, $this->shownIds, true) || in_array($key, $this->recordedEvents, true)) {
+            return;
+        }
+
+        app(DeflectionRecorder::class)->record($entryId, $event, app()->getLocale());
+        $this->recordedEvents[] = $key;
     }
 
     public function submit(TicketSubmission $submission): void

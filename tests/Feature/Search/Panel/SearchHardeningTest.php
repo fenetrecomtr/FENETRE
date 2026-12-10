@@ -81,9 +81,12 @@ it('does not re-render for actions that only change server state', function () {
     $this->actingAs(User::factory()->owner()->create());
     $customer = Customer::create(['type' => 'organization', 'name' => 'Eylem Firma', 'locale' => 'tr']);
 
-    Livewire::test(CommandPalette::class)->call('activate')
+    $component = Livewire::test(CommandPalette::class)->call('activate')
         ->call('remember', SearchEntityType::Customer->value, $customer->public_id)
         ->assertOk();
+
+    // Yalnız sunucu durumunu değiştiren eylem yeniden çizimi atlar (skipRender).
+    expect($component->instance()->shouldSkipRender())->toBeTruthy();
 });
 
 describe('match highlighting', function () {
@@ -104,6 +107,8 @@ describe('match highlighting', function () {
     it('caps the number of highlighted words', function () {
         $html = (string) MatchHighlighter::highlight('a b c d e f g', 'a b c d e f g');
 
-        expect(substr_count($html, '<mark>'))->toBeLessThanOrEqual(5 + 0);
+        expect(substr_count($html, '<mark>'))->toBe(5)
+            ->and($html)->toContain('<mark>a</mark>')->toContain('<mark>e</mark>')
+            ->not->toContain('<mark>f</mark>')->not->toContain('<mark>g</mark>');
     });
 });

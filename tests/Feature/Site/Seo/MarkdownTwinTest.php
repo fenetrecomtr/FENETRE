@@ -1,7 +1,7 @@
 <?php
 
 use App\Enums\Cms\PageKind;
-use App\Support\Seo\SiteIdentity;
+use App\Models\Cms\PageTranslation;
 use Illuminate\Http\Request;
 use Tests\Feature\Site\SiteFixtures;
 
@@ -27,21 +27,28 @@ it('serves the language root twin and answers 304 to a matching validator', func
 it('has no twin for drafts, missing pages, utility pages or noindex content', function () {
     SiteFixtures::everywhere(PageKind::Search, 'search');
     SiteFixtures::everywhere(PageKind::About, 'about');
+    $draft = SiteFixtures::page(PageKind::Standard, ['tr' => 'taslak']);
+    $noindex = SiteFixtures::page(PageKind::Standard, ['tr' => 'gizli']);
+    PageTranslation::query()->where('page_id', $draft->getKey())->update(['status' => 'draft']);
+    $noindex->seo()->create(['locale' => 'tr', 'robots_index' => false]);
+
+    $this->get('/about.md')->assertOk();
     $this->get('/yok.md')->assertNotFound();
     $this->get('/search.md')->assertNotFound();
     $this->get('/zz/about.md')->assertNotFound();
+    $this->get('/taslak.md')->assertNotFound();
+    $this->get('/gizli.md')->assertNotFound();
 });
 
 it('points llms.txt page links at the markdown twins', function () {
     SiteFixtures::everywhere(PageKind::About, 'about');
-    app(SiteIdentity::class);
 
     $body = $this->get('/llms.txt')->assertOk()->getContent();
 
     expect($body)->toContain('('.SiteFixtures::url('/about.md').')');
 });
 
-it('lists the twin as a url ending in .md for every llms page item', function () {
+it('cites the html page, not the twin, as the llms-full source', function () {
     SiteFixtures::everywhere(PageKind::About, 'about');
 
     $full = $this->get('/llms-full.txt')->assertOk()->getContent();

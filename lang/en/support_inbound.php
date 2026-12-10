@@ -38,8 +38,8 @@ return [
     ],
     'commands' => [
         'imap_disabled' => 'IMAP polling is disabled.',
-        'polled' => ':count messages processed.',
-        'queued' => ':count mailboxes queued for polling.',
+        'polled' => ':count message processed.|:count messages processed.',
+        'queued' => ':count mailbox queued for polling.|:count mailboxes queued for polling.',
     ],
     'alerts' => [
         'mailbox_disabled' => [

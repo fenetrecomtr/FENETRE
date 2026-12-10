@@ -87,10 +87,21 @@ abstract class PermissionPolicy
         return $this->allows($user, 'forceDeleteAny');
     }
 
+    /** Sürükle-bırak sıralama kaydı değiştirmektir: kaynağın güncelleme iznine bağlıdır (tanımsız yetenek Filament'te serbest kalırdı). */
+    public function reorder(User $user): bool
+    {
+        return $this->allows($user, 'update');
+    }
+
     /** Kullanıcı, bu yetenek için gereken izne sahip mi? Tanımsız izin her zaman reddedilir. */
     protected function allows(User $user, string $ability): bool
     {
-        $action = $this->actions[$ability] ?? self::DEFAULT_ACTIONS[$ability];
+        return $this->can($user, $this->actions[$ability] ?? self::DEFAULT_ACTIONS[$ability]);
+    }
+
+    /** Verilen izin eylemi (`group().eylem`) kullanıcıda var mı? Tanımsız izin her zaman reddedilir. */
+    protected function can(User $user, string $action): bool
+    {
         $permission = Permission::tryFrom($this->group().'.'.$action);
 
         return $permission !== null && $user->hasPermission($permission);

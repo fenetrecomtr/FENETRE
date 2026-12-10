@@ -15,10 +15,14 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
+use Tests\Feature\Monitoring\Status\StatusFixtures;
 use Tests\Feature\Site\Blog\BlogFixtures;
+use Tests\Feature\Site\Search\SearchFixtures;
 use Tests\Feature\Site\SiteFixtures;
 use Tests\Support\Security\Measure;
 use Tests\TestCase;
+
+require_once __DIR__.'/../Feature/Monitoring/Status/StatusFixtures.php';
 
 uses(TestCase::class, RefreshDatabase::class);
 
@@ -59,7 +63,8 @@ describe('webhook burst', function () {
         }
 
         expect(count(array_filter($statuses, fn (int $status): bool => $status >= 500)))->toBe($this->limits['webhook_burst_max_5xx'])
-            ->and(PaymentEvent::query()->count())->toBeLessThanOrEqual(1);
+            ->and($statuses[0])->toBe(200)
+            ->and(PaymentEvent::query()->count())->toBe(1);
     })->group('load');
 
     it('keeps the per-event cost flat across sixty distinct events', function () {
@@ -102,9 +107,10 @@ describe('search and public pages', function () {
         $this->actingAs(User::factory()->owner()->create());
         seedCustomers(20);
         SiteFixtures::everywhere(PageKind::Contact, 'contact');
+        SearchFixtures::searchPage();
 
         $palette = Measure::timings(fn (int $i) => Livewire::test(CommandPalette::class)->set('query', 'ac'.$i)->assertSuccessful(), 30);
-        $site = Measure::timings(fn (int $i) => $this->get('/tr/search?q=contact'.$i)->assertOk(), 30);
+        $site = Measure::timings(fn (int $i) => $this->get('/search/?q=contact'.$i)->assertOk(), 30);
         $queries = Measure::queries(fn () => Livewire::test(CommandPalette::class)->set('query', 'a'));
 
         expect(Measure::percentile($palette, 95))->toBeLessThan($this->limits['search_p95_ms'])
@@ -118,10 +124,10 @@ describe('search and public pages', function () {
             BlogFixtures::post("load-yazi-{$i}");
         }
         SiteFixtures::everywhere(PageKind::Contact, 'contact');
-        $this->get('/tr/blog')->assertOk();
+        $this->get('/blog/')->assertOk();
 
-        $timings = Measure::timings(fn () => $this->get('/tr/blog')->assertOk(), 40);
-        $warm = Measure::queries(fn () => $this->get('/tr/blog')->assertOk());
+        $timings = Measure::timings(fn () => $this->get('/blog/')->assertOk(), 40);
+        $warm = Measure::queries(fn () => $this->get('/blog/')->assertOk());
 
         expect(Measure::percentile($timings, 95))->toBeLessThan($this->limits['public_page_p95_ms'])
             ->and($warm)->toBeLessThanOrEqual($this->limits['public_page_max_queries']);
@@ -130,20 +136,22 @@ describe('search and public pages', function () {
     it('keeps blog listing queries flat as posts grow (no N+1 in the cards)', function () {
         BlogFixtures::index();
         BlogFixtures::post('load-seed');
-        $this->get('/tr/blog')->assertOk();
-        $small = Measure::queries(fn () => $this->get('/tr/blog')->assertOk());
+        $this->get('/blog/')->assertOk();
+        $small = Measure::queries(fn () => $this->get('/blog/')->assertOk());
 
         foreach (range(1, 15) as $i) {
             BlogFixtures::post("load-more-{$i}");
         }
         // Yeni yazılar site önbelleğini geçersiz kılar; ölçüm de ilk istek gibi ısıtılmış durumda yapılır.
-        $this->get('/tr/blog')->assertOk();
-        $large = Measure::queries(fn () => $this->get('/tr/blog')->assertOk());
+        $this->get('/blog/')->assertOk();
+        $large = Measure::queries(fn () => $this->get('/blog/')->assertOk());
 
         expect($large - $small)->toBeLessThanOrEqual(2);
     })->group('load');
 
     it('serves the status page and the API ping under a sequential burst without errors', function () {
+        // Sayfa varsayılan olarak kapalıdır (404); gerçek sayfanın çizildiği durumda ölçülür.
+        StatusFixtures::enable();
         $statuses = [];
 
         Measure::timings(function () use (&$statuses): void {
@@ -151,6 +159,6 @@ describe('search and public pages', function () {
             $statuses[] = $this->get('/status')->getStatusCode();
         }, 50);
 
-        expect(count(array_filter($statuses, fn (int $status): bool => $status >= 500)))->toBe(0);
+        expect(array_unique($statuses))->toBe([200]);
     })->group('load');
 });

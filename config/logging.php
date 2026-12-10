@@ -123,6 +123,7 @@ return [
             'max_files' => 3,
             'replace_placeholders' => true,
             'permission' => 0640,
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'slack' => [
@@ -132,6 +133,7 @@ return [
             'emoji' => env('LOG_SLACK_EMOJI', ':boom:'),
             'level' => env('LOG_LEVEL', 'critical'),
             'replace_placeholders' => true,
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'papertrail' => [
@@ -144,6 +146,7 @@ return [
                 'connectionString' => 'tls://'.env('PAPERTRAIL_URL').':'.env('PAPERTRAIL_PORT'),
             ],
             'processors' => [PsrLogMessageProcessor::class],
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'stderr' => [
@@ -155,6 +158,7 @@ return [
             ],
             'formatter' => env('LOG_STDERR_FORMATTER'),
             'processors' => [PsrLogMessageProcessor::class],
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'syslog' => [
@@ -162,12 +166,14 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'errorlog' => [
             'driver' => 'errorlog',
             'level' => env('LOG_LEVEL', 'debug'),
             'replace_placeholders' => true,
+            'tap' => [MaskSensitiveData::class],
         ],
 
         'null' => [

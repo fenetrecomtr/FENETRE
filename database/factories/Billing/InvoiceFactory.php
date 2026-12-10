@@ -36,16 +36,18 @@ class InvoiceFactory extends Factory
             'tax_total' => '20.0000',
             'total' => '120.0000',
             'tax_rate' => '20.0000',
-            'locale' => 'tr',
+            'locale' => config('locales.default'),
             'legal_kind' => InvoiceLegalKind::InformationalReceipt,
             'e_document_status' => EDocumentStatus::Pending,
         ];
     }
 
     /** Tek satırlı, kesilmiş (numaralı) fatura. */
-    public function issuedWithLine(string $number = 'INV-2026-000001'): static
+    public function issuedWithLine(?string $number = null): static
     {
         return $this->afterCreating(function (Invoice $invoice) use ($number): void {
+            $number ??= 'INV-'.now()->year.'-'.fake()->unique()->numerify('######');
+
             (new InvoiceLine)->forceFill([
                 'invoice_id' => $invoice->id,
                 'description' => 'Hizmet',

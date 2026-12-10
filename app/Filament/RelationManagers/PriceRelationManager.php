@@ -64,6 +64,7 @@ abstract class PriceRelationManager extends RelationManager
                 ->required()
                 ->numeric()
                 ->minValue(0)
+                ->maxValue(999999999999999)
                 ->rule('decimal:0,4'),
         ]);
     }

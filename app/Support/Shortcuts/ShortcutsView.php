@@ -15,9 +15,12 @@ final class ShortcutsView
             return new HtmlString('');
         }
 
+        // Liste (ve içindeki yetki denetimleri) istek başına bir kez hesaplanır.
+        $shortcuts = ShortcutRegistry::all();
+
         return view('panel.shortcuts', [
-            'payload' => ShortcutRegistry::payload(),
-            'groups' => ShortcutRegistry::grouped(),
+            'payload' => ShortcutRegistry::payload($shortcuts),
+            'groups' => ShortcutRegistry::grouped($shortcuts),
         ]);
     }
 }

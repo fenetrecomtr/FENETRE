@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 use Tests\Feature\Support\Portal\PortalTestHelpers;
 use Tests\Feature\Support\SupportTestHelpers;
@@ -18,6 +19,8 @@ use Tests\TestCase;
 */
 
 beforeEach(function () {
+    // Ekler gerçek diske yazılmaz; geliştirme dosyalarıyla çakışma olmaz.
+    Storage::fake(config('support.disk'));
     SupportTestHelpers::defaultQueue();
     SupportTestHelpers::recordNotifications();
     Carbon::setTestNow('2026-12-07 07:00:00');

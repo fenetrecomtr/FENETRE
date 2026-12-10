@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Billing;
 use App\Enums\Support\TicketType;
 use App\Http\Controllers\Billing\Requests\PortalSupportReplyRequest;
 use App\Http\Controllers\Billing\Requests\PortalSupportTicketRequest;
+use App\Http\Controllers\Support\PlainFormInput;
 use App\Http\Responses\PortalPageRenderer;
 use App\Models\Support\SupportMessage;
 use App\Models\Support\Ticket;
@@ -68,7 +69,7 @@ final class PortalSupportController extends BillingController
                 CurrentCustomer::of($request),
                 CurrentCustomer::account($request),
                 $request->safe()->except(['submission', 'attachments']),
-                $request->file('attachments', []),
+                PlainFormInput::files($request, 'attachments'),
                 (string) $request->validated('submission'),
                 (string) $request->ip(),
             );
@@ -114,7 +115,9 @@ final class PortalSupportController extends BillingController
 
         try {
             $this->replies->ensureOpen($ticket);
-            $rejected = $this->replies->send($ticket, (string) $request->validated('body'), $request->file('attachments', []));
+            // Yazar, talebin istekçisi değil oturumdaki hesaptır (aynı müşteriye bağlı başka kişilerin talepleri de görünür).
+            $account = CurrentCustomer::account($request);
+            $rejected = $this->replies->send($ticket, (string) $request->validated('body'), PlainFormInput::files($request, 'attachments'), $account->name, $account->email);
         } catch (PortalFormRejected $rejection) {
             return $back->withInput($request->only('body'))->withErrors([$rejection->field => $rejection->getMessage()]);
         }
@@ -145,11 +148,9 @@ final class PortalSupportController extends BillingController
     public function attachment(Request $request, string $ticket, string $media): Response
     {
         $ticket = $this->ticketOrFail($request, $ticket);
-        $file = Media::query()->where('uuid', $media)->where('model_type', (new SupportMessage)->getMorphClass())->first();
-        $message = $file === null ? null : SupportMessage::query()
-            ->where('ticket_id', $ticket->getKey())->where('kind', 'reply')->whereNull('redacted_at')->find($file->model_id);
+        $file = $this->conversation->publicAttachment($media);
 
-        abort_if($file === null || $message === null, 404);
+        abort_if($file === null || ! $file->model instanceof SupportMessage || $file->model->ticket_id !== $ticket->getKey(), 404);
 
         return Storage::disk($file->disk)->download($file->getPathRelativeToRoot(), $file->file_name, [
             'X-Content-Type-Options' => 'nosniff',

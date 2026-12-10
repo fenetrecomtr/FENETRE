@@ -45,10 +45,12 @@
     $size = $contract->size($size);
     $labelled = filled($label);
     $accessibility = $labelled ? ['role' => 'img', 'aria-label' => $label] : ['focusable' => 'false'];
+    // Blade Icons nitelik değerlerini kaçışsız basar; çağırandan gelen her metin (label, class, title ...) burada kaçışlanır.
+    $escape = static fn (array $values): array => array_map(static fn (mixed $value): mixed => is_string($value) ? e($value) : $value, $values);
     $markup = '';
 
     try {
-        $markup = svg("heroicon-{$variant}-{$name}", trim('ui-icon '.$attributes->get('class')), array_merge($accessibility, ['data-size' => $size], $attributes->except('class')->getAttributes()))->toHtml();
+        $markup = svg("heroicon-{$variant}-{$name}", e(trim('ui-icon '.$attributes->get('class'))), $escape(array_merge($accessibility, ['data-size' => $size], $attributes->except('class')->getAttributes())))->toHtml();
     } catch (\BladeUI\Icons\Exceptions\SvgNotFound $exception) {
         throw_unless($optional, $exception);
     }

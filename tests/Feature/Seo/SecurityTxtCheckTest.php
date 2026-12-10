@@ -67,3 +67,13 @@ it('stops publishing an expired security.txt and raises a critical notification'
     expect($admin->notifications()->first()->data['title'])->toBe('security.txt Has Expired')
         ->and($admin->notifications()->first()->data['status'])->toBe('danger');
 });
+
+it('sends the same warning to an administrator only once per reminder window', function () {
+    $admin = User::factory()->owner()->create(['locale' => 'tr']);
+    enableSecurityTxt(now()->addDays(10)->toDateString());
+
+    $this->artisan('security-txt:check')->assertSuccessful();
+    $this->artisan('security-txt:check')->assertSuccessful();
+
+    expect($admin->notifications()->count())->toBe(1);
+});

@@ -42,7 +42,7 @@ class DeployRollback extends Command
 
             $roller->rollback($layout, $plan['to'], withHooks: (bool) $this->option('with-hooks'));
         } catch (DeployException|ProcessFailedException $exception) {
-            $this->components->error($exception->getMessage());
+            $this->components->error($exception instanceof DeployException ? $exception->translated() : $exception->getMessage());
 
             return self::FAILURE;
         }

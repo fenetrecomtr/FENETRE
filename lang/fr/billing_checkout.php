@@ -2,7 +2,7 @@
 
 /*
 | Pages de commande et portail de facturation client (interface publique, sans compte).
-| Titres, boutons et en-têtes de tableau en casse de titre ; phrases en casse normale.
+| Libellés, titres, boutons et en-têtes de tableau en casse de phrase (majuscule initiale seulement) ; phrases en casse normale.
 */
 
 return [
@@ -10,14 +10,14 @@ return [
         'plan' => 'Offre',
         'period' => 'Période de facturation',
         'currency' => 'Devise',
-        'coupon' => 'Code Promo',
+        'coupon' => 'Code promo',
         'country' => 'Pays',
-        'name' => 'Nom ou Société',
+        'name' => 'Nom ou société',
         'email' => 'E-mail',
-        'tax_id' => 'Numéro Fiscal',
-        'tax_office' => 'Centre des Impôts',
+        'tax_id' => 'Numéro fiscal',
+        'tax_office' => 'Centre des impôts',
         'city' => 'Ville',
-        'postal_code' => 'Code Postal',
+        'postal_code' => 'Code postal',
         'address' => 'Adresse',
         'accept_terms' => 'Conditions',
     ],
@@ -40,30 +40,6 @@ return [
 
     'access' => [
         'conflict' => 'Cette adresse e-mail est déjà enregistrée. S’il s’agit de la vôtre, définissez votre mot de passe avec le lien envoyé puis connectez-vous.',
-    ],
-
-    'mail' => [
-        'profile_changed_subject' => 'Vos informations de facturation ont été modifiées',
-        'profile_changed_title' => 'Informations de facturation modifiées',
-        'profile_changed_intro' => 'L’e-mail de facturation ou le numéro fiscal de votre compte de facturation :brand vient d’être modifié.',
-        'profile_changed_notice' => 'Si vous êtes à l’origine de cette modification, vous pouvez ignorer cet e-mail. Dans le cas contraire, contactez-nous immédiatement afin que nous sécurisions votre compte.',
-    ],
-
-    'portal' => [
-        'cancel' => 'Résilier l’Abonnement',
-        'cancel_note' => 'Motif du départ (facultatif)',
-        'print' => 'Imprimer / Enregistrer en PDF',
-        'flash' => [
-            'cancelled' => 'Votre abonnement sera résilié à la fin de la période en cours.',
-            'resumed' => 'La résiliation a été annulée ; votre abonnement continuera de se renouveler.',
-            'plan_scheduled' => 'Le changement d’offre prendra effet à la fin de la période en cours.',
-            'method_submitted' => 'Les informations de votre moyen de paiement ont été transmises. Il apparaîtra dans la liste dès que le prestataire l’aura confirmé.',
-            'profile_saved' => 'Vos informations de facturation ont été mises à jour.',
-        ],
-        'errors' => [
-            'cannot_resume' => 'La résiliation ne peut pas être annulée pour cet abonnement.',
-            'plan_unavailable' => 'Le passage à l’offre choisie n’est pas possible.',
-        ],
     ],
 
 ];

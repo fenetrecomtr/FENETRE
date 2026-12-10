@@ -22,7 +22,7 @@ return [
         'edit_tags' => 'Etiketleri Düzenle',
         'hold' => 'Askıya Al',
         'link_customer' => 'Müşteriyle Eşle',
-        'markPending' => 'Müşteriyi Beklemeye Al',
+        'mark_pending' => 'Müşteriyi Beklemeye Al',
         'mark_spam' => 'Spam Olarak İşaretle',
         'merge' => 'Birleştir',
         'more' => 'Diğer',
@@ -40,6 +40,7 @@ return [
     'blocked' => [
         'expires_at' => 'Bitiş Zamanı',
         'expires_help' => 'Boş bırakılırsa engel kalıcıdır.',
+        'invalid_value' => 'Seçilen türe uygun bir değer girin (e-posta adresi, alan adı veya IP adresi).',
         'model' => 'Engelli Gönderen',
         'permanent' => 'Kalıcı',
         'plural' => 'Engelli Göndericiler',
@@ -48,6 +49,7 @@ return [
     ],
     'bulk' => [
         'result' => ':done talep güncellendi, :skipped talep atlandı.',
+        'target_missing' => 'Seçilen hedef (kullanıcı veya kuyruk) bulunamadı; işlem yapılmadı.',
         'too_many' => 'Tek seferde en çok :max talep işlenebilir.',
     ],
     'canned' => [
@@ -341,6 +343,8 @@ return [
     ],
     'timeline' => [
         'assigned' => 'Atandı: :name',
+        'category_changed' => 'Kategori değişti: :to',
+        'category_cleared' => 'Kategori kaldırıldı',
         'customer_linked' => 'Müşteri bağı güncellendi',
         'deleted' => 'Çöpe taşındı',
         'erp_opened' => 'Talep ERP uygulamasından açıldı',
@@ -353,8 +357,8 @@ return [
         'restored' => 'Çöpten geri alındı',
         'sla_breached' => 'SLA ihlal edildi: :clock',
         'sla_warning' => 'SLA uyarısı: :clock',
-        'split' => 'İleti :number numaralı yeni talebe bölündü',
-        'split_from' => ':number numaralı taleptten bölündü',
+        'split' => 'İletiler :number numaralı yeni talebe bölündü',
+        'split_from' => ':number numaralı talepten bölündü',
         'status_changed' => 'Durum değişti: :from → :to',
         'tags_changed' => 'Etiketler güncellendi',
         'unassigned' => 'Atama kaldırıldı',

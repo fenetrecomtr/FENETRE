@@ -27,12 +27,18 @@ function changelogEntries(): array
     return array_map(fn (array $match): array => ['version' => $match[1], 'date' => $match[2]], $matches);
 }
 
-it('records the current VERSION as the newest changelog entry', function () {
-    $entries = changelogEntries();
-
+/** Günlük dosyası yoksa (paket içinden çalışan koşu) testi açıkça atlar; boş veriyle sahte başarı üretmez. */
+function skipWithoutChangelog(): void
+{
     if (changelogSource() === null) {
-        $this->markTestSkipped('Değişiklik günlüğü ana dizinde bulunamadı.');
+        test()->markTestSkipped('Değişiklik günlüğü ana dizinde bulunamadı.');
     }
+}
+
+it('records the current VERSION as the newest changelog entry', function () {
+    skipWithoutChangelog();
+
+    $entries = changelogEntries();
 
     expect($entries)->not->toBeEmpty()
         ->and($entries[0]['version'])->toBe(trim(ProjectFiles::read('VERSION')))
@@ -40,6 +46,8 @@ it('records the current VERSION as the newest changelog entry', function () {
 });
 
 it('lists changelog entries from newest to oldest with valid dates', function () {
+    skipWithoutChangelog();
+
     $entries = changelogEntries();
     $versions = array_column($entries, 'version');
     $sorted = $versions;
@@ -53,10 +61,15 @@ it('lists changelog entries from newest to oldest with valid dates', function ()
     }
 });
 
-it('keeps the changelog out of the distribution package and free of emoji and secrets', function () {
-    $changelog = changelogSource() ?? '';
+it('keeps changelog files out of the distribution package', function () {
+    expect(config('ops.hygiene.export_ignore'))->toContain('CHANGELOG.md');
+});
 
-    expect(config('ops.hygiene.export_ignore'))->toContain('CHANGELOG.md')
-        ->and(preg_match('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $changelog))->toBe(0)
+it('keeps the changelog free of emoji and secrets', function () {
+    skipWithoutChangelog();
+
+    $changelog = (string) changelogSource();
+
+    expect(preg_match('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $changelog))->toBe(0)
         ->and(preg_match('/(password|secret|token)\s*[:=]\s*\S{8,}/i', $changelog))->toBe(0);
 });

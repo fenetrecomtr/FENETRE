@@ -19,6 +19,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Lang;
 use UnitEnum;
 
 /**
@@ -122,7 +123,7 @@ class NotificationPreferences extends Page
             $toggles[] = Toggle::make("matrix.{$key}.{$channel}")
                 ->label(__('comms.channels.'.$channel))
                 ->disabled($cell['locked'])
-                ->helperText($cell['locked'] ? __('comms_panel.preferences.locked') : null);
+                ->helperText($cell['locked'] ? Lang::string('comms_panel.preferences.locked') : null);
         }
 
         return Fieldset::make($row['event']->label())->columns(2)->schema($toggles);

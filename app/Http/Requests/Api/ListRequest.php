@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api;
 
 use App\Services\Api\ApiOptions;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -36,6 +37,14 @@ abstract class ListRequest extends FormRequest
      * @return array<string, array<int, mixed>>
      */
     abstract protected function filterRules(): array;
+
+    /** `updated_since` süzgeci: bağıl/dilimli girdi uygulama saat dilimine çevrilir, böylece DATETIME sütunuyla doğru karşılaştırılır. */
+    public function updatedSince(): ?CarbonImmutable
+    {
+        $value = $this->validated('updated_since');
+
+        return is_string($value) ? CarbonImmutable::parse($value)->setTimezone((string) config('app.timezone')) : null;
+    }
 
     /** İstenen sayfa boyutu (yoksa varsayılan). */
     public function perPage(): int

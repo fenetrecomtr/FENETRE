@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Comms\Templates\Tables;
 
 use App\Enums\Comms\MessageChannel;
-use App\Enums\Comms\NotificationCategory;
 use App\Enums\Comms\NotificationEvent;
 use App\Filament\Resources\Comms\Support\EventLookup;
 use App\Filament\Resources\Comms\Templates\Actions\TemplateActions;
@@ -59,7 +58,7 @@ class CommsTemplatesTable
                     ->label(__('comms_panel.templates.fields.category'))
                     ->options(EventLookup::categoryOptions())
                     ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
-                        ? $query->whereIn('event', EventLookup::inCategory(NotificationCategory::from($data['value'])))
+                        ? $query->whereIn('event', EventLookup::inCategoryValue($data['value']))
                         : $query),
                 TernaryFilter::make('customized')
                     ->label(__('comms_panel.templates.filters.customized'))

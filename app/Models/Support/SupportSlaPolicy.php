@@ -35,6 +35,23 @@ class SupportSlaPolicy extends Model
 
     protected $attributes = ['use_business_hours' => true, 'warning_percent' => 80, 'is_active' => true];
 
+    /** Varsayılan politika silinemez: üretilen `default_flag` kolonu yumuşak silinen satırı da saydığından yeni varsayılan atanamaz hale gelirdi. */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $policy): void {
+            if ($policy->is_default) {
+                throw new \DomainException(__('support.errors.sla_policy_default_not_deletable'));
+            }
+        });
+
+        // Varsayılan politika yalnız etkin hâliyle seçilir; pasif olursa talepler SLA'sız kalır.
+        static::saving(function (self $policy): void {
+            if ($policy->is_default && $policy->is_active === false) {
+                throw new \DomainException(__('support.errors.sla_policy_default_not_deactivatable'));
+            }
+        });
+    }
+
     protected function casts(): array
     {
         return [
@@ -50,6 +67,12 @@ class SupportSlaPolicy extends Model
         return $this->hasMany(SupportSlaTarget::class, 'policy_id');
     }
 
+    /** @return HasMany<Ticket, $this> */
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class, 'sla_policy_id');
+    }
+
     /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
@@ -59,7 +82,6 @@ class SupportSlaPolicy extends Model
     /** Verilen öncelik için hedef; yoksa null. */
     public function targetFor(TicketPriority $priority): ?SupportSlaTarget
     {
-        return $this->targets->firstWhere('priority', $priority->value)
-            ?? $this->targets()->where('priority', $priority->value)->first();
+        return $this->targets->firstWhere('priority', $priority->value);
     }
 }

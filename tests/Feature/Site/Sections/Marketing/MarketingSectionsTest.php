@@ -3,7 +3,6 @@
 use App\Enums\Cms\PageKind;
 use App\Filament\Forms\Cms\BlockFieldComponents;
 use App\Filament\Pages\Cms\ManageSiteSettings;
-use App\Filament\Resources\Cms\Media\MediaUploader;
 use App\Models\Cms\Screenshot;
 use App\Models\User;
 use App\Site\Blocks\BlockField;
@@ -11,6 +10,7 @@ use App\Site\Blocks\BlockRegistry;
 use App\Site\Rendering\Sections\SectionMapperRegistry;
 use App\Site\Rendering\SiteContext;
 use App\Site\Settings\SiteSettings;
+use App\Support\Media\MediaUploader;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -73,8 +73,10 @@ function marketingMedia(string $name = 'ornek.png', int $width = 48, int $height
 
 it('registers a mapper for each of the twelve marketing blocks', function () {
     $keys = array_keys(app(SectionMapperRegistry::class)->all());
+    $expected = [...array_keys(marketingFullData()), 'screenshot_gallery'];
 
-    expect(array_diff(array_keys(marketingFullData()), $keys))->toBe([]);
+    expect($expected)->toHaveCount(12)
+        ->and(array_diff($expected, $keys))->toBe([]);
 });
 
 it('renders a well-formed section skeleton in every locale', function (string $locale, string $key) {
@@ -131,6 +133,34 @@ it('uses the product hero with an image and the manifesto hero without one', fun
         ->and($without)->toContain('Yeni · Ust etiket');
 });
 
+it('uses the system hero when the hero block carries map nodes', function () {
+    $data = [...marketingFullData()['hero'], 'map_core' => 'Tek Platform', 'map_label_top' => 'Alanlar', 'caption' => 'Harita alt yazisi', 'map_nodes' => [
+        ['map_side' => 'top', 'label' => 'Satis', 'caption' => 'Siparisler', 'map_icon' => 'cart'],
+        ['map_side' => 'end', 'label' => 'Web Sitesi', 'map_icon' => 'no-such-icon'],
+        ['map_side' => 'sideways', 'label' => 'Atilan', 'map_icon' => 'box'],
+        ['map_side' => 'top', 'label' => '', 'map_icon' => 'box'],
+    ]];
+
+    $html = renderMarketing('hero', $data);
+
+    expect($html)->toContain('data-section="hero-system"')->toContain('ui-system-map')
+        ->toContain('Tek')->toContain('Alanlar')->toContain('Satis')->toContain('Siparisler')->toContain('Web Sitesi')
+        ->toContain('Harita alt yazisi')->toContain('ui-sm-groups')
+        ->not->toContain('Atilan')->not->toContain('data-section="hero-product"');
+});
+
+it('keeps the map decorative and lists every node in the text twin', function () {
+    $html = renderMarketing('hero', [...marketingFullData()['hero'], 'map_nodes' => [['map_side' => 'start', 'label' => 'Excel', 'map_icon' => 'document']]]);
+
+    expect($html)->toContain('<svg class="ui-sm-svg"')->toContain('aria-hidden="true"')->toContain('ui-sm-groups-name">Excel');
+});
+
+it('falls back to the plain hero when the map has no named node', function () {
+    $html = renderMarketing('hero', [...marketingFullData()['hero'], 'map_core' => 'Bos', 'map_nodes' => [['map_side' => 'top', 'label' => '']]]);
+
+    expect($html)->not->toContain('hero-system')->toContain('ui-section-hero-manifesto');
+});
+
 it('falls back to the library alt text and drops unsafe or incomplete buttons', function () {
     $media = marketingMedia();
     $data = ['title' => 'Hero', 'image' => $media->getKey(), 'buttons' => [
@@ -181,7 +211,9 @@ it('turns the columns option of the feature grid into a layout and ignores unkno
 
     expect($two)->toContain('data-span="wide"')->not->toContain('data-span="hero"')
         ->and($four)->not->toContain('data-span="wide"')->not->toContain('data-span="hero"')
-        ->and(substr_count($four, '<svg'))->toBeGreaterThanOrEqual(1);
+        // Geçerli simge ile bağlantı oku: iki çizim; bilinmeyen simge üçüncüyü eklemez.
+        ->and(substr_count($four, '<svg'))->toBe(2)
+        ->and($four)->not->toContain('heroicon-o-yok-boyle-bir-ikon')->not->toContain('yok-boyle-bir-ikon');
 });
 
 it('gives each block of the same type a unique id and alternates cta tone and quote variant', function () {
@@ -264,6 +296,18 @@ it('renders the screenshot gallery from explicit ids in the editor order, with c
     expect($html)->toContain('role="region"')->toContain('tabindex="0"')->toContain('loading="lazy"')
         ->and(strpos($html, 'Ikinci yazi'))->toBeLessThan(strpos($html, 'Ilk yazi'))
         ->and(renderMarketing('screenshot_gallery', ['screenshot_ids' => [$first->getKey()]], 'en'))->toContain('First caption')->toContain('alt="First alt"');
+});
+
+it('escapes script payloads in screenshot captions and alt texts', function () {
+    $payload = '<script>alert(1)</script>';
+    $screenshot = Screenshot::factory()->create(['key' => 'kacis', 'caption' => ['tr' => $payload], 'alt' => ['tr' => $payload]]);
+    ob_start();
+    imagepng(imagecreatetruecolor(16, 10));
+    $screenshot->addMedia(UploadedFile::fake()->createWithContent('kacis.png', (string) ob_get_clean()))->toMediaCollection(Screenshot::MEDIA_COLLECTION);
+
+    $html = renderMarketing('screenshot_gallery', ['screenshot_ids' => [$screenshot->getKey()]]);
+
+    expect($html)->not->toContain('<script>')->toContain('&lt;script&gt;');
 });
 
 it('picks screenshots by area when no ids are given and skips inactive or imageless ones', function () {

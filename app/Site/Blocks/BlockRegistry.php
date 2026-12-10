@@ -131,7 +131,7 @@ final class BlockRegistry
 
         foreach ($this->each($this->window()->forContext($blocks, $context)) as [$block, $data]) {
             foreach ($block->jsonLd($data, $context) as $node) {
-                $nodes[$node['@id'] ?? md5(json_encode($node))] = $node;
+                $nodes[$node['@id'] ?? md5(json_encode($node, JSON_THROW_ON_ERROR))] = $node;
             }
         }
 

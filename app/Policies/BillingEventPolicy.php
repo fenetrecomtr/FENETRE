@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 /** Sağlayıcı olayları (webhook): salt okunur; yeniden işleme kritik ayrı bir izne bağlıdır. */
 class BillingEventPolicy extends PermissionPolicy
 {
-    use BillingRecordRules;
+    use ImmutableRecordRules;
 
     protected function group(): string
     {

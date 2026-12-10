@@ -44,7 +44,7 @@ final class FeatureSplitMapper extends MarketingMapper
             $image['alt'] = $this->text($data, 'image_alt');
         }
 
-        $bullets = $this->lines(['bullets' => (array) ($data['bullets'] ?? [])], 'bullets');
+        $bullets = $this->lines($data, 'bullets');
 
         $action = $this->buttons->action($this->text($data, 'cta_label'), $data['cta_url'] ?? null, 'primary', $context->locale);
 

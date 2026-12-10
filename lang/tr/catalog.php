@@ -35,7 +35,7 @@ return [
         'period' => 'Dönem',
         'amount' => 'Tutar',
         'translations' => 'Çeviriler',
-        'translations_hint' => 'Türkçe zorunludur; boş bırakılan diller Türkçe gösterilir.',
+        'translations_hint' => 'Varsayılan dil (:language) zorunludur; boş bırakılan diller :language olarak gösterilir.',
         'price_row' => 'Fiyat Satırı',
     ],
     'validation' => [

@@ -49,6 +49,21 @@ return [
         'operations' => 'Operasyon',
     ],
 
+    /* SMS sürücü hataları (`SmsFailure`): kayda dil-nötr kod yazılır, panelde bu metinlerle okunur. */
+    'sms_failures' => [
+        'connection' => ':provider bağlantı hatası: :detail',
+        'rejected' => ':provider mesajı reddetti (kod :code).',
+        'temporary' => ':provider geçici bir hata bildirdi (kod :code).',
+        'missing_setting' => ':provider: :setting tanımlı değil.',
+        'settings' => [
+            'account_sid' => 'Hesap SID',
+            'password' => 'Parola / Auth Token',
+            'from' => 'Gönderen (numara ya da Messaging Service SID)',
+            'usercode' => 'Kullanıcı kodu',
+            'header' => 'Mesaj başlığı',
+        ],
+    ],
+
     'severities' => [
         'info' => 'Bilgi',
         'notice' => 'Duyuru',
@@ -72,28 +87,17 @@ return [
         'manual' => 'Elle Eklendi',
     ],
 
-    'decision_reasons' => [
-        'allowed' => 'İzin verildi',
-        'forced_critical' => 'Kritik olay: tercihler aşıldı',
-        'rule_disabled' => 'Bildirim kuralında kapalı',
-        'user_disabled' => 'Kullanıcı tercihinde kapalı',
-        'permission_missing' => 'Alıcının bu olay için yetkisi yok',
-        'no_address' => 'Alıcının bu kanal için adresi yok',
-        'suppressed' => 'Adres bastırma listesinde',
-        'unsubscribed' => 'Alıcı bu kategoriden çıkmış',
-        'digested' => 'Bildirim özet e-postasına alındı',
-        'opt_in_missing' => 'Alıcının onayı yok',
-        'inactive_recipient' => 'Alıcı etkin değil',
-        'template_inactive' => 'Şablon pasif',
-        'channel_unsupported' => 'Kanal bu alıcı için kullanılamaz',
-    ],
-
     'mail' => [
         'greeting' => 'Merhaba :name,',
         'greeting_anonymous' => 'Merhaba,',
         'footer' => 'Bu ileti, :brand hesabınızla ilgili bir işlem nedeniyle otomatik olarak gönderilmiştir.',
         'link_redacted' => 'Güvenliğiniz için bağlantı bu kayıtta saklanmaz; e-postanızdaki bağlantıyı kullanın.',
         'unsubscribe' => 'E-posta tercihlerini yönet veya abonelikten çık',
+    ],
+
+    /* Şablon yer tutucusu `{{ days:yol }}`: gün sayısı alıcı dilinde tekil/çoğul olarak yazılır (Almanca: "in 5 Tagen" kalıbı, yani yönelme hâli). */
+    'units' => [
+        'days' => ':count gün',
     ],
 
 ];

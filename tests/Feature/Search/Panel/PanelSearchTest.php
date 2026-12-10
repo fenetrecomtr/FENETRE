@@ -68,7 +68,7 @@ it('drops a hit whose source record no longer passes the view policy', function 
     expect(paletteTitles($support, 'Silinen'))->toBe([]);
 });
 
-it('returns nothing to inactive users and to users without view permissions', function () {
+it('returns nothing to inactive users, even owners', function () {
     paletteCustomer('Kapali Firma');
 
     expect(paletteTitles(User::factory()->owner()->inactive()->create(), 'Kapali'))->toBe([]);

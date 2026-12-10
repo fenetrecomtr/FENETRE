@@ -25,7 +25,7 @@ final class ModuleContentSource implements ContentSource
             $description = (string) $module->getTranslation('description', $locale, true);
             // Teklif usulü modülün fiyat satırları makine-okur çıktıya da yazılmaz.
             $lines = ! $module->is_purchasable ? [] : $module->prices->map(
-                fn ($price): string => '- '.$price->billing_period->getLabel().': '.$price->money()->format($locale)
+                fn ($price): string => '- '.$price->billing_period->labelIn($locale).': '.$price->money()->format($locale)
             )->all();
 
             yield new LlmsItem(

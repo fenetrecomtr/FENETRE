@@ -7,6 +7,12 @@ use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 
 beforeEach(function () {
+    // Gerçek storage/logs dizinine dokunulmaz: okuyucu geçici bir depolama kökünde çalışır.
+    $this->originalStoragePath = storage_path();
+    $this->temporaryStorage = sys_get_temp_dir().'/ops-log-viewer-'.bin2hex(random_bytes(6));
+    mkdir($this->temporaryStorage.'/logs', 0o755, true);
+    app()->useStoragePath($this->temporaryStorage);
+
     $this->logFile = storage_path('logs/security-2099-01-01.log');
     $lines = [];
     foreach (range(1, 700) as $index) {
@@ -16,7 +22,10 @@ beforeEach(function () {
     file_put_contents($this->logFile, implode("\n", $lines)."\n");
 });
 
-afterEach(fn () => File::delete($this->logFile));
+afterEach(function () {
+    app()->useStoragePath($this->originalStoragePath);
+    File::deleteDirectory($this->temporaryStorage);
+});
 
 it('reads only the last lines, newest first, with secrets masked', function () {
     $lines = app(LogReader::class)->tail('security');

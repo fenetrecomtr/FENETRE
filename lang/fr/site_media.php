@@ -16,16 +16,17 @@ return [
         'referanslar' => 'Références',
         'projeler' => 'Projets',
         'blog' => 'Blog',
+        'belgeler' => 'Documents',
     ],
 
     'command' => [
-        'nothing' => 'Aucun média à déplacer ; tous les enregistrements respectent déjà l’organisation des dossiers.',
+        'nothing' => 'Aucun média à déplacer ; tous les enregistrements respectent déjà l’organisation des dossiers.',
         'collection' => 'Collection',
         'from' => 'Chemin actuel',
         'to' => 'Nouveau chemin',
-        'meaningless' => ':count fichiers portent un nom composé uniquement de chiffres ; importez-les à nouveau avec un nom significatif.',
-        'dry_run' => ':count enregistrements seront déplacés. Exécutez la commande avec --apply pour appliquer le plan.',
-        'applied' => ':count enregistrements ont été déplacés.',
+        'meaningless' => ':count fichier porte un nom composé uniquement de chiffres ; importez-le à nouveau avec un nom significatif.|:count fichiers portent un nom composé uniquement de chiffres ; importez-les à nouveau avec un nom significatif.',
+        'dry_run' => ':count enregistrement sera déplacé. Exécutez la commande avec --apply pour appliquer le plan.|:count enregistrements seront déplacés. Exécutez la commande avec --apply pour appliquer le plan.',
+        'applied' => ':count enregistrement a été déplacé.|:count enregistrements ont été déplacés.',
     ],
 
     'alt' => [

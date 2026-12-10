@@ -3,7 +3,7 @@
 use App\Enums\Cms\PageKind;
 use App\Models\Billing\Order;
 use App\Services\Billing\Gateways\FakeGateway;
-use Illuminate\Support\Facades\Crypt;
+use App\Site\Forms\FormToken;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Spatie\Activitylog\Models\Activity;
@@ -239,9 +239,15 @@ it('remembers the chosen language in the session for the next visit', function (
 it('offers language switch links that keep the plan selection but no personal data', function () {
     $html = $this->get('/checkout?plan=pro&period=monthly&currency=TRY&lang=tr&name=Ali&email=ali@example.test&coupon=SECRET')->assertOk()->getContent();
 
+    preg_match_all('/href="(\/checkout\?lang=[^"]*)"/', $html, $matches);
+
     expect($html)->toContain('/checkout?lang=en&amp;plan=pro')
-        ->and($html)->not->toContain('lang=en&amp;name=')
-        ->and($html)->not->toContain('SECRET&amp;');
+        ->and($matches[1])->not->toBeEmpty();
+
+    // Parametre sırasından bağımsız: hiçbir dil bağlantısı ad ya da e-posta taşımaz (kupon seçimin parçası olarak korunur).
+    foreach ($matches[1] as $href) {
+        expect($href)->not->toContain('name=')->not->toContain('email=')->not->toContain('ali@')->not->toContain('ali%40');
+    }
 });
 
 it('returns the refreshed summary parts for the script from the server calculation', function () {
@@ -263,7 +269,7 @@ it('does not write anything when the summary is refreshed', function () {
         ->and(Activity::query()->where('log_name', 'billing_conversion')->count())->toBe(0);
 });
 
-it('drops stale module choices when the plan changes in the summary', function () {
+it('ignores unknown module codes when the summary is refreshed', function () {
     $parts = $this->postJson(route('billing.checkout.summary'), ['plan' => 'pro', 'modules' => ['crm', 'unknown'], 'currency' => 'TRY', 'period' => 'monthly', 'country' => 'TR'])
         ->assertOk()
         ->json('parts');
@@ -271,11 +277,11 @@ it('drops stale module choices when the plan changes in the summary', function (
     expect($parts['summary'])->toContain('value="1440.0000"');
 });
 
-it('keeps the honeypot invisible and rejects a time-forged submission', function () {
-    $this->post(route('billing.checkout.store'), CheckoutHelpers::payload('pro', ['rendered_at' => Crypt::encryptString((string) now()->getTimestamp())]))
-        ->assertSessionHasErrors('form');
+it('keeps the honeypot out of sight, out of the tab order and away from autofill', function () {
+    $html = $this->get('/checkout?plan=pro')->assertOk()->getContent();
 
-    expect(Order::query()->count())->toBe(0);
+    expect($html)->toContain('<div class="ui-sr-only" aria-hidden="true">')
+        ->toMatch('/name="'.preg_quote(FormToken::HONEYPOT, '/').'"\s+tabindex="-1"\s+autocomplete="off"/');
 });
 
 it('offers pricing and contact actions in every language when no plan can be bought', function (string $locale) {

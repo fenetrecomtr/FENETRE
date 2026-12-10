@@ -8,9 +8,11 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag22aa', 'best-practice'];
  * Sayfayı tarar. `exclude`: yalnız üçüncü taraf bileşenlerin gövdesi için seçici listesi (gerekçesi çağıran yerde yazılır).
  * `tolerate`: uygulamadaki BİLİNEN ve raporlanmış ihlaller `{ rule, selector: RegExp, reason }`; eşleşen düğümler
  * başarısızlık yerine "bilinen-uygulama-bulgusu" notu olarak kaydedilir (düzeltilince kayıt silinir).
+ * `panelTheme`: yalnız Filament panel sayfaları için true; Sharp temasının bilinen gri yer tutucu kontrast toleransını açar.
+ * Genel site sayfaları DS ile çizilir ve bu tolerans onlara uygulanmaz (sıfır tolerans).
  * Orta/küçük ihlaller test notuna eklenir, başarısızlık yaratmaz.
  */
-export async function expectAccessible(page, { exclude = [], disableRules = [], tolerate = [] } = {}) {
+export async function expectAccessible(page, { exclude = [], disableRules = [], tolerate = [], panelTheme = false } = {}) {
   let builder = new AxeBuilder({ page }).withTags(TAGS);
   for (const selector of exclude) builder = builder.exclude(selector);
   if (disableRules.length > 0) builder = builder.disableRules(disableRules);
@@ -21,7 +23,7 @@ export async function expectAccessible(page, { exclude = [], disableRules = [], 
   // (AA eşiği 4.5:1). Eşiğin hemen altındaki bu oran uyarı olarak raporlanır; daha düşük oran başarısızlıktır.
   const nearThreshold = (node) => {
     const ratio = Number(/contrast of ([\d.]+)/.exec(node.any[0]?.message ?? '')?.[1] ?? 0);
-    return ratio >= 4.3 && ratio < 4.5;
+    return panelTheme && ratio >= 4.3 && ratio < 4.5;
   };
   const isKnown = (rule, node) => tolerate.some((known) => known.rule === rule && known.selector.test(node.target.join(' ')));
   const knownNodes = raw.flatMap((v) => v.nodes.filter((node) => isKnown(v.id, node)).map((node) => `${v.id}:${node.target.join(' ')}`));

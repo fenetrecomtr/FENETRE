@@ -148,7 +148,7 @@ it('lets the administrator write the critical geo files', function () {
     expect($robots->refresh()->content_before)->toBe('# yönetici');
 });
 
-it('hides translation actions behind the manage permission', function () {
+it('lets the editor, who holds the manage permission, see the translation edit action', function () {
     actingAsRole(UserRole::Editor);
 
     Livewire::test(TranslationManager::class)
@@ -157,7 +157,7 @@ it('hides translation actions behind the manage permission', function () {
         ->assertTableActionVisible('edit', 'settings|general.title');
 });
 
-it('hides customer actions from roles without the permission and rejects direct calls', function (UserRole $role, array $hidden, array $visible) {
+it('hides customer actions from roles without the permission and shows them to the others', function (UserRole $role, array $hidden, array $visible) {
     actingAsRole($role);
 
     $page = Livewire::test(ListCustomers::class)->assertSuccessful();

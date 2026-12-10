@@ -50,7 +50,7 @@ class ThreadMatcher
             foreach ($ids as $id) {
                 $ticketId = $rows[$id] ?? $rows['<'.$id.'>'] ?? null;
 
-                if ($ticketId !== null && ($ticket = Ticket::query()->find($ticketId)) !== null) {
+                if ($ticketId !== null && ($ticket = Ticket::query()->whereKey($ticketId)->first()) !== null) {
                     yield [$ticket, false];
                 }
             }

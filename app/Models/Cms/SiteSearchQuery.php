@@ -3,13 +3,20 @@
 namespace App\Models\Cms;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
-/** Site araması sorgu sayacı: normalleştirilmiş sorgu başına arama ve sonuçsuz arama sayısı (kişisel veri yok). */
+/**
+ * Site araması sorgu sayacı: normalleştirilmiş sorgu başına arama ve sonuçsuz arama sayısı (kişisel veri yok).
+ * Son aramasından `site.search.query_log.retention_days` gün geçen satırlar `model:prune` ile toplu silinir.
+ */
 #[Fillable(['locale', 'query_normalized', 'searches', 'zero_results', 'last_searched_at'])]
 class SiteSearchQuery extends Model
 {
+    use MassPrunable;
+
     public $timestamps = false;
 
     protected $table = 'site_search_queries';
@@ -17,6 +24,12 @@ class SiteSearchQuery extends Model
     protected function casts(): array
     {
         return ['last_searched_at' => 'datetime'];
+    }
+
+    /** @return Builder<static> Saklama süresi dolan satırlar. */
+    public function prunable(): Builder
+    {
+        return static::query()->where('last_searched_at', '<', now()->subDays((int) config('site.search.query_log.retention_days')));
     }
 
     /** Sorguyu sayar (yoksa oluşturur); tek sorguyla atomiktir. */

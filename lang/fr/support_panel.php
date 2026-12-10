@@ -11,7 +11,7 @@ return [
         'anonymize_help' => 'Le nom, l’adresse e-mail, l’objet, les textes des messages et les pièces jointes sont effacés de façon irréversible. Les données chiffrées et de statut du ticket sont conservées pour les rapports.',
         'revoke_links' => 'Révoquer les liens du portail',
         'revoke_links_help' => 'Tous les liens de suivi envoyés au client deviennent immédiatement invalides. Le client peut demander un nouveau lien via « Retrouver mes tickets ».',
-        'add_follower' => 'Ajouter un suiveur',
+        'add_follower' => 'Ajouter un abonné',
         'add_tags' => 'Ajouter des étiquettes',
         'assign' => 'Assigner',
         'change_priority' => 'Modifier la priorité',
@@ -22,7 +22,7 @@ return [
         'edit_tags' => 'Modifier les étiquettes',
         'hold' => 'Mettre en attente interne',
         'link_customer' => 'Associer un client',
-        'markPending' => 'Attendre le client',
+        'mark_pending' => 'Attendre le client',
         'mark_spam' => 'Marquer comme spam',
         'merge' => 'Fusionner',
         'more' => 'Plus',
@@ -40,6 +40,7 @@ return [
     'blocked' => [
         'expires_at' => 'Expire le',
         'expires_help' => 'Laissez vide pour un blocage permanent.',
+        'invalid_value' => 'Saisissez une valeur correspondant au type choisi (adresse e-mail, domaine ou adresse IP).',
         'model' => 'Expéditeur bloqué',
         'permanent' => 'Permanent',
         'plural' => 'Expéditeurs bloqués',
@@ -47,7 +48,8 @@ return [
         'value' => 'Valeur',
     ],
     'bulk' => [
-        'result' => ':done tickets mis à jour, :skipped ignorés.',
+        'result' => 'Tickets mis à jour : :done ; ignorés : :skipped.',
+        'target_missing' => 'La cible sélectionnée (utilisateur ou file d’attente) est introuvable ; rien n’a été modifié.',
         'too_many' => 'Vous pouvez traiter au maximum :max tickets à la fois.',
     ],
     'canned' => [
@@ -270,7 +272,7 @@ return [
         'conditions_help' => 'La règle s’applique lorsque toutes les conditions sont remplies. Sans condition, elle s’applique à chaque ticket.',
         'dry_run' => 'Tester les règles',
         'dry_run_help' => 'Les règles sont exécutées sur des données d’exemple ; rien n’est créé ni modifié.',
-        'dry_run_matched' => ':count règles correspondent',
+        'dry_run_matched' => ':count règle correspond|:count règles correspondent',
         'dry_run_none' => 'Aucune règle ne correspond',
         'dry_run_submit' => 'Tester',
         'event' => 'Événement',
@@ -341,6 +343,8 @@ return [
     ],
     'timeline' => [
         'assigned' => 'Assigné à :name',
+        'category_changed' => 'Catégorie modifiée : :to',
+        'category_cleared' => 'Catégorie retirée',
         'customer_linked' => 'Association client mise à jour',
         'deleted' => 'Mis à la corbeille',
         'erp_opened' => 'Ticket ouvert depuis l’application ERP',

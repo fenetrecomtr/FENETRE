@@ -51,7 +51,7 @@ it('carries every CSS token exactly once', function (): void {
 it('keeps outside the format only what the format cannot express', function (): void {
     $cssOnly = array_keys((new DtcgExporter)->export()['$extensions'][DtcgExporter::EXTENSION]['cssOnly']);
 
-    expect($cssOnly)->toEqualCanonicalizing(['--animate-spin', '--animate-pulse', '--animate-fade-in', '--underline-color', '--viewport-inline-max', '--beam-angle', '--beam-stripes']);
+    expect($cssOnly)->toEqualCanonicalizing(['--animate-spin', '--animate-pulse', '--animate-fade-in', '--underline-color', '--viewport-inline-max', '--beam-angle', '--beam-repeat', '--beam-stripes']);
 });
 
 it('gives every token a standard type and every alias a target of the same type', function (): void {

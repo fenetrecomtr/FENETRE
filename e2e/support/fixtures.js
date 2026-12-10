@@ -28,17 +28,6 @@ export const test = base.extend({
 
 export { expect, BASE_URL, PUPPET_URL, query };
 
-/** Kukla sağlayıcı kontrol çağrısı. */
-export async function puppet(pathname, body) {
-  const run = loadRun();
-  const response = await fetch(`${PUPPET_URL}${pathname}`, {
-    method: body === undefined ? 'GET' : 'POST',
-    headers: { 'x-puppet-token': run.puppetToken, 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  return response.json();
-}
-
 /** Sayfa konsol hatalarını ve 5xx yanıtlarını toplar; `assertClean()` hata varsa başarısız olur. */
 export function watchErrors(page) {
   const problems = [];

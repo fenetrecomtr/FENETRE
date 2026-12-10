@@ -21,6 +21,9 @@ use LogicException;
  *
  * @property LicenseEndpoint $endpoint
  * @property CheckOutcome $outcome
+ * @property int|null $license_id
+ * @property int|null $activation_id
+ * @property int|null $release_id
  */
 #[Fillable(['endpoint', 'license_id', 'activation_id', 'release_id', 'key_hash', 'domain', 'outcome', 'http_status', 'client_version', 'ip', 'user_agent', 'request_id', 'duration_ms'])]
 class LicenseCheckLog extends Model

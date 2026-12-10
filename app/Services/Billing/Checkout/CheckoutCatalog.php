@@ -103,11 +103,16 @@ final class CheckoutCatalog
         ));
     }
 
-    /** Alıcı ülkesine göre önerilen para birimi: yurt içi alıcıya yerel birim, diğerlerine Euro (sunulabiliyorsa). */
-    /** @param list<string> $available */
+    /**
+     * Alıcı ülkesine göre önerilen para birimi: yurt içi alıcıya `billing.domestic_currency`, diğerlerine
+     * `billing.reporting_currency` (sunulabiliyorsa; değilse ilk sunulan birim).
+     *
+     * @param  list<string>  $available
+     */
     public function suggestedCurrency(?string $country, array $available): ?string
     {
-        $preferred = strtoupper((string) $country) === strtoupper((string) config('billing.seller_country')) ? 'TRY' : 'EUR';
+        $domestic = strtoupper((string) $country) === strtoupper((string) config('billing.seller_country'));
+        $preferred = strtoupper((string) config($domestic ? 'billing.domestic_currency' : 'billing.reporting_currency'));
 
         return in_array($preferred, $available, true) ? $preferred : ($available[0] ?? null);
     }

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
  * bayat görünürdü. Hiç nabız atılmamışsa (ilk kurulum) yargılanacak bir şey yoktur, motor sağlıklı sayılır.
  *
  * İşçi nabzı: denetim işlerini yazan komut `markDispatched()`, işi başlatan kuyruk işçisi `markWorkerActive()`
- * çağırır. Gönderim, işçinin son etkinliğinden `worker_stall_seconds` fazla ileridedeyse işçi durmuş sayılır;
+ * çağırır. İşçi, gönderimden sonra `worker_stall_seconds` içinde hiç iş almadıysa durmuş sayılır;
  * zamanlayıcı sağlam görünse de bayatlık hesabı bu durumda da yapılmaz (toplu bayat/olay fırtınası olmaz).
  */
 class EngineHealth
@@ -39,7 +39,7 @@ class EngineHealth
     /** Zamanlayıcı ve kuyruk işçisi birlikte sağlıklı mı? */
     public function isHealthy(?CarbonImmutable $now = null): bool
     {
-        return $this->schedulerHealthy($now) && $this->workerHealthy();
+        return $this->schedulerHealthy($now) && $this->workerHealthy($now);
     }
 
     public function schedulerHealthy(?CarbonImmutable $now = null): bool
@@ -61,8 +61,12 @@ class EngineHealth
         Cache::forever(self::WORKER_KEY, ($at ?? CarbonImmutable::now())->getTimestamp());
     }
 
-    /** İşçi, son gönderilen işleri `worker_stall_seconds` içinde almış mı? Hiç iş gönderilmediyse sağlıklıdır. */
-    public function workerHealthy(): bool
+    /**
+     * İşçi, son gönderilen işleri zamanında almış mı? Hiç iş gönderilmediyse sağlıklıdır. Durma, gönderimden BU YANA
+     * geçen süreyle ölçülür: işçi gönderimden sonra hiç etkin olmadıysa ve `worker_stall_seconds` geçtiyse durmuştur;
+     * gönderimden hemen sonra (iş henüz alınmadan) ya da işçi gönderimden sonra çalıştıysa sağlıklıdır.
+     */
+    public function workerHealthy(?CarbonImmutable $now = null): bool
     {
         $dispatched = Cache::get(self::DISPATCH_KEY);
 
@@ -72,7 +76,11 @@ class EngineHealth
 
         $worked = (int) Cache::get(self::WORKER_KEY, 0);
 
-        return (int) $dispatched - $worked <= (int) config('monitoring.worker_stall_seconds', 180);
+        if ($worked >= (int) $dispatched) {
+            return true;
+        }
+
+        return ($now ?? CarbonImmutable::now())->getTimestamp() - (int) $dispatched <= (int) config('monitoring.worker_stall_seconds', 180);
     }
 
     /** Durma nedeni: bildirim metni için `scheduler` ya da `worker`; sağlıklıysa null. */
@@ -80,7 +88,7 @@ class EngineHealth
     {
         return match (true) {
             ! $this->schedulerHealthy($now) => 'scheduler',
-            ! $this->workerHealthy() => 'worker',
+            ! $this->workerHealthy($now) => 'worker',
             default => null,
         };
     }

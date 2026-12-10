@@ -26,10 +26,15 @@ final class DailySnapshotCapturer
         private readonly SupportMetrics $support,
     ) {}
 
-    /** @return int Bu çalışmada yeni yazılan satır sayısı. */
-    public function capture(?CarbonImmutable $date = null): int
+    /**
+     * Şimdiki ölçümleri bugünün satırları olarak yazar. Ölçüm kaynakları geçmişe dönük hesap sunmadığı için tarih
+     * verilemez: geçmiş güne bugünün değerini yazmak tarihçeyi kalıcı olarak bozar.
+     *
+     * @return int Bu çalışmada yeni yazılan satır sayısı.
+     */
+    public function capture(): int
     {
-        $date ??= CarbonImmutable::now();
+        $date = CarbonImmutable::now();
         $written = 0;
 
         $mrr = $this->revenue->mrr(DashboardFilter::forPreset(DashboardRangePreset::Last30Days));

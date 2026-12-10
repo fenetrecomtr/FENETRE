@@ -29,7 +29,7 @@ class MailEventProcessor
         $counts = ['processed' => 0, 'ignored' => 0, 'duplicate' => 0];
 
         foreach ($events as $event) {
-            $row = $this->ledger->claim($source, $event->eventId, json_encode($event));
+            $row = $this->ledger->claim($source, $event->eventId, json_encode($event, JSON_THROW_ON_ERROR));
 
             if ($row === null) {
                 $counts['duplicate']++;

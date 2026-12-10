@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * security.txt `Expires` tarihini denetler (günlük zamanlanır, bkz. routes/console.php).
@@ -21,6 +22,9 @@ use Illuminate\Console\Command;
 #[Description('security.txt Expires tarihini denetler ve süre dolmak üzereyse yöneticilere bildirim gönderir')]
 class SecurityTxtCheck extends Command
 {
+    /** Aynı durum için hatırlatmalar arasındaki gün sayısı. */
+    private const REMINDER_DAYS = 7;
+
     public function handle(SecurityTxtExpiry $expiry): int
     {
         $enabled = SeoTextFile::query()->where('key', TextFileKey::Security->value)->where('is_enabled', true)->exists();
@@ -41,13 +45,18 @@ class SecurityTxtCheck extends Command
         $recipients = User::query()->where('is_active', true)->get()
             ->filter(fn (User $user): bool => $user->hasPermission(Permission::SettingsSeoManageCritical));
 
+        // Günlük çalıştığı için aynı bitiş tarihi ve durum için alıcıya haftada en çok bir bildirim gider.
+        $stateKey = ($expired ? 'expired' : 'soon').':'.($expiry->expiresAt()?->toDateString() ?? 'none');
+
         foreach ($recipients as $user) {
-            $this->notify($user, $expiry, $expired);
+            if (Cache::add("security-txt-check:{$user->getKey()}:{$stateKey}", true, now()->addDays(self::REMINDER_DAYS))) {
+                $this->notify($user, $expiry, $expired);
+            }
         }
 
         $this->components->warn($expired
-            ? __('seo_alerts.command.notified_expired', ['count' => $recipients->count()])
-            : __('seo_alerts.command.notified_soon', ['count' => $recipients->count()]));
+            ? trans_choice('seo_alerts.command.notified_expired', $recipients->count())
+            : trans_choice('seo_alerts.command.notified_soon', $recipients->count()));
 
         return self::SUCCESS;
     }
@@ -56,7 +65,7 @@ class SecurityTxtCheck extends Command
     private function notify(User $user, SecurityTxtExpiry $expiry, bool $expired): void
     {
         $locale = $user->locale ?: config('locales.default');
-        $date = $expiry->expiresAt()?->locale($locale)->isoFormat('LL') ?? '-';
+        $date = $expiry->expiresAt()?->settings(['locale' => $locale])->isoFormat('LL') ?? '-';
 
         $notification = Notification::make()
             ->title($expired ? __('seo_alerts.security_expiry.expired.title', [], $locale) : __('seo_alerts.security_expiry.soon.title', [], $locale))

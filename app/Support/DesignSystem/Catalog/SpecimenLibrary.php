@@ -129,7 +129,7 @@ final class SpecimenLibrary
         // Önceki örneklerin kendi içindeki `@php` blokları hazırlık sayılmaz (yalnız örnekler arasındaki ortak hazırlık).
         $head = (string) preg_replace(self::BLOCK, '', substr($source, 0, (int) strpos($source, $block)));
 
-        preg_match_all('/^[ \t]*@use\(.*\)$|^[ \t]*@php\n.*?^[ \t]*@endphp[ \t]*$/ms', $head, $matches);
+        preg_match_all('/^[ \t]*@use\([^\n]*\)[ \t]*$|^[ \t]*@php\n.*?^[ \t]*@endphp[ \t]*$/ms', $head, $matches);
 
         return implode("\n", $matches[0]);
     }

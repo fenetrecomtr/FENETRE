@@ -83,7 +83,7 @@ class CreateMonitor extends CreateRecord
         if (($data['installation_mode'] ?? 'existing') === 'new') {
             // Yeni kurulum oluşturmak izleme iznini aşan bir işlemdir: kurulum ve müşteri izinleri ayrıca aranır.
             Gate::authorize('create', Installation::class);
-            $customer = Customer::query()->findOrFail($data['customer_id']);
+            $customer = Customer::query()->findOrFail((int) $data['customer_id']);
             Gate::authorize('view', $customer);
 
             return $customer->installations()->create([
@@ -94,6 +94,6 @@ class CreateMonitor extends CreateRecord
 
         return Installation::query()
             ->where('customer_id', $data['customer_id'])
-            ->findOrFail($data['installation_id']);
+            ->findOrFail((int) $data['installation_id']);
     }
 }

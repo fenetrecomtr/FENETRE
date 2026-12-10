@@ -34,6 +34,13 @@ it('answers invalid request fields with an unsigned 422 and no hint about the ke
     'domain with port' => [['key' => 'AAAAA', 'domain' => 'erp.example.test:8080']],
     'domain with path' => [['key' => 'AAAAA', 'domain' => 'erp.example.test/app']],
     'domain with underscore' => [['key' => 'AAAAA', 'domain' => 'erp_test.example.test']],
+    'localhost' => [['key' => 'AAAAA', 'domain' => 'localhost']],
+    'localhost subdomain' => [['key' => 'AAAAA', 'domain' => 'app.localhost']],
+    'ip address' => [['key' => 'AAAAA', 'domain' => '10.0.0.1']],
+    'shortened loopback' => [['key' => 'AAAAA', 'domain' => '127.1']],
+    'hex loopback' => [['key' => 'AAAAA', 'domain' => '0x7f.1']],
+    'single label' => [['key' => 'AAAAA', 'domain' => 'intranet']],
+    'local suffix' => [['key' => 'AAAAA', 'domain' => 'printer.local']],
     'domain with trailing newline' => [['key' => 'AAAAA', 'domain' => "erp.example.test\n"]],
     'domain too long' => [['key' => 'AAAAA', 'domain' => str_repeat('a', 191)]],
     'bad nonce' => [['key' => 'AAAAA', 'domain' => 'erp.example.test', 'nonce' => 'no spaces allowed']],
@@ -67,6 +74,11 @@ it('rejects other HTTP methods with 405 and an Allow header', function (string $
     $this->json($method, licenseUrl('check'))
         ->assertStatus(405)->assertHeader('Allow', 'POST')->assertJsonPath('error.code', 'method_not_allowed');
 })->with(['GET', 'PUT', 'DELETE']);
+
+it('answers unknown endpoints under the license prefix with the contract 404 for every method', function (string $method) {
+    $this->json($method, licenseUrl('nope'))
+        ->assertStatus(404)->assertJsonPath('error.code', 'not_found');
+})->with(['GET', 'POST', 'PUT', 'DELETE']);
 
 it('fails closed with 503 and never a signed success when no signing key is usable', function (string $scenario) {
     $license = $this->makeLicense();

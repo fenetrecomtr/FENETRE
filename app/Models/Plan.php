@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Billing\OrderItem;
+use App\Models\Billing\SubscriptionItem;
 use App\Models\Concerns\HasCleanTranslations;
 use App\Models\Concerns\HasPublicId;
 use App\Models\Concerns\LogsModelActivity;
@@ -64,5 +66,13 @@ class Plan extends Model
     public function licenses(): HasMany
     {
         return $this->hasMany(License::class);
+    }
+
+    /** Plan bir lisansa, abonelik kalemine ya da sipariş kalemine bağlı mı? Bağlı plan silinemez (geçmiş kayıtlar plana dayanır). */
+    public function isReferenced(): bool
+    {
+        return $this->licenses()->exists()
+            || SubscriptionItem::query()->where('plan_id', $this->getKey())->exists()
+            || OrderItem::query()->where('plan_id', $this->getKey())->exists();
     }
 }

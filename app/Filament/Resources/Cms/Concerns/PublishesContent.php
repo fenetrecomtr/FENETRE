@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Cms\Concerns;
 
 use App\Enums\Cms\PublishStatus;
+use App\Enums\Cms\RevisionEvent;
 use App\Models\Cms\ContentTranslation;
 use App\Models\Cms\Contracts\PublishableContent;
 use App\Site\Exceptions\InvalidSlugException;
@@ -11,6 +12,7 @@ use App\Site\Exceptions\SlugConflictException;
 use App\Site\Exceptions\StaleContentException;
 use App\Site\Preview\PreviewLinks;
 use App\Site\Publishing\PublishingService;
+use App\Site\Publishing\RevisionRecorder;
 use App\Site\Routing\SiteUrlGenerator;
 use App\Site\Routing\SlugGuard;
 use Closure;
@@ -23,6 +25,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -141,7 +144,7 @@ trait PublishesContent
             ->action(function (array $data): void {
                 $copied = $this->copyDefaultTo((array) $data['locales']);
 
-                Notification::make()->success()->title(__('cms_panel.notifications.copied', ['count' => $copied]))->send();
+                Notification::make()->success()->title(trans_choice('cms_panel.notifications.copied', $copied))->send();
                 $this->refreshLocaleState();
             });
     }
@@ -204,7 +207,12 @@ trait PublishesContent
     {
         abort_unless($this->canPublish(), 403);
 
+        $this->contentWriteFailed = false;
         $this->save(shouldRedirect: false, shouldSendSavedNotification: false);
+
+        if ($this->contentWriteFailed) {
+            return;
+        }
 
         $record = $this->contentRecord();
 
@@ -300,7 +308,11 @@ trait PublishesContent
             ]);
 
             try {
-                $row->save();
+                // Satır ve sürüm kaydı birlikte yazılır; biri başarısız olursa ikisi de geri alınır.
+                DB::transaction(function () use ($record, $row): void {
+                    $row->save();
+                    app(RevisionRecorder::class)->record($record, $row, RevisionEvent::Saved);
+                });
             } catch (SlugConflictException|InvalidSlugException $exception) {
                 Notification::make()->warning()->title(config("locales.supported.{$locale}"))->body($exception->getMessage())->send();
 

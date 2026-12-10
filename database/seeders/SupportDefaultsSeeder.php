@@ -28,7 +28,7 @@ class SupportDefaultsSeeder extends Seeder
         $policy = SupportSlaPolicy::query()->where('is_default', true)->first();
 
         if ($policy === null) {
-            $policy = SupportSlaPolicy::query()->create(['name' => 'Standard', 'use_business_hours' => true, 'warning_percent' => 80]);
+            $policy = SupportSlaPolicy::query()->create(['name' => __('support.default_sla_policy_name', [], (string) config('locales.source')), 'use_business_hours' => true, 'warning_percent' => 80]);
             $policy->forceFill(['is_default' => true])->save();
 
             foreach (self::DEFAULT_TARGETS as $priority => [$firstResponse, $resolution]) {

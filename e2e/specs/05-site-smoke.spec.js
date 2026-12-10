@@ -46,6 +46,8 @@ test.describe('alt sekme çubuğu', () => {
       test(`etiketler kesilmez: ${path} @ ${width}px`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(path, { waitUntil: 'networkidle' });
+        // Olumsuz iddia boş kümeyle de geçeceğinden sekme çubuğunun gerçekten çizildiği önce doğrulanır.
+        expect(await page.locator('.ui-tabbar-label').count(), 'sekme etiketleri çizilmeli').toBeGreaterThan(0);
         const clipped = await page.$$eval('.ui-tabbar-label', (labels) =>
           labels.filter((label) => label.scrollWidth > label.clientWidth).map((label) => label.textContent.trim()));
         expect(clipped).toEqual([]);
@@ -75,7 +77,7 @@ test.describe('motorlar arası duman @cross', () => {
     await page.setViewportSize({ width: 390, height: 760 });
     await page.goto('/', { waitUntil: 'networkidle' });
     await page.locator('.ui-header .ui-mobile-menu > summary').click();
-    await expect(page.locator('.ui-header .ui-mobile-menu-panel a').first()).toBeVisible();
+    await expect(page.locator('.ui-header .ui-mobile-menu-panel a').filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator('.ui-consent:not([data-preview])').filter({ visible: true })).toHaveCount(0);
     await expect(page.locator('.ui-install').filter({ visible: true })).toHaveCount(0);
   });
@@ -96,7 +98,7 @@ test.describe('motorlar arası duman @cross', () => {
   test('JavaScript kapalıyken kapalı ipuçları sayfayı genişletmez @cross', async ({ browser, baseURL }) => {
     const context = await browser.newContext({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
     const page = await context.newPage();
-    await page.goto('/_design/overlays');
+    expect((await page.goto('/_design/overlays'))?.status()).toBe(200);
     expect(await overflowOf(page)).toBeLessThanOrEqual(1);
     await context.close();
   });

@@ -48,7 +48,7 @@ return [
         'maintenance' => 'Gepland onderhoud',
         'paused' => 'Monitoring gepauzeerd',
         'awaiting_first_check' => 'Wachten op eerste controle',
-        'engine_stopped' => 'Monitoringmodule gestopt',
+        'engine_stopped' => 'Monitoringengine gestopt',
         'client_reported_failure' => 'Client meldde een probleem',
     ],
     'sources' => [
@@ -78,7 +78,6 @@ return [
             'degraded' => 'Verminderd',
             'stale' => 'Verouderd',
             'flapping' => 'Instabiel',
-            'certificate' => 'Certificaat',
             'manual' => 'Handmatig',
         ],
         'statuses' => [

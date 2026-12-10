@@ -4,6 +4,7 @@ namespace App\Support\Seo;
 
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
+use App\Support\Lang\Locales;
 
 /**
  * Site kimliği: ad, mutlak adres ve diller. Tüm SEO/GEO çıktıları marka ve alan adını buradan alır;
@@ -67,7 +68,7 @@ final class SiteIdentity
     /** @return list<string> */
     public function locales(): array
     {
-        return array_keys(config('locales.supported'));
+        return Locales::codes();
     }
 
     /**

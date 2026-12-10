@@ -27,7 +27,12 @@ it('is idempotent: a second run adds nothing', function () {
 });
 
 it('is part of the default seeder chain and the production first-deploy step', function () {
-    expect(file_get_contents(database_path('seeders/DatabaseSeeder.php')))->toContain('SystemDataSeeder')
+    config(['provisioning.admin.email' => 'ops@example.test', 'provisioning.admin.password' => 'Abcdef1!ghij']);
+
+    $this->seed(DatabaseSeeder::class);
+
+    expect(TaxRate::query()->where('code', 'tr_kdv_standard')->exists())->toBeTrue()
+        ->and(SupportQueue::query()->where('is_default', true)->exists())->toBeTrue()
         ->and(file_get_contents(base_path('deploy/scripts/deploy.sh')))->toContain('SystemDataSeeder');
 });
 

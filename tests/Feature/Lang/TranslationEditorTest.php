@@ -94,16 +94,18 @@ it('requires the plural syntax to match the source', function () {
     $fixture = LangFixture::make(
         ['tr' => ['demo' => ['items' => '{0} Yok|{1} Bir kayıt|[2,*] :count kayıt', 'plain' => 'Düz']]],
     );
-    $validator = new OverrideValidator(new LangFiles($fixture.'/lang'));
+    try {
+        $validator = new OverrideValidator(new LangFiles($fixture.'/lang'));
 
-    expect($validator->error('demo', 'items', '{0} None|{1} One record|[2,*] :count records'))->toBeNull()
-        ->and($validator->error('demo', 'items', 'None|One|:count records'))->not->toBeNull()
-        ->and($validator->error('demo', 'items', '{0} None|{1} One record|[3,*] :count records'))->not->toBeNull()
-        ->and($validator->error('demo', 'items', '{0} None|{1} One record'))->not->toBeNull()
-        ->and($validator->error('demo', 'plain', 'Plain|extra'))->not->toBeNull()
-        ->and($validator->error('demo', 'plain', 'Plain'))->toBeNull();
-
-    LangFixture::cleanup($fixture);
+        expect($validator->error('demo', 'items', '{0} None|{1} One record|[2,*] :count records'))->toBeNull()
+            ->and($validator->error('demo', 'items', 'None|One|:count records'))->not->toBeNull()
+            ->and($validator->error('demo', 'items', '{0} None|{1} One record|[3,*] :count records'))->not->toBeNull()
+            ->and($validator->error('demo', 'items', '{0} None|{1} One record'))->not->toBeNull()
+            ->and($validator->error('demo', 'plain', 'Plain|extra'))->not->toBeNull()
+            ->and($validator->error('demo', 'plain', 'Plain'))->toBeNull();
+    } finally {
+        LangFixture::cleanup($fixture);
+    }
 });
 
 it('keeps security groups read-only in the editor, the store and the loader', function () {

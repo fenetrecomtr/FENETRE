@@ -82,20 +82,23 @@ class TokenService
             throw new InvalidArgumentException(__('api.tokens.errors.owner_missing'));
         }
 
-        if ($token->status() !== PersonalAccessToken::STATUS_ACTIVE) {
-            throw new InvalidArgumentException(__('api.tokens.errors.not_renewable'));
-        }
-
         return DB::transaction(function () use ($token, $owner, $actor): IssuedToken {
-            $scopes = array_values(array_diff($token->abilities ?? [], [ApiScope::Access->value]));
+            // Satır kilitlenip durum yeniden okunur: eşzamanlı ya da ardışık ikinci yenileme bu noktada reddedilir.
+            $locked = PersonalAccessToken::query()->whereKey($token->getKey())->lockForUpdate()->first();
 
-            $issued = $this->issue($owner, $token->name, $scopes, ApiOptions::tokenDefaultDays(), $token->ip_allowlist ?? [], $token->description, $actor);
+            if (! $locked instanceof PersonalAccessToken || $locked->status() !== PersonalAccessToken::STATUS_ACTIVE || $locked->isRenewed()) {
+                throw new InvalidArgumentException(__('api.tokens.errors.not_renewable'));
+            }
+
+            $scopes = array_values(array_diff($locked->abilities ?? [], [ApiScope::Access->value]));
+
+            $issued = $this->issue($owner, $locked->name, $scopes, ApiOptions::tokenDefaultDays(), $locked->ip_allowlist ?? [], $locked->description, $actor);
 
             $grace = now()->addHours(self::RENEW_GRACE_HOURS);
-
-            if ($token->expires_at === null || $token->expires_at->greaterThan($grace)) {
-                $token->forceFill(['expires_at' => $grace])->save();
-            }
+            $locked->forceFill([
+                'renewed_at' => now(),
+                'expires_at' => $locked->expires_at === null || $locked->expires_at->greaterThan($grace) ? $grace : $locked->expires_at,
+            ])->save();
 
             return $issued;
         });

@@ -10,16 +10,17 @@ use App\Services\Support\Portal\Forms\PlainFormResult;
 use App\Services\Support\Portal\Forms\PortalFormRejected;
 use App\Services\Support\Portal\Forms\ReplySubmission;
 use App\Services\Support\Portal\PortalConfig;
+use App\Services\Support\Portal\PortalConversation;
 use App\Services\Support\Portal\PortalDate;
 use App\Services\Support\Portal\PortalPageRenderer;
 use App\Services\Support\Portal\PortalTicketStatus;
 use App\Services\Support\Portal\TicketLookupService;
+use App\Support\ValidationErrors;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -46,7 +47,7 @@ class TicketPortalController
     public function show(Request $request, string $ticketRef): Response|RedirectResponse
     {
         $ticket = $this->findTicket($ticketRef);
-        $queryToken = (string) $request->query('token', '');
+        $queryToken = $this->plain($request->query('token'));
 
         if ($queryToken !== '') {
             return $ticket !== null && $this->tokens->verifyForTicket($queryToken, $ticket) !== null
@@ -88,7 +89,7 @@ class TicketPortalController
             $validator = Validator::make(['body' => $body, 'attachments' => $files], $submission->rules(), [], $submission->attributes());
 
             if ($validator->fails()) {
-                return $this->backToTicket($request, $ticket, ['body' => $body], PlainFormInput::withReattachNotice($validator->errors()->messages(), $files !== []));
+                return $this->backToTicket($request, $ticket, ['body' => $body], PlainFormInput::withReattachNotice(ValidationErrors::fields($validator->errors()), $files !== []));
             }
 
             $rejected = $submission->send($ticket, $body, $files);
@@ -120,7 +121,7 @@ class TicketPortalController
     /** "Taleplerimi bul" bağlantısıyla gelen e-posta sahibinin son talepleri (jeton `show` ile aynı yolla çereze çevrilir). */
     public function index(Request $request): Response|RedirectResponse
     {
-        $queryToken = (string) $request->query('token', '');
+        $queryToken = $this->plain($request->query('token'));
 
         if ($queryToken !== '') {
             return $this->tokens->verifyLookup($queryToken) !== null
@@ -128,7 +129,7 @@ class TicketPortalController
                 : $this->denied($request);
         }
 
-        $access = $this->tokens->verifyLookup((string) $request->cookie(self::LOOKUP_COOKIE, ''));
+        $access = $this->tokens->verifyLookup($this->plain($request->cookie(self::LOOKUP_COOKIE)));
 
         if ($access === null) {
             return $this->denied($request);
@@ -150,11 +151,10 @@ class TicketPortalController
      * Ek indirme: jeton ekin bulunduğu talebe erişim vermeli; anonimleştirilmiş iletinin ekleri indirilemez.
      * İndirilen dosya her zaman `attachment` olarak gider; tarayıcıda çalıştırılamaz.
      */
-    public function attachment(Request $request, string $media): Response
+    public function attachment(Request $request, string $media, PortalConversation $conversation): Response
     {
-        $file = Media::query()->where('uuid', $media)->where('model_type', (new SupportMessage)->getMorphClass())->first();
-        $message = $file === null ? null : SupportMessage::query()->where('kind', 'reply')->whereNull('redacted_at')->find($file->model_id);
-        $ticket = $message === null ? null : Ticket::query()->notSpam()->find($message->ticket_id);
+        $file = $conversation->publicAttachment($media);
+        $ticket = $file?->model instanceof SupportMessage ? Ticket::query()->notSpam()->find($file->model->ticket_id) : null;
 
         if ($ticket === null || $this->sessionToken($request, $ticket) === null) {
             abort(404);
@@ -166,7 +166,11 @@ class TicketPortalController
         ]);
     }
 
-    /** Jetonu çereze yazar ve adresi jetonsuz hâle getirir (diğer sorgu parametreleri, ör. dil, korunur). */
+    /**
+     * Jetonu çereze yazar ve adresi jetonsuz hâle getirir (diğer sorgu parametreleri, ör. dil, korunur).
+     *
+     * @param  non-empty-string  $cookie
+     */
     private function exchange(Request $request, string $url, string $cookie, string $token): RedirectResponse
     {
         $query = Arr::except($request->query(), ['token']);
@@ -188,7 +192,7 @@ class TicketPortalController
     private function sessionToken(Request $request, Ticket $ticket): ?string
     {
         foreach ([$this->ticketCookie($ticket), self::LOOKUP_COOKIE] as $name) {
-            $token = (string) $request->cookie($name, '');
+            $token = $this->plain($request->cookie($name));
 
             if ($token !== '' && $this->tokens->verifyForTicket($token, $ticket) !== null) {
                 return $token;
@@ -217,6 +221,7 @@ class TicketPortalController
         return redirect()->to(route('support.portal.ticket', ['ticketRef' => $ticket->public_id]).'#support-reply-title');
     }
 
+    /** @return non-empty-string */
     private function ticketCookie(Ticket $ticket): string
     {
         return 'support_ticket_'.strtolower($ticket->public_id);
@@ -266,5 +271,11 @@ class TicketPortalController
                 ['name' => __('site_support_status.support.denied.title'), 'url' => $request->url()],
             ],
         ));
+    }
+
+    /** Dizi biçimli (`token[]=x`) girdi 500 yerine boş metin sayılır: yalnız metin değerler jeton olabilir. */
+    private function plain(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
     }
 }

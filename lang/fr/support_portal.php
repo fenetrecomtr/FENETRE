@@ -7,6 +7,7 @@
 return [
     'form' => [
         'errors' => [
+            'attachment_rejected' => 'Certains fichiers n’ont pas été acceptés : le type de fichier n’est pas autorisé ou le nombre maximal de fichiers est dépassé.',
             'reattach' => 'Vos fichiers n’ont pas pu être conservés. Veuillez les sélectionner à nouveau.',
             'rate_limited' => 'Trop de tentatives en peu de temps. Veuillez réessayer plus tard.',
             'verification_failed' => 'La vérification n’a pas pu être effectuée. Veuillez recharger la page et réessayer.',
@@ -47,7 +48,7 @@ return [
             'by_tag' => 'Par étiquette',
             'created' => 'Ouverts',
             'csat' => 'Répartition de la satisfaction',
-            'rating' => ':n étoiles',
+            'rating' => '{0,1} :n étoile|[2,*] :n étoiles',
             'resolved' => 'Résolus',
             'tickets' => 'Tickets',
             'uncategorized' => 'Sans catégorie',
@@ -55,11 +56,16 @@ return [
         ],
         'commands' => [
             'aggregated' => ':days jours synthétisés.',
-            'pruned' => ':count jetons d’accès expirés supprimés.',
+            'pruned' => ':count jeton d’accès expiré supprimé.|:count jetons d’accès expirés supprimés.',
         ],
         'export' => [
-            'done' => 'Rapport exporté : :count lignes.',
-            'failed' => ':count lignes n’ont pas pu être exportées.',
+            'done' => '{1} Rapport exporté : :count ligne.|[2,*] Rapport exporté : :count lignes.',
+            'failed' => '{1} :count ligne n’a pas pu être exportée.|[2,*] :count lignes n’ont pas pu être exportées.',
+            'unit_seconds' => 's',
+            'suffix_met' => 'respecté',
+            'suffix_total' => 'total',
+            'suffix_sum' => 'somme',
+            'suffix_count' => 'nombre',
         ],
         'filters' => [
             'all_queues' => 'Toutes les files',
@@ -70,7 +76,7 @@ return [
         'stats' => [
             'created' => 'Tickets ouverts',
             'csat' => 'Score de satisfaction',
-            'csat_detail' => ':count évaluations',
+            'csat_detail' => '{1} :count évaluation|[2,*] :count évaluations',
             'first_response' => 'Délai de première réponse',
             'median_and_p90' => 'Médiane :median, 90e centile : :p90',
             'median_only' => 'Médiane :median',
@@ -79,7 +85,7 @@ return [
             'reopened' => 'Rouverts',
             'resolution' => 'Délai de résolution',
             'resolved' => 'Tickets résolus',
-            'sla_detail' => ':met sur :total tickets',
+            'sla_detail' => ':met sur :total',
             'sla_first' => 'Respect du SLA de première réponse',
             'sla_resolution' => 'Respect du SLA de résolution',
         ],
@@ -105,6 +111,5 @@ return [
         'team_name' => 'Équipe d’assistance',
         'cannot_resolve' => 'Cette demande ne peut pas être marquée comme résolue pour le moment.',
         'read_only' => 'Cette demande est clôturée et aucune réponse ne peut plus être ajoutée. Pour une nouvelle question, vous pouvez créer une nouvelle demande.',
-        'team' => 'Équipe d’assistance',
     ],
 ];

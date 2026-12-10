@@ -3,6 +3,7 @@
 namespace App\Services\Monitoring\Status\Subscriptions;
 
 use App\Models\Monitoring\ComponentSubscriber;
+use App\Services\Monitoring\Status\Data\IncidentView;
 use App\Services\Monitoring\Status\Data\MaintenanceView;
 use App\Services\Monitoring\Status\StatusSnapshotBuilder;
 use App\Support\Ops\ConfiguredUrl;
@@ -41,6 +42,11 @@ final class StatusMail extends Mailable implements ShouldQueue
 
     public const MAINTENANCE = 'maintenance';
 
+    /** Gönderim anında çözülen konu görünümleri (aynı işçi çalışmasında içerik ve denetim için bir kez okunur). */
+    private ?IncidentView $incidentView = null;
+
+    private ?MaintenanceView $maintenanceView = null;
+
     public function __construct(
         public readonly ComponentSubscriber $subscriber,
         public readonly string $kind,
@@ -55,6 +61,20 @@ final class StatusMail extends Mailable implements ShouldQueue
         return new Envelope(subject: __('monitoring_status.mail.subject.'.$this->kind, ['site' => app(SiteIdentity::class)->name()]));
     }
 
+    /**
+     * Konusu artık yayında olmayan (geri çekilmiş olay, iptal edilmiş bakım) ya da aboneliği sonradan iptal edilmiş
+     * ileti gönderilmez: içeriksiz ileti göndermek ya da çıkmış aboneye yazmak yerine sessizce vazgeçilir.
+     * Kuyruk işçisi iletiyi göndermeden hemen önce bu denetimi çalıştırır.
+     */
+    public function send($mailer)
+    {
+        if (! $this->stillDeliverable()) {
+            return null;
+        }
+
+        return parent::send($mailer);
+    }
+
     public function content(): Content
     {
         // Tema yolu çalışma anında tanıtılır: kuyruk işçisi sınıfı yeniden kurar, kurucu çalışmaz.
@@ -62,10 +82,8 @@ final class StatusMail extends Mailable implements ShouldQueue
 
         $subscriptions = app(SubscriptionService::class);
         $locale = $this->subscriber->locale;
-        $snapshot = app(StatusSnapshotBuilder::class);
-
-        $incident = $this->subjectId !== null && str_starts_with($this->kind, 'incident') ? $snapshot->incident($this->subjectId, $locale) : null;
-        $maintenance = $this->kind === self::MAINTENANCE ? $this->maintenance($snapshot, $locale) : null;
+        $incident = $this->incident();
+        $maintenance = $this->maintenance();
 
         $identity = app(SiteIdentity::class);
 
@@ -96,8 +114,37 @@ final class StatusMail extends Mailable implements ShouldQueue
         ]);
     }
 
-    private function maintenance(StatusSnapshotBuilder $snapshot, string $locale): ?MaintenanceView
+    /** Gönderim anında hâlâ geçerli mi: onay iletisi her zaman; bildirimler yalnız onaylı abone ve yayındaki konu için. */
+    private function stillDeliverable(): bool
     {
-        return collect($snapshot->build($locale)->maintenance)->first(fn (MaintenanceView $view): bool => $view->id === $this->subjectId);
+        if ($this->kind === self::CONFIRM) {
+            return true;
+        }
+
+        $current = ComponentSubscriber::query()->whereKey($this->subscriber->getKey())->first();
+
+        if ($current === null || $current->status !== SubscriberStatus::Confirmed) {
+            return false;
+        }
+
+        return $this->kind === self::MAINTENANCE ? $this->maintenance() !== null : $this->incident() !== null;
+    }
+
+    private function incident(): ?IncidentView
+    {
+        if ($this->subjectId === null || ! str_starts_with($this->kind, 'incident')) {
+            return null;
+        }
+
+        return $this->incidentView ??= app(StatusSnapshotBuilder::class)->incident($this->subjectId, $this->subscriber->locale);
+    }
+
+    private function maintenance(): ?MaintenanceView
+    {
+        if ($this->subjectId === null || $this->kind !== self::MAINTENANCE) {
+            return null;
+        }
+
+        return $this->maintenanceView ??= app(StatusSnapshotBuilder::class)->maintenanceNotice($this->subjectId, $this->subscriber->locale);
     }
 }

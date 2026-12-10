@@ -42,7 +42,7 @@ return [
     ],
     'menu_item_types' => [
         'page' => 'Sayfa',
-        'catalog_profile' => 'Ürün Profili',
+        'catalog_profile' => 'Katalog Profili',
         'route' => 'Rota',
         'url' => 'Adres',
         'label' => 'Etiket',
@@ -80,7 +80,7 @@ return [
         'page' => 'Sayfa',
         'home' => 'Ana Sayfa',
         'post' => 'Yazı',
-        'catalog' => 'Ürün Profili',
+        'catalog' => 'Katalog Profili',
         'legal' => 'Yasal',
         'pricing' => 'Fiyatlandırma',
         'compare' => 'Karşılaştırma',
@@ -141,6 +141,8 @@ return [
         'block_not_allowed' => '“:block” bloğu bu içerik türünde kullanılamaz.',
         'block_limit' => '“:block” bloğu bir içerikte en fazla :max kez kullanılabilir.',
         'unsafe_url' => 'Bağlantı, site içi bir yol, http(s), mailto ya da tel adresi olmalıdır.',
+        'map_side_limit' => 'Sistem haritasında her kenarda en fazla :max düğüm olabilir.',
+        'table_cells_exceed_header' => 'Bir satır, başlıktaki sütun sayısından (:max) fazla hücre içeremez.',
     ],
     'revisions' => [
         'restored_from' => '#:number numaralı sürümden geri yüklendi.',

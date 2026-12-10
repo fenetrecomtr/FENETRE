@@ -7,6 +7,7 @@ use App\Enums\Support\TicketPriority;
 use App\Enums\Support\TicketType;
 use App\Filament\Resources\Support\Tickets\TicketOperation;
 use App\Filament\Resources\Support\Tickets\TicketResource;
+use App\Filament\Support\PanelUser;
 use App\Models\Customer;
 use App\Models\Support\SupportCategory;
 use App\Models\Support\SupportQueue;
@@ -49,9 +50,9 @@ final class CreateTicketAction
                         ->getSearchResultsUsing(fn (string $search): array => Customer::query()
                             ->where('name', 'like', '%'.addcslashes($search, '%_\\').'%')
                             ->limit(50)->pluck('name', 'id')->all())
-                        ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find($value)?->name)
+                        ->getOptionLabelUsing(fn ($value): ?string => Customer::query()->find((int) $value)?->name)
                         ->afterStateUpdated(function (?int $state, Set $set): void {
-                            $customer = $state !== null ? Customer::query()->find($state) : null;
+                            $customer = $state !== null ? Customer::query()->find((int) $state) : null;
 
                             if ($customer !== null) {
                                 $set('requester_name', $customer->name);
@@ -82,6 +83,7 @@ final class CreateTicketAction
                 RichEditor::make('body')
                     ->label(__('support_panel.fields.first_message'))
                     ->toolbarButtons([['bold', 'italic', 'link'], ['bulletList', 'orderedList', 'blockquote']])
+                    ->preventFileAttachmentPathTampering()
                     ->required()
                     ->maxLength(20000),
             ])
@@ -102,7 +104,7 @@ final class CreateTicketAction
                         categoryId: $data['category_id'] ?? null,
                         customerId: $data['customer_id'] ?? null,
                         bodyHtml: $html,
-                    ), auth()->user());
+                    ), PanelUser::find());
                 }, __('support_panel.notifications.ticket_created'));
 
                 if ($ok && $opened instanceof Ticket) {

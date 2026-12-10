@@ -103,7 +103,7 @@ return [
         'down' => 'Offline',
         'stale' => 'Verouderd',
         'flapping' => 'Instabiel',
-        'stale_heartbeats' => 'Bij :count installaties is het verwachte signaal uitgebleven.',
+        'stale_heartbeats' => 'Bij :count installatie is het verwachte signaal uitgebleven.|Bij :count installaties is het verwachte signaal uitgebleven.',
     ],
     'filters' => [
         'range' => 'Periode',

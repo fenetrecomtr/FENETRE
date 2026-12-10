@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\Cms\Post;
 use App\Models\Cms\PostTranslation;
 use App\Models\User;
 use App\Site\Preview\PreviewLinks;
@@ -169,7 +168,7 @@ it('offers share links as plain anchors without any third-party script', functio
         ->and($links[0])->toContain('linkedin.com')->toContain(rawurlencode(SiteFixtures::url('/en/blog/hello/')))
         ->and($links[3])->toStartWith('mailto:?subject=')
         ->and($html)->not->toContain('platform.twitter.com')->not->toContain('connect.facebook.net')
-        ->and(array_filter($scripts, fn ($src) => ! str_contains($src, '/build/') && ! str_starts_with($src, '/')))->toBe([]);
+        ->and(array_filter($scripts, fn ($src) => ! str_contains($src, '/build/') && ! str_contains($src, '/boot/') && ! str_starts_with($src, '/')))->toBe([]);
 });
 
 it('answers 404 for a post without a published translation in the language and still serves other languages', function () {
@@ -179,11 +178,11 @@ it('answers 404 for a post without a published translation in the language and s
     $this->get('/en/blog/only-turkish/')->assertNotFound();
 });
 
-it('answers 404 or 410 for a deleted post and never serves a trashed one', function () {
+it('answers 404 for a deleted post and never serves a trashed one', function () {
     $post = BlogFixtures::post('doomed');
     $post->delete();
 
-    expect($this->get('/en/blog/doomed/')->getStatusCode())->toBeIn([404, 410]);
+    $this->get('/en/blog/doomed/')->assertNotFound();
 });
 
 it('keeps the language switcher on the post for translated languages only', function () {
@@ -215,8 +214,7 @@ it('derives the reading time and the date meta from the content row', function (
 
     $html = $this->get('/en/blog/timed/')->assertOk()->getContent();
 
-    expect($html)->toContain('7 min read')->toContain('<time datetime="');
-    expect(Post::query()->count())->toBe(1);
+    expect($html)->toContain('7 min read')->toContain('<time datetime="'.now()->subDays(3)->toDateString().'"');
 });
 
 it('sizes the related grid by the number of cards and prints a collapsible table of contents', function () {

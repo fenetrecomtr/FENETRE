@@ -8,6 +8,8 @@ use App\Enums\CustomerType;
 use App\Models\Customer;
 use App\Services\Billing\Profiles\BillingProfileResolver;
 use App\Services\Billing\Tax\TaxIdVerification;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Ödeme formundaki alıcıyı müşteriye bağlar.
@@ -18,6 +20,11 @@ use App\Services\Billing\Tax\TaxIdVerification;
  */
 final class CheckoutCustomerResolver
 {
+    /** E-posta kilidinin en uzun ömrü ve bekleme süresi (saniye). */
+    private const LOCK_SECONDS = 15;
+
+    private const LOCK_WAIT_SECONDS = 10;
+
     public function __construct(
         private readonly BillingProfileResolver $profiles,
     ) {}
@@ -27,13 +34,23 @@ final class CheckoutCustomerResolver
      */
     public function resolve(CheckoutBuyer $buyer, ?string $normalizedTaxId, TaxIdType $type, TaxIdVerification $verification, string $currency): Customer
     {
-        $existing = Customer::query()->whereRaw('LOWER(email) = ?', [mb_strtolower($buyer->email)])->orderBy('id')->first();
+        $email = mb_strtolower($buyer->email);
 
-        if ($existing === null) {
-            return $this->create($buyer, $normalizedTaxId, $type, $verification, $currency);
-        }
+        // Varlık kontrolü ile oluşturma e-posta bazlı kilitle birleştirilir: aynı adresle eşzamanlı iki gönderim
+        // (iki sekme, çift tıklama) çift müşteri açamaz. `customers.email` benzersiz değildir; koruma burada sağlanır.
+        return Cache::lock('billing:checkout-customer:'.hash('sha256', $email), self::LOCK_SECONDS)->block(
+            self::LOCK_WAIT_SECONDS,
+            function () use ($buyer, $email, $normalizedTaxId, $type, $verification, $currency): Customer {
+                // Sütun harf duyarsız karşılaştırılır (`utf8mb4_unicode_ci`); `LOWER()` e-posta indeksini devre dışı bırakırdı.
+                $existing = Customer::query()->where('email', $email)->orderBy('id')->first();
 
-        throw new ExistingCustomerConflict($existing);
+                if ($existing !== null) {
+                    throw new ExistingCustomerConflict($existing);
+                }
+
+                return DB::transaction(fn (): Customer => $this->create($buyer, $normalizedTaxId, $type, $verification, $currency));
+            },
+        );
     }
 
     private function create(CheckoutBuyer $buyer, ?string $normalizedTaxId, TaxIdType $type, TaxIdVerification $verification, string $currency): Customer

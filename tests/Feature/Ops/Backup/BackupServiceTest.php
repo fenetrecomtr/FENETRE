@@ -114,6 +114,21 @@ it('encrypts the dump with the configured key and refuses a wrong key or a trunc
     expect(fn () => app(BackupCipher::class)->decrypt($truncated, $plain, $raw))->toThrow(BackupException::class);
 })->skip(fn () => ! mysqlToolsAvailable(), 'mysqldump/mysql not installed');
 
+it('refuses an encrypted file whose chunk length field is out of bounds without allocating memory', function () {
+    is_dir($this->directory) || mkdir($this->directory, 0700, true);
+    $key = random_bytes(SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES);
+    $source = $this->directory.'/plain.bin';
+    $encrypted = $this->directory.'/plain.bin.enc';
+    file_put_contents($source, 'backup payload');
+    app(BackupCipher::class)->encrypt($source, $encrypted, $key);
+
+    // Uzunluk alanı (4 bayt, magic + 24 bayt başlıktan sonra) 4 GB'ı gösterecek biçimde bozulur.
+    $corrupt = $this->directory.'/corrupt.enc';
+    file_put_contents($corrupt, substr((string) file_get_contents($encrypted), 0, 28)."\xFF\xFF\xFF\xFF");
+
+    expect(fn () => app(BackupCipher::class)->decrypt($corrupt, $this->directory.'/out.bin', $key))->toThrow(BackupException::class);
+});
+
 it('rejects an invalid encryption key', function () {
     config(['ops.backup.encryption_key' => 'base64:'.base64_encode('too-short')]);
 
@@ -132,7 +147,9 @@ it('allows only one backup at a time', function () {
 });
 
 it('archives uploads but leaves out secrets, keys and the backup directory itself', function () {
-    $base = storage_path('app');
+    // Kaynak kök geçici bir dizindir: test gerçek `storage/app` dizinine dosya yazmaz.
+    $base = sys_get_temp_dir().'/ops-files-backup-'.bin2hex(random_bytes(4));
+    config(['ops.backup.files_root' => $base]);
     File::ensureDirectoryExists($base.'/public/ops-test');
     File::put($base.'/public/ops-test/logo.webp', 'image');
     File::put($base.'/public/ops-test/.env', 'SECRET=1');
@@ -148,7 +165,7 @@ it('archives uploads but leaves out secrets, keys and the backup directory itsel
             ->and($listing)->not->toContain('.env')
             ->and($listing)->not->toContain('signing.pem');
     } finally {
-        File::deleteDirectory($base.'/public/ops-test');
+        File::deleteDirectory($base);
     }
 });
 

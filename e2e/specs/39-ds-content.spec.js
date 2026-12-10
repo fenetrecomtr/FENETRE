@@ -61,10 +61,11 @@ test.describe('sayfa başlığı ve yasal metinler', () => {
 });
 
 test.describe('fiyatlandırma ve gezinme', () => {
-    test('vergi notu fiyat sayfasında en çok bir kez yazılır', async ({ page }) => {
+    test('vergi notu fiyat sayfasında tam bir kez yazılır', async ({ page }) => {
         await page.goto('/fiyatlandirma/', { waitUntil: 'networkidle' });
         const text = await page.locator('main').innerText();
-        expect((text.match(/KDV dahil değildir/g) ?? []).length).toBeLessThanOrEqual(1);
+        const note = line('tr', 'site_catalog.tax_note');
+        expect(text.split(note).length - 1).toBe(1);
     });
 
     test('görünür kırıntı bağlantıları görelidir', async ({ page }) => {

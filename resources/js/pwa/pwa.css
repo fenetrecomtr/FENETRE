@@ -1,5 +1,5 @@
 /*
- * PWA: yüzeyden bağımsız temel kurallar (panel ve site ortak).
+ * PWA: yönetim paneli temel kuralları (yalnız `panel/pwa.js` yükler; site yüzeyi `ds` katmanındaki kendi kurallarını kullanır).
  * Katmansızdır (@layer yok): Compact/Filament katmanlarının üstünde kazanır.
  * Bölümler: tokenlar, taban, standalone, dokunmatik, azaltılmış hareket, TV, geniş ekran, çubuklar, yazdırma.
  */
@@ -100,6 +100,17 @@ label {
         transition-duration: 0.001ms !important;
         scroll-behavior: auto !important;
     }
+
+    /* Yükleme göstergesi dönmeyi bırakır ama bekleme algılanır kalır: yavaş opaklık nabzına geçer (hareket yok; DS'deki döndürücü istisnasının karşılığı). */
+    .fi-loading-indicator {
+        animation: pwa-loading-pulse 1.6s ease-in-out infinite !important;
+        animation-duration: 1.6s !important;
+        animation-iteration-count: infinite !important;
+    }
+}
+
+@keyframes pwa-loading-pulse {
+    50% { opacity: 0.4; }
 }
 
 /* Televizyon (10-foot): büyük yazı ve hedefler, belirgin odak, overscan güvenli kenar */

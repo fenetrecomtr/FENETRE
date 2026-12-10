@@ -96,7 +96,7 @@ final class CouponService
                 $discounts[$index] = $this->money->percentOf($lines[$index]->grossAmount, (string) $coupon->percent_off, $currency);
             }
 
-            return $discounts;
+            return array_values($discounts);
         }
 
         $amountOff = (string) $coupon->amounts()->where('currency', $currency)->value('amount_off');
@@ -113,7 +113,7 @@ final class CouponService
             $discounts[$index] = $shares[$position];
         }
 
-        return $discounts;
+        return array_values($discounts);
     }
 
     /** Aboneliğe yazılacak başlangıç kupon dönem sayacı: tek sefer 1, tekrarlı N, süresiz null. */

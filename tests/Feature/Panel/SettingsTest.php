@@ -47,4 +47,4 @@ it('fails to seed without admin credentials', function () {
     config(['provisioning.admin.email' => null, 'provisioning.admin.password' => null]);
 
     $this->seed(AdminUserSeeder::class);
-})->throws(RuntimeException::class);
+})->throws(RuntimeException::class, 'ADMIN_EMAIL ve ADMIN_PASSWORD');

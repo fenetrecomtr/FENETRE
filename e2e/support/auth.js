@@ -23,7 +23,6 @@ export async function nextTotp(role) {
   return totpCode(secret, step);
 }
 
-/** Giriş formunu doldurur ve gönderir (MFA adımına girmez). */
 /**
  * Hız sınırı sayaçları (panel girişi dakikada 5 deneme / IP; genel `throttle:N,M` uçları IP başına ortak sayaç)
  * önbellekte tutulur. Tüm testler tek IP'den geldiği için, sayaca dayanan testlerden önce sayaç sıfırlanır
@@ -33,6 +32,7 @@ export function resetRateLimits() {
   artisan(['cache:clear']);
 }
 
+/** Giriş formunu doldurur ve gönderir (MFA adımına girmez). */
 export async function submitCredentials(page, role, password = loadRun().password) {
   // Livewire hazır olmadan gönderilirse form sayfayı düz GET ile yeniler; soğuk sunucuda bu olur.
   await page.goto('/admin/login', { waitUntil: 'networkidle' });

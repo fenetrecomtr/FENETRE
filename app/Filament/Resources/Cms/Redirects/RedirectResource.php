@@ -18,6 +18,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -28,6 +29,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use InvalidArgumentException;
 
 /**
  * Elle tanımlanan yönlendirmeler (301/302/307/308) ve kaldırıldı (410) kayıtları. Kaynak yol dil köküne göredir;
@@ -107,17 +109,40 @@ class RedirectResource extends CmsResource
                         ->label(__('cms_panel.redirects.activate'))
                         ->icon(Heroicon::OutlinedCheckCircle)
                         ->authorizeIndividualRecords('update')
-                        ->action(fn (Collection $records) => $records->each->update(['is_active' => true]))
+                        ->action(fn (Collection $records) => self::setActive($records, true))
                         ->deselectRecordsAfterCompletion(),
                     BulkAction::make('deactivate')
                         ->label(__('cms_panel.redirects.deactivate'))
                         ->icon(Heroicon::OutlinedXCircle)
                         ->authorizeIndividualRecords('update')
-                        ->action(fn (Collection $records) => $records->each->update(['is_active' => false]))
+                        ->action(fn (Collection $records) => self::setActive($records, false))
                         ->deselectRecordsAfterCompletion(),
                     DeleteBulkAction::make(),
                 ]),
             ]);
+    }
+
+    /**
+     * Toplu etkinleştirme/pasifleştirme. Model her kayıtta hedefi doğrular; hedefi artık geçersiz olan kayıt (örn. izinli
+     * alan adı listesinden çıkarılmış dış adres) toplu işlemi yarıda kesmez, atlanır ve sayısı bildirilir.
+     *
+     * @param  Collection<int, Redirect>  $records
+     */
+    private static function setActive(Collection $records, bool $active): void
+    {
+        $failed = 0;
+
+        foreach ($records as $record) {
+            try {
+                $record->update(['is_active' => $active]);
+            } catch (InvalidArgumentException) {
+                $failed++;
+            }
+        }
+
+        if ($failed > 0) {
+            Notification::make()->warning()->title(trans_choice('cms_panel.redirects.bulk_failed', $failed))->send();
+        }
     }
 
     public static function getPages(): array

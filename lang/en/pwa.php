@@ -133,7 +133,7 @@ return [
         'retry' => 'Try Again',
     ],
     'command' => [
-        'generated' => ':count icons generated.',
-        'pruned' => ':count old icon versions removed.',
+        'generated' => ':count icon generated.|:count icons generated.',
+        'pruned' => ':count old icon version removed.|:count old icon versions removed.',
     ],
 ];

@@ -11,6 +11,7 @@ use App\Support\Seo\Enums\TextFileMode;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Panelden düzenlenen GEO/arama motoru metin dosyası (robots.txt, llms.txt vb.).
@@ -53,6 +54,28 @@ class SeoTextFile extends Model
         $file->save();
 
         return $file;
+    }
+
+    /**
+     * Kaydı işlem içinde ve satır kilidiyle yazar: sürüm, bellekteki eski değerden değil veritabanındaki güncel değerden
+     * artırılır; eşzamanlı iki kayıt aynı sürümü üretip sürüm geçmişini çakıştıramaz.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    public function save(array $options = []): bool
+    {
+        return DB::transaction(function () use ($options): bool {
+            if ($this->exists) {
+                $stored = static::query()->whereKey($this->getKey())->lockForUpdate()->value('version');
+
+                if ($stored !== null) {
+                    $this->version = max(0, (int) $stored);
+                    $this->syncOriginalAttribute('version');
+                }
+            }
+
+            return parent::save($options);
+        });
     }
 
     protected function casts(): array

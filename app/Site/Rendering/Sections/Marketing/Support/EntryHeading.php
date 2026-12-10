@@ -34,7 +34,7 @@ final class EntryHeading
             return false;
         }
 
-        $translation = $context->preview ? $subject->translationFor($context->locale) : $subject->publishedTranslationFor($context->locale);
+        $translation = $subject->visibleTranslationFor($context->locale, $context->preview);
         $blocks = app(BlockWindow::class)->forContext((array) $translation?->blocks, $context);
 
         return ($blocks[0]['type'] ?? null) === 'hero';

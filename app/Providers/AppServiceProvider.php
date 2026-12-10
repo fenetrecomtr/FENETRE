@@ -13,6 +13,7 @@ use App\Support\Lang\Locales;
 use App\Support\Lang\OverrideAwareLoader;
 use App\Support\Lang\OverrideStore;
 use App\Support\Panel\PanelPath;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Schemas\Components\Form;
@@ -21,7 +22,9 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\Translation\Loader;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -44,10 +47,16 @@ class AppServiceProvider extends ServiceProvider
     /** Uygulama servislerini başlatır. */
     public function boot(): void
     {
+        // Tembel ilişki yüklemesi (N+1) geliştirmede ve testte istisna fırlatır; üretimde sessizdir (sayfa kırılmaz).
+        Model::preventLazyLoading(! $this->app->isProduction());
+
         // Çok dilli model alanlarında çeviri yoksa varsayılan dile düşülür.
         Translatable::fallback(fallbackLocale: config('locales.default'));
 
         GateRegistrar::register();
+
+        // Markdown e-postalarda kullanıcı girdisi (ör. kayıt adı) `[metin](adres)` söz diziminden korunur: köşeli parantez ve ters eğik çizgi kaçışlanır.
+        Markdown::withSecuredEncoding();
 
         // Tam geri alma sonrasında yeniden kurulum: paket migration'larının geride bıraktığı tablolar kaldırılır.
         Event::listen(MigrationsEnded::class, DropPublishedTablesAfterFullReset::class);
@@ -99,6 +108,9 @@ class AppServiceProvider extends ServiceProvider
         Schema::configureUsing(fn (Schema $schema): Schema => $schema
             ->defaultDateDisplayFormat(fn (): string => Locales::dateFormat())
             ->defaultDateTimeDisplayFormat(fn (): string => Locales::dateTimeFormat()));
+
+        // Toplu silme yalnız `deleteAny` değil, her kaydın `delete` politikasını da uygular (korumalı kayıtlar atlanır).
+        DeleteBulkAction::configureUsing(fn (DeleteBulkAction $action): DeleteBulkAction => $action->authorizeIndividualRecords('delete'));
 
         Table::configureUsing(fn (Table $table): Table => $table
             ->defaultDateDisplayFormat(fn (): string => Locales::dateFormat())

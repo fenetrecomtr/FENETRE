@@ -46,7 +46,7 @@ return [
     'actions' => [
         'new_customer' => 'Nouveau Client',
         'new_license' => 'Nouvelle Licence',
-        'new_plan' => 'Nouveau Forfait',
+        'new_plan' => 'Nouvelle offre',
         'new_module' => 'Nouveau Module',
         'new_page' => 'Nouvelle Page',
         'new_post' => 'Nouvel Article',
@@ -57,7 +57,7 @@ return [
     'keywords' => [
         'new_customer' => 'client ajouter créer',
         'new_license' => 'licence ajouter créer clé',
-        'new_plan' => 'forfait plan ajouter créer',
+        'new_plan' => 'offre forfait plan ajouter créer',
         'new_module' => 'module ajouter créer',
         'new_page' => 'page ajouter créer cms',
         'new_post' => 'article blog ajouter créer',
@@ -69,6 +69,7 @@ return [
         'rate_limited' => 'Vous avez effectué trop de recherches. Réessayez dans un instant.',
         'degraded' => 'La recherche avancée est temporairement indisponible ; les résultats proviennent de la recherche de base.',
         'section_error' => 'Cette section n’a pas pu être chargée pour le moment.',
+        'section_error_in' => ':section : :message',
     ],
     'empty' => [
         'title' => 'Aucun résultat',
@@ -88,8 +89,8 @@ return [
     'notifications_marked' => 'Toutes les notifications ont été marquées comme lues.',
     'command' => [
         'unknown_entity' => ':entity n’est pas un type d’entité valide.',
-        'reindexed' => ':entity réindexé : :count enregistrements.',
-        'done' => 'Index de recherche reconstruit (:count enregistrements).',
+        'reindexed' => ':entity réindexé : :count enregistrement.|:entity réindexé : :count enregistrements.',
+        'done' => 'Index de recherche reconstruit (:count enregistrement).|Index de recherche reconstruit (:count enregistrements).',
         'failed' => 'L’enregistrement d’identifiant :id n’a pas pu être indexé.',
     ],
 ];

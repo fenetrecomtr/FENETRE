@@ -3,9 +3,9 @@
 use App\Models\Billing\Payment;
 use App\Models\Billing\PaymentEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -25,6 +25,9 @@ beforeEach(function () {
         'billing.live_mode' => false,
     ]);
 });
+
+// Üretim ortamı denemesi güvenilir ana makine listesini doldurur; liste süreçte kalır ve sonraki testlere sızar.
+afterEach(fn () => Request::setTrustedHosts([]));
 
 /** Stripe biçiminde (zaman damgalı HMAC) imza üretir. */
 function stripeSignatureHeader(string $body, string $secret, ?int $at = null): string
@@ -100,13 +103,7 @@ it('rate limits the payment webhook endpoint per source', function () {
     }
 
     expect($statuses)->toContain(429)->and(array_count_values($statuses)[429] ?? 0)->toBeGreaterThanOrEqual(1);
-})->skip(fn (): bool => ! RateLimiter_hasNamedLimiter('billing-webhook'), 'billing-webhook limiter is not registered');
-
-/** Adlandırılmış sınırlayıcı kayıtlı mı? (kayıtlı değilse `throttle:` ara katmanı hata verir). */
-function RateLimiter_hasNamedLimiter(string $name): bool
-{
-    return RateLimiter::limiter($name) !== null;
-}
+});
 
 it('rejects mail and sms provider callbacks without a valid token or signature and queues nothing', function (string $path) {
     Bus::fake();

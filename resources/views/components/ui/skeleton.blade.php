@@ -1,5 +1,6 @@
 {{--
-    İskelet (yükleniyor yer tutucusu). Kullanım: <x-ui.skeleton class="h-24 w-full" /> · <x-ui.skeleton shape="text" :lines="3" /> · <x-ui.skeleton shape="circle" />
+    İskelet (yükleniyor yer tutucusu). Kullanım: <x-ui.skeleton /> · <x-ui.skeleton shape="text" :lines="3" /> · <x-ui.skeleton recipe="card" />
+    Boyutu yerleşim kapsayıcısı belirler (sayfa CSS'i yalnız yerleşim yazar); bileşene yardımcı sınıf verilmez.
     Props: shape rect | text | circle; lines  text için satır sayısı (son satır kısa) ve list tarifinde satır sayısı; size  yalnız circle için sm 24px | md 32px | lg 40px;
            recipe  hazır tarif: card (kart yer tutucusu) | list (avatarlı satırlar)
     Ekran okuyucudan gizlidir; yükleme durumunu kapsayıcıda aria-busy="true" ile bildirin.

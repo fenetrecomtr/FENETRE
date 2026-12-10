@@ -30,7 +30,7 @@ final class LicenseDocumentBuilder extends BaseDocumentBuilder
 
     public function query(): Builder
     {
-        return License::query()->select(['id', 'public_id', 'customer_id', 'plan_id', 'key_hint', 'status', 'updated_at'])->with('customer:id,name');
+        return License::query()->select(['id', 'public_id', 'customer_id', 'plan_id', 'key_hint', 'status', 'updated_at'])->with(['customer:id,name', 'activations' => fn ($query) => $query->select(['id', 'license_id', 'domain'])->whereNotNull('domain')]);
     }
 
     public function watchedAttributes(): array
@@ -46,7 +46,10 @@ final class LicenseDocumentBuilder extends BaseDocumentBuilder
     /** @param  License  $record */
     public function build(Model $record): array
     {
-        $domains = $record->activations()->whereNotNull('domain')->limit(self::DOMAIN_LIMIT)->pluck('domain')->all();
+        // Yeniden dizinlemede etkinleştirmeler önceden yüklüdür (N+1 yok); tek kayıt eşzamanlamasında sınırlı sorgu atılır.
+        $domains = array_values($record->relationLoaded('activations')
+            ? $record->activations->pluck('domain')->take(self::DOMAIN_LIMIT)->all()
+            : $record->activations()->whereNotNull('domain')->limit(self::DOMAIN_LIMIT)->pluck('domain')->all());
 
         return [new SearchDocumentData(
             type: SearchEntityType::License,

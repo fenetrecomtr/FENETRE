@@ -16,7 +16,7 @@ return [
             'ok' => 'In Ordnung',
             'warning' => 'Warnung',
             'critical' => 'Kritisch',
-            'unknown' => 'Nicht Zutreffend',
+            'unknown' => 'Nicht zutreffend',
         ],
         'columns' => [
             'check' => 'Prüfung',
@@ -24,7 +24,7 @@ return [
             'message' => 'Meldung',
         ],
         'actions' => [
-            'run' => 'Jetzt Ausführen',
+            'run' => 'Jetzt ausführen',
         ],
         'notifications' => [
             'throttled' => 'Sie führen die Prüfungen zu oft aus. Versuchen Sie es in :seconds Sekunden erneut.',
@@ -91,7 +91,7 @@ return [
             ],
             'scheduler' => [
                 'never_ran' => 'Der Zeitplaner wurde noch nie ausgeführt.',
-                'stalled' => 'Der Zeitplaner steht: Der letzte Lauf liegt mehr als 3 Minuten zurück.',
+                'stalled' => 'Der Zeitplaner steht: Der letzte Lauf liegt mehr als :minutes Minuten zurück.',
                 'late' => 'Der Zeitplaner läuft verspätet.',
             ],
             'cache' => [
@@ -161,13 +161,13 @@ return [
             'succeeded' => 'Erfolgreich',
             'failed' => 'Fehlgeschlagen',
             'verified' => 'Geprüft',
-            'verify_failed' => 'Prüfung Fehlgeschlagen',
+            'verify_failed' => 'Prüfung fehlgeschlagen',
             'pruned' => 'Abgelaufen',
         ],
         'fields' => [
             'status' => 'Status',
             'type' => 'Art',
-            'trigger' => 'Gestartet Durch',
+            'trigger' => 'Gestartet durch',
             'file' => 'Datei',
             'size' => 'Größe',
             'duration' => 'Dauer',
@@ -189,7 +189,7 @@ return [
             'details' => 'Details',
             'close' => 'Schließen',
             'verify' => 'Prüfen',
-            'run' => 'Jetzt Sichern',
+            'run' => 'Jetzt sichern',
         ],
         'verify' => [
             'description' => 'Das Backup wird in eine leere, von der Produktion getrennte Prüfdatenbank wiederhergestellt und mit den erfassten Zählwerten verglichen. Das läuft im Hintergrund und dauert einige Minuten; Sie werden benachrichtigt.',
@@ -199,8 +199,8 @@ return [
             'throttled' => 'Die Prüfung wird zu oft angefordert. Versuchen Sie es in :seconds Sekunden erneut.',
         ],
         'run' => [
-            'heading' => 'Jetzt Sichern',
-            'description' => 'Das Backup wird im Hintergrund vom Queue-Worker erstellt. Aus Sicherheitsgründen müssen Sie Ihr Passwort bestätigen, und es kann nur alle 10 Minuten ein Backup gestartet werden.',
+            'heading' => 'Jetzt sichern',
+            'description' => 'Das Backup wird im Hintergrund vom Queue-Worker erstellt. Aus Sicherheitsgründen müssen Sie Ihr Passwort bestätigen, und es kann nur alle :minutes Minuten ein Backup gestartet werden.',
             'scope' => 'Umfang',
             'throttled' => 'Es wurde kürzlich ein Backup gestartet. Versuchen Sie es in :minutes Minuten erneut.',
             'failed' => 'Das Backup ist fehlgeschlagen: :reason',
@@ -224,9 +224,10 @@ return [
             'not_found' => 'Es wurde kein passendes Backup gefunden.',
             'verified' => 'Backup geprüft: :file',
             'verify_failed' => 'Backup konnte nicht geprüft werden (:file): :reason',
-            'pruned' => ':count Backups wurden gemäß der Aufbewahrungsrichtlinie entfernt.',
+            'pruned' => ':count Backup wurde gemäß der Aufbewahrungsrichtlinie entfernt.|:count Backups wurden gemäß der Aufbewahrungsrichtlinie entfernt.',
             'production_requires_force' => 'In der Produktionsumgebung ist für eine Wiederherstellung das Flag --force erforderlich.',
             'restored' => 'Backup wiederhergestellt: :file',
+            'restore_target_empty' => 'Die Zieldatenbank (:database) wurde gelöscht und neu angelegt und kann nach dem Ladefehler leer sein; stellen Sie das Backup erneut wieder her.',
         ],
         'errors' => [
             'unknown' => 'Unbekannter Fehler; Details stehen im Protokoll.',

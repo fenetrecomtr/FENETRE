@@ -78,7 +78,15 @@ it('refuses to run server operations against a non-test database', function (): 
 
 it('refuses to run ERP operations when the copy database is not a temporary copy', function (): void {
     $result = Process::env(['DB_DATABASE' => 'testerpcrm1'])
-        ->run([PHP_BINARY, erpLivePath('lib/erp-ops.php'), sys_get_temp_dir().'/missing-erp', 'state']);
+        ->run([PHP_BINARY, erpLivePath('lib/erp-ops.php'), base_path(), 'state']);
+
+    // Kök geçerli olduğundan kök denetimi aşılır; durdurma veritabanı koruması (çıkış kodu 3) yüzünden olmalıdır.
+    expect($result->exitCode())->toBe(3)
+        ->and($result->errorOutput())->toContain('erp_copy_');
+});
+
+it('refuses to run ERP operations when the ERP root path is invalid', function (): void {
+    $result = Process::run([PHP_BINARY, erpLivePath('lib/erp-ops.php'), sys_get_temp_dir().'/missing-erp', 'state']);
 
     expect($result->exitCode())->toBe(2);
 });

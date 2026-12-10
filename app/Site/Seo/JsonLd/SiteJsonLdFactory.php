@@ -24,13 +24,16 @@ final class SiteJsonLdFactory
     /** Arama adresindeki schema.org yer tutucusu. */
     private const SEARCH_TERM = '{search_term_string}';
 
+    /** `#webpage` düğümünün alabileceği schema.org türleri; diğerleri (BlogPosting, Product...) kendi düğümlerinde yazılır. */
+    private const WEB_PAGE_TYPES = ['WebPage', 'AboutPage', 'ContactPage', 'CollectionPage', 'FAQPage', 'ProfilePage', 'ItemPage'];
+
     public function __construct(
         private readonly SiteIdentity $identity,
         private readonly SiteUrlGenerator $urls,
     ) {}
 
     /**
-     * @param  string  $schemaType  Sayfa düğümünün schema.org türü (`WebPage`, `ContactPage`, `AboutPage`...).
+     * @param  string  $schemaType  Sayfa düğümünün schema.org türü (`WebPage`, `ContactPage`, `AboutPage`...); WebPage ailesi dışındaki değer `WebPage`'e indirilir.
      * @param  list<array<string, mixed>>  $nodes  Sayfaya özgü yapısal veri düğümleri.
      */
     public function graph(ResolvedSeo $seo, string $locale, string $schemaType = 'WebPage', ?CarbonInterface $lastModified = null, array $nodes = []): JsonLdGraph
@@ -38,7 +41,7 @@ final class SiteJsonLdFactory
         return (new JsonLdGraph)
             ->add((new OrganizationBuilder($this->identity))->build())
             ->add((new WebSiteBuilder($this->identity, $locale, $this->searchUrlTemplate($locale)))->build())
-            ->add((new WebPageBuilder($this->identity, $seo, $locale, $schemaType, dateModified: $lastModified?->toIso8601String()))->build())
+            ->add((new WebPageBuilder($this->identity, $seo, $locale, in_array($schemaType, self::WEB_PAGE_TYPES, true) ? $schemaType : 'WebPage', dateModified: $lastModified?->toIso8601String()))->build())
             ->add((new BreadcrumbListBuilder($seo->canonicalUrl, $seo->breadcrumbs))->build())
             ->addMany(array_map(fn (array $node): array => $this->completed($node, $seo), $nodes));
     }

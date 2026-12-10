@@ -14,8 +14,8 @@ return [
     'refresh' => [
         'description' => 'Refreshes old seed images and untouched seed pages (default: dry run)',
         'nothing' => 'There is no old seed content to refresh.',
-        'dry_run' => ':count changes planned. Add --apply to apply them.',
-        'applied' => ':count changes applied.',
+        'dry_run' => ':count change planned. Add --apply to apply it.|:count changes planned. Add --apply to apply them.',
+        'applied' => ':count change applied.|:count changes applied.',
         'kind' => 'Type',
         'target' => 'Target',
         'art' => 'Image',

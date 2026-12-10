@@ -11,7 +11,6 @@ use App\Site\Exceptions\PublishingException;
 use App\Site\Exceptions\SlugConflictException;
 use App\Site\Exceptions\StaleContentException;
 use App\Site\Publishing\Events\ContentPublished;
-use App\Site\Publishing\Events\ContentUnpublished;
 use App\Site\Publishing\Events\ScheduledPublishFailed;
 use App\Site\Publishing\PublishingService;
 use App\Site\Publishing\RevisionRecorder;
@@ -111,8 +110,6 @@ it('rolls back everything when the path conflicts', function () {
 });
 
 it('schedules content and publishes it when due', function () {
-    Event::fake([ContentUnpublished::class]);
-
     $translation = $this->service->publish($this->page, 'tr', now()->addHour());
 
     expect($translation->status)->toBe(PublishStatus::Scheduled)

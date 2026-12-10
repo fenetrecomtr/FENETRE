@@ -38,8 +38,8 @@ return [
         'contact' => 'Contact opnemen',
         'details' => 'Meer informatie',
         'includes' => 'Inbegrepen modules',
-        'trial' => ':days dagen gratis proberen',
-        'more_modules' => '+:count extra modules',
+        'trial' => '{1} :days dag gratis proberen|[2,*] :days dagen gratis proberen',
+        'more_modules' => '{1} +:count extra module|[2,*] +:count extra modules',
         'core_label' => 'Inbegrepen in elke licentie',
         /* Her lisansa dahil çekirdek (modül değildir, ayrıca satılmaz). */
         'core' => [

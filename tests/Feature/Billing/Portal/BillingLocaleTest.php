@@ -44,3 +44,11 @@ it('shows the rate limit page in the language of the request', function (string 
         ->assertSee('lang="'.$locale.'"', false)
         ->assertSee(__('ops_errors.429.title', [], $locale));
 })->with('foreign locales');
+
+it('rate limits the checkout preview page like the other checkout endpoints', function () {
+    foreach (range(1, 60) as $attempt) {
+        $this->get(route('billing.checkout'));
+    }
+
+    $this->get(route('billing.checkout'))->assertStatus(429);
+});

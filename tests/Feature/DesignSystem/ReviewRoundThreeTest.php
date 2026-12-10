@@ -179,7 +179,7 @@ it('tells confusable components apart in every language', function (string $loca
 
         expect(Lang::has($key, $locale, false))->toBeTrue($key);
 
-        foreach (array_slice($alternatives, 0, 1) as $alternative) {
+        foreach ($alternatives as $alternative) {
             expect(trans($key, [], $locale))->toContain('x-ui.'.$alternative);
         }
     }

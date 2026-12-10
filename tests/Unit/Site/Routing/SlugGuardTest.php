@@ -46,3 +46,23 @@ it('rejects reserved first segments and locale codes but allows them deeper', fu
 it('rejects a path whose later segment is malformed', function () {
     expect(fn () => (new SlugGuard)->assertPathAllowed('blog/Bad Slug'))->toThrow(InvalidSlugException::class);
 });
+
+it('never leaves a trailing hyphen when a long title is cut at the length limit', function () {
+    config(['site.max_slug_length' => 10]);
+    $guard = new SlugGuard;
+
+    // Dokuzuncu karakterden sonra tire gelir: kesim tirede biterse tire atılır ve slug geçerli kalır.
+    $slug = $guard->slugify('abcdefghij klm', 'en');
+
+    expect($slug)->toBe('abcdefghij')
+        ->and($guard->slugify('abcdefghi jklm', 'en'))->toBe('abcdefghi')
+        ->and($guard->isValid($guard->slugify('abcdefghi jklm', 'en')))->toBeTrue();
+});
+
+it('reserves the licensing api prefix and the account screen slugs', function () {
+    config(['licensing.route_prefix' => 'lic-api']);
+    $guard = new SlugGuard;
+
+    expect(fn () => $guard->assertPathAllowed('lic-api'))->toThrow(InvalidSlugException::class)
+        ->and(fn () => $guard->assertPathAllowed('anmelden'))->toThrow(InvalidSlugException::class);
+});
