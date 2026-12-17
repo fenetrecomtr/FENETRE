@@ -162,6 +162,24 @@ final class IsoScene
         return array_slice($clean, 0, self::MAX_NODES);
     }
 
+    /** Konuya özel düzenler: işaretlemesi `components/ui/iso-scene/{düzen}.blade.php` dosyasındadır. */
+    private const THEMED_LAYOUTS = ['dialog', 'skyline', 'steps', 'letter', 'wall', 'press'];
+
+    /** Etiketi bir yüzeye (soru balonu, sayfa başlığı) yazılan düzenler: etiket sınırı daha geniştir. */
+    private const WIDE_LABEL_LAYOUTS = ['dialog', 'press'];
+
+    /** Düzen konuya özel mi (kendi işaretleme dosyası var mı)? */
+    public static function isThemed(string $layout): bool
+    {
+        return in_array($layout, self::THEMED_LAYOUTS, true);
+    }
+
+    /** Düzenin etiket karakter sınırı. */
+    public static function labelLimit(string $layout): int
+    {
+        return in_array($layout, self::WIDE_LABEL_LAYOUTS, true) ? self::DIALOG_LABEL_LIMIT : self::NODE_LABEL_LIMIT;
+    }
+
     public static function coreLabel(string $label): string
     {
         return Str::limit(trim($label), self::CORE_LABEL_LIMIT, '…');

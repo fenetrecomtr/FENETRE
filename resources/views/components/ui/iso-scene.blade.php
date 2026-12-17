@@ -35,8 +35,8 @@
     $layout = DataVariants::option('iso-scene.layout', $layout);
     $isSteps = $layout === 'flow';
     // Konuya özel düzenler: işaretlemesi `iso-scene/{düzen}.blade.php` dosyasındadır.
-    $isThemed = in_array($layout, ['dialog', 'skyline', 'steps', 'letter', 'wall', 'press'], true);
-    $cleanNodes = IsoScene::nodes($nodes, in_array($layout, ['dialog', 'press'], true) ? IsoScene::DIALOG_LABEL_LIMIT : IsoScene::NODE_LABEL_LIMIT);
+    $isThemed = IsoScene::isThemed($layout);
+    $cleanNodes = IsoScene::nodes($nodes, IsoScene::labelLimit($layout));
     $coreLabel = IsoScene::coreLabel((string) $core);
     $scene = IsoScene::core();
 

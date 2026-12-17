@@ -188,6 +188,18 @@
         </x-ui.page-header>
     </x-ui.styleguide.specimen>
 
+    {{-- Başlık sahneleri: sayfa başlığı görsel kolonunun konuya özel düzenleri (iç parçaları `iso-scene/{düzen}`) --}}
+    @php($sceneNodes = [
+        ['label' => __('ds_styleguide.s.iso_n1'), 'caption' => __('ds_styleguide.s.iso_c1')],
+        ['label' => __('ds_styleguide.s.iso_n2'), 'caption' => __('ds_styleguide.s.iso_c2')],
+        ['label' => __('ds_styleguide.s.iso_n3'), 'caption' => __('ds_styleguide.s.iso_c3')],
+    ])
+    <x-ui.styleguide.specimen id="scenes" :names="['iso-scene.dialog', 'iso-scene.letter', 'iso-scene.press', 'iso-scene.skyline', 'iso-scene.steps', 'iso-scene.wall']" :title="__('ds_styleguide.groups.navigation.scenes')" :description="__('ds_styleguide.notes.scenes')" layout="grid">
+        @foreach (['dialog', 'letter', 'press', 'skyline', 'steps', 'wall'] as $sceneLayout)
+            <x-ui.iso-scene :layout="$sceneLayout" :nodes="$sceneNodes" />
+        @endforeach
+    </x-ui.styleguide.specimen>
+
     {{-- Alt bilgi --}}
     <x-ui.styleguide.specimen id="footer" :names="['footer']" :title="__('ds_styleguide.groups.navigation.footer')" :description="__('ds_styleguide.notes.footer')" bleed>
         <x-ui.footer

@@ -1206,6 +1206,10 @@
     background: var(--color-card);
 }
 
+.ui-blog-feed-entry-body {
+    min-width: 0;
+}
+
 .ui-blog-feed-entry-title {
     margin-top: calc(var(--spacing) * 1.5);
     @apply type-body;
@@ -1243,12 +1247,12 @@
     }
 
     .ui-blog-feed-featured:hover .ui-blog-feed-more > svg {
-        translate: calc(var(--spacing) * 1) 0;
+        translate: calc(var(--dir) * var(--spacing) * 1) 0;
     }
 
     .ui-blog-feed-entry:hover .ui-blog-feed-arrow {
         color: var(--color-foreground);
-        translate: calc(var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
+        translate: calc(var(--dir) * var(--spacing) * 0.5) calc(var(--spacing) * -0.5);
     }
 
     .ui-blog-feed-featured:hover .ui-blog-feed-cover > img,
