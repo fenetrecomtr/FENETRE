@@ -106,7 +106,11 @@ final class BrandContact
         return $number === null ? null : ['display' => $this->display($number), 'href' => 'https://wa.me/'.ltrim($number, '+')];
     }
 
-    /** Canlı destek bağlantısı: yalnız http/https adresi kabul edilir (`javascript:` gibi şemalar atlanır). @return array{href: string}|null */
+    /**
+     * Canlı destek bağlantısı: yalnız http/https adresi kabul edilir (`javascript:` gibi şemalar atlanır).
+     *
+     * @return array{href: string}|null
+     */
     private function liveSupport(?string $value): ?array
     {
         $url = $this->clean($value);
