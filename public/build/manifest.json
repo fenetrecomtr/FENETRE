@@ -28,7 +28,7 @@
     "isEntry": true
   },
   "resources/css/entries/ds-styleguide.css": {
-    "file": "assets/ds-styleguide-BIriQOy8.css",
+    "file": "assets/ds-styleguide-BLGdgo8L.css",
     "name": "ds-styleguide",
     "names": [
       "ds-styleguide.css"
@@ -37,7 +37,7 @@
     "isEntry": true
   },
   "resources/css/entries/ds.css": {
-    "file": "assets/ds-CI10pMV5.css",
+    "file": "assets/ds-CkwnYQD7.css",
     "name": "ds",
     "names": [
       "ds.css"
@@ -142,7 +142,7 @@
     "isEntry": true
   },
   "resources/js/entries/ds.js": {
-    "file": "assets/ds-iNOYrkaS.js",
+    "file": "assets/ds-CcfPD772.js",
     "name": "ds",
     "src": "resources/js/entries/ds.js",
     "isEntry": true,

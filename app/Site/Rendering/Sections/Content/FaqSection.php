@@ -38,11 +38,14 @@ final class FaqSection extends ContentMapper
         }
 
         $title = $this->text($data, 'title') ?: $group['name'];
+        // Bloktaki açıklama ve düğme, grubun kendi açıklamasını ve düğmesini geçersiz kılar (boşsa grubunki kullanılır).
+        $action = $this->catalog->action($this->text($data, 'action_label'), $this->text($data, 'action_url'), $context) ?? $group['action'];
 
         return [
             'uid' => $this->outline->for($context)->claim('faq-block-'.$group['key']),
             'title' => $title,
-            'intro' => $this->text($data, 'intro'),
+            'intro' => $this->text($data, 'intro') ?: $group['description'],
+            'actions' => $action === null ? [] : [$action],
             'items' => $group['items'],
             'headingTag' => 'h2',
             'framed' => false,

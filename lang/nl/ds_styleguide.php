@@ -798,6 +798,7 @@ return [
         ],
         'faq' => [
             'title' => 'Veelgestelde vragen',
+            'action' => 'Een supportaanvraag indienen',
             'description' => 'Vindt u niet wat u zoekt, schrijf ons dan.',
             'items' => [
                 ['question' => 'Is er een proefperiode?', 'answer' => 'Ja, veertien dagen lang kunt u alle functies gratis uitproberen.'],

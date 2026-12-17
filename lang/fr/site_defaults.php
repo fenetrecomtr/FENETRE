@@ -24,7 +24,7 @@ return [
         'intro' => 'Découvrez en un seul tableau les fonctionnalités incluses dans chaque offre et choisissez celle qui convient à votre entreprise.',
     ],
     'contact' => [
-        'title' => 'Écrivez-nous',
+        'title' => 'Formulaire de contact',
         'intro' => 'Envoyez-nous vos questions ou demandes de démonstration, nous vous répondrons dans les meilleurs délais.',
     ],
     'legal' => [

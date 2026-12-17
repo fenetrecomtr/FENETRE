@@ -70,15 +70,6 @@
     padding-block: var(--section-pad);
 }
 
-/* Çağrı kutusu okuma genişliğinde kalır ama bölüm başlıklarıyla aynı kenardan başlar: dar kap sayfanın ortasına kaymaz. */
-.ui-section-flow[data-width="reading"]:has(> .ui-callout) {
-    max-width: var(--container-site);
-}
-
-.ui-section-flow[data-width="reading"] > .ui-callout {
-    max-width: var(--container-reading);
-}
-
 /*
 | Sayfa yerleşim ilkelleri: kap, sayfa gövdesi, okuma ölçüsü, dikey yığın, eylem satırı ve ana + yan sütun.
 | Tüm site sayfaları ve stil rehberi aynı kuralları buradan okur; sayfa dosyaları (`site-*.css`) yalnız sayfaya özgü kuralları taşır.
@@ -393,10 +384,6 @@
     .ui-page-frame-rail:last-child {
         box-shadow: inset var(--border-width) 0 0 var(--color-frame-line);
     }
-}
-
-.ui-block + .ui-block {
-    border-block-start: var(--border-width) solid var(--color-section-line);
 }
 
 /*

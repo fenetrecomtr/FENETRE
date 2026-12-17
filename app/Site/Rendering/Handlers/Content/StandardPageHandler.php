@@ -23,9 +23,20 @@ final class StandardPageHandler extends ContentPageHandler
         return 'site.content.standard';
     }
 
+    /**
+     * Sayfa şablonu → başlık sahnesi. Şablon alanı yönetim panelinde değil veritabanında tutulur; tanımsız şablon sahnesiz kalır.
+     */
+    private const SCENES = [
+        'projects' => ['layout' => 'skyline', 'key' => 'projects_scene'],
+        'references' => ['layout' => 'wall', 'key' => 'references_scene'],
+    ];
+
     protected function extra(Page $page, PageTranslation $translation, SiteContext $context): array
     {
-        return ['children' => $this->links($page->children, $context->locale)];
+        return [
+            'children' => $this->links($page->children, $context->locale),
+            'scene' => self::SCENES[$page->template] ?? null,
+        ];
     }
 
     protected function markdownExtra(Page $page, SiteContext $context): array

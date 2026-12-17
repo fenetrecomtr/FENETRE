@@ -2,6 +2,7 @@
 
 namespace App\Site\Rendering;
 
+use App\Site\Routing\RouteForwarder;
 use App\Site\Routing\SafeLink;
 use App\Site\Routing\SiteUrlPolicy;
 use App\Support\Panel\PanelPath;
@@ -13,13 +14,17 @@ use App\Support\Panel\PanelPath;
  *  - Güvenlik: `SafeLink` denetimi; `javascript:`, `data:`, protokol-göreli ve kimlik bilgili adresler elenir (null).
  *  - Site içi yol kanonik biçime gelir: küçük harf, sonda `/`, ana dilde önek yok. Eski `/tr/iletisim` biçimi `/iletisim/` olur,
  *    eğik çizgisiz `/en/contact` `/en/contact/` olur; sorgu ve `#parça` korunur.
+ *  - Eski (tarihçedeki) site yolu, içeriğin güncel adresine çevrilir (`RouteForwarder`): adres kuralı değişince metindeki bağlar da güncel kalır.
  *  - Yalın kök bağı (`/`) içeriğin kendi dilinin ana sayfasına gider (`/en/` İngilizce içerikte).
  *  - Dosya benzeri yollar (`/files/a.pdf`) ve site dışı uçlar (`/admin`, `/api`, `/storage`...) olduğu gibi kalır.
  *  - Dış bağlantı `rel="noopener noreferrer"` alır; `mailto:`, `tel:` ve `#sayfa-içi` bağlar dış sayılmaz.
  */
 final class SiteLinks
 {
-    public function __construct(private readonly SiteUrlPolicy $policy) {}
+    public function __construct(
+        private readonly SiteUrlPolicy $policy,
+        private readonly RouteForwarder $forwarder,
+    ) {}
 
     /**
      * @param  string|null  $href  İçerikte saklı adres.
@@ -73,6 +78,8 @@ final class SiteLinks
             return $href.$suffix;
         }
 
-        return $this->policy->canonicalPath($href).$suffix;
+        $canonical = $this->policy->canonicalPath($href);
+
+        return ($this->forwarder->forward($canonical) ?? $canonical).$suffix;
     }
 }

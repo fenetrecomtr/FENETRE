@@ -25,9 +25,6 @@ return [
         'invalid' => 'Das Formular enthält fehlende oder fehlerhafte Angaben. Bitte korrigieren Sie die markierten Felder und senden Sie das Formular erneut ab.',
         'resubmit' => 'Die Sicherheitsprüfung konnte nicht abgeschlossen werden. Ihre Eingaben wurden beibehalten; bitte senden Sie das Formular erneut ab.',
     ],
-    'hints' => [
-        'phone' => 'Bitte mit Ländervorwahl angeben (z. B. +49 …).',
-    ],
     'consent' => [
         'label' => 'Ich willige in die Verarbeitung meiner personenbezogenen Daten gemäß der :policy ein.',
         'policy' => 'Datenschutzerklärung',
@@ -39,9 +36,12 @@ return [
     ],
     'contact' => [
         'title' => 'Kontaktdaten',
+        'description' => 'Erreichen Sie uns per Telefon, WhatsApp oder E-Mail oder besuchen Sie uns unter unserer Adresse.',
         'phone' => 'Telefon',
         'whatsapp' => 'WhatsApp',
         'email' => 'E-Mail',
+        'live_support' => 'Live-Support',
+        'live_support_action' => 'Chat starten',
         'address' => 'Adresse',
         'directions' => 'Route planen',
         'hours' => 'Öffnungszeiten',

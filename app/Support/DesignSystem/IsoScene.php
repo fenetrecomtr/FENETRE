@@ -23,6 +23,9 @@ final class IsoScene
 
     public const CAPTION_LIMIT = 48;
 
+    /** Konuşma (`dialog`): soru balonuna sığan en uzun soru (karakter). */
+    public const DIALOG_LABEL_LIMIT = 24;
+
     /** Her düğüm diliminin süresi (saniye); toplam döngü = dilim x düğüm sayısı. */
     private const SLICE_SECONDS = 4;
 
@@ -64,6 +67,66 @@ final class IsoScene
         'check' => '<circle cx="0" cy="0" r="15"/><polyline points="-7,0 -2,6 8,-6"/>',
     ];
 
+    /**
+     * Konuşma (`dialog`): iki izometrik duvar düzleminde (V biçiminde birleşen) soru ve cevap balonları. Ölçüler balonun kendi
+     * düzlemindeki yerel birimlerdir; düzlem dönüşümleri `dialog()` çıktısındadır.
+     */
+    public const DIALOG_HEIGHT = 262;
+
+    private const DIALOG_WIDTH = 210;
+
+    private const DIALOG_BAR_WIDTH = 150;
+
+    /** Kule silueti (`skyline`): zemin çizgisi, kule genişliği ve nihai yükseklikler. */
+    public const SKYLINE_HEIGHT = 246;
+
+    private const SKYLINE_GROUND = 190;
+
+    private const SKYLINE_WIDTH = 34;
+
+    private const SKYLINE_ANCHORS = [1 => [250], 2 => [170, 330], 3 => [120, 250, 380]];
+
+    private const SKYLINE_TOWERS = [70, 120, 92];
+
+    /** Merdiven (`steps`): zemin çizgisi, blok genişliği ve basamak yükseklikleri. */
+    public const STEPS_HEIGHT = 254;
+
+    private const STEPS_GROUND = 200;
+
+    private const STEPS_WIDTH = 40;
+
+    private const STEPS_ANCHORS = [1 => [250], 2 => [170, 330], 3 => [110, 250, 390]];
+
+    private const STEPS_RISE = [44, 88, 132];
+
+    /** Mektup (`letter`): zarf ve konum karosunun merkezleri; sayfa bu iki nokta arasında yay çizerek uçar. */
+    public const LETTER_HEIGHT = 246;
+
+    private const LETTER_FROM = [120, 170];
+
+    private const LETTER_TO = [380, 170];
+
+    /** Karo duvarı (`wall`): 3x3 karo; her dilimde bir sıra yükselir. */
+    public const WALL_HEIGHT = 246;
+
+    private const WALL_CENTER = [250, 104];
+
+    private const WALL_STEP = 38;
+
+    private const WALL_TILE = 32;
+
+    private const WALL_RISE = 26;
+
+    /** Yayın (`press`): sol düzlemde yazı sayfası, sağ düzlemde dizin panosu; iki düzlem V biçiminde birleşir. */
+    public const PRESS_HEIGHT = 266;
+
+    private const PRESS_WIDTH = 200;
+
+    private const PRESS_SHEET = 118;
+
+    /** Dizin panosundaki satırların üst kenarları (pano koordinatı). */
+    private const PRESS_ROWS = [16, 48, 80];
+
     /** Çekirdeğin (taban levha) üst yüz merkezi. */
     private const CORE = [250, 150];
 
@@ -73,9 +136,10 @@ final class IsoScene
      * Etiketi ve alt yazıyı temizler: boşları atar, uzunluğu sınırlar. Düğümü olmayan ya da etiketsiz girdi elenir.
      *
      * @param  array<int, array<string, mixed>>  $nodes  Her biri: label (zorunlu), caption, icon (`ICONS` anahtarı; akış düzeninde karo simgesi)
+     * @param  int  $labelLimit  Etiket karakter sınırı (konuşma düzeninde soru balonuna göre daha geniştir)
      * @return array<int, array{label: string, caption: string, icon: string|null}>
      */
-    public static function nodes(array $nodes): array
+    public static function nodes(array $nodes, int $labelLimit = self::NODE_LABEL_LIMIT): array
     {
         $clean = [];
 
@@ -89,7 +153,7 @@ final class IsoScene
             $icon = (string) ($node['icon'] ?? '');
 
             $clean[] = [
-                'label' => Str::limit($label, self::NODE_LABEL_LIMIT, '…'),
+                'label' => Str::limit($label, $labelLimit, '…'),
                 'caption' => Str::limit(trim((string) ($node['caption'] ?? '')), self::CAPTION_LIMIT, '…'),
                 'icon' => array_key_exists($icon, self::ICONS) ? $icon : null,
             ];
@@ -216,6 +280,310 @@ final class IsoScene
         }
 
         return $placed;
+    }
+
+    /**
+     * Konuşma düzeni: sol düzlemde soru balonu, sağ düzlemde cevap balonu durur. Her döngü diliminde bir soru sorulur; cevap
+     * balonunda önce üç nokta (yazıyor) belirir, sonra cevap çubukları dolar, onay işareti çıkar ve cevap metni (alt yazı) görünür.
+     * Hareket azaltmada ilk soru ve dolu cevap çubukları sabit kalır.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array<string, mixed>
+     */
+    public static function dialog(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return [];
+        }
+
+        $slice = 1 / $count;
+        $items = [];
+
+        foreach (array_values($nodes) as $index => $node) {
+            $items[] = $node + ['timing' => self::stepTiming($index * $slice, $slice, false)];
+        }
+
+        return [
+            'items' => $items,
+            'width' => self::DIALOG_WIDTH,
+            'bar_width' => self::DIALOG_BAR_WIDTH,
+            'question_plane' => 'translate(55 40) matrix(0.866 0.5 0 1 0 0)',
+            'answer_plane' => 'translate(262 145) matrix(0.866 -0.5 0 1 0 0)',
+            'dots' => self::windows($count, 0.02, 0.30),
+            'bar_first' => self::grow($count, 0.34, 0.58, self::DIALOG_BAR_WIDTH),
+            'bar_second' => self::grow($count, 0.42, 0.66, self::DIALOG_BAR_WIDTH * 0.66),
+            'check' => self::windows($count, 0.66, 0.96),
+        ];
+    }
+
+    /**
+     * Her dilimde [başlangıç, bitiş] kesri arasında görünen bir öğenin opaklık zamanları (döngü boyunca).
+     *
+     * @return array{times: string, values: string}
+     */
+    private static function windows(int $count, float $from, float $to): array
+    {
+        $slice = 1 / $count;
+        $fade = $slice * 0.03;
+        $times = [0];
+        $values = [0];
+
+        for ($index = 0; $index < $count; $index++) {
+            $start = $index * $slice;
+            array_push($times, $start + $slice * $from, $start + $slice * $from + $fade, $start + $slice * $to, $start + $slice * $to + $fade);
+            array_push($values, 0, 1, 1, 0);
+        }
+
+        $times[] = 1;
+        $values[] = 0;
+
+        return ['times' => self::times($times), 'values' => implode(';', $values)];
+    }
+
+    /**
+     * Her dilimde bir çubuğun genişliği: boşken sıfır, [başlangıç, bitiş] arasında tam genişliğe uzar, dilim sonuna doğru söner.
+     *
+     * @return array{times: string, values: string}
+     */
+    private static function grow(int $count, float $from, float $to, float $full): array
+    {
+        $slice = 1 / $count;
+        $times = [0];
+        $values = [0];
+
+        for ($index = 0; $index < $count; $index++) {
+            $start = $index * $slice;
+            array_push($times, $start + $slice * $from, $start + $slice * $to, $start + $slice * 0.96, $start + $slice * 0.97);
+            array_push($values, 0, $full, $full, 0);
+        }
+
+        $times[] = 1;
+        $values[] = 0;
+
+        return ['times' => self::times($times), 'values' => implode(';', array_map(static fn ($value): string => (string) round((float) $value, 1), $values))];
+    }
+
+    /**
+     * Kule silueti: her dilimde bir kule zeminden yükselir, tepesine bayrak dikilir ve alt yazı (projenin türü) görünür; kuleler döngü
+     * sonuna kadar ayakta kalır, sonra sahne sıfırlanır. Her yüzün `points` değeri SMIL ile büyür.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array<int, array<string, mixed>>
+     */
+    public static function skyline(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return [];
+        }
+
+        $slice = 1 / $count;
+        $placed = [];
+
+        foreach (array_values($nodes) as $index => $node) {
+            $x = (float) self::SKYLINE_ANCHORS[$count][$index];
+            $ground = (float) self::SKYLINE_GROUND;
+            $rise = (float) self::SKYLINE_TOWERS[$index];
+            $low = self::box($x, $ground - 4, self::SKYLINE_WIDTH, 4);
+            $high = self::box($x, $ground - $rise, self::SKYLINE_WIDTH, $rise);
+            $start = $index * $slice;
+            $times = self::times([0, $start + $slice * 0.08, $start + $slice * 0.5, 0.95, 0.99, 1]);
+
+            $placed[] = $node + [
+                'base' => self::box($x, $ground, self::SKYLINE_WIDTH + 14, 5),
+                'tower' => $high,
+                'faces' => array_map(
+                    static fn (string $face): array => ['face' => $face, 'values' => implode(';', [$low[$face], $low[$face], $high[$face], $high[$face], $low[$face], $low[$face]]), 'times' => $times],
+                    ['left', 'right', 'top'],
+                ),
+                'flag' => ['x' => $x, 'y' => $ground - $rise, 'rise' => $rise - 4, 'times' => $times],
+                'label_x' => $x,
+                'label_y' => round($ground + $low['depth'] + 5 + 16, 2),
+                'timing' => self::stepTiming($start, $slice, false),
+            ];
+        }
+
+        return $placed;
+    }
+
+    /**
+     * Merdiven: yükselen bloklar; bir top basamaktan basamağa çıkar, son blok koyudur ve üstüne bayrak dikilidir. Her adımın alt yazısı dilim boyunca görünür.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array<int, array<string, mixed>>
+     */
+    public static function steps(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return [];
+        }
+
+        $slice = 1 / $count;
+        $placed = [];
+        $previous = null;
+
+        foreach (array_values($nodes) as $index => $node) {
+            $x = (float) self::STEPS_ANCHORS[$count][$index];
+            $rise = (float) self::STEPS_RISE[$count === 3 ? $index : (int) round($index * 2 / max(1, $count - 1))];
+            $top = self::STEPS_GROUND - $rise;
+            $box = self::box($x, $top, self::STEPS_WIDTH, $rise);
+            $start = $index * $slice;
+
+            $placed[] = $node + [
+                'box' => $box,
+                'goal' => $index === $count - 1,
+                'top' => [$x, $top],
+                'path' => $previous === null ? null : sprintf('M%s %s L%s %s', $previous[0], $previous[1], $x, $top),
+                'label_x' => $x,
+                'label_y' => round(self::STEPS_GROUND + $box['depth'] + 16, 2),
+                'timing' => self::stepTiming($start, $slice, $previous !== null),
+            ];
+
+            $previous = [$x, $top];
+        }
+
+        return $placed;
+    }
+
+    /**
+     * Mektup: solda zarf, sağda konum karosu; her dilimde zarftan bir sayfa yükselip yay çizerek konuma uçar, varışta halka yayılır ve
+     * alt yazı görünür. İlk iki düğümün etiketi zarfın ve konumun etiketidir; tüm alt yazılar sırayla gösterilir.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array<string, mixed>
+     */
+    public static function letter(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return [];
+        }
+
+        [$fromX, $fromY] = self::LETTER_FROM;
+        [$toX, $toY] = self::LETTER_TO;
+        $envelope = self::box((float) $fromX, (float) $fromY, 58, 12);
+        $slice = 1 / $count;
+        $trips = [];
+
+        foreach (array_values($nodes) as $index => $node) {
+            $start = $index * $slice;
+            $timing = self::stepTiming($start, $slice, true);
+            $arrive = $start + $slice * 0.45;
+
+            $trips[] = $node + [
+                'timing' => $timing,
+                'ripple' => ['times' => self::times([0, $arrive, $arrive + $slice * 0.3, 1]), 'opacity' => '0;0.8;0;0', 'rx' => '10;10;46;46', 'ry' => '6;6;27;27'],
+            ];
+        }
+
+        return [
+            'trips' => $trips,
+            'envelope' => $envelope,
+            'flap' => self::points([[$fromX - 58, $fromY], [$fromX + 58, $fromY], [$fromX, $fromY + $envelope['depth'] * 0.5]]),
+            'tile' => self::box((float) $toX, (float) $toY, 44, 8),
+            'pin' => ['x' => $toX, 'y' => $toY - 18],
+            'path' => sprintf('M%s %s Q%s %s %s %s', $fromX, $fromY - 14, ($fromX + $toX) / 2, 6, $toX, $toY - 20),
+            'ripple_at' => [$toX, $toY],
+            'envelope_label_y' => round($fromY + $envelope['depth'] + 12 + 16, 2),
+            'from_x' => $fromX,
+            'to_x' => $toX,
+        ];
+    }
+
+    /**
+     * Karo duvarı: 3x3 karo diziliminde her dilimde bir sıra karo zeminden yükselir ve döngü sonuna kadar yerinde kalır; ortadaki karo
+     * koyudur. Dilimin etiketi (sıra adı) karoların altında, alt yazısı sahnenin üstünde görünür.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array{tiles: array<int, array<string, mixed>>, slides: array<int, array<string, mixed>>, label_y: float}
+     */
+    public static function wall(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return ['tiles' => [], 'slides' => [], 'label_y' => 0.0];
+        }
+
+        [$cx, $cy] = self::WALL_CENTER;
+        $slice = 1 / $count;
+        $tiles = [];
+
+        for ($row = 0; $row < 3; $row++) {
+            for ($column = 0; $column < 3; $column++) {
+                $x = $cx + ($column - $row) * self::WALL_STEP;
+                $y = $cy + ($column + $row) * self::WALL_STEP / 2;
+                $low = self::box($x, $y - 4, self::WALL_TILE, 4);
+                $high = self::box($x, $y - self::WALL_RISE, self::WALL_TILE, self::WALL_RISE);
+                $start = min($row, $count - 1) * $slice;
+                $times = self::times([0, $start + $slice * 0.08, $start + $slice * 0.5, 0.95, 0.99, 1]);
+
+                $tiles[] = [
+                    'order' => $row + $column,
+                    'goal' => $row === 1 && $column === 1,
+                    'final' => $high,
+                    'faces' => array_map(
+                        static fn (string $face): array => ['face' => $face, 'values' => implode(';', [$low[$face], $low[$face], $high[$face], $high[$face], $low[$face], $low[$face]]), 'times' => $times],
+                        ['left', 'right', 'top'],
+                    ),
+                ];
+            }
+        }
+
+        usort($tiles, static fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+
+        $slides = [];
+
+        foreach (array_values($nodes) as $index => $node) {
+            $slides[] = $node + ['timing' => self::stepTiming($index * $slice, $slice, false)];
+        }
+
+        return ['tiles' => $tiles, 'slides' => $slides, 'label_y' => round($cy + 2 * self::WALL_STEP + self::WALL_TILE / 2 + 28, 2)];
+    }
+
+    /**
+     * Yayın düzeni: sol düzlemde kapaklı yazı sayfası, sağ düzlemde koyu dizin panosu. Her dilimde panodaki sıradaki satır yanar,
+     * sayfanın başlığı o yazının etiketine döner ve metin satırları baştan dolar; alt yazı (yazının konusu) sahnenin üstünde görünür.
+     * Hareket azaltmada ilk başlık, dolu satırlar ve ilk pano satırı sabit kalır.
+     *
+     * @param  array<int, array{label: string, caption: string, icon: string|null}>  $nodes  `nodes()` çıktısı
+     * @return array<string, mixed>
+     */
+    public static function press(array $nodes): array
+    {
+        $count = count($nodes);
+
+        if ($count === 0) {
+            return [];
+        }
+
+        $slice = 1 / $count;
+        $items = [];
+
+        foreach (array_values($nodes) as $index => $node) {
+            $items[] = $node + ['timing' => self::stepTiming($index * $slice, $slice, false)];
+        }
+
+        $text = self::PRESS_WIDTH - 28;
+
+        return [
+            'items' => $items,
+            'width' => self::PRESS_WIDTH,
+            'height' => self::PRESS_SHEET,
+            'rows' => self::PRESS_ROWS,
+            'text_width' => $text,
+            // İki düzlem ortadan (x = 250) simetriktir: sayfa sağa doğru iner, pano sağa doğru yükselir.
+            'sheet_plane' => 'translate(57 34) matrix(0.866 0.5 0 1 0 0)',
+            'board_plane' => 'translate(270 134) matrix(0.866 -0.5 0 1 0 0)',
+            'line_first' => self::grow($count, 0.14, 0.44, $text),
+            'line_second' => self::grow($count, 0.24, 0.54, round($text * 0.7, 1)),
+        ];
     }
 
     /**

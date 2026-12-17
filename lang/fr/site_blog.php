@@ -5,6 +5,18 @@
 */
 
 return [
+    'index' => [
+        'eyebrow' => 'Guides et notes',
+        'note' => 'Leçons tirées de la pratique.',
+    ],
+    'scene' => [
+        'post1' => 'ERP et CRM réunis',
+        'topic1' => 'Guides pratiques',
+        'post2' => 'Marges multidevises',
+        'topic2' => 'Notes sur les prix et la vente',
+        'post3' => 'Mises à jour en un clic',
+        'topic3' => 'Actualités produit et versions',
+    ],
     'feed' => [
         'title' => 'Tous les articles',
     ],

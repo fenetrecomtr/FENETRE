@@ -25,9 +25,6 @@ return [
         'invalid' => 'Het formulier bevat ontbrekende of onjuiste velden. Verbeter de gemarkeerde velden en verzend het formulier opnieuw.',
         'resubmit' => 'De beveiligingscontrole kon niet worden voltooid. Uw gegevens zijn bewaard; verzend het formulier opnieuw.',
     ],
-    'hints' => [
-        'phone' => 'Vermeld de landcode (bijvoorbeeld +31 …).',
-    ],
     'consent' => [
         'label' => 'Ik ga akkoord met de verwerking van mijn persoonsgegevens in overeenstemming met het :policy.',
         'policy' => 'privacybeleid',
@@ -39,9 +36,12 @@ return [
     ],
     'contact' => [
         'title' => 'Contactgegevens',
+        'description' => 'Neem contact met ons op via telefoon, WhatsApp of e-mail, of kom langs op ons adres.',
         'phone' => 'Telefoon',
         'whatsapp' => 'WhatsApp',
         'email' => 'E-mail',
+        'live_support' => 'Livesupport',
+        'live_support_action' => 'Chat starten',
         'address' => 'Adres',
         'directions' => 'Routebeschrijving',
         'hours' => 'Openingstijden',

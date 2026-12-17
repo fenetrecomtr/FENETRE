@@ -24,7 +24,7 @@ return [
         'intro' => 'See which features come with each plan in a single table and choose the one that fits your business.',
     ],
     'contact' => [
-        'title' => 'Write to Us',
+        'title' => 'Contact Form',
         'intro' => 'Send us your questions or demo requests and we will get back to you as soon as possible.',
     ],
     'legal' => [

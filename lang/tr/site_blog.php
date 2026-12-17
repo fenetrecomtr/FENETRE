@@ -5,6 +5,19 @@
 */
 
 return [
+    'index' => [
+        'eyebrow' => 'Rehberler ve Notlar',
+        'note' => 'Uygulamadan öğrenilenler.',
+    ],
+    // Sayfa başlığı sahnesi (`x-ui.iso-scene` press): etiket sayfa başlığına sığar (en çok 24), alt yazı en çok 48 karakter.
+    'scene' => [
+        'post1' => 'ERP ve CRM tek yerde',
+        'topic1' => 'Uygulamalı rehberler',
+        'post2' => 'Kur farkında marj',
+        'topic2' => 'Fiyatlandırma ve satış notları',
+        'post3' => 'Tek tıkla güncelleme',
+        'topic3' => 'Ürün ve sürüm haberleri',
+    ],
     'feed' => [
         'title' => 'Tüm Yazılar',
     ],

@@ -33,7 +33,7 @@ final class Sections implements ProvidesComponentContracts
                 ['default']),
             self::stable('faq-split',
                 [
-                    self::required('title'), self::array('items'), self::string('description'), self::array('help', null), self::bool('group', false),
+                    self::required('title'), self::array('items'), self::string('description'), self::array('actions'), self::array('help', null), self::bool('group', false),
                     self::bool('html', false), self::bool('framed', true), ...self::heading(),
                 ],
                 ['help']),

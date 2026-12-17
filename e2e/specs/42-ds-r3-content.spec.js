@@ -75,7 +75,7 @@ test.describe('üst barda tek etkin kök', () => {
 
 test.describe('Markdown ikizi ve arama', () => {
     test('liste ve veri sayfalarının ikizi başlıktan ibaret değildir, iç değer taşımaz', async ({ request }) => {
-        for (const path of ['/sss.md', '/blog.md', '/moduller.md', '/fiyatlandirma.md', '/iletisim.md']) {
+        for (const path of ['/sikca-sorulan-sorular.md', '/blog.md', '/moduller.md', '/fiyatlandirma.md', '/iletisim.md']) {
             const response = await request.get(path);
             expect(response.status(), path).toBe(200);
             const lines = (await response.text()).split('\n').filter((text) => text.trim() !== '');

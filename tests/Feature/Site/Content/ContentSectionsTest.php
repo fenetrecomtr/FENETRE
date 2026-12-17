@@ -161,6 +161,22 @@ it('uses the block title instead of the group name', function () {
     expect($titled)->toContain('Özel Başlık')->not->toContain('Grup Adı');
 });
 
+it('lets the faq block override the group description and action button', function () {
+    $group = ContentFixtures::faqGroup('genel', ContentFixtures::everywhere('Genel Sorular'), [
+        ['question' => ['tr' => 'Soru?'], 'answer' => ['tr' => '<p>Cevap.</p>']],
+    ]);
+    $group->setTranslations('description', ['tr' => 'Grup açıklaması']);
+    $group->setTranslations('action_label', ['tr' => 'Grup Düğmesi']);
+    $group->setTranslations('action_url', ['tr' => '/iletisim/']);
+    $group->save();
+
+    $inherited = contentPageHtml([ContentFixtures::block('faq', ['group_id' => $group->getKey()])]);
+    $overridden = contentPageHtml([ContentFixtures::block('faq', ['group_id' => $group->getKey(), 'intro' => 'Blok açıklaması', 'action_label' => 'Blok Düğmesi', 'action_url' => '/hakkimizda/'])]);
+
+    expect($inherited)->toContain('Grup açıklaması')->toContain('Grup Düğmesi')
+        ->and($overridden)->toContain('Blok açıklaması')->toContain('Blok Düğmesi')->not->toContain('Grup Düğmesi');
+});
+
 it('omits the faq section when the group is inactive', function () {
     $group = ContentFixtures::faqGroup('genel', ContentFixtures::everywhere('Grup Adı'), [
         ['question' => ['tr' => 'Soru?'], 'answer' => ['tr' => '<p>Cevap</p>']],

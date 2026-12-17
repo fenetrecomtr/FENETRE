@@ -131,7 +131,7 @@
 }
 
 .sg-description {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
 }
 
 .sg-stage {

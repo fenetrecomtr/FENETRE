@@ -5,6 +5,18 @@
 */
 
 return [
+    'index' => [
+        'eyebrow' => 'Guides and Notes',
+        'note' => 'Lessons from practice.',
+    ],
+    'scene' => [
+        'post1' => 'ERP and CRM in one place',
+        'topic1' => 'Hands-on guides',
+        'post2' => 'Margins in any currency',
+        'topic2' => 'Notes on pricing and sales',
+        'post3' => 'One-click updates',
+        'topic3' => 'Product and release news',
+    ],
     'feed' => [
         'title' => 'All Posts',
     ],

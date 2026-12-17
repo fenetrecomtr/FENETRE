@@ -37,7 +37,7 @@ test.describe('sayfa başlığı ve yasal metinler', () => {
     test('hakkımızda, SSS ve yasal sayfalarda başlık bandı aynı zemin ve punto ile çizilir', async ({ page }) => {
         const seen = new Set();
 
-        for (const path of ['/hakkimizda/', '/sss/', '/gizlilik/', '/kvkk/']) {
+        for (const path of ['/hakkimizda/', '/sikca-sorulan-sorular/', '/gizlilik/', '/kvkk/']) {
             await page.goto(path, { waitUntil: 'networkidle' });
             await expect(page.locator('h1')).toHaveCount(1);
             seen.add(await page.evaluate(() => {

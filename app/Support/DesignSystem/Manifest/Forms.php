@@ -32,12 +32,12 @@ final class Forms implements ProvidesComponentContracts
                 props: [
                     self::string('for'), self::string('label'), self::string('help'), self::string('error'), self::bool('required', false), self::bool('optional', false),
                     new ComponentProp('orientation', 'enum', PrimitiveVariants::allowed('field.orientation'), 'vertical'), self::bool('fieldset', false),
-                    new ComponentProp('helpPlacement', 'enum', PrimitiveVariants::allowed('field.help-placement'), 'after'),
+                    new ComponentProp('helpPlacement', 'enum', PrimitiveVariants::allowed('field.help-placement'), 'after'), self::bool('labelHidden', false),
                 ],
                 slots: ['default', 'labelAction']),
             new ComponentContract('x-ui.label', ComponentStatus::Stable, '1.0',
                 props: [
-                    self::string('for'), self::bool('required', false), self::bool('optional', false),
+                    self::string('for'), self::bool('required', false), self::bool('optional', false), self::bool('visuallyHidden', false),
                     new ComponentProp('as', 'enum', PrimitiveVariants::allowed('label.as'), 'label'),
                 ],
                 slots: ['default']),

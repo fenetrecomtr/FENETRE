@@ -25,9 +25,6 @@ return [
         'invalid' => 'The form has missing or invalid fields. Please correct the highlighted fields and submit again.',
         'resubmit' => 'The security check could not be completed. Your entries have been kept; please submit the form again.',
     ],
-    'hints' => [
-        'phone' => 'Include the country code (for example +1 …).',
-    ],
     'consent' => [
         'label' => 'I agree to the processing of my personal data in accordance with the :policy.',
         'policy' => 'Privacy Policy',
@@ -39,9 +36,12 @@ return [
     ],
     'contact' => [
         'title' => 'Contact Details',
+        'description' => 'Reach us by phone, WhatsApp or email, or visit us at our address.',
         'phone' => 'Phone',
         'whatsapp' => 'WhatsApp',
         'email' => 'Email',
+        'live_support' => 'Live Support',
+        'live_support_action' => 'Start Chat',
         'address' => 'Address',
         'directions' => 'Get Directions',
         'hours' => 'Business Hours',

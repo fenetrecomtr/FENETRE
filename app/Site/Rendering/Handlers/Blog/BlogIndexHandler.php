@@ -97,7 +97,7 @@ final class BlogIndexHandler implements PaginatesList, ProvidesMarkdown, SiteHan
         return new SitePage(
             view: 'site.blog.listing',
             data: [
-                ...$this->view->data($locale, $listing, ['title' => $translation->title, 'description' => $translation->headerSummary(), 'eyebrow' => null, 'avatar' => null], $basePath),
+                ...$this->view->data($locale, $listing, ['title' => $translation->title, 'description' => $translation->headerSummary(), 'eyebrow' => __('site_blog.index.eyebrow', [], $locale), 'note' => __('site_blog.index.note', [], $locale), 'avatar' => null], $basePath),
                 'body' => $this->renderer->render($blocks, $context),
                 'hasEntryBlock' => $hasEntryBlock,
             ],

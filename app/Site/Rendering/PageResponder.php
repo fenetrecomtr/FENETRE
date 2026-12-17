@@ -12,6 +12,7 @@ use App\Site\Routing\RouteResolver;
 use App\Site\Routing\SafeInternalPath;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -112,7 +113,11 @@ final class PageResponder
             $target .= '?'.$query;
         }
 
-        return redirect($target, (int) $resolution->status)->header('Cache-Control', 'public, max-age=300');
+        // `redirect()` yardımcısı URL üreticisinden geçer ve sondaki eğik çizgiyi kırpar; kanonik site yolu (`/web-tasarim/`)
+        // ikinci bir sıçrama olmadan korunsun diye yanıt doğrudan kurulur. Site içi hedef istek kökeniyle mutlak adrese çevrilir.
+        $location = str_starts_with($target, '/') && ! str_starts_with($target, '//') ? $request->getSchemeAndHttpHost().$target : $target;
+
+        return (new RedirectResponse($location, (int) $resolution->status))->header('Cache-Control', 'public, max-age=300');
     }
 
     private function countHit(int $id): void

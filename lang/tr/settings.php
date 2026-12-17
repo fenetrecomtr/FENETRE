@@ -12,6 +12,7 @@ return [
         'phone' => 'Telefon',
         'whatsapp' => 'WhatsApp',
         'support_email' => 'E-posta',
+        'live_support_url' => 'Canlı Destek Bağlantısı',
         'address' => 'Adres',
         'default_locale' => 'Varsayılan Dil',
         'is_open' => 'Açık',

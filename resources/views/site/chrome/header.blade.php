@@ -38,7 +38,7 @@
         <x-ui.language-switcher :items="$chrome['languages']" :remember="$chrome['languageCookie']" />
 
         @if ($area)
-            <x-ui.button size="sm" variant="ghost" :href="$area['href']" :external="$area['external']">{{ __('site.chrome.customer_area') }}</x-ui.button>
+            <x-ui.button variant="ghost" icon="user-circle" :href="$area['href']" :external="$area['external']">{{ __('site.chrome.customer_area') }}</x-ui.button>
         @endif
 
         @foreach ($header['ctas'] as $entry)

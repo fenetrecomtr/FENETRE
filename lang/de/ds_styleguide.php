@@ -798,6 +798,7 @@ return [
         ],
         'faq' => [
             'title' => 'Häufig gestellte Fragen',
+            'action' => 'Supportanfrage stellen',
             'description' => 'Wenn Sie nicht finden, was Sie suchen, schreiben Sie uns.',
             'items' => [
                 ['question' => 'Gibt es eine Testphase?', 'answer' => 'Ja, vierzehn Tage lang können Sie alle Funktionen kostenlos testen.'],

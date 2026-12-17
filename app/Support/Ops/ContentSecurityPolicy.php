@@ -72,7 +72,7 @@ final class ContentSecurityPolicy
 
         return self::compile([
             'default-src' => ["'none'"],
-            'script-src' => ["'self'", ...$nonceSources, AnnouncementBoot::cspSource(), SpeculationRules::cspSource(), ...$evalSources, ...$devSources, ...$captcha, ...self::extra('extra_script_sources')],
+            'script-src' => ["'self'", ...$nonceSources, AnnouncementBoot::cspSource(), ...SpeculationRules::cspSources(), ...$evalSources, ...$devSources, ...$captcha, ...self::extra('extra_script_sources')],
             'style-src' => ["'self'", ...$nonceSources, ...$devSources],
             'img-src' => ["'self'", 'data:'],
             'font-src' => ["'self'", ...$devSources],

@@ -13,10 +13,10 @@
     @unless ($hasEntryBlock)
         <x-ui.page-header :title="$title" :description="$summary" :eyebrow="__('site_sections_content.about_eyebrow', [], $context->locale)" :eyebrow-note="__('site_sections_content.about_note', [], $context->locale)" :breadcrumbs="$crumbs">
             <x-slot:media>
-                <x-ui.iso-scene :core="__('site_sections_content.about_scene.core', [], $context->locale)" :nodes="[
-                    ['label' => __('site_sections_content.about_scene.n1', [], $context->locale), 'caption' => __('site_sections_content.about_scene.c1', [], $context->locale)],
-                    ['label' => __('site_sections_content.about_scene.n2', [], $context->locale), 'caption' => __('site_sections_content.about_scene.c2', [], $context->locale)],
-                    ['label' => __('site_sections_content.about_scene.n3', [], $context->locale), 'caption' => __('site_sections_content.about_scene.c3', [], $context->locale)],
+                <x-ui.iso-scene layout="steps" :nodes="[
+                    ['label' => __('site_sections_content.about_story_scene.n1', [], $context->locale), 'caption' => __('site_sections_content.about_story_scene.c1', [], $context->locale)],
+                    ['label' => __('site_sections_content.about_story_scene.n2', [], $context->locale), 'caption' => __('site_sections_content.about_story_scene.c2', [], $context->locale)],
+                    ['label' => __('site_sections_content.about_story_scene.n3', [], $context->locale), 'caption' => __('site_sections_content.about_story_scene.c3', [], $context->locale)],
                 ]" />
             </x-slot:media>
         </x-ui.page-header>

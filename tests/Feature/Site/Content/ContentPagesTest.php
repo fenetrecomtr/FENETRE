@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Cms\PageKind;
+use App\Models\Cms\FaqGroup;
 use App\Models\Cms\PageTranslation;
 use App\Site\Rendering\HandlerRegistry;
 use App\Site\Rendering\SiteContext;
@@ -55,6 +56,33 @@ it('renders the faq page with one anchored section per group and an anchor list'
         ->toContain('ui-faq-index')
         ->and(SiteFixtures::h1Count($html))->toBe(1)
         ->and(substr_count($html, 'class="ui-accordion-item"'))->toBe(3);
+});
+
+it('shows the group description and action button under the group heading, only where both label and a safe url exist', function () {
+    faqFixtures();
+    $group = FaqGroup::query()->where('key', 'kurulum')->firstOrFail();
+    $group->setTranslations('description', ['tr' => 'Kurulum hakkında kısa notlar.', 'en' => 'Short notes about installation.']);
+    $group->setTranslations('action_label', ['tr' => 'Destek Talebi Açın', 'en' => 'Open a support request']);
+    $group->setTranslations('action_url', ['tr' => '/iletisim/', 'en' => 'javascript:alert(1)']);
+    $group->save();
+    SiteFixtures::everywhere(PageKind::Faq, 'sss');
+
+    $tr = $this->get('/sss/')->assertOk()->getContent();
+    $en = $this->get('/en/sss/')->assertOk()->getContent();
+
+    expect($tr)->toContain('Kurulum hakkında kısa notlar.')->toContain('Destek Talebi Açın')->toContain('href="/iletisim/"')
+        ->and($en)->toContain('Short notes about installation.')
+        ->not->toContain('Open a support request')->not->toContain('javascript:alert');
+});
+
+it('wires the live faq search: component attribute, status line and the no-results state', function () {
+    faqFixtures();
+    SiteFixtures::everywhere(PageKind::Faq, 'sss');
+
+    $html = $this->get('/sss/')->assertOk()->getContent();
+
+    expect($html)->toContain('x-data="faqSearch"')->toContain('data-faq-status')->toContain('data-faq-empty')
+        ->toContain('data-none="')->toContain('data-many="');
 });
 
 it('emits a single FAQPage node on the faq page even when the panel selects the FAQPage type', function () {

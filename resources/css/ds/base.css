@@ -153,8 +153,10 @@
         resize: vertical;
     }
 
+    /* İpucu metni gövde basamağında (14px) yazılır; alanın kendi yazısı 16px kalır (iOS odak yakınlaştırması için, bkz. `x-ui.input`). */
     ::placeholder {
         color: var(--color-muted-foreground);
+        font-size: var(--text-base);
         opacity: 1;
     }
 

@@ -10,7 +10,7 @@ use libphonenumber\PhoneNumberFormat;
 use libphonenumber\PhoneNumberUtil;
 
 /**
- * Genel sitenin marka iletişim bilgilerini (adres, telefon, WhatsApp, e-posta, çalışma saatleri) görünüm verisine çevirir.
+ * Genel sitenin marka iletişim bilgilerini (adres, telefon, WhatsApp, e-posta, canlı destek, çalışma saatleri) görünüm verisine çevirir.
  *
  * Tüm değerler `GeneralSettings`'ten okunur; kodda sabit marka, numara ya da adres yoktur. Bağlantılar yalnız geçerli
  * değerlerden üretilir (E.164 telefon, doğrulanmış e-posta); geçersiz ya da boş alan sessizce atlanır, böylece
@@ -42,6 +42,7 @@ final class BrandContact
      *     phone: array{display: string, href: string}|null,
      *     whatsapp: array{display: string, href: string}|null,
      *     email: array{address: string, href: string}|null,
+     *     liveSupport: array{href: string}|null,
      *     hours: list<array{day: string, label: string, closed: bool, opens: string, closes: string, today: bool}>,
      *     isOpen: bool|null,
      *     isEmpty: bool
@@ -51,6 +52,7 @@ final class BrandContact
     {
         ['address' => $address, 'phone' => $phone, 'email' => $email] = $this->channels();
         $whatsapp = $this->whatsapp($this->settings->whatsapp);
+        $liveSupport = $this->liveSupport($this->settings->live_support_url);
         $hours = $this->weeklyHours($locale, $now);
 
         return [
@@ -59,9 +61,10 @@ final class BrandContact
             'phone' => $phone,
             'whatsapp' => $whatsapp,
             'email' => $email,
+            'liveSupport' => $liveSupport,
             'hours' => $hours['rows'],
             'isOpen' => $hours['isOpen'],
-            'isEmpty' => $address === null && $phone === null && $whatsapp === null && $email === null && $hours['rows'] === [],
+            'isEmpty' => $address === null && $phone === null && $whatsapp === null && $email === null && $liveSupport === null && $hours['rows'] === [],
         ];
     }
 
@@ -101,6 +104,18 @@ final class BrandContact
         $number = $this->e164($value);
 
         return $number === null ? null : ['display' => $this->display($number), 'href' => 'https://wa.me/'.ltrim($number, '+')];
+    }
+
+    /** Canlı destek bağlantısı: yalnız http/https adresi kabul edilir (`javascript:` gibi şemalar atlanır). @return array{href: string}|null */
+    private function liveSupport(?string $value): ?array
+    {
+        $url = $this->clean($value);
+
+        if ($url === null || filter_var($url, FILTER_VALIDATE_URL) === false || ! in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            return null;
+        }
+
+        return ['href' => $url];
     }
 
     /** @return array{address: string, href: string}|null */

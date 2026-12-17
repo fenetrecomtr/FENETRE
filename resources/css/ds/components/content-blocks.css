@@ -5,7 +5,7 @@
 */
 
 /* ==========================================================================
-   8. rich-text: okuma genişliğinde metin; uzunsa üstte içindekiler
+   8. rich-text: kabın tamamını kullanan metin (`--measure-text`); uzunsa üstte içindekiler
    ========================================================================== */
 
 .ui-section-rich-text-toc {
@@ -119,6 +119,22 @@ main > .ui-section-faq-split[data-framed="true"]:last-child {
 
 .ui-faq-search {
     width: min(100%, var(--panel-md));
+}
+
+/* Canlı arama: sonuç sayısı arama kutusunun altında durur (yalnız sorgu varken görünür); sonuçsuz durum `ui-faq-empty` kabındadır. */
+.ui-faq-search > [data-faq-status] {
+    padding-block-start: calc(var(--spacing) * 2);
+}
+
+.ui-faq-search > [hidden],
+.ui-faq-empty[hidden] {
+    display: none;
+}
+
+/* Canlı aramanın eşleşme vurgusu (CSS Highlight API). */
+::highlight(faq-search) {
+    background-color: var(--color-accent);
+    color: var(--color-accent-foreground);
 }
 
 /* Telefonda arama sayfa başlığının eylem satırını bütünüyle doldurur. */

@@ -798,6 +798,7 @@ return [
         ],
         'faq' => [
             'title' => 'Sık Sorulan Sorular',
+            'action' => 'Destek Talebi Açın',
             'description' => 'Aradığınızı bulamazsanız bize yazın.',
             'items' => [
                 ['question' => 'Deneme süresi var mı?', 'answer' => 'Evet, on dört gün boyunca tüm özellikleri ücretsiz deneyebilirsiniz.'],

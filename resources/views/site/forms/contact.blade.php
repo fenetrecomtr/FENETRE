@@ -13,10 +13,10 @@
     @unless ($hasEntryBlock)
         <x-ui.page-header :title="$title" :description="$summary" :eyebrow="__('site_sections_content.contact_eyebrow')" :eyebrow-note="__('site_sections_content.contact_note')" :breadcrumbs="$crumbs">
             <x-slot:media>
-                <x-ui.iso-scene layout="flow" :nodes="[
-                    ['icon' => 'mail', 'label' => __('site_sections_content.contact_scene.n1'), 'caption' => __('site_sections_content.contact_scene.c1')],
-                    ['icon' => 'chat', 'label' => __('site_sections_content.contact_scene.n2'), 'caption' => __('site_sections_content.contact_scene.c2')],
-                    ['icon' => 'calendar', 'label' => __('site_sections_content.contact_scene.n3'), 'caption' => __('site_sections_content.contact_scene.c3')],
+                <x-ui.iso-scene layout="letter" :nodes="[
+                    ['label' => __('site_sections_content.letter_scene.n1'), 'caption' => __('site_sections_content.letter_scene.c1')],
+                    ['label' => __('site_sections_content.letter_scene.n2'), 'caption' => __('site_sections_content.letter_scene.c2')],
+                    ['label' => __('site_sections_content.letter_scene.n3'), 'caption' => __('site_sections_content.letter_scene.c3')],
                 ]" />
             </x-slot:media>
         </x-ui.page-header>

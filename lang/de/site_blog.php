@@ -5,6 +5,18 @@
 */
 
 return [
+    'index' => [
+        'eyebrow' => 'Leitfäden und Notizen',
+        'note' => 'Erfahrungen aus der Praxis.',
+    ],
+    'scene' => [
+        'post1' => 'ERP und CRM vereint',
+        'topic1' => 'Praxisnahe Leitfäden',
+        'post2' => 'Marge in jeder Währung',
+        'topic2' => 'Hinweise zu Preisen und Vertrieb',
+        'post3' => 'Updates per Klick',
+        'topic3' => 'Neues zu Produkt und Versionen',
+    ],
     'feed' => [
         'title' => 'Alle Beiträge',
     ],

@@ -15,6 +15,7 @@ final readonly class Listing
      * @param  PostCard|null  $featured  Yalnız ilk sayfada dolu.
      * @param  list<array{url: string, name: string}>  $items  Sayfadaki tüm yazıların (öne çıkan dahil) mutlak adresi ve adı.
      * @param  int  $total  Süzgece uyan toplam yazı (öne çıkan hariç).
+     * @param  int  $count  Listenin okura gösterilen yazı sayısı: toplam + (her sayfada) öne çıkan yazı.
      */
     public function __construct(
         public array $cards,
@@ -22,6 +23,7 @@ final readonly class Listing
         public ListingPaginator $paginator,
         public array $items,
         public int $total,
+        public int $count,
     ) {}
 
     /** Sayfadaki yazıların en son değişiklik anı (`Last-Modified` ve yapısal veri için); yazı yoksa null. */

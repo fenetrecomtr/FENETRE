@@ -24,5 +24,6 @@ return [
     'blog_read_time' => ':minutes dk okuma',
     'blog_updated' => 'Güncellendi: :date',
     'blog_author' => 'Yazar: :name',
+    'blog_read_more' => 'Yazıyı Oku',
     'cta_honeypot' => 'Bu alanı boş bırakın',
 ];

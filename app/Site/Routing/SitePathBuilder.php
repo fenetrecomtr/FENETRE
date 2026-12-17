@@ -12,12 +12,15 @@ use App\Models\Cms\Tag;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * İçeriğin dil içindeki tam yolunu hesaplar (dil öneki hariç); yayımda olmayan içerik için null döner.
+ * İçeriğin dil içindeki yolunu hesaplar (dil öneki hariç); yayımda olmayan içerik için null döner.
  *
- *  - Sayfa: üst sayfaların slug'ları + kendi slug'ı (ana sayfa dil köküdür).
- *  - Yazı/kategori/etiket/yazar: blog dizin sayfasının yolu + (gerekirse) dile özgü ara kelime + slug.
- *  - Plan/modül profili: fiyat ya da modül dizin sayfasının yolu + profil slug'ı.
- * Dizin sayfası o dilde yayımda değilse bağlı içerik de erişilemez sayılır.
+ * Adresler DÜZdür: hiçbir içerik üst sayfasının ya da dizin sayfasının yolunu önek olarak taşımaz.
+ *  - Sayfa: yalnız kendi slug'ı (`/web-tasarim/`); ana sayfa dil köküdür. Hiyerarşi menü ve konum yolunda yaşar, adreste değil.
+ *  - Yazı ve plan/modül profili: yalnız kendi slug'ı (`/erp-ve-crm-ayni-platformda/`).
+ *  - Kategori/etiket/yazar arşivi: dile özgü tür kelimesi + slug (`/etiket/erp/`). Tür kelimesi kalır: arşiv slug'ları
+ *    (örn. "erp" etiketi) sayfa slug'larıyla aynı olabilir, tek parçalı adreste çakışırdı.
+ * Erişilebilirlik hiyerarşiden gelmeye devam eder: üst sayfası ya da dizin sayfası o dilde yayımda olmayan içerik erişilemez sayılır.
+ * Slug'lar dil içinde tekildir; çakışma yayında `SlugConflictException` ile durdurulur (`SiteRouteRegistrar`).
  */
 final class SitePathBuilder
 {
@@ -49,23 +52,18 @@ final class SitePathBuilder
             return null;
         }
 
-        $segments = [];
-
+        // Zincirdeki her sayfa o dilde yayımda olmalı; adres ise yalnız sayfanın kendi slug'ıdır.
         foreach ($lineage as $step) {
-            $translation = $step->publishedTranslationFor($locale);
-
-            if ($translation === null) {
+            if ($step->publishedTranslationFor($locale) === null) {
                 return null;
             }
-
-            if ($step->kind === PageKind::Home) {
-                continue;
-            }
-
-            $segments[] = $step->kind === PageKind::Search ? (string) config('site.segments.search') : $translation->contentSlug();
         }
 
-        return implode('/', $segments);
+        return match ($page->kind) {
+            PageKind::Home => '',
+            PageKind::Search => (string) config('site.segments.search'),
+            default => $page->publishedTranslationFor($locale)?->contentSlug(),
+        };
     }
 
     private function postPath(Post $post, string $locale): ?string
@@ -73,7 +71,7 @@ final class SitePathBuilder
         $translation = $post->publishedTranslationFor($locale);
         $base = $this->indexPath(PageKind::BlogIndex, $locale);
 
-        return $translation === null || $base === null ? null : $this->join($base, $translation->contentSlug());
+        return $translation === null || $base === null ? null : $translation->contentSlug();
     }
 
     private function categoryPath(PostCategory $category, string $locale): ?string
@@ -85,16 +83,14 @@ final class SitePathBuilder
         return $this->taxonomyPath($locale, 'category', $category->getTranslation('slug', $locale, false));
     }
 
-    /** Blog altındaki sınıflandırma yolu: `{blog}/{ara kelime}/{slug}`. */
+    /** Sınıflandırma arşivi yolu: `{tür kelimesi}/{slug}`; blog dizin sayfası o dilde yayımda olmalıdır. */
     private function taxonomyPath(string $locale, string $segmentKey, ?string $slug): ?string
     {
-        $base = $this->indexPath(PageKind::BlogIndex, $locale);
-
-        if ($base === null || blank($slug)) {
+        if ($this->indexPath(PageKind::BlogIndex, $locale) === null || blank($slug)) {
             return null;
         }
 
-        return $this->join($base, trans("site.segments.{$segmentKey}", [], $locale), $slug);
+        return $this->join(trans("site.segments.{$segmentKey}", [], $locale), $slug);
     }
 
     private function profilePath(CatalogProfile $profile, string $locale): ?string
@@ -102,7 +98,7 @@ final class SitePathBuilder
         $translation = $profile->publishedTranslationFor($locale);
         $base = $this->indexPath($profile->profilable_type->indexPageKind(), $locale);
 
-        return $translation === null || $base === null ? null : $this->join($base, $translation->contentSlug());
+        return $translation === null || $base === null ? null : $translation->contentSlug();
     }
 
     /** Verilen türdeki sistem sayfasının (dizin sayfası) dildeki yolu; yayımda değilse null. */

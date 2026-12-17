@@ -8,6 +8,7 @@
     Props: for  denetim (ya da grup) id'si; label; help; error  hata metni (boşsa gösterilmez); required / optional  etiket notu;
            `required` alanın kendi denetimine de `required` niteliği olarak iner (yıldız yalnız görseldir; input/textarea/select otomatik alır);
            helpPlacement  after (varsayılan; yardım denetimin altında) | before (biçim/koşul ipuçları: etiket ile denetim arasında);
+           labelHidden  etiket görselden gizlenir, ekran okuyucuya açık kalır (ör. ipucu metni `placeholder` ile verilen sıkı formlar); etiket yine yazılır;
            orientation vertical | horizontal (geniş yerleşimde etiket solda); fieldset  true ise <fieldset> + <legend> olur.
     Hata satırı kalıcı bir canlı bölge (`aria-live="polite"`) içinde durur: Livewire canlı doğrulaması hatayı ekleyince ekran okuyucu duyurur.
     Slot: labelAction  etiket satırının sonundaki bağlantı (ör. "Parolamı Unuttum"); fieldset ile kullanılmaz.
@@ -24,6 +25,7 @@
     'orientation' => 'vertical',
     'fieldset' => false,
     'helpPlacement' => 'after',
+    'labelHidden' => false,
 ])
 
 @php
@@ -45,11 +47,11 @@
     @if (filled($label))
         @isset($labelAction)
             <div class="ui-field-label-row">
-                <x-ui.label :for="$for" :required="$required" :optional="$optional">{{ $label }}</x-ui.label>
+                <x-ui.label :for="$for" :required="$required" :optional="$optional" :visually-hidden="$labelHidden">{{ $label }}</x-ui.label>
                 {{ $labelAction }}
             </div>
         @else
-            <x-ui.label :as="$fieldset ? 'legend' : 'label'" :for="$fieldset ? null : $for" :required="$required" :optional="$optional">{{ $label }}</x-ui.label>
+            <x-ui.label :as="$fieldset ? 'legend' : 'label'" :for="$fieldset ? null : $for" :required="$required" :optional="$optional" :visually-hidden="$labelHidden">{{ $label }}</x-ui.label>
         @endisset
     @endif
 

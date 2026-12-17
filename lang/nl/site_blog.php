@@ -5,6 +5,18 @@
 */
 
 return [
+    'index' => [
+        'eyebrow' => 'Gidsen en notities',
+        'note' => 'Lessen uit de praktijk.',
+    ],
+    'scene' => [
+        'post1' => 'ERP en CRM samen',
+        'topic1' => 'Praktische handleidingen',
+        'post2' => 'Marge in elke valuta',
+        'topic2' => 'Notities over prijzen en verkoop',
+        'post3' => 'Updates met één klik',
+        'topic3' => 'Product- en releasenieuws',
+    ],
     'feed' => [
         'title' => 'Alle berichten',
     ],

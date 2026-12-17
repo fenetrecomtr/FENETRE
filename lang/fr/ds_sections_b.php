@@ -24,5 +24,6 @@ return [
     'blog_read_time' => ':minutes min de lecture',
     'blog_updated' => 'Mis à jour le :date',
     'blog_author' => 'Par :name',
+    'blog_read_more' => 'Lire l’article',
     'cta_honeypot' => 'Laissez ce champ vide',
 ];

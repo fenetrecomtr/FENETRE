@@ -732,6 +732,8 @@ return [
         'iconTrailing' => 'Icon after the text',
         'compareAt' => 'Comparison (previous) price shown struck through',
         'helpPlacement' => 'Help text position: below the control (after) or between label and control (before)',
+        'labelHidden' => 'Hides the label visually but keeps it for screen readers (the hint is given as a placeholder)',
+        'visuallyHidden' => 'Hides the label visually but keeps it for screen readers',
         'live' => 'Announcement mode: auto (warnings and errors at once), polite, off (static notice, not announced)',
         'id' => 'HTML id used to wire relations',
         'image' => 'Image address and size',

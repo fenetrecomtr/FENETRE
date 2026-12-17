@@ -732,6 +732,8 @@ return [
         'iconTrailing' => 'Icône après le texte',
         'compareAt' => 'Prix de comparaison (ancien prix), affiché barré',
         'helpPlacement' => 'Position du texte d’aide : sous le champ (after) ou entre l’étiquette et le champ (before)',
+        'labelHidden' => 'Masque l’étiquette à l’écran mais la garde pour les lecteurs d’écran (l’indication passe par un placeholder)',
+        'visuallyHidden' => 'Masque l’étiquette à l’écran mais la garde pour les lecteurs d’écran',
         'live' => 'Mode d’annonce : auto (avertissements et erreurs immédiats), polite (courtois), off (avis statique, non annoncé)',
         'id' => 'Identifiant HTML pour les liaisons',
         'image' => 'Adresse et dimensions de l’image',

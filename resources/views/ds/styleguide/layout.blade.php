@@ -137,6 +137,10 @@
             <x-ui.contact-list.item icon="envelope" :label="__('ds_styleguide.s.field_email')">{{ __('ds_styleguide.s.placeholder_email') }}</x-ui.contact-list.item>
             <x-ui.contact-list.item icon="map-pin" :label="$demo['address_label']"><x-ui.address as="span" :value="$demo['address_value']" /></x-ui.contact-list.item>
         </x-ui.contact-list>
+        <x-ui.contact-list variant="cards">
+            <x-ui.contact-list.item icon="phone" :label="$demo['phone']">+00 000 000 0000</x-ui.contact-list.item>
+            <x-ui.contact-list.item icon="envelope" :label="__('ds_styleguide.s.field_email')">{{ __('ds_styleguide.s.placeholder_email') }}</x-ui.contact-list.item>
+        </x-ui.contact-list>
         <x-ui.contact-list variant="compact">
             <x-ui.contact-list.item icon="phone" :label="$demo['phone']">+00 000 000 0000</x-ui.contact-list.item>
             <x-ui.contact-list.item icon="envelope" :label="__('ds_styleguide.s.field_email')">{{ __('ds_styleguide.s.placeholder_email') }}</x-ui.contact-list.item>

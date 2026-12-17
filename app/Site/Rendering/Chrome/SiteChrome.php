@@ -93,7 +93,7 @@ final class SiteChrome
                 ? ['cookie' => (string) config('site_chrome.consent_cookie'), 'policy' => $catalog['cookies']]
                 : null,
             'install' => ['name' => $this->identity->name(), 'icon' => $logo],
-            'speculation' => ! $context->preview && $this->settings->speculation_rules === 'moderate' ? SpeculationRules::json() : null,
+            'speculation' => ! $context->preview && SpeculationRules::isActive($this->settings->speculation_rules) ? SpeculationRules::json($this->settings->speculation_rules) : null,
         ];
     }
 

@@ -10,7 +10,7 @@ return [
             'name' => 'Ad Soyad',
             'email' => 'E-posta',
             'phone' => 'Telefon',
-            'company' => 'Şirket',
+            'company' => 'Firma / Şirket',
             'subject' => 'Konu',
             'message' => 'Mesajınız',
             'consent' => 'Onay',

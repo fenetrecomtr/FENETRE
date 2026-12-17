@@ -20,6 +20,8 @@ final class FaqBlock extends Block
         return [
             BlockField::text('title', max: 160),
             BlockField::textarea('intro', max: 600),
+            BlockField::text('action_label', max: 60),
+            BlockField::url('action_url'),
             BlockField::reference('group_id', 'cms_faq_groups,id', required: true),
             BlockField::toggle('only_featured'),
         ];

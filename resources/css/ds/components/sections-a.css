@@ -56,7 +56,7 @@
     .ui-section-stats-band-description,
     .ui-section-changelog-description
 ) {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
     @apply type-body;
     color: var(--color-muted-foreground);
 }
@@ -125,7 +125,7 @@
 
 .ui-section-hero-manifesto-lead {
     margin-top: calc(var(--spacing) * 2.5);
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
     color: var(--color-muted-foreground);
@@ -134,7 +134,7 @@
 /* Akış: cümleler tek paragrafta art arda; tek-çift dönüşümlü ton. Numara her cümlenin sayaç öğesidir (CSS içeriği; metne karışmaz). */
 .ui-section-hero-manifesto-flow {
     margin-top: calc(var(--spacing) * 4);
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
     color: var(--color-muted-foreground);
@@ -635,7 +635,7 @@ a.ui-section-services-index-row:focus-visible {
 }
 
 .ui-section-process-rail-text {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
     @apply type-meta;
     color: var(--color-muted-foreground);
 }
@@ -939,10 +939,6 @@ a.ui-section-services-index-row:focus-visible {
    6. Logo duvarı: CSS-only kayan şerit
    ========================================================================== */
 
-.ui-section-logo-wall-marquee {
-    border-block: var(--border-width) solid var(--color-border);
-}
-
 /* Başlık satırı: başlık + ince çizgi + (kayan şeritte) duraklat anahtarı tek satırdır; anahtar yokken çizgi uzar, yükseklik değişmez. */
 .ui-section-logo-wall-marquee-head {
     display: flex;
@@ -1036,6 +1032,7 @@ a.ui-section-services-index-row:focus-visible {
 .ui-section-logo-wall-marquee[data-variant="grid"] .ui-section-logo-wall-marquee-inner {
     padding-block: 0;
     overflow: hidden;
+    border-block-end: var(--border-width) solid var(--color-border);
 }
 
 .ui-section-logo-wall-marquee-cells {
@@ -1559,9 +1556,9 @@ a.ui-section-logo-wall-marquee-cell:focus-visible {
     gap: calc(var(--spacing) * 6);
 }
 
-/* Alıntı metni bölümün en okunur metnidir (kompakt ölçekte izinli basamak: xl); okuma genişliğinde kalır. */
+/* Alıntı metni bölümün en okunur metnidir (kompakt ölçekte izinli basamak: xl); metin ölçüsünü (`--measure-text`) kullanır. */
 .ui-section-pull-quote-figure {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
 }
 
 .ui-section-pull-quote-figure .ui-quote-text {
@@ -1665,7 +1662,7 @@ a.ui-section-logo-wall-marquee-cell:focus-visible {
 }
 
 .ui-section-changelog-summary {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
     color: var(--color-muted-foreground);
     @apply type-meta;
 }
@@ -1673,7 +1670,7 @@ a.ui-section-logo-wall-marquee-cell:focus-visible {
 .ui-section-changelog-changes {
     display: grid;
     gap: calc(var(--spacing) * 2);
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
 }
 
 /* Değişiklik satırı: tür rozeti sabit sütundadır, metin sütunu satırlar arasında aynı kenardan başlar. */

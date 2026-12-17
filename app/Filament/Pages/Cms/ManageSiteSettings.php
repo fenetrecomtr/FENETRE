@@ -11,8 +11,12 @@ use App\Filament\Pages\ManageGeneralSettings;
 use App\Filament\Pages\ManageSeoSettings;
 use App\Site\Blocks\BlockField;
 use App\Site\Blocks\Rules\SafeUrl;
+use App\Site\Exceptions\InvalidSlugException;
+use App\Site\Exceptions\SlugConflictException;
+use App\Site\Routing\SiteRouteRegistrar;
 use App\Site\Settings\SiteSettings;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -20,6 +24,7 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
@@ -89,6 +94,38 @@ class ManageSiteSettings extends SettingsPage
     public function getTitle(): string
     {
         return __('cms_panel.site_settings.title');
+    }
+
+    /**
+     * Adresleri yeniden oluştur: yol dizinini (`site_routes`) yayımlı içerikten güncel adres kuralıyla yeniden kurar.
+     * Adres kuralı değişen bir sürüm yüklendiğinde (sunucuda komut satırı yokken) tek tıkla uygulanır; değişen eski adresler
+     * tarihçeye geçer ve 301 ile yeni adrese yönlenir. Çakışma olursa hiçbir yol değişmez (tek işlem) ve neden bildirilir.
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('rebuildRoutes')
+                ->label(__('site_routes.actions.rebuild'))
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->authorize(Permission::SettingsSiteManage)
+                ->requiresConfirmation()
+                ->modalHeading(__('site_routes.actions.rebuild_heading'))
+                ->modalDescription(__('site_routes.actions.rebuild_description'))
+                ->action(function (SiteRouteRegistrar $routes): void {
+                    abort_unless($this->canEdit(), 403);
+
+                    try {
+                        $count = $routes->rebuild();
+                    } catch (SlugConflictException|InvalidSlugException $exception) {
+                        Notification::make()->danger()->title(__('site_routes.actions.rebuild_failed', ['message' => $exception->getMessage()]))->send();
+
+                        return;
+                    }
+
+                    Notification::make()->success()->title(trans_choice('site_routes.commands.routes_rebuilt', $count))->send();
+                }),
+        ];
     }
 
     public function form(Schema $schema): Schema
@@ -329,7 +366,7 @@ class ManageSiteSettings extends SettingsPage
                 Select::make('speculation_rules')
                     ->label(__('cms_panel.site_settings.speculation_rules'))
                     ->helperText(__('cms_panel.site_settings.speculation_hint'))
-                    ->options(['off' => __('cms_panel.site_settings.consent_off'), 'moderate' => __('cms_panel.site_settings.speculation_moderate')])
+                    ->options(['off' => __('cms_panel.site_settings.consent_off'), 'moderate' => __('cms_panel.site_settings.speculation_moderate'), 'instant' => __('cms_panel.site_settings.speculation_instant')])
                     ->required()
                     ->native(false),
                 TextInput::make('image_quality')->label(__('cms_panel.site_settings.image_quality'))->numeric()->integer()->minValue(40)->maxValue(100)->required(),

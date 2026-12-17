@@ -197,6 +197,7 @@
             :title="$faq['title']"
             :description="$faq['description']"
             :items="collect($faq['items'])->map(fn (array $item, int $index): array => $item + ['open' => $index === 0])->all()"
+            :actions="[['label' => $faq['action'], 'href' => '#main', 'variant' => 'outline']]"
             :help="['title' => $faq['help']['title'], 'text' => $faq['help']['text'], 'actions' => [['label' => $faq['help']['action'], 'href' => '#main']]]"
             group
         />

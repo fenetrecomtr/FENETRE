@@ -798,6 +798,7 @@ return [
         ],
         'faq' => [
             'title' => 'Frequently Asked Questions',
+            'action' => 'Open a Support Request',
             'description' => 'If you cannot find what you are looking for, write to us.',
             'items' => [
                 ['question' => 'Is there a trial period?', 'answer' => 'Yes, you can try every feature free of charge for fourteen days.'],

@@ -798,6 +798,7 @@ return [
         ],
         'faq' => [
             'title' => 'Questions fréquentes',
+            'action' => 'Ouvrir une demande d’assistance',
             'description' => 'Si vous ne trouvez pas ce que vous cherchez, écrivez-nous.',
             'items' => [
                 ['question' => 'Existe-t-il une période d’essai ?', 'answer' => 'Oui, vous pouvez essayer gratuitement toutes les fonctionnalités pendant quatorze jours.'],

@@ -223,7 +223,7 @@ test.describe('ölçülen yerleşim', () => {
     test('yazdırmada uygulama kabuğu basılmaz ve kapalı bölümlerin içeriği görünür', async ({ page }) => {
         const post = await firstPost(page);
 
-        for (const url of [post, '/sss/', '/_design/components/code-block']) {
+        for (const url of [post, '/sikca-sorulan-sorular/', '/_design/components/code-block']) {
             expect((await page.goto(url, { waitUntil: 'networkidle' })).status(), url).toBe(200);
             await page.emulateMedia({ media: 'print' });
             const state = await page.evaluate(() => ({
