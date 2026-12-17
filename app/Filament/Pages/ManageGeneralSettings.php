@@ -104,6 +104,10 @@ class ManageGeneralSettings extends SettingsPage
                         ->label(__('settings.general.support_email'))
                         ->email()
                         ->maxLength(255),
+                    TextInput::make('live_support_url')
+                        ->label(__('settings.general.live_support_url'))
+                        ->url()
+                        ->maxLength(255),
                     Textarea::make('address')
                         ->label(__('settings.general.address'))
                         ->rows(2)

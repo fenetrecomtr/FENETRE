@@ -2811,6 +2811,7 @@ class ComposerStaticInite3df8d98499022b3aed13fb1ffddaf54
         'App\\Site\\Routing\\RedirectHitCounter' => __DIR__ . '/../..' . '/app/Site/Routing/RedirectHitCounter.php',
         'App\\Site\\Routing\\RedirectTargetValidator' => __DIR__ . '/../..' . '/app/Site/Routing/RedirectTargetValidator.php',
         'App\\Site\\Routing\\RoutableObserver' => __DIR__ . '/../..' . '/app/Site/Routing/RoutableObserver.php',
+        'App\\Site\\Routing\\RouteForwarder' => __DIR__ . '/../..' . '/app/Site/Routing/RouteForwarder.php',
         'App\\Site\\Routing\\RouteOutcome' => __DIR__ . '/../..' . '/app/Site/Routing/RouteOutcome.php',
         'App\\Site\\Routing\\RouteResolution' => __DIR__ . '/../..' . '/app/Site/Routing/RouteResolution.php',
         'App\\Site\\Routing\\RouteResolver' => __DIR__ . '/../..' . '/app/Site/Routing/RouteResolver.php',

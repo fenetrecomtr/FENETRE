@@ -24,7 +24,7 @@ return [
         'intro' => 'Hangi planda hangi özelliğin yer aldığını tek tabloda görün ve işletmenize uygun olanı seçin.',
     ],
     'contact' => [
-        'title' => 'Bize Yazın',
+        'title' => 'İletişim Formu',
         'intro' => 'Sorularınızı ve demo taleplerinizi iletin; en kısa sürede dönüş yapalım.',
     ],
     'legal' => [

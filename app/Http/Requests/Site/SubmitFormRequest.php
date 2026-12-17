@@ -12,6 +12,7 @@ use App\Support\ValidationErrors;
 use Illuminate\Contracts\Validation\Validator as ValidatorContract;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 /**
@@ -44,7 +45,8 @@ final class SubmitFormRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'string', 'email:rfc', 'max:190'],
-            'phone' => ['nullable', 'string', 'max:40'],
+            // Telefon alanı panelden kapatılabilir: kapalıyken form onu hiç göndermez, bu yüzden yalnız gönderilmişse zorunludur.
+            'phone' => [Rule::requiredIf(fn (): bool => $this->has('phone')), 'nullable', 'string', 'max:40'],
             'company' => ['nullable', 'string', 'max:190'],
             'subject' => ['nullable', 'string', 'max:190'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],

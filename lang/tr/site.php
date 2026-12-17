@@ -19,7 +19,7 @@ return [
         'modules_index' => 'moduller',
         'blog_index' => 'blog',
         'contact' => 'iletisim',
-        'faq' => 'sss',
+        'faq' => 'sikca-sorulan-sorular',
         'about' => 'hakkimizda',
         'privacy' => 'gizlilik',
         'terms' => 'kullanim-kosullari',

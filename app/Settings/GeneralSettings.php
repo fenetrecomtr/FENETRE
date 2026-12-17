@@ -24,6 +24,9 @@ class GeneralSettings extends Settings
 
     public ?string $support_email;
 
+    /** Canlı destek (sohbet) sayfasının tam adresi (http/https); boşsa iletişim sayfasında gösterilmez. */
+    public ?string $live_support_url;
+
     public ?string $address;
 
     /**

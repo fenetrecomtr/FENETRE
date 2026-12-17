@@ -113,6 +113,7 @@ return [
             'tabbar' => 'Tab-Leiste',
             'breadcrumb' => 'Brotkrumennavigation',
             'heading' => 'Seitenüberschrift',
+            'scenes' => 'Kopfbereich-Szenen',
             'footer' => 'Fußzeile',
             'language' => 'Sprachwechsler',
             'announcement' => 'Ankündigungsleiste',
@@ -244,6 +245,7 @@ return [
         'tabbar' => 'Die Tab-Leiste auf dem Smartphone; höchstens fünf Zellen, der Rest auf der Seite Mehr. Auf großen Bildschirmen ist sie ausgeblendet und hier im Katalog fixiert.',
         'breadcrumb' => 'Brotkrumen: Trenner (Punkt, Pfeil) und Dropdown an einem Schritt.',
         'heading' => 'Titel, Beschreibung, Meta-Angaben und Aktionen in einem Block.',
+        'scenes' => 'Isometrische Szenen für die Bildspalte der Seitenüberschrift: Dialog, Brief, Beiträge, Skyline, Stufen und Wand. Dekorativ; bei reduzierter Bewegung statisch.',
         'footer' => 'Spalten ordnen sich automatisch an; rechtliche und soziale Links stehen im unteren Streifen.',
         'language' => 'Bei einer Sprache ohne Übersetzung führt der Wechsel zur Ersatzadresse und weist ausdrücklich darauf hin.',
         'announcement' => 'Einzeilige, im Panel verwaltete Ankündigung über der Kopfleiste; der Button zum Schließen erscheint nur mit JS.',
@@ -798,6 +800,7 @@ return [
         ],
         'faq' => [
             'title' => 'Häufig gestellte Fragen',
+            'action' => 'Supportanfrage stellen',
             'description' => 'Wenn Sie nicht finden, was Sie suchen, schreiben Sie uns.',
             'items' => [
                 ['question' => 'Gibt es eine Testphase?', 'answer' => 'Ja, vierzehn Tage lang können Sie alle Funktionen kostenlos testen.'],

@@ -1918,6 +1918,7 @@ return array(
     'App\\Site\\Routing\\RedirectHitCounter' => $baseDir . '/app/Site/Routing/RedirectHitCounter.php',
     'App\\Site\\Routing\\RedirectTargetValidator' => $baseDir . '/app/Site/Routing/RedirectTargetValidator.php',
     'App\\Site\\Routing\\RoutableObserver' => $baseDir . '/app/Site/Routing/RoutableObserver.php',
+    'App\\Site\\Routing\\RouteForwarder' => $baseDir . '/app/Site/Routing/RouteForwarder.php',
     'App\\Site\\Routing\\RouteOutcome' => $baseDir . '/app/Site/Routing/RouteOutcome.php',
     'App\\Site\\Routing\\RouteResolution' => $baseDir . '/app/Site/Routing/RouteResolution.php',
     'App\\Site\\Routing\\RouteResolver' => $baseDir . '/app/Site/Routing/RouteResolver.php',

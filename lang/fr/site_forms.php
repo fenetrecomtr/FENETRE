@@ -25,9 +25,6 @@ return [
         'invalid' => 'Le formulaire contient des champs manquants ou incorrects. Veuillez corriger les champs signalés et renvoyer le formulaire.',
         'resubmit' => 'La vérification de sécurité n’a pas pu être effectuée. Vos informations ont été conservées ; veuillez renvoyer le formulaire.',
     ],
-    'hints' => [
-        'phone' => 'Indiquez l’indicatif du pays (par exemple +33 …).',
-    ],
     'consent' => [
         'label' => 'J’accepte que mes données personnelles soient traitées conformément à la :policy.',
         'policy' => 'politique de confidentialité',
@@ -39,9 +36,12 @@ return [
     ],
     'contact' => [
         'title' => 'Coordonnées',
+        'description' => 'Contactez-nous par téléphone, WhatsApp ou e-mail, ou rendez-nous visite à notre adresse.',
         'phone' => 'Téléphone',
         'whatsapp' => 'WhatsApp',
         'email' => 'E-mail',
+        'live_support' => 'Assistance en direct',
+        'live_support_action' => 'Démarrer le chat',
         'address' => 'Adresse',
         'directions' => 'Itinéraire',
         'hours' => 'Horaires d’ouverture',

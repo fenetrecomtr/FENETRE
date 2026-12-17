@@ -44,7 +44,7 @@
 }
 
 .ui-section-head-lede {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
 }
 
 /* ==========================================================================
@@ -168,7 +168,7 @@
 }
 
 /* ==========================================================================
-   7. İletişim listesi (`x-ui.contact-list`): ikon + etiket + değer; `grid` kart içi ızgara, `compact` dar yan kutu
+   7. İletişim listesi (`x-ui.contact-list`): ikon + etiket + değer; `grid` kart içi ızgara, `compact` dar yan kutu, `cards` her satır kenarlıklı kutu
    ========================================================================== */
 
 .ui-contact-list {
@@ -185,11 +185,68 @@
     gap: calc(var(--spacing) * 2);
 }
 
+/* Kenarlıklı kutular: her kanal kendi kutusunda; dar kapta tek sütun, genişte kutular yan yana dizilir. */
+.ui-contact-list[data-variant="cards"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--col-min-md)), 1fr));
+    gap: calc(var(--spacing) * 3);
+}
+
+.ui-contact-list[data-variant="cards"] > [data-span="full"] {
+    grid-column: 1 / -1;
+}
+
+.ui-contact-list[data-variant="cards"] .ui-contact-item {
+    --contact-card-pad: calc(var(--spacing) * 4);
+    /* İkon kutusu kare: kenar = "etiket + değer" iki satırının yüksekliği (≈ 11 birim). */
+    --contact-tile: calc(var(--spacing) * 11);
+    position: relative;
+    /* İkon kutusu solda (kartın dikey ortasında), etiket ve değer sağında alt alta. */
+    padding: var(--contact-card-pad);
+    padding-inline-start: calc(var(--contact-card-pad) + var(--contact-tile) + var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    color: var(--color-card-foreground);
+    transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+
 .ui-contact-item {
     display: flex;
     flex-direction: column;
     gap: var(--spacing);
     min-width: 0;
+}
+
+/* İkon kendi kareli kutusundadır: kutu simgenin kendi kenarlığı ve iç boşluğudur (ek işaretleme gerekmez). */
+.ui-contact-list[data-variant="cards"] .ui-contact-term > .ui-icon {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: var(--contact-card-pad);
+    box-sizing: border-box;
+    width: var(--contact-tile);
+    height: var(--contact-tile);
+    padding: calc(var(--spacing) * 3);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-muted);
+    color: var(--color-foreground);
+    transform: translateY(-50%);
+    transition: border-color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
+}
+
+/* Üzerine gelince (ya da içindeki bağlantıya odaklanınca) kart belirginleşir, ikon kutusu vurgu rengine geçer. */
+@media (hover: hover) {
+    .ui-contact-list[data-variant="cards"] .ui-contact-item:hover,
+    .ui-contact-list[data-variant="cards"] .ui-contact-item:focus-within {
+        border-color: var(--color-border-strong);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .ui-contact-list[data-variant="cards"] .ui-contact-item:hover .ui-contact-term > .ui-icon,
+    .ui-contact-list[data-variant="cards"] .ui-contact-item:focus-within .ui-contact-term > .ui-icon {
+        border-color: var(--color-border-strong);
+        background: var(--color-primary-soft);
+    }
 }
 
 /* Adres ve e-posta sözcük arası taşımayabilir: dar kapta ya da büyütülmüş yazıda satır içinde kırılır. */
@@ -505,6 +562,107 @@ mark {
 .ui-iso-glow {
     fill: var(--color-scene-glow);
     pointer-events: none;
+}
+
+.ui-iso-bubble {
+    stroke: var(--color-border-strong);
+    stroke-width: var(--border-width);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+
+    &[data-role="question"] {
+        fill: var(--color-card);
+    }
+
+    &[data-role="answer"] {
+        fill: var(--color-primary);
+        stroke: var(--color-primary);
+    }
+
+    &[data-role="depth"] {
+        fill: var(--color-accent);
+    }
+}
+
+.ui-iso-badge {
+    fill: var(--color-primary);
+}
+
+.ui-iso-bubble-ink {
+    fill: var(--color-primary-foreground);
+}
+
+.ui-iso-bubble-line {
+    fill: none;
+    stroke: var(--color-primary-foreground);
+    stroke-width: calc(var(--border-width) * 2);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Yayın sahnesi (`press`): sayfanın kapağı ve metin satırları, panonun seçili satırı. */
+.ui-iso-paper-cover {
+    fill: var(--color-secondary);
+    stroke: var(--color-border);
+    stroke-width: var(--border-width);
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-iso-paper-mark {
+    fill: var(--color-primary);
+}
+
+.ui-iso-paper-line {
+    fill: var(--color-border-strong);
+}
+
+.ui-iso-board-glow {
+    fill: color-mix(in srgb, var(--color-primary-foreground) var(--state-pressed-mix), transparent);
+}
+
+.ui-iso-question-text {
+    fill: var(--color-foreground);
+    font-size: calc(var(--text-xs) * var(--iso-text));
+    font-weight: var(--font-weight-medium);
+}
+
+/* Sayfa başlığı sayfanın genişliğine sığar: dar ekranda yazı ölçeği en çok 1.2 kat büyür (diğer sahne yazıları tam ölçekle büyür). */
+.ui-iso-paper-title {
+    font-size: calc(var(--text-xs) * min(var(--iso-text), 1.2));
+}
+
+.ui-iso-question-mark {
+    fill: var(--color-primary-foreground);
+    font-size: calc(var(--text-sm) * var(--iso-text));
+    font-weight: var(--font-weight-semibold);
+}
+
+.ui-iso-pole {
+    stroke: var(--color-primary);
+    stroke-width: calc(var(--border-width) * 2);
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-iso-pennant,
+.ui-iso-pin {
+    fill: var(--color-primary);
+}
+
+.ui-iso-fold {
+    fill: none;
+    stroke: var(--color-border-strong);
+    stroke-width: var(--border-width);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+}
+
+.ui-iso-sheet {
+    fill: var(--color-card);
+    stroke: var(--color-primary);
+    stroke-width: var(--border-width);
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
 }
 
 .ui-iso-packet {

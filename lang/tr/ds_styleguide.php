@@ -113,6 +113,7 @@ return [
             'tabbar' => 'Alt Sekme Çubuğu',
             'breadcrumb' => 'Sayfa Yolu',
             'heading' => 'Sayfa Başlığı',
+            'scenes' => 'Başlık Sahneleri',
             'footer' => 'Alt Bilgi',
             'language' => 'Dil Değiştirici',
             'announcement' => 'Duyuru Bandı',
@@ -244,6 +245,7 @@ return [
         'tabbar' => 'Telefonda alt sekme çubuğu; en çok beş hücre, fazlası Daha Fazla sayfasında. Büyük ekranda gizlenir, burada kataloğa sabitlenmiştir.',
         'breadcrumb' => 'Sayfa yolu: ayraç (nokta, sağ ok) ve basamakta açılır menü.',
         'heading' => 'Başlık, açıklama, meta ve eylemler tek bloktadır.',
+        'scenes' => 'Sayfa başlığının görsel kolonundaki izometrik sahneler: konuşma, ulaşma, yayın, üretilen işler, büyüme ve referans duvarı. Süstür; hareket azaltmada durağandır.',
         'footer' => 'Sütunlar otomatik yerleşir; yasal bağlantılar ve sosyal bağlantılar alt şeritte durur.',
         'language' => 'Çevirisi olmayan dilde yedek adrese gider ve bu açıkça belirtilir.',
         'announcement' => 'Üst çubuğun üstünde tek satırlık, panelden yönetilen duyuru; kapatma düğmesi yalnızca JS varken görünür.',
@@ -798,6 +800,7 @@ return [
         ],
         'faq' => [
             'title' => 'Sık Sorulan Sorular',
+            'action' => 'Destek Talebi Açın',
             'description' => 'Aradığınızı bulamazsanız bize yazın.',
             'items' => [
                 ['question' => 'Deneme süresi var mı?', 'answer' => 'Evet, on dört gün boyunca tüm özellikleri ücretsiz deneyebilirsiniz.'],

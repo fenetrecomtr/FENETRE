@@ -732,6 +732,8 @@ return [
         'iconTrailing' => 'Metinden sonraki ikon',
         'compareAt' => 'Karşılaştırma (eski) fiyat; üstü çizili gösterilir',
         'helpPlacement' => 'Yardım metni yeri: denetimin altı (after) ya da etiket ile denetim arası (before)',
+        'labelHidden' => 'Etiket görselden gizlenir, ekran okuyucuya açık kalır (ipucu metni placeholder ile verilir)',
+        'visuallyHidden' => 'Etiketi görselden gizler, ekran okuyucuya açık bırakır',
         'live' => 'Duyuru kipi: auto (uyarı ve hata anında), polite (kibar), off (sabit uyarı, duyurulmaz)',
         'id' => 'HTML kimliği; bağlar bundan kurulur',
         'image' => 'Görsel adresi ve boyutları',

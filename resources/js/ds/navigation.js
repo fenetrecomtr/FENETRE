@@ -227,12 +227,27 @@ function attachDisclosure(root) {
 
     document.addEventListener('pointerdown', onDocumentPointerDown);
 
+    // Panel içinde basılı işaretçi: Safari bir bağlantıya tıklayınca odağı ona vermez; odağı bırakan summary'nin `focusout` olayı
+    // hedefsiz gelir ve menü fare bırakılmadan (`click` gerçekleşmeden) kapanırdı. Basış sürerken `focusout` yok sayılır.
+    // Dokunmatikte uyumluluk olayları `pointerup`tan sonra gelir: basış `click` ile ya da kısa bir gecikmeyle biter.
+    let pressedItem = null;
+    const releasePress = () => {
+        pressedItem = null;
+    };
+
+    on(root, 'pointerdown', (event) => {
+        pressedItem = itemOf(event.target);
+    });
+    on(document, 'click', releasePress, true);
+    on(document, 'pointerup', () => setTimeout(releasePress, 400));
+    on(document, 'pointercancel', releasePress);
+
     // Klavyeyle odak menüden çıkınca kapan. Hedef yoksa (odak tarayıcı kromuna ya da gövdeye gitti) odağın son yeri sorgulanır;
     // fare tıklaması bu yola girmez, onu pointerdown yönetir.
     on(root, 'focusout', (event) => {
         const item = itemOf(event.target);
 
-        if (!item?.open) {
+        if (!item?.open || (pressedItem !== null && item.contains(pressedItem))) {
             return;
         }
 
@@ -245,7 +260,7 @@ function attachDisclosure(root) {
         }
 
         setTimeout(() => {
-            if (item.open && !hoverOpened.has(item) && !item.contains(document.activeElement)) {
+            if (item.open && !hoverOpened.has(item) && pressedItem === null && !item.contains(document.activeElement)) {
                 close(item);
             }
         });

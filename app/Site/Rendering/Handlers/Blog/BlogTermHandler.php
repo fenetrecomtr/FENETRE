@@ -97,7 +97,7 @@ final class BlogTermHandler implements PaginatesList, ProvidesMarkdown, SiteHand
             data: $this->view->data(
                 $locale,
                 $listing,
-                ['title' => $name, 'description' => $description, 'eyebrow' => $this->eyebrow($term, $locale), 'avatar' => $term instanceof Author ? $name : null],
+                ['title' => $name, 'description' => $description, 'eyebrow' => $this->eyebrow($term, $locale), 'note' => null, 'avatar' => $term instanceof Author ? $name : null],
                 rootPath: $term instanceof PostCategory ? $this->root->path($locale) : null,
                 currentCategory: $term instanceof PostCategory ? $term->getKey() : null,
             ),

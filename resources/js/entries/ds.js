@@ -12,6 +12,7 @@ import registerOverlays from '../ds/overlays.js';
 import registerSectionsB from '../ds/sections-b.js';
 import registerContent from '../ds/content.js';
 import registerAuth from '../ds/auth.js';
+import startLinkWarmup from '../ds/link-warmup.js';
 
 const registrations = [registerPrimitives, registerData, registerNavigation, registerOverlays, registerSectionsB, registerContent, registerAuth];
 
@@ -26,3 +27,6 @@ if (window.Alpine) {
     registerAll(Alpine);
     Alpine.start();
 }
+
+// Speculation Rules desteklemeyen tarayıcılarda sonraki sayfayı önceden yükler (Alpine'den bağımsız).
+startLinkWarmup();

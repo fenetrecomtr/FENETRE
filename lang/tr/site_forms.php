@@ -25,9 +25,6 @@ return [
         'invalid' => 'Formda eksik ya da hatalı alanlar var. Lütfen işaretli alanları düzeltip tekrar gönderin.',
         'resubmit' => 'Güvenlik doğrulaması tamamlanamadı. Bilgileriniz korundu; lütfen formu tekrar gönderin.',
     ],
-    'hints' => [
-        'phone' => 'Ülke koduyla birlikte yazın (örn. +90 …).',
-    ],
     'consent' => [
         'label' => 'Kişisel verilerimin :policy kapsamında işlenmesini kabul ediyorum.',
         'policy' => 'Gizlilik Politikası',
@@ -39,9 +36,12 @@ return [
     ],
     'contact' => [
         'title' => 'İletişim Bilgileri',
+        'description' => 'Bizimle telefon, WhatsApp veya e-posta ile iletişime geçebilir ya da adresimize uğrayabilirsiniz.',
         'phone' => 'Telefon',
         'whatsapp' => 'WhatsApp',
         'email' => 'E-posta',
+        'live_support' => 'Canlı Destek',
+        'live_support_action' => 'Sohbet Başlat',
         'address' => 'Adres',
         'directions' => 'Yol Tarifi',
         'hours' => 'Çalışma Saatleri',

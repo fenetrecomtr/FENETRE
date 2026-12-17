@@ -732,6 +732,8 @@ return [
         'iconTrailing' => 'Symbol nach dem Text',
         'compareAt' => 'Vergleichspreis (früherer Preis), durchgestrichen dargestellt',
         'helpPlacement' => 'Position des Hilfetexts: unter dem Feld (after) oder zwischen Beschriftung und Feld (before)',
+        'labelHidden' => 'Blendet die Beschriftung optisch aus, Screenreader lesen sie weiter (der Hinweis steht als Platzhalter)',
+        'visuallyHidden' => 'Blendet die Beschriftung optisch aus, Screenreader lesen sie weiter',
         'live' => 'Ansagemodus: auto (Warnungen und Fehler sofort), polite (höflich), off (statischer Hinweis, nicht angesagt)',
         'id' => 'HTML-ID für Verknüpfungen',
         'image' => 'Bildadresse und Maße',

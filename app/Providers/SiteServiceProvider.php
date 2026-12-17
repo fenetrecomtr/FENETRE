@@ -41,6 +41,7 @@ use App\Site\Publishing\Listeners\NotifyScheduledPublishFailure;
 use App\Site\Rendering\HandlerRegistry;
 use App\Site\Rendering\Sections\SectionMapperRegistry;
 use App\Site\Routing\RoutableObserver;
+use App\Site\Routing\RouteForwarder;
 use App\Site\Routing\TranslationObserver;
 use App\Site\Search\SiteSearchServiceProvider;
 use App\Site\Seo\SiteSeoServiceProvider;
@@ -113,6 +114,7 @@ class SiteServiceProvider extends ServiceProvider
         // spatie bağlarını kendi `register()` aşamasında, bu sağlayıcıdan ÖNCE kurar; bu yüzden ayar sınıfı orada
         // bağlanmaz. İstek başına tek nesne (ve tek `settings` sorgusu) için kapsamlı olarak burada bağlanır.
         $this->app->scoped(SiteSettings::class);
+        $this->app->scoped(RouteForwarder::class);
     }
 
     /** Morph takma adları, politikalar ve yol dizini gözlemcilerini başlatır. */

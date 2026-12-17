@@ -10,6 +10,7 @@
                html         true ise cevaplar zengin metindir ve bileşen içinde ayrıca süzülür (`RichTextSanitizer`: betik, olay işleyicisi, güvensiz bağlantı atılır),
                             sonra `ui.prose` içinde basılır; çağıranın önceden süzmesi gerekmez, ham HTML güvenle verilebilir (varsayılan false)
                framed       true (varsayılan) bölüm üst/alt çizgi taşır; false ise çizgisiz (blok sarmalayıcısı içinde)
+               actions      Başlık ve açıklamanın altındaki eylem düğmeleri (bkz. shared/b-actions: label, href, variant, icon, external)
                help         Sol alt yardım notu: [title, text, actions => (bkz. shared/b-actions)]
                group        true ise tek madde açık kalır (grup adı bölüm kimliğidir); metin verilirse o grup adı kullanılır (varsayılan false)
                headingTag   h2 (varsayılan) | h3
@@ -23,6 +24,7 @@
     'title',
     'items' => [],
     'description' => null,
+    'actions' => [],
     'help' => null,
     'group' => false,
     'html' => false,
@@ -50,6 +52,7 @@
                 @if ($description)
                     <p class="ui-sb-lede">{{ $description }}</p>
                 @endif
+                <x-ui.section.shared.b-actions :actions="$actions" />
 
                 @if ($help)
                     <div class="ui-faq-split-help" role="group" aria-labelledby="{{ $helpTitleId }}">

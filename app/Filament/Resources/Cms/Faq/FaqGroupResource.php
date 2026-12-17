@@ -10,11 +10,13 @@ use App\Filament\Resources\Cms\Faq\Pages\ListFaqGroups;
 use App\Filament\Resources\Cms\Faq\RelationManagers\ItemsRelationManager;
 use App\Filament\Resources\Concerns\UsesReadableRouteKey;
 use App\Models\Cms\FaqGroup;
+use App\Site\Blocks\Rules\SafeUrl;
 use BackedEnum;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
@@ -63,6 +65,22 @@ class FaqGroupResource extends CmsResource
                     ->maxLength(120)
                     ->required(LocaleTabs::isDefault($locale)),
             ], 'name.{locale}'),
+            // Başlığın altında görünen açıklama ve eylem düğmesi; her dilde ayrı girilir, boş dilde gösterilmez.
+            LocaleTabs::make('under_heading', fn (string $locale): array => [
+                Textarea::make("description.{$locale}")
+                    ->label(__('cms_panel.faq.description'))
+                    ->helperText(__('cms_panel.faq.description_hint'))
+                    ->rows(3)
+                    ->maxLength(600),
+                TextInput::make("action_label.{$locale}")
+                    ->label(__('cms_panel.faq.action_label'))
+                    ->maxLength(60),
+                TextInput::make("action_url.{$locale}")
+                    ->label(__('cms_panel.faq.action_url'))
+                    ->helperText(__('cms_panel.faq.action_hint'))
+                    ->maxLength(500)
+                    ->rule(new SafeUrl),
+            ], 'description.{locale}'),
         ]);
     }
 

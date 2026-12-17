@@ -14,7 +14,7 @@ final class ListingView
     ) {}
 
     /**
-     * @param  array{title: string, description: ?string, eyebrow: ?string, avatar: ?string}  $heading  Sayfa başlığı bloğu; `avatar` yazar adıdır.
+     * @param  array{title: string, description: ?string, eyebrow: ?string, note: ?string, avatar: ?string}  $heading  Sayfa başlığı bloğu; `note` şeritteki kısa not, `avatar` yazar adıdır.
      * @param  string|null  $rootPath  Doluysa kategori çipleri basılır ("Tümü" bu yola gider).
      * @param  int|null  $currentCategory  Çiplerde seçili kategori (blog dizininde null: "Tümü" seçili).
      * @return array<string, mixed>
@@ -27,6 +27,7 @@ final class ListingView
             'featured' => $listing->featured === null ? null : FeedItem::from($listing->featured),
             'posts' => FeedItem::many($listing->cards),
             'paginator' => $listing->paginator,
+            'postCount' => $listing->count,
             'isEmpty' => $listing->isEmpty(),
             'feed' => $this->root->feed($locale),
         ];

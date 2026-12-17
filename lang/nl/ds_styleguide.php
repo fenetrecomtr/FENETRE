@@ -113,6 +113,7 @@ return [
             'tabbar' => 'Tabbalk',
             'breadcrumb' => 'Kruimelpad',
             'heading' => 'Paginakop',
+            'scenes' => 'Kopscènes',
             'footer' => 'Voettekst',
             'language' => 'Taalkiezer',
             'announcement' => 'Mededelingenbalk',
@@ -244,6 +245,7 @@ return [
         'tabbar' => 'De tabbalk op telefoons; hooguit vijf cellen, de rest op de pagina Meer. Op grote schermen is hij verborgen en hier in de catalogus vastgezet.',
         'breadcrumb' => 'Kruimelpad: scheiding (punt, chevron) en een uitklapmenu op een stap.',
         'heading' => 'Titel, beschrijving, metagegevens en acties in één blok.',
+        'scenes' => 'Isometrische scènes voor de beeldkolom van de paginakop: dialoog, brief, berichten, skyline, treden en muur. Decoratief; statisch bij verminderde beweging.',
         'footer' => 'Kolommen schikken zich automatisch; juridische en sociale links staan in de onderste strook.',
         'language' => 'Bij een taal zonder vertaling gaat hij naar het reserveadres en meldt dat uitdrukkelijk.',
         'announcement' => 'Mededeling van één regel boven de kopbalk, beheerd vanuit het paneel; de sluitknop verschijnt alleen met JS.',
@@ -798,6 +800,7 @@ return [
         ],
         'faq' => [
             'title' => 'Veelgestelde vragen',
+            'action' => 'Een supportaanvraag indienen',
             'description' => 'Vindt u niet wat u zoekt, schrijf ons dan.',
             'items' => [
                 ['question' => 'Is er een proefperiode?', 'answer' => 'Ja, veertien dagen lang kunt u alle functies gratis uitproberen.'],

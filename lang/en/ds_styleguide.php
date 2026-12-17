@@ -113,6 +113,7 @@ return [
             'tabbar' => 'Tab Bar',
             'breadcrumb' => 'Breadcrumb',
             'heading' => 'Page Heading',
+            'scenes' => 'Header Scenes',
             'footer' => 'Footer',
             'language' => 'Language Switcher',
             'announcement' => 'Announcement Bar',
@@ -244,6 +245,7 @@ return [
         'tabbar' => 'The tab bar on phones; at most five cells, the rest on the More page. It is hidden on large screens and is pinned to the catalog here.',
         'breadcrumb' => 'Breadcrumb: separator (dot, chevron) and a dropdown on a step.',
         'heading' => 'Title, description, meta and actions are in a single block.',
+        'scenes' => 'Isometric scenes for the page header’s media column: dialog, letter, press, skyline, steps and wall. Decorative; static when reduced motion is requested.',
         'footer' => 'Columns are laid out automatically; legal and social links sit in the bottom strip.',
         'language' => 'For a language without a translation it goes to the fallback address and says so explicitly.',
         'announcement' => 'A single-line announcement above the header, managed from the panel; the dismiss button appears only when JS is available.',
@@ -798,6 +800,7 @@ return [
         ],
         'faq' => [
             'title' => 'Frequently Asked Questions',
+            'action' => 'Open a Support Request',
             'description' => 'If you cannot find what you are looking for, write to us.',
             'items' => [
                 ['question' => 'Is there a trial period?', 'answer' => 'Yes, you can try every feature free of charge for fourteen days.'],

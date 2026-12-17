@@ -865,7 +865,8 @@ a.ui-list-row {
     border-top: var(--border-width) solid var(--color-border);
 }
 
-.ui-accordion[data-variant="flush"] > .ui-accordion-item:last-child {
+/* `flush`: kutusuz, yalnız satır çizgileri; başlık ve cevap yine de varsayılan yatay boşluğu taşır (hover zemini yazıya yapışmasın). */
+.ui-accordion[data-variant="flush"] > .ui-accordion-item:not([hidden]):not(:has(~ .ui-accordion-item:not([hidden]))) {
     border-bottom: var(--border-width) solid var(--color-border);
 }
 
@@ -878,10 +879,6 @@ a.ui-list-row {
     @apply type-body;
     font-weight: var(--font-weight-medium);
     text-align: start;
-}
-
-.ui-accordion[data-variant="flush"] .ui-accordion-trigger {
-    padding-inline: 0;
 }
 
 /* Satır tam genişlik ve kırpılmış kutu içinde olduğundan odak halkası içeri çizilir. */
@@ -919,10 +916,6 @@ a.ui-list-row {
     padding: 0 calc(var(--spacing) * 3.5) calc(var(--spacing) * 3.5);
     color: var(--color-muted-foreground);
     @apply type-body;
-}
-
-.ui-accordion[data-variant="flush"] .ui-accordion-panel {
-    padding-inline: 0;
 }
 
 /* Açılış/kapanış yükseklik geçişi: ::details-content destekleyen tarayıcılarda; diğerlerinde anında. */

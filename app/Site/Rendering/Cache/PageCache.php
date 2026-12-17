@@ -42,7 +42,7 @@ final class PageCache
             (string) config('version.current'), (string) config('site.page_cache.generation'), $this->fingerprint->buildId(),
             // Vite sıcak kipinde (geliştirme sunucusu) varlık adresleri dev sunucusuna gider; derlenmiş sayfayla karışmasın.
             Vite::isRunningHot() ? 'hot' : 'built',
-            AnnouncementBoot::cspSource(), SpeculationRules::cspSource(),
+            AnnouncementBoot::cspSource(), ...SpeculationRules::cspSources(),
             SeoEpoch::current(),
         ]));
     }

@@ -24,8 +24,8 @@ final class FormPresenter
 
     /** Alan tanımları: tür, tarayıcı otomatik doldurma ipucu, üst sınır (`SubmitFormRequest` ile aynı) ve yerleşim (`span`: `full` = tam genişlik, `null` = yan yana). */
     private const FIELDS = [
-        'name' => ['type' => 'text', 'autocomplete' => 'name', 'max' => 150, 'span' => 'full'],
-        'email' => ['type' => 'email', 'autocomplete' => 'email', 'max' => 190, 'span' => 'full'],
+        'name' => ['type' => 'text', 'autocomplete' => 'name', 'max' => 150, 'span' => null],
+        'email' => ['type' => 'email', 'autocomplete' => 'email', 'max' => 190, 'span' => null],
         'phone' => ['type' => 'tel', 'autocomplete' => 'tel', 'max' => 40, 'span' => null],
         'company' => ['type' => 'text', 'autocomplete' => 'organization', 'max' => 190, 'span' => null],
         'subject' => ['type' => 'text', 'autocomplete' => 'off', 'max' => 190, 'span' => 'full'],
@@ -33,7 +33,7 @@ final class FormPresenter
     ];
 
     /** Zorunlu alanlar. */
-    private const REQUIRED = ['name', 'email', 'message'];
+    private const REQUIRED = ['name', 'phone', 'email', 'message'];
 
     /** @var array<string, string|null> Dil => gizlilik sayfası yolu (aynı istekte tek sorgu). */
     private array $privacyPaths = [];
@@ -87,15 +87,18 @@ final class FormPresenter
      */
     private function fields(FormKey $form, string $id, string $locale, bool $showPhone, bool $showCompany, array $old, array $errors): array
     {
-        $names = ['name', 'email'];
+        // Sıra: Ad Soyad / Şirket, Telefon / E-posta (ikili satırlar), ardından tam genişlikte Konu ve Mesaj.
+        $names = ['name'];
+
+        if ($showCompany) {
+            $names[] = 'company';
+        }
 
         if ($showPhone) {
             $names[] = 'phone';
         }
 
-        if ($showCompany) {
-            $names[] = 'company';
-        }
+        $names[] = 'email';
 
         // Konu yalnız iletişim formunda sorulur; demo talebinde mesajın kendisi konudur.
         if ($form === FormKey::Contact) {
@@ -104,16 +107,25 @@ final class FormPresenter
 
         $names[] = 'message';
 
-        return array_map(fn (string $name): array => [
+        $fields = array_map(fn (string $name): array => [
             'name' => $name,
             'id' => $id.'-'.$name,
             'label' => __('site_ui.forms.fields.'.$name, [], $locale),
-            'help' => $name === 'phone' ? __('site_forms.hints.phone', [], $locale) : null,
+            'help' => null,
             'required' => in_array($name, self::REQUIRED, true),
             'value' => $old[$name] ?? '',
             'error' => $errors[$name][0] ?? null,
             ...self::FIELDS[$name],
         ], $names);
+
+        // Yan yana alanlar tek sayıdaysa son kısa alan boşta kalmasın diye tam genişliğe alınır.
+        $short = array_keys(array_filter($fields, fn (array $field): bool => $field['span'] === null));
+
+        if (count($short) % 2 === 1) {
+            $fields[array_last($short)]['span'] = 'full';
+        }
+
+        return $fields;
     }
 
     /**

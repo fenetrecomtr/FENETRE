@@ -45,6 +45,7 @@ final class ListingFactory
             paginator: ListingPaginator::for($listing, $basePath, $perPage),
             items: array_map(fn (PostCard $card): array => ['url' => $this->identity->url($card->path), 'name' => $card->title], $shown),
             total: $listing->total,
+            count: $listing->total + ($featured === null ? 0 : 1),
         );
     }
 }

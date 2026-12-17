@@ -18,9 +18,13 @@
         <x-ui.alert :variant="$form['noticeVariant']" tabindex="-1" data-form-notice>{{ $form['notice'] }}</x-ui.alert>
     @endif
 
-    {{-- Ad, e-posta, konu ve mesaj tam genişlik; kısa alanlar (telefon, şirket) yan yana. --}}
+    {{-- Kısa alanlar (ad, şirket, telefon, e-posta) iki sütunda; konu ve mesaj tam genişlik.
+         Etiket görselden gizlidir (ekran okuyucuya açık kalır); ad, placeholder olarak yazılır: zorunlu alanda `*`, isteğe bağlıda "(İsteğe bağlı)" eklenir. --}}
     <div class="ui-form-grid">
         @foreach ($form['fields'] as $field)
+            @php
+                $placeholder = $field['label'].' '.($field['required'] ? '*' : '('.__('ds.optional').')');
+            @endphp
             <x-ui.field
                 :for="$field['id']"
                 :label="$field['label']"
@@ -28,22 +32,26 @@
                 :error="$field['error']"
                 :required="$field['required']"
                 :optional="! $field['required']"
+                label-hidden
                 :data-span="$field['span']"
             >
                 @if ($field['type'] === 'textarea')
-                    <x-ui.character-count
+                    {{-- Karakter sayacı yok: üst sınır yalnız `maxlength` ile korunur. --}}
+                    <x-ui.textarea
                         :id="$field['id']"
-                        :max="$field['max']"
                         :name="$field['name']"
                         rows="6"
+                        :maxlength="$field['max']"
+                        :placeholder="$placeholder"
                         :required="$field['required']"
-                    >{{ $field['value'] }}</x-ui.character-count>
+                    >{{ $field['value'] }}</x-ui.textarea>
                 @else
                     <x-ui.input
                         :id="$field['id']"
                         :name="$field['name']"
                         :type="$field['type']"
                         :value="$field['value']"
+                        :placeholder="$placeholder"
                         :maxlength="$field['max']"
                         :required="$field['required']"
                         :autocomplete="$field['autocomplete']"

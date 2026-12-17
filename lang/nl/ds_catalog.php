@@ -732,6 +732,8 @@ return [
         'iconTrailing' => 'Icoon na de tekst',
         'compareAt' => 'Vergelijkingsprijs (vorige prijs), doorgestreept weergegeven',
         'helpPlacement' => 'Positie van de hulptekst: onder het veld (after) of tussen label en veld (before)',
+        'labelHidden' => 'Verbergt het label visueel maar houdt het beschikbaar voor schermlezers (de hint staat als placeholder)',
+        'visuallyHidden' => 'Verbergt het label visueel maar houdt het beschikbaar voor schermlezers',
         'live' => 'Aankondigingsmodus: auto (waarschuwingen en fouten direct), polite (beleefd), off (statische melding, niet aangekondigd)',
         'id' => 'HTML-id voor koppelingen',
         'image' => 'Beeldadres en afmetingen',

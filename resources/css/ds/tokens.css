@@ -185,9 +185,8 @@
     --color-row-hover: color-mix(in srgb, var(--color-accent) 60%, var(--color-card));
     --color-row-selected: color-mix(in srgb, var(--color-primary) 7%, var(--color-accent));
 
-    /* Sayfa çerçevesi: kapın iki yanındaki dikey ray çizgileri ve kart ızgarası hücre çizgileri (soluk); bölümler arası yatay çizgi (bir kademe belirgin). */
+    /* Sayfa çerçevesi: kapın iki yanındaki dikey ray çizgileri ve kart ızgarası hücre çizgileri (soluk). */
     --color-frame-line: color-mix(in srgb, var(--color-foreground) 5%, transparent);
-    --color-section-line: color-mix(in srgb, var(--color-foreground) 10%, transparent);
 
     /* İzometrik akış çizimi (`x-ui.iso-scene`) ve sayfa başlığı ışık hüzmesi: vurgulu çekirdek bloğun üst/sağ yüzü, varış parlaması, hüzme. */
     --color-scene-core-top: color-mix(in srgb, var(--color-primary) 72%, var(--color-card));
@@ -300,6 +299,10 @@
     --container-article: 48rem;
     --container-reading: 40rem;
     --container-narrow: 28rem;
+
+    /* ---- Metin ölçüsü: paragraf, açıklama ve düzyazı bulunduğu kabın tamamını kullanır (sola daraltılmaz). Kabın kendisi
+       (`data-width="reading"`, `ui-measure`) ayrı bir yerleşim kararıdır ve bu token'dan etkilenmez. ---- */
+    --measure-text: none;
 
     /* ---- Izgara sütun alt sınırı (auto-fit/auto-fill minmax tabanı): ham rem yazılmaz, bu basamaklardan biri seçilir. ---- */
     --col-min-xs: 9rem;

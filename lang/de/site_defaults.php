@@ -24,7 +24,7 @@ return [
         'intro' => 'Sehen Sie in einer Tabelle, welche Funktionen in welchem Tarif enthalten sind, und wählen Sie den passenden für Ihr Unternehmen.',
     ],
     'contact' => [
-        'title' => 'Schreiben Sie uns',
+        'title' => 'Kontaktformular',
         'intro' => 'Senden Sie uns Ihre Fragen oder Demo-Anfragen, wir melden uns so schnell wie möglich.',
     ],
     'legal' => [

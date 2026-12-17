@@ -1,7 +1,7 @@
 {{--
     Form etiketi. Kullanım: <x-ui.label for="eposta" required>E-posta</x-ui.label>
     Props: for denetimin id'si; required kırmızı yıldız işareti (yalnız görsel; zorunluluğu denetimdeki `required` niteliği bildirir — `x-ui.field required` bunu input/textarea/select'e kendisi indirir);
-           optional "İsteğe bağlı" notu ekler; as label (varsayılan) | legend (<fieldset> başlığı; `for` yazılmaz).
+           optional "İsteğe bağlı" notu ekler; visuallyHidden görselden gizler, ekran okuyucuya açık bırakır (etiket yine yazılır); as label (varsayılan) | legend (<fieldset> başlığı; `for` yazılmaz).
 --}}
 @use('App\Support\DesignSystem\PrimitiveVariants')
 
@@ -9,6 +9,7 @@
     'for' => null,
     'required' => false,
     'optional' => false,
+    'visuallyHidden' => false,
     'as' => 'label',
 ])
 
@@ -16,7 +17,7 @@
     $tag = PrimitiveVariants::option('label.as', $as);
 @endphp
 
-<{{ $tag }} {{ $attributes->merge(['class' => 'ui-label', 'for' => $tag === 'label' ? $for : null]) }}>
+<{{ $tag }} {{ $attributes->merge(['class' => 'ui-label', 'for' => $tag === 'label' ? $for : null, 'data-visually-hidden' => $visuallyHidden ? '' : null]) }}>
     <span>{{ $slot }}</span>
     @if ($required)
         <span class="ui-label-mark" aria-hidden="true">*</span>

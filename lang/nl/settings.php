@@ -12,6 +12,7 @@ return [
         'phone' => 'Telefoon',
         'whatsapp' => 'WhatsApp',
         'support_email' => 'E-mail',
+        'live_support_url' => 'Link naar livesupport',
         'address' => 'Adres',
         'default_locale' => 'Standaardtaal',
         'is_open' => 'Open',

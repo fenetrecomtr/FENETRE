@@ -536,7 +536,7 @@ a.ui-button[aria-disabled="true"] {
 }
 
 .ui-prose[data-measure] {
-    max-width: var(--container-reading);
+    max-width: var(--measure-text);
 }
 
 .ui-prose > * + * {
@@ -706,6 +706,10 @@ a.ui-button[aria-disabled="true"] {
     color: var(--color-foreground);
     @apply type-meta;
     font-weight: var(--font-weight-medium);
+}
+
+.ui-label[data-visually-hidden] {
+    @apply visually-hidden;
 }
 
 .ui-label-mark {

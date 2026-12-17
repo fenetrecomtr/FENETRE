@@ -24,7 +24,7 @@ return [
         'intro' => 'Zie in één tabel welke functies bij welk pakket horen en kies het pakket dat bij uw bedrijf past.',
     ],
     'contact' => [
-        'title' => 'Schrijf ons',
+        'title' => 'Contactformulier',
         'intro' => 'Stuur ons uw vragen of demoaanvragen en wij reageren zo snel mogelijk.',
     ],
     'legal' => [

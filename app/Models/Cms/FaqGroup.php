@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /** Sık sorulan soruların grubu; bloklar ve SSS sayfası grup anahtarıyla seçer. */
-#[Fillable(['key', 'name', 'sort_order', 'is_active'])]
+#[Fillable(['key', 'name', 'description', 'action_label', 'action_url', 'sort_order', 'is_active'])]
 #[UseFactory(FaqGroupFactory::class)]
 class FaqGroup extends Model
 {
@@ -28,15 +28,15 @@ class FaqGroup extends Model
     protected static string $activityLogName = 'cms';
 
     /** @var list<string> */
-    protected static array $activityLogAttributes = ['key', 'name', 'sort_order', 'is_active'];
+    protected static array $activityLogAttributes = ['key', 'name', 'description', 'action_label', 'action_url', 'sort_order', 'is_active'];
 
     /** @var list<string> */
-    public array $translatable = ['name'];
+    public array $translatable = ['name', 'description', 'action_label', 'action_url'];
 
     /** @return list<string> */
     protected static function rawActivityAttributes(): array
     {
-        return ['name'];
+        return ['name', 'description', 'action_label', 'action_url'];
     }
 
     protected function casts(): array
